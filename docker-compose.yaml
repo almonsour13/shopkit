@@ -1,0 +1,27 @@
+
+services:
+  db:
+    image: postgres:17-alpine
+    container_name: ethan-fishing-db
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_DB: ethan_fishing
+      POSTGRES_USER: ethan_fishing_user
+      POSTGRES_PASSWORD: ethan_fishing_password
+
+    ports:
+      - "5433:5432"
+
+    volumes:
+      - ethan_fishing_data:/var/lib/postgresql/data
+
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ethan_fishing_user -d ethan_fishing"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  ethan_fishing_data:
+    name: ethan_fishing_data

@@ -39,3 +39,20 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+node_modules/
+dist/
+.env
+
+/generated/prisma
+
+# Docker
+*.log
+
+# AI coding agents
+.windsurf/
+.agents/
+.cursor/
+.claude/
+.copilot/
+.augment/
+.trae/
