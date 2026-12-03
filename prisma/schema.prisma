@@ -35,6 +35,9 @@ model Product {
   price     Decimal @db.Decimal(12, 2)
   costPrice Decimal @default(0) @db.Decimal(12, 2)
   stocks    Int     @default(0)
+  images     String[] @default([])   // URLs, first = cover
+  featured   Boolean  @default(false)
+  lowStockAt Int      @default(5)
 
   status ProductStatus @default(ACTIVE)
 
@@ -48,6 +51,7 @@ model Product {
   updatedAt DateTime  @updatedAt
   deletedAt DateTime?
 
+  @@index([featured])
   @@index([createdById])
   @@index([categoryId])
   @@index([name])
@@ -58,6 +62,7 @@ model Category {
   id   String @id @default(cuid())
   name String @unique
   slug String @unique
+  imageUrl String?
 
   products Product[]
 
