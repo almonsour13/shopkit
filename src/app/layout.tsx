@@ -1,5 +1,5 @@
-import type { Metadata } from "next";
 import { Providers } from "@/shared/components/providers";
+import type { Metadata } from "next";
 import "./globals.css";
 
 import { Barlow, Geist_Mono } from "next/font/google";

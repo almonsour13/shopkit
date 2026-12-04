@@ -10,10 +10,12 @@ in `src/app`.
 src/
 ├── app/                 # Next.js routes, layouts, API handlers, and global styles
 ├── features/
-│   ├── auth/            # Sign-in UI, authentication context, and token handling
+│   ├── auth/            # Sign-in UI and session handling
 │   ├── catalog/         # Product and category pages, hooks, and API types
-│   ├── orders/          # Order state, checkout, and order summary
-│   └── storefront/      # Home page, store layout, and landing sections
+│   ├── home/            # Store homepage sections
+│   └── order/           # Cart state, checkout, and order summary
+├── layouts/
+│   └── store/           # Store header and footer
 ├── generated/prisma/    # Generated Prisma Client (do not edit by hand)
 └── shared/
     ├── components/      # Reusable UI primitives and application components
@@ -43,3 +45,8 @@ pnpm db:generate
 pnpm db:migrate
 pnpm db:seed
 ```
+
+Admin sign-in is available at `/login` and leads to a temporary protected page
+at `/admin`. Configure `AUTH_SESSION_SECRET` with a random value of at least
+32 characters in the environment before signing in. The auth context is
+available to client components through `useAuth`.

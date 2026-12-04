@@ -33,16 +33,6 @@ api.interceptors.response.use(
         }
 
         const { status, data } = error.response;
-        const url = error.config?.url ?? "";
-
-        // expired/missing admin session → back to login
-        if (
-            status === 401 &&
-            url.startsWith("/api/admin") &&
-            typeof window !== "undefined"
-        ) {
-            window.location.assign("/admin/login");
-        }
 
         const message =
             typeof data?.error === "string" && data.error

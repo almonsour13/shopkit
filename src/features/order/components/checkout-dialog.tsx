@@ -1,5 +1,6 @@
 "use client";
 
+import { useOrderStore } from "@/features/order/store/cart.store";
 import { Button } from "@/shared/components/ui/button";
 import {
     Dialog,
@@ -15,7 +16,6 @@ import {
     buildOrderMessage,
     type OrderItem,
 } from "@/shared/lib/messenger";
-import { useOrderStore } from "@/features/order/store/cart.store";
 import { useMutation } from "@tanstack/react-query";
 import { isAxiosError } from "axios";
 import { Loader2, MessageCircle } from "lucide-react";
@@ -57,12 +57,12 @@ export function CheckoutDialog({ disabled }: { disabled?: boolean }) {
                 .post<ValidateResponse>("/api/order/validate", { items })
                 .then((r) => r.data),
     });
-    const createOrder = useMutation({
-        mutationFn: (items: { id: string; quantity: number }[]) =>
-            api
-                .post<CreateOrderResponse>("/api/order", { items })
-                .then((r) => r.data),
-    });
+    // const createOrder = useMutation({
+    //     mutationFn: (items: { id: string; quantity: number }[]) =>
+    //         api
+    //             .post<CreateOrderResponse>("/api/order", { items })
+    //             .then((r) => r.data),
+    // });
 
     async function prepare() {
         const current = useOrderStore.getState().lines;
@@ -110,13 +110,13 @@ export function CheckoutDialog({ disabled }: { disabled?: boolean }) {
                 return;
             }
 
-            const saved = await createOrder.mutateAsync(
-                current.map((line) => ({
-                    id: line.product.id,
-                    quantity: line.quantity,
-                })),
-            );
-            setMessage(buildOrderMessage(order, saved.reference));
+            // const saved = await createOrder.mutateAsync(
+            //     current.map((line) => ({
+            //         id: line.product.id,
+            //         quantity: line.quantity,
+            //     })),
+            // );
+            setMessage(buildOrderMessage(order));
             setOpen(true);
         } catch (error) {
             console.error("Order preparation failed:", error);
@@ -162,10 +162,14 @@ export function CheckoutDialog({ disabled }: { disabled?: boolean }) {
             <Button
                 size="2xl"
                 className="w-full"
-                disabled={disabled || validateOrder.isPending || createOrder.isPending}
+                disabled={
+                    disabled || validateOrder.isPending
+                    // || createOrder.isPending
+                }
                 onClick={prepare}
             >
-                {validateOrder.isPending || createOrder.isPending ? (
+                {validateOrder.isPending ? (
+                    // || createOrder.isPending
                     <Loader2 className="size-4 animate-spin" aria-hidden />
                 ) : (
                     <MessageCircle className="size-4" aria-hidden />

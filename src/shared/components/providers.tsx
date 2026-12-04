@@ -1,5 +1,6 @@
 "use client";
 
+import { AuthProvider } from "@/features/auth/components/auth-provider";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "sonner";
 
@@ -17,7 +18,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
                 swipeDirections={["top", "left", "right"]}
                 duration={3000}
             />
-            {children}
+            <AuthProvider>{children}</AuthProvider>
         </QueryClientProvider>
     );
 }

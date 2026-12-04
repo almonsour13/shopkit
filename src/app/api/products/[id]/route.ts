@@ -18,7 +18,7 @@ export async function GET(_request: NextRequest, { params }: RouteContext) {
                 deletedAt: null,
                 OR: [{ id }, { slug: id }],
             },
-            // allowlist: costPrice, sku, status, createdById, etc. are never selected
+            // Sensitive product fields are excluded from this public response.
             select: publicProductSelect,
         });
 
