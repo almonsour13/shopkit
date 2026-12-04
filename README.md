@@ -1,36 +1,45 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Ethan Fishing
 
-## Getting Started
+The Ethan Fishing storefront is built with Next.js, React, TypeScript, and Prisma.
+Its source is organized by product feature, with Next.js route entry points kept
+in `src/app`.
 
-First, run the development server:
+## Project structure
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+```text
+src/
+├── app/                 # Next.js routes, layouts, API handlers, and global styles
+├── features/
+│   ├── auth/            # Sign-in UI, authentication context, and token handling
+│   ├── catalog/         # Product and category pages, hooks, and API types
+│   ├── orders/          # Order state, checkout, and order summary
+│   └── storefront/      # Home page, store layout, and landing sections
+├── generated/prisma/    # Generated Prisma Client (do not edit by hand)
+└── shared/
+    ├── components/      # Reusable UI primitives and application components
+    ├── hooks/           # Generic React hooks
+    └── lib/             # Shared utilities and infrastructure
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Keep route files in `src/app` focused on routing and composition. Put feature
+behavior and feature-specific UI in `src/features/<feature>`. Reusable code that
+does not belong to one feature goes in `src/shared`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Development
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Use the package manager declared in `package.json`:
 
-## Learn More
+```bash
+pnpm install
+pnpm dev
+```
 
-To learn more about Next.js, take a look at the following resources:
+Common project commands:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+pnpm lint
+pnpm build
+pnpm db:generate
+pnpm db:migrate
+pnpm db:seed
+```

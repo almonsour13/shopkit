@@ -1,0 +1,110 @@
+"use client";
+
+import OrderPanel from "@/features/orders/components/order-panel";
+import { buttonVariants } from "@/shared/components/ui/button";
+import {
+    Sheet,
+    SheetContent,
+    SheetDescription,
+    SheetHeader,
+    SheetTitle,
+    SheetTrigger,
+} from "@/shared/components/ui/sheet";
+import { useMediaQuery } from "@/shared/hooks/use-media-query";
+import { useOrderSummary } from "@/features/orders/hooks/use-order-summary";
+import { cn } from "@/shared/lib/utils";
+import { ShoppingBag } from "lucide-react";
+import { useState, type ReactNode } from "react";
+
+type Props = {
+    trigger?: ReactNode;
+    triggerClassName?: string;
+};
+
+function CountBadge({
+    count,
+    className,
+}: {
+    count: number;
+    className?: string;
+}) {
+    if (count < 1) return null;
+
+    return (
+        <span
+            aria-hidden
+            className={cn(
+                "inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-[11px] font-semibold leading-none text-primary-foreground tabular-nums",
+                className,
+            )}
+        >
+            {count > 99 ? "99+" : count}
+        </span>
+    );
+}
+
+export function OrderSheet({ trigger, triggerClassName }: Props) {
+    const [orderOpen, setOrderOpen] = useState(false);
+    const isDesktop = useMediaQuery("(min-width: 1024px)");
+    const { itemCount } = useOrderSummary();
+
+    return (
+        <Sheet open={orderOpen} onOpenChange={setOrderOpen}>
+            {/* The trigger owns the accessible name and focus ring, so any visual
+                `trigger` you pass in stays accessible. Without one, we render a
+                bag icon button with a count badge. */}
+            <SheetTrigger
+                aria-label={`Open order (${itemCount} ${
+                    itemCount === 1 ? "item" : "items"
+                })`}
+                className={cn(
+                    trigger
+                        ? "rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        : cn(
+                              buttonVariants({
+                                  variant: "ghost",
+                                  size: "icon",
+                              }),
+                              "relative",
+                          ),
+                    triggerClassName,
+                )}
+            >
+                {trigger ?? (
+                    <>
+                        <ShoppingBag className="size-5" aria-hidden />
+                        <CountBadge
+                            count={itemCount}
+                            className="absolute -right-1 -top-1"
+                        />
+                    </>
+                )}
+            </SheetTrigger>
+            <SheetContent
+                side={isDesktop ? "right" : "bottom"}
+                className={cn(
+                    "gap-0 p-0",
+                    "data-[side=right]:w-full data-[side=right]:sm:max-w-md",
+                    "data-[side=bottom]:h-[90dvh] data-[side=bottom]:rounded-t-2xl",
+                )}
+            >
+                <SheetHeader className="gap-1 border-b p-4 pr-14">
+                    <SheetTitle className="text-lg font-semibold">
+                        Your order
+                    </SheetTitle>
+                    <SheetDescription>
+                        {itemCount > 0
+                            ? "Review your items, then check out via Messenger."
+                            : "Nothing here yet. Add items to get started."}
+                    </SheetDescription>
+                </SheetHeader>
+                <div className="flex min-h-0 flex-1 flex-col pb-[env(safe-area-inset-bottom)]">
+                    <OrderPanel
+                        className="border-0 p-0 shadow-none ring-0"
+                        onNavigate={() => setOrderOpen(false)}
+                    />
+                </div>
+            </SheetContent>
+        </Sheet>
+    );
+}

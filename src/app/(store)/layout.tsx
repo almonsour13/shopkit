@@ -1,11 +1,11 @@
-import Footer from "@/components/layout/footer";
-import Header from "@/components/layout/header";
+import Footer from "@/features/storefront/components/layout/footer";
+import Header from "@/features/storefront/components/layout/header";
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
     return (
         <div className="min-h-screen flex flex-col">
             <Header />
-            {children}
+            <div className="flex-1">{children}</div>
             <Footer />
         </div>
     );

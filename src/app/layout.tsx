@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
-import { Providers } from "../components/providers";
+import { Providers } from "@/shared/components/providers";
 import "./globals.css";
 
-const geistSans = Geist({
-    variable: "--font-geist-sans",
+import { Barlow, Geist_Mono } from "next/font/google";
+
+const barlow = Barlow({
+    variable: "--font-barlow",
     subsets: ["latin"],
+    weight: ["400", "500", "600", "700"], // Barlow isn't a variable font, so weights are required
 });
 
 const geistMono = Geist_Mono({
@@ -14,15 +16,16 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-    title: "Ethan Fishing",
-    description: "Quality fishing equipment. Order via Messenger.",
+    title: { default: "Ethan Fishing", template: "%s" },
+    description:
+        "Quality fishing equipment. Build your cart and order via Messenger.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
     return (
         <html
             lang="en"
-            className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+            className={`${barlow.variable} ${geistMono.variable} h-full antialiased`}
         >
             <body className="min-h-full flex flex-col">
                 <Providers>{children}</Providers>

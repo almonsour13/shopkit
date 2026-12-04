@@ -1,9 +1,5 @@
-import ContentContainer from "@/components/content-container";
+import HomePage from "@/features/storefront/pages/home-page";
 
-export default function Page() {
-    return (
-        <ContentContainer>
-            <div className=""></div>
-        </ContentContainer>
-    );
+export default function StorefrontPage() {
+    return <HomePage />;
 }
