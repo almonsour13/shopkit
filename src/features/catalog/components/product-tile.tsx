@@ -2,12 +2,12 @@
 
 import { Button } from "@/shared/components/ui/button";
 import { Card } from "@/shared/components/ui/card";
-import { useOrderSummary } from "@/features/orders/hooks/use-order-summary";
-import type { PublicProduct } from "@/features/catalog/api/dto";
+import { useOrderSummary } from "@/features/order/hooks/use-order-summary";
+import type { PublicProduct } from "@/features/catalog/types/product";
 import { formatPrice } from "@/shared/lib/format";
 import { imageSrc } from "@/shared/lib/image";
 import { cn } from "@/shared/lib/utils";
-import { useOrderStore } from "@/features/orders/store/use-order.store";
+import { useOrderStore } from "@/features/order/store/cart.store";
 import { Check, ImageIcon, Plus } from "lucide-react";
 import Link from "next/link";
 import { toast } from "sonner";

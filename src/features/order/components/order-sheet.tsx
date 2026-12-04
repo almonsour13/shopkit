@@ -1,6 +1,6 @@
 "use client";
 
-import OrderPanel from "@/features/orders/components/order-panel";
+import OrderPanel from "@/features/order/components/order-panel";
 import { buttonVariants } from "@/shared/components/ui/button";
 import {
     Sheet,
@@ -11,7 +11,7 @@ import {
     SheetTrigger,
 } from "@/shared/components/ui/sheet";
 import { useMediaQuery } from "@/shared/hooks/use-media-query";
-import { useOrderSummary } from "@/features/orders/hooks/use-order-summary";
+import { useOrderSummary } from "@/features/order/hooks/use-order-summary";
 import { cn } from "@/shared/lib/utils";
 import { ShoppingBag } from "lucide-react";
 import { useState, type ReactNode } from "react";

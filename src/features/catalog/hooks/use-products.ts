@@ -1,7 +1,7 @@
 "use client";
 
 import { api } from "@/shared/lib/api";
-import type { PublicProduct } from "@/features/catalog/api/dto";
+import type { PublicProduct } from "@/features/catalog/types/product";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useParams } from "next/navigation";
 import { useState } from "react";

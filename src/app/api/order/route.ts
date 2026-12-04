@@ -1,4 +1,4 @@
-import { createOrderSchema } from "@/features/admin/orders/schema";
+import { createOrderSchema } from "@/features/order/schemas";
 import { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/shared/lib/prisma";
 import { randomUUID } from "node:crypto";

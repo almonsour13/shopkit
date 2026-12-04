@@ -205,7 +205,7 @@ function ProductsPage() {
     );
 }
 
-export default function Page() {
+export default function ProductCatalog() {
     return (
         <Suspense
             fallback={

@@ -1,4 +1,4 @@
-import { Section } from "@/features/storefront/components/sections/section";
+import { Section } from "@/features/home/components/section";
 import { buttonVariants } from "@/shared/components/ui/button";
 import { MESSENGER_URL } from "@/shared/lib/messenger";
 import { MessageCircle } from "lucide-react";

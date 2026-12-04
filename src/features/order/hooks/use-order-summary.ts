@@ -1,7 +1,7 @@
 "use client";
 
 import { useMounted } from "@/shared/hooks/use-mounted";
-import { useOrderStore } from "@/features/orders/store/use-order.store";
+import { useOrderStore } from "@/features/order/store/cart.store";
 
 /** Cart lines + totals. Empty until mounted, so the persisted cart never causes a hydration mismatch. */
 export function useOrderSummary() {

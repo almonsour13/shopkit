@@ -4,13 +4,13 @@ import ContentContainer from "@/shared/components/content-container";
 import { Button, buttonVariants } from "@/shared/components/ui/button";
 import { ButtonGroup, ButtonGroupText } from "@/shared/components/ui/button-group";
 import { Card } from "@/shared/components/ui/card";
-import { useOrderSummary } from "@/features/orders/hooks/use-order-summary";
+import { useOrderSummary } from "@/features/order/hooks/use-order-summary";
 import { useProductDetails } from "@/features/catalog/hooks/use-products";
-import type { PublicProduct } from "@/features/catalog/api/dto";
+import type { PublicProduct } from "@/features/catalog/types/product";
 import { formatPrice } from "@/shared/lib/format";
 import { imageSrc } from "@/shared/lib/image";
 import { cn } from "@/shared/lib/utils";
-import { useOrderStore } from "@/features/orders/store/use-order.store";
+import { useOrderStore } from "@/features/order/store/cart.store";
 import {
     Check,
     ChevronRight,

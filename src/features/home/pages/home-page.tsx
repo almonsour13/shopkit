@@ -2,10 +2,10 @@
 
 import ContentContainer from "@/shared/components/content-container";
 import { ProductTile } from "@/features/catalog/components/product-tile";
-import Categories from "@/features/storefront/components/sections/categories";
-import ContactCta from "@/features/storefront/components/sections/contact-cta";
-import Hero from "@/features/storefront/components/sections/hero";
-import HowToOrder from "@/features/storefront/components/sections/how-to-order";
+import Categories from "@/features/home/components/categories";
+import ContactCta from "@/features/home/components/contact-cta";
+import Hero from "@/features/home/components/hero";
+import HowToOrder from "@/features/home/components/how-to-order";
 import { Button, buttonVariants } from "@/shared/components/ui/button";
 import { useFeaturedProducts } from "@/features/catalog/hooks/use-products";
 import { cn } from "@/shared/lib/utils";

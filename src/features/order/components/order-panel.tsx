@@ -1,14 +1,14 @@
 "use client";
 
-import { MessengerCheckout } from "@/features/orders/components/messenger-checkout";
+import { CheckoutDialog } from "@/features/order/components/checkout-dialog";
 import { Button } from "@/shared/components/ui/button";
 import { ButtonGroup, ButtonGroupText } from "@/shared/components/ui/button-group";
 import { Card } from "@/shared/components/ui/card";
-import { useOrderSummary } from "@/features/orders/hooks/use-order-summary";
+import { useOrderSummary } from "@/features/order/hooks/use-order-summary";
 import { formatPrice } from "@/shared/lib/format";
 import { imageSrc } from "@/shared/lib/image";
 import { cn } from "@/shared/lib/utils";
-import { useOrderStore } from "@/features/orders/store/use-order.store";
+import { useOrderStore } from "@/features/order/store/cart.store";
 import { ImageIcon, Minus, Plus, ShoppingCart, X } from "lucide-react";
 import Link from "next/link";
 
@@ -174,7 +174,7 @@ export default function OrderPanel({ className, onNavigate }: Props) {
                         {formatPrice(total)}
                     </p>
                 </div>
-                <MessengerCheckout disabled={lines.length === 0} />
+                <CheckoutDialog disabled={lines.length === 0} />
                 <p className="text-center text-xs text-muted-foreground">
                     No online payment. Confirm payment and delivery with us on
                     Messenger.

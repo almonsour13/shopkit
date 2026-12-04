@@ -1,13 +1,13 @@
 "use client";
 
 import Logo from "@/shared/components/logo";
-import { useOrderSummary } from "@/features/orders/hooks/use-order-summary";
+import { useOrderSummary } from "@/features/order/hooks/use-order-summary";
 import { cn } from "@/shared/lib/utils";
 import { Home, Menu, Package, ShoppingCart, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import ContentContainer from "@/shared/components/content-container";
-import { OrderSheet } from "@/features/orders/components/order-sheet";
+import { OrderSheet } from "@/features/order/components/order-sheet";
 
 import { useState } from "react";
 

@@ -1,4 +1,4 @@
-import HomePage from "@/features/storefront/pages/home-page";
+import HomePage from "@/features/home/pages/home-page";
 
 export default function StorefrontPage() {
     return <HomePage />;

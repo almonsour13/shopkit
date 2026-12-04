@@ -1,5 +1,5 @@
-import ProductsPage from "@/features/catalog/pages/products-page";
+import ProductCatalog from "@/features/catalog/components/product-catalog";
 
 export default function ProductListPage() {
-    return <ProductsPage />;
+    return <ProductCatalog />;
 }

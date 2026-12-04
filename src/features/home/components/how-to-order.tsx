@@ -1,4 +1,4 @@
-import { Section } from "@/features/storefront/components/sections/section";
+import { Section } from "@/features/home/components/section";
 import { Card } from "@/shared/components/ui/card";
 import { MessageCircle, Search, ShoppingCart } from "lucide-react";
 

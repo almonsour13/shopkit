@@ -1,9 +1,9 @@
 "use client";
 
-import { Section } from "@/features/storefront/components/sections/section";
+import { Section } from "@/features/home/components/section";
 import { buttonVariants } from "@/shared/components/ui/button";
 import { useCategories } from "@/features/catalog/hooks/use-categories";
-import { cn } from "cn";
+import { cn } from "@/shared/lib/utils";
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 

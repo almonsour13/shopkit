@@ -1,4 +1,4 @@
-import { publicProductSelect, toPublicProduct } from "@/features/catalog/api/dto";
+import { publicProductSelect, toPublicProduct } from "@/features/catalog/mappers";
 import { prisma } from "@/shared/lib/prisma";
 import { NextRequest, NextResponse } from "next/server";
 

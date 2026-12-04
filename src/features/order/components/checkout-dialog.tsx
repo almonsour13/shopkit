@@ -15,7 +15,7 @@ import {
     buildOrderMessage,
     type OrderItem,
 } from "@/shared/lib/messenger";
-import { useOrderStore } from "@/features/orders/store/use-order.store";
+import { useOrderStore } from "@/features/order/store/cart.store";
 import { useMutation } from "@tanstack/react-query";
 import { isAxiosError } from "axios";
 import { Loader2, MessageCircle } from "lucide-react";
@@ -45,7 +45,7 @@ function errorText(error: unknown) {
     return error instanceof Error ? error.message : "Unknown error";
 }
 
-export function MessengerCheckout({ disabled }: { disabled?: boolean }) {
+export function CheckoutDialog({ disabled }: { disabled?: boolean }) {
     const setQuantity = useOrderStore((s) => s.setQuantity);
 
     const [open, setOpen] = useState(false);

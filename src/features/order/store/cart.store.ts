@@ -1,6 +1,6 @@
 "use client";
 
-import type { PublicProduct } from "@/features/catalog/api/dto";
+import type { PublicProduct } from "@/features/catalog/types/product";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 
