@@ -1,10 +1,10 @@
 "use client";
 
+import { useAuth } from "@/features/auth/components/auth-provider";
 import { Button } from "@/shared/components/ui/button";
 import { Card } from "@/shared/components/ui/card";
 import { Input } from "@/shared/components/ui/input";
 import { Label } from "@/shared/components/ui/label";
-import { useAuth } from "@/features/auth/components/auth-provider";
 import { errorMessage } from "@/shared/lib/api";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
@@ -12,8 +12,8 @@ import { useState, type FormEvent } from "react";
 export function LoginForm() {
     const router = useRouter();
     const { login, status } = useAuth();
-    const [username, setUsername] = useState("");
-    const [password, setPassword] = useState("");
+    const [username, setUsername] = useState("admin");
+    const [password, setPassword] = useState("admin123");
     const [error, setError] = useState("");
     const [isSubmitting, setIsSubmitting] = useState(false);
 

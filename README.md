@@ -50,3 +50,7 @@ Admin sign-in is available at `/login` and leads to a temporary protected page
 at `/admin`. Configure `AUTH_SESSION_SECRET` with a random value of at least
 32 characters in the environment before signing in. The auth context is
 available to client components through `useAuth`.
+
+Set `SITE_URL` to the canonical site origin in production so the robots file
+and sitemap use the correct public URLs. Vercel deployments use `VERCEL_URL`
+when `SITE_URL` is not set; local development defaults to `http://localhost:3000`.

@@ -31,7 +31,6 @@ ethan-fishing/
 │  │  │     └─ not-found.tsx               ○
 │  │  ├─ admin/
 │  │  │  ├─ layout.tsx                     ○ metadata: robots noindex
-│  │  │  ├─ login/page.tsx                 ○
 │  │  │  └─ (dashboard)/
 │  │  │     ├─ layout.tsx                  ○ AdminSidebar + session check
 │  │  │     ├─ loading.tsx                 ○
