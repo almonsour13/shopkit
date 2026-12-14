@@ -122,27 +122,45 @@ describe("admin dashboard API response contracts", () => {
         });
     });
 
-    it("returns a complete zero-filled sales trend for the selected day range", async () => {
+    it.each([
+        { days: 7, startDate: "2026-12-09" },
+        { days: 30, startDate: "2026-11-16" },
+        { days: 90, startDate: "2026-09-17" },
+    ])("returns a zero-filled sales trend for $days days", async ({ days, startDate }) => {
+        vi.useFakeTimers();
+        vi.setSystemTime(new Date("2026-12-15T23:45:00.000Z"));
         prismaMock.order.findMany.mockResolvedValue([]);
 
-        const response = await getSalesTrend(
-            request("/api/admin/dashboard/sales-trend?days=7"),
-        );
-        const body = await response.json();
+        try {
+            const response = await getSalesTrend(
+                request(`/api/admin/dashboard/sales-trend?days=${days}`),
+            );
+            const body = await response.json();
 
-        expect(response.status).toBe(200);
-        expect(body.days).toBe(7);
-        expect(body.revenue).toBe(0);
-        expect(body.orders).toBe(0);
-        expect(body.points).toHaveLength(7);
-        expect(body.points).toEqual(
-            expect.arrayContaining([
-                expect.objectContaining({ revenue: 0, orders: 0 }),
-            ]),
-        );
-        expect(body.points.every((point: { date: string }) =>
-            /^\d{4}-\d{2}-\d{2}$/.test(point.date),
-        )).toBe(true);
+            expect(response.status).toBe(200);
+            expect(body.days).toBe(days);
+            expect(body.revenue).toBe(0);
+            expect(body.orders).toBe(0);
+            expect(body.points).toHaveLength(days);
+            expect(body.points.every((point: { revenue: number; orders: number }) =>
+                point.revenue === 0 && point.orders === 0,
+            )).toBe(true);
+            expect(body.points[0].date).toBe(startDate);
+            expect(body.points[days - 1].date).toBe("2026-12-15");
+            expect(prismaMock.order.findMany).toHaveBeenCalledWith(
+                expect.objectContaining({
+                    where: {
+                        status: { in: ["APPROVED", "COMPLETED"] },
+                        createdAt: {
+                            gte: new Date(`${startDate}T00:00:00.000Z`),
+                            lt: new Date("2026-12-16T00:00:00.000Z"),
+                        },
+                    },
+                }),
+            );
+        } finally {
+            vi.useRealTimers();
+        }
     });
 
     it("includes orders at the UTC start boundary through the selected final day", async () => {
