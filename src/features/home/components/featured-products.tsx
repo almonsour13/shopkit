@@ -1,7 +1,6 @@
 "use client";
 
-import { ProductTile } from "@/features/catalog/components/product-tile";
-import { useFeaturedProducts } from "@/features/catalog/hooks/use-featured-products";
+import { ProductTile, useFeaturedProducts } from "@/features/catalog";
 import ContentContainer from "@/shared/components/content-container";
 import Section from "@/shared/components/section";
 import { Button } from "@/shared/components/ui/button";

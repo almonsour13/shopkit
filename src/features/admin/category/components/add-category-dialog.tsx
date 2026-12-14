@@ -1,6 +1,6 @@
 "use client";
 
-import { useCategories } from "@/features/catalog/hooks/use-categories";
+import { useCategories } from "@/features/catalog";
 import { Button } from "@/shared/components/ui/button";
 import {
     Dialog,

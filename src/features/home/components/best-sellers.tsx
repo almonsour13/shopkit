@@ -1,7 +1,6 @@
 "use client";
 
-import { ProductTile } from "@/features/catalog/components/product-tile";
-import { useBestSellers } from "@/features/catalog/hooks/use-best-sellers";
+import { ProductTile, useBestSellers } from "@/features/catalog";
 import ContentContainer from "@/shared/components/content-container";
 import Section from "@/shared/components/section";
 import { cn } from "@/shared/lib/utils";

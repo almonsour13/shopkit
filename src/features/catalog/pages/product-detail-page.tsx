@@ -1,7 +1,6 @@
 "use client";
 
-import { useOrderSummary } from "@/features/order/hooks/use-order-summary";
-import { useOrderStore } from "@/features/order/store/order-store";
+import { useOrderStore, useOrderSummary } from "@/features/order";
 import ContentContainer from "@/shared/components/content-container";
 import { Button, buttonVariants } from "@/shared/components/ui/button";
 import {

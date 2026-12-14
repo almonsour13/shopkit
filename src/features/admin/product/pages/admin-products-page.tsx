@@ -7,7 +7,7 @@ import SearchInput from "@/shared/components/search-input";
 import TableSkeleton from "@/shared/components/table-skeleton";
 import { Button } from "@/shared/components/ui/button";
 import { errorMessage } from "@/shared/lib/api";
-import CategoryTabs from "@/features/catalog/components/category-tabs";
+import { CategoryTabs } from "@/features/catalog";
 import NewProductLink from "../components/list/new-product-link";
 import ProductsEmptyState from "../components/list/products-empty-state";
 import ProductsTable from "../components/list/products-table";
