@@ -185,6 +185,59 @@ describe("admin dashboard API response contracts", () => {
         }
     });
 
+    it("keeps sales-trend day boundaries in UTC under a non-UTC process timezone", async () => {
+        const originalTimezone = process.env.TZ;
+        process.env.TZ = "America/Los_Angeles";
+        vi.useFakeTimers();
+        vi.setSystemTime(new Date("2026-01-01T01:00:00.000Z"));
+        prismaMock.order.findMany.mockResolvedValue([
+            { createdAt: new Date("2025-12-26T00:00:00.000Z"), total: "11" },
+            { createdAt: new Date("2026-01-01T00:00:00.000Z"), total: "9" },
+        ]);
+
+        try {
+            const response = await getSalesTrend(
+                request("/api/admin/dashboard/sales-trend?days=7"),
+            );
+            const body = await response.json();
+
+            expect(response.status).toBe(200);
+            expect(prismaMock.order.findMany).toHaveBeenCalledWith(
+                expect.objectContaining({
+                    where: expect.objectContaining({
+                        createdAt: { gte: new Date("2025-12-26T00:00:00.000Z") },
+                    }),
+                }),
+            );
+            expect(body.points.map((point: { date: string }) => point.date)).toEqual([
+                "2025-12-26",
+                "2025-12-27",
+                "2025-12-28",
+                "2025-12-29",
+                "2025-12-30",
+                "2025-12-31",
+                "2026-01-01",
+            ]);
+            expect(body.points[0]).toEqual({
+                date: "2025-12-26",
+                revenue: 11,
+                orders: 1,
+            });
+            expect(body.points[6]).toEqual({
+                date: "2026-01-01",
+                revenue: 9,
+                orders: 1,
+            });
+        } finally {
+            vi.useRealTimers();
+            if (originalTimezone === undefined) {
+                delete process.env.TZ;
+            } else {
+                process.env.TZ = originalTimezone;
+            }
+        }
+    });
+
     it("keeps February 29 in the UTC sales-trend range during a leap year", async () => {
         vi.useFakeTimers();
         vi.setSystemTime(new Date("2024-03-01T00:30:00.000Z"));
