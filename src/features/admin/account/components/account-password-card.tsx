@@ -1,5 +1,5 @@
 // account-password-card.tsx
-import { ChangePasswordForm } from "@/features/auth/components/change-password-form";
+import { ChangePasswordForm } from "@/features/auth";
 import {
     Card,
     CardContent,
