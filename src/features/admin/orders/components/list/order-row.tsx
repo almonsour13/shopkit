@@ -1,16 +1,11 @@
 import { Badge } from "@/shared/components/ui/badge";
 import { buttonVariants } from "@/shared/components/ui/button";
 import { TableCell, TableRow } from "@/shared/components/ui/table";
-import { formatMoney } from "@/shared/lib/format";
+import { dateFormat, formatMoney } from "@/shared/lib/format";
 import { cn } from "@/shared/lib/utils";
 import Link from "next/link";
 import { ORDER_STATUS_LABELS, ORDER_STATUS_STYLES } from "../../constants";
 import { AdminOrder } from "../../hooks/use-admin-orders";
-const dateFormat = new Intl.DateTimeFormat(undefined, {
-    dateStyle: "medium",
-    timeStyle: "short",
-});
-
 export default function OrderRow({ order }: { order: AdminOrder }) {
     return (
         <TableRow>

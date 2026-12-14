@@ -5,7 +5,7 @@ import {
     CardHeader,
     CardTitle,
 } from "@/shared/components/ui/card";
-import { fmt } from "@/shared/lib/format";
+import { dateFormat } from "@/shared/lib/format";
 import { cn } from "@/shared/lib/utils";
 import { ORDER_STATUS_LABELS } from "../../constants";
 import type { AdminOrderDetails } from "../../hooks/use-admin-order-details";
@@ -16,13 +16,13 @@ function buildTimeline(order: AdminOrderDetails): Step[] {
     const steps: Step[] = [
         {
             title: "Order placed",
-            detail: fmt(order.createdAt),
+            detail: dateFormat.format(new Date(order.createdAt)),
             dot: "bg-primary",
         },
     ];
 
     const reviewer = order.reviewedBy ? ` by ${order.reviewedBy.name}` : "";
-    const reviewedAt = order.reviewedAt ? fmt(order.reviewedAt) : null;
+    const reviewedAt = order.reviewedAt ? dateFormat.format(new Date(order.reviewedAt)) : null;
 
     switch (order.status) {
         case "PENDING":
@@ -31,7 +31,7 @@ function buildTimeline(order: AdminOrderDetails): Step[] {
         case "CANCELLED":
             steps.push({
                 title: "Cancelled before approval",
-                detail: fmt(order.updatedAt),
+                detail: dateFormat.format(new Date(order.updatedAt)),
                 dot: "bg-muted-foreground",
             });
             break;
@@ -52,7 +52,7 @@ function buildTimeline(order: AdminOrderDetails): Step[] {
             if (order.status === "COMPLETED") {
                 steps.push({
                     title: ORDER_STATUS_LABELS.COMPLETED,
-                    detail: fmt(order.updatedAt),
+                    detail: dateFormat.format(new Date(order.updatedAt)),
                     dot: "bg-emerald-500",
                 });
             }

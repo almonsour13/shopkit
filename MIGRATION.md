@@ -15,3 +15,7 @@
 ## Step 4: Move admin navigation data into its feature
 
 - `src/layouts/admin/admin-sidebar.tsx` (`ADMIN_NAV_ITEMS`) -> `src/features/admin/navigation.ts`
+
+## Step 5: Consolidate date formatter definitions
+
+- Local `Intl.DateTimeFormat` instances and the `fmt` wrapper -> `src/shared/lib/format.ts`
