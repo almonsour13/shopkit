@@ -1,4 +1,5 @@
 import { api } from "@/shared/lib/api";
+import { inventoryKeys } from "../query-keys";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 
 export type AdminInventorySummary = {
@@ -10,7 +11,7 @@ export type AdminInventorySummary = {
 
 export function useAdminInventorySummary() {
     const query = useQuery({
-        queryKey: ["products", "inventory", "summary"],
+        queryKey: inventoryKeys.summary(),
         queryFn: async () => {
             const response = await api.get<{ data: AdminInventorySummary }>(
                 "/api/admin/inventory/summary",

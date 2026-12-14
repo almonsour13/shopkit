@@ -1,6 +1,7 @@
 import type { StockMovementType } from "@/shared/types/stock-movement";
 import { api } from "@/shared/lib/api";
 import { useQuery } from "@tanstack/react-query";
+import { dashboardKeys } from "../query-keys";
 
 export type RecentMovement = {
     id: string;
@@ -14,7 +15,7 @@ export type RecentMovement = {
 
 export const useRecentStockActivity = () =>
     useQuery({
-        queryKey: ["products", "dashboard", "movements"],
+        queryKey: dashboardKeys.movements(),
         queryFn: async ({ signal }) =>
             (
                 await api.get<RecentMovement[]>(

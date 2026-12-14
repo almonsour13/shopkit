@@ -1,6 +1,8 @@
 import { api } from "@/shared/lib/api";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { OrderStatus } from "../constants";
+import { orderKeys } from "../query-keys";
+import { productKeys } from "@/features/admin/product";
 
 export const useUpdateOrderStatus = () => {
     const queryClient = useQueryClient();
@@ -22,8 +24,8 @@ export const useUpdateOrderStatus = () => {
         // orders: list, summary and detail. products: stock, history and dashboard.
         onSuccess: () =>
             Promise.all([
-                queryClient.invalidateQueries({ queryKey: ["orders"] }),
-                queryClient.invalidateQueries({ queryKey: ["products"] }),
+                queryClient.invalidateQueries({ queryKey: orderKeys.all }),
+                queryClient.invalidateQueries({ queryKey: productKeys.all }),
             ]),
     });
 };

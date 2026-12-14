@@ -1,5 +1,6 @@
 import { api } from "@/shared/lib/api";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { productKeys } from "../query-keys";
 
 export const useAddStock = () => {
     const queryClient = useQueryClient();
@@ -20,7 +21,7 @@ export const useAddStock = () => {
             ).data,
         // Refreshes the list and the details page (keys start with "products").
         onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ["products"] });
+            queryClient.invalidateQueries({ queryKey: productKeys.all });
         },
     });
 };

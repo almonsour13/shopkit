@@ -1,3 +1,4 @@
+import { orderKeys } from "@/features/admin/orders";
 import { api } from "@/shared/lib/api";
 import { useQuery } from "@tanstack/react-query";
 import { useParams } from "next/navigation";
@@ -12,7 +13,7 @@ export function useProductRevenue() {
     const { id } = useParams<{ id: string }>();
 
     return useQuery({
-        queryKey: ["orders", "product-revenue", id],
+        queryKey: orderKeys.productRevenue(id),
         queryFn: async ({ signal }) =>
             (
                 await api.get<ProductRevenue>(

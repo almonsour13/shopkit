@@ -1,6 +1,7 @@
 import { api } from "@/shared/lib/api";
 import { ProductImage } from "@/shared/types";
 import { useQuery } from "@tanstack/react-query";
+import { dashboardKeys } from "../query-keys";
 
 export type TopProducts = {
     days: number;
@@ -18,7 +19,7 @@ export type TopProducts = {
 
 export const useTopProducts = () =>
     useQuery({
-        queryKey: ["orders", "dashboard", "top-products"],
+        queryKey: dashboardKeys.topProducts(),
         queryFn: async ({ signal }) =>
             (
                 await api.get<TopProducts>(

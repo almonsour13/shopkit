@@ -1,4 +1,5 @@
 import { api } from "@/shared/lib/api";
+import { productKeys } from "../query-keys";
 import type { Product } from "@/shared/types";
 import { useQuery } from "@tanstack/react-query";
 
@@ -6,7 +7,7 @@ export type BestSeller = Product & { unitsSold: number };
 
 export const useBestSellers = (limit = 5) =>
     useQuery({
-        queryKey: ["products", "best-sellers", limit],
+        queryKey: productKeys.bestSellers(limit),
         queryFn: async ({ signal }) =>
             (
                 await api.get<{ items: BestSeller[] }>(

@@ -7,6 +7,7 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useCallback, useEffect, useState } from "react";
 import type { StockMovementType } from "@/shared/types/stock-movement";
 import { STOCK_MOVEMENT_TYPES } from "../constants";
+import { inventoryKeys } from "../query-keys";
 
 export type { StockMovementType };
 export type MovementTypeFilter = StockMovementType | "ALL";
@@ -67,15 +68,15 @@ export function useAdminStockMovements(pageSize = 20) {
     const reset = useCallback(() => {
         setSearch("");
         clearParams(URL_KEYS);
-    }, [clearParams]);
+    }, [clearParams, setSearch]);
 
     const query = useQuery({
-        // starts with "products": adding stock and approving orders refresh it
-        queryKey: [
-            "products",
-            "movements",
-            { type, search: debouncedSearch, page, pageSize },
-        ],
+        queryKey: inventoryKeys.movements({
+            type,
+            search: debouncedSearch,
+            page,
+            pageSize,
+        }),
         queryFn: async ({ signal }) =>
             (
                 await api.get<MovementsResponse>("/api/admin/stock-movements", {

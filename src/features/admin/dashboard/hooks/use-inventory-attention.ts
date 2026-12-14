@@ -1,4 +1,5 @@
 import { api } from "@/shared/lib/api";
+import { dashboardKeys } from "../query-keys";
 import { useQuery } from "@tanstack/react-query";
 
 export type AttentionItem = {
@@ -11,7 +12,7 @@ export type AttentionItem = {
 
 export const useInventoryAttention = () =>
     useQuery({
-        queryKey: ["products", "dashboard", "attention"],
+        queryKey: dashboardKeys.attention(),
         queryFn: async ({ signal }) =>
             (
                 await api.get<AttentionItem[]>(

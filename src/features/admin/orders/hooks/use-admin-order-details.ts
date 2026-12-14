@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { isAxiosError } from "axios";
 import { useParams } from "next/navigation";
 import type { OrderStatus } from "../constants";
+import { orderKeys } from "../query-keys";
 export type AdminOrderItem = {
     id: string;
     productName: string;
@@ -35,7 +36,7 @@ export function useAdminOrderDetails() {
 
     const query = useQuery({
         // "orders" prefix: invalidating ["orders"] refreshes list, summary and this
-        queryKey: ["orders", "detail", number],
+        queryKey: orderKeys.detail(number),
         queryFn: async ({ signal }) =>
             (
                 await api.get<AdminOrderDetails>(

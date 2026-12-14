@@ -1,0 +1,25 @@
+import type { InventoryFilter } from "./hooks/use-admin-inventory";
+import type { MovementTypeFilter } from "./hooks/use-admin-stock-movements";
+
+export type InventoryListFilters = {
+    filter: InventoryFilter;
+    search: string;
+    page: number;
+    pageSize: number;
+};
+
+export type StockMovementFilters = {
+    type: MovementTypeFilter;
+    search: string;
+    page: number;
+    pageSize: number;
+};
+
+export const inventoryKeys = {
+    all: ["products"] as const,
+    summary: () => [...inventoryKeys.all, "inventory", "summary"] as const,
+    list: (filters: InventoryListFilters) =>
+        [...inventoryKeys.all, "inventory", filters] as const,
+    movements: (filters: StockMovementFilters) =>
+        [...inventoryKeys.all, "movements", filters] as const,
+};
