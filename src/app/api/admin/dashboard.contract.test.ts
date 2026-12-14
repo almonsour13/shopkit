@@ -164,7 +164,10 @@ describe("admin dashboard API response contracts", () => {
                 expect.objectContaining({
                     where: {
                         status: { in: ["APPROVED", "COMPLETED"] },
-                        createdAt: { gte: new Date("2026-12-09T00:00:00.000Z") },
+                        createdAt: {
+                            gte: new Date("2026-12-09T00:00:00.000Z"),
+                            lt: new Date("2026-12-16T00:00:00.000Z"),
+                        },
                     },
                 }),
             );
@@ -205,7 +208,10 @@ describe("admin dashboard API response contracts", () => {
             expect(prismaMock.order.findMany).toHaveBeenCalledWith(
                 expect.objectContaining({
                     where: expect.objectContaining({
-                        createdAt: { gte: new Date("2025-12-26T00:00:00.000Z") },
+                        createdAt: {
+                            gte: new Date("2025-12-26T00:00:00.000Z"),
+                            lt: new Date("2026-01-02T00:00:00.000Z"),
+                        },
                     }),
                 }),
             );
@@ -256,7 +262,10 @@ describe("admin dashboard API response contracts", () => {
             expect(prismaMock.order.findMany).toHaveBeenCalledWith(
                 expect.objectContaining({
                     where: expect.objectContaining({
-                        createdAt: { gte: new Date("2024-02-24T00:00:00.000Z") },
+                        createdAt: {
+                            gte: new Date("2024-02-24T00:00:00.000Z"),
+                            lt: new Date("2024-03-02T00:00:00.000Z"),
+                        },
                     }),
                 }),
             );
@@ -303,7 +312,39 @@ describe("admin dashboard API response contracts", () => {
             expect(prismaMock.order.findMany).toHaveBeenCalledWith(
                 expect.objectContaining({
                     where: expect.objectContaining({
-                        createdAt: { gte: new Date("2026-11-16T00:00:00.000Z") },
+                        createdAt: {
+                            gte: new Date("2026-11-16T00:00:00.000Z"),
+                            lt: new Date("2026-12-16T00:00:00.000Z"),
+                        },
+                    }),
+                }),
+            );
+        } finally {
+            vi.useRealTimers();
+        }
+    });
+
+    it("uses the same inclusive UTC calendar window for top products", async () => {
+        vi.useFakeTimers();
+        vi.setSystemTime(new Date("2026-12-15T23:45:00.000Z"));
+        prismaMock.orderItem.groupBy.mockResolvedValue([]);
+        prismaMock.product.findMany.mockResolvedValue([]);
+
+        try {
+            const response = await getTopProducts();
+            const body = await response.json();
+
+            expect(response.status).toBe(200);
+            expect(body).toEqual({ days: 30, items: [] });
+            expect(prismaMock.orderItem.groupBy).toHaveBeenCalledWith(
+                expect.objectContaining({
+                    where: expect.objectContaining({
+                        order: expect.objectContaining({
+                            createdAt: {
+                                gte: new Date("2026-11-16T00:00:00.000Z"),
+                                lt: new Date("2026-12-16T00:00:00.000Z"),
+                            },
+                        }),
                     }),
                 }),
             );

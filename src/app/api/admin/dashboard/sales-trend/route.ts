@@ -15,12 +15,14 @@ export async function GET(req: Request) {
     const since = new Date();
     since.setUTCHours(0, 0, 0, 0);
     since.setUTCDate(since.getUTCDate() - (days - 1));
+    const until = new Date(since);
+    until.setUTCDate(until.getUTCDate() + days);
 
     try {
         const orders = await prisma.order.findMany({
             where: {
                 status: { in: ["APPROVED", "COMPLETED"] },
-                createdAt: { gte: since },
+                createdAt: { gte: since, lt: until },
             },
             select: { createdAt: true, total: true },
         });

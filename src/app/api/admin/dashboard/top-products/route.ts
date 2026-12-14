@@ -8,7 +8,11 @@ export async function GET() {
     const admin = await requireAdmin();
     if (!admin) return json({ message: "Unauthorized" }, 401);
 
-    const since = new Date(Date.now() - DAYS * 24 * 60 * 60 * 1000);
+    const until = new Date();
+    until.setUTCHours(0, 0, 0, 0);
+    until.setUTCDate(until.getUTCDate() + 1);
+    const since = new Date(until);
+    since.setUTCDate(since.getUTCDate() - DAYS);
 
     try {
         const groups = await prisma.orderItem.groupBy({
@@ -17,7 +21,7 @@ export async function GET() {
                 productId: { not: null }, // removed products can't be linked
                 order: {
                     status: { in: ["APPROVED", "COMPLETED"] },
-                    createdAt: { gte: since },
+                    createdAt: { gte: since, lt: until },
                 },
             },
             _sum: { quantity: true, lineTotal: true },
