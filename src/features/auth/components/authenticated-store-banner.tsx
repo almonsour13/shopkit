@@ -1,7 +1,7 @@
 "use client";
 
 import { useAuth } from "@/features/auth/components/auth-provider";
-import { ADMIN_NAV_ITEMS } from "@/layouts/admin/admin-sidebar";
+import { ADMIN_NAV_ITEMS } from "@/features/admin";
 import ContentContainer from "@/shared/components/content-container";
 import ScrollAreaEdgeFade from "@/shared/components/scroll-area-edge-fade";
 import { Button } from "@/shared/components/ui/button";

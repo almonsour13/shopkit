@@ -1,41 +1,22 @@
 "use client";
 
+import { useTransition } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { LogOut, Store } from "lucide-react";
+import { toast } from "sonner";
+import { ADMIN_NAV_ITEMS, type AdminNavItem } from "@/features/admin";
 import { useAuth } from "@/features/auth/components/auth-provider";
 import Logo from "@/shared/components/logo";
 import { Button, buttonVariants } from "@/shared/components/ui/button";
 import { APP_CONFIG } from "@/shared/lib/app-config";
-import { cn } from "cn";
-import {
-    Boxes,
-    LayoutDashboard,
-    LogOut,
-    Package,
-    Settings,
-    Store,
-    type LucideIcon,
-} from "lucide-react";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useTransition } from "react";
-import { toast } from "sonner";
+import { cn } from "@/shared/lib/utils";
 import { useAdminSidebar } from "./admin-sidebar-provider";
 
-type NavItem = {
-    label: string;
-    href: string;
-    icon: LucideIcon;
-    exact?: boolean;
-};
-
-export const ADMIN_NAV_ITEMS: NavItem[] = [
-    { label: "Dashboard", href: "/admin", icon: LayoutDashboard, exact: true },
-    { label: "Products", href: "/admin/products", icon: Package },
-    { label: "Orders", href: "/admin/orders", icon: Boxes },
-    { label: "Inventory", href: "/admin/inventory", icon: Boxes },
-    { label: "Account", href: "/admin/account", icon: Settings },
-];
-
-const isNavigationItemActive = (pathname: string, { href, exact }: NavItem) =>
+const isNavigationItemActive = (
+    pathname: string,
+    { href, exact }: AdminNavItem,
+) =>
     exact
         ? pathname === href
         : pathname === href || pathname.startsWith(`${href}/`);

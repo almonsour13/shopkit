@@ -11,3 +11,7 @@
 ## Step 3: Move reusable social icon out of layout
 
 - `src/layouts/store/store-footer.tsx` (`FacebookIcon`) -> `src/shared/components/facebook-icon.tsx`
+
+## Step 4: Move admin navigation data into its feature
+
+- `src/layouts/admin/admin-sidebar.tsx` (`ADMIN_NAV_ITEMS`) -> `src/features/admin/navigation.ts`
