@@ -10,16 +10,10 @@ import {
 } from "@/shared/components/ui/card";
 import { errorMessage } from "@/shared/lib/api";
 import { dateFormat } from "@/shared/lib/format";
+import { STOCK_MOVEMENT_LABELS } from "@/shared/lib/stock-movement";
 import { cn } from "@/shared/lib/utils";
 import { ArrowDownRight, ArrowUpRight } from "lucide-react";
 import { useStockMovements } from "../../hooks/use-stock-movements";
-
-export const TYPE_LABELS = {
-    RESTOCK: "Restock",
-    ADJUSTMENT: "Adjustment",
-    SALE: "Sale",
-    RETURN: "Return",
-} as const;
 
 export default function StockHistoryCard() {
     const { data, isPending, isError, error, refetch } = useStockMovements();
@@ -88,7 +82,7 @@ export default function StockHistoryCard() {
 
                                     <div className="min-w-0 flex-1 space-y-0.5">
                                         <p className="font-medium">
-                                            {TYPE_LABELS[m.type]}
+                                            {STOCK_MOVEMENT_LABELS[m.type]}
                                         </p>
                                         {m.note && (
                                             <p className="break-words text-sm text-foreground/80">

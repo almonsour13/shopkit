@@ -48,14 +48,8 @@ export const SUMMARY_CARDS: {
     { key: "out", label: "Out of stock", state: "out" },
 ];
 
-export const STOCK_MOVEMENT_LABELS = {
-    RESTOCK: "Restock",
-    ADJUSTMENT: "Adjustment",
-    SALE: "Sale",
-    RETURN: "Return",
-} as const;
-
-export type StockMovementType = keyof typeof STOCK_MOVEMENT_LABELS;
+export { STOCK_MOVEMENT_LABELS } from "@/shared/lib/stock-movement";
+export type { StockMovementType } from "@/shared/types/stock-movement";
 
 export const STOCK_MOVEMENT_TYPES = [
     "RESTOCK",

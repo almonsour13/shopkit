@@ -1,4 +1,4 @@
-import type { StockMovementType } from "@/features/admin/inventory/constants";
+import type { StockMovementType } from "@/shared/types/stock-movement";
 import { api } from "@/shared/lib/api";
 import { useQuery } from "@tanstack/react-query";
 

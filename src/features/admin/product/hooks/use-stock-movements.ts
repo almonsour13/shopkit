@@ -1,8 +1,7 @@
 import { api } from "@/shared/lib/api";
+import type { StockMovementType } from "@/shared/types/stock-movement";
 import { useQuery } from "@tanstack/react-query";
 import { useParams } from "next/navigation";
-
-export type StockMovementType = "RESTOCK" | "ADJUSTMENT" | "SALE" | "RETURN";
 
 export type StockMovement = {
     id: string;

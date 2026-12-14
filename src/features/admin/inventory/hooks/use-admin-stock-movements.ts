@@ -5,9 +5,10 @@ import { useUpdateSearchParams } from "@/shared/hooks/use-update-search-params";
 import { api } from "@/shared/lib/api";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useCallback, useEffect, useState } from "react";
+import type { StockMovementType } from "@/shared/types/stock-movement";
 import { STOCK_MOVEMENT_TYPES } from "../constants";
 
-export type StockMovementType = (typeof STOCK_MOVEMENT_TYPES)[number];
+export type { StockMovementType };
 export type MovementTypeFilter = StockMovementType | "ALL";
 
 export type StockMovementItem = {

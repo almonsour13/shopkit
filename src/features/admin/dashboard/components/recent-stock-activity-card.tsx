@@ -1,6 +1,6 @@
 "use client";
 
-import { STOCK_MOVEMENT_LABELS } from "@/features/admin/inventory/constants";
+import { STOCK_MOVEMENT_LABELS } from "@/shared/lib/stock-movement";
 import { dateFormat } from "@/shared/lib/format";
 import { cn } from "@/shared/lib/utils";
 import { ArrowDownRight, ArrowUpRight } from "lucide-react";
