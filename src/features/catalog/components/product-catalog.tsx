@@ -1,6 +1,6 @@
 "use client";
 
-import CategoryTabs from "@/features/admin/product/components/list/category-tabs";
+import CategoryTabs from "@/features/catalog/components/category-tabs";
 import { ProductTile } from "@/features/catalog/components/product-tile";
 import { useCategories } from "@/features/catalog/hooks/use-categories";
 import { useProducts } from "@/features/catalog/hooks/use-products";
