@@ -145,6 +145,74 @@ describe("admin dashboard API response contracts", () => {
         )).toBe(true);
     });
 
+    it("includes orders at the UTC start boundary through the selected final day", async () => {
+        vi.useFakeTimers();
+        vi.setSystemTime(new Date("2026-12-15T23:45:00.000Z"));
+        prismaMock.order.findMany.mockResolvedValue([
+            { createdAt: new Date("2026-12-09T00:00:00.000Z"), total: "10.25" },
+            { createdAt: new Date("2026-12-15T23:59:59.999Z"), total: "3.75" },
+        ]);
+
+        try {
+            const response = await getSalesTrend(
+                request("/api/admin/dashboard/sales-trend?days=7"),
+            );
+            const body = await response.json();
+
+            expect(response.status).toBe(200);
+            expect(prismaMock.order.findMany).toHaveBeenCalledWith(
+                expect.objectContaining({
+                    where: {
+                        status: { in: ["APPROVED", "COMPLETED"] },
+                        createdAt: { gte: new Date("2026-12-09T00:00:00.000Z") },
+                    },
+                }),
+            );
+            expect(body.points[0]).toEqual({
+                date: "2026-12-09",
+                revenue: 10.25,
+                orders: 1,
+            });
+            expect(body.points[6]).toEqual({
+                date: "2026-12-15",
+                revenue: 3.75,
+                orders: 1,
+            });
+            expect(body.revenue).toBe(14);
+            expect(body.orders).toBe(2);
+        } finally {
+            vi.useRealTimers();
+        }
+    });
+
+    it("defaults unsupported sales-trend ranges to 30 days", async () => {
+        vi.useFakeTimers();
+        vi.setSystemTime(new Date("2026-12-15T12:30:00.000Z"));
+        prismaMock.order.findMany.mockResolvedValue([]);
+
+        try {
+            const response = await getSalesTrend(
+                request("/api/admin/dashboard/sales-trend?days=8"),
+            );
+            const body = await response.json();
+
+            expect(response.status).toBe(200);
+            expect(body.days).toBe(30);
+            expect(body.points).toHaveLength(30);
+            expect(body.points[0].date).toBe("2026-11-16");
+            expect(body.points[29].date).toBe("2026-12-15");
+            expect(prismaMock.order.findMany).toHaveBeenCalledWith(
+                expect.objectContaining({
+                    where: expect.objectContaining({
+                        createdAt: { gte: new Date("2026-11-16T00:00:00.000Z") },
+                    }),
+                }),
+            );
+        } finally {
+            vi.useRealTimers();
+        }
+    });
+
     it("returns top products with normalized aggregate values", async () => {
         prismaMock.orderItem.groupBy.mockResolvedValue([
             {
