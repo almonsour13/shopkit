@@ -14,6 +14,32 @@ export class ApiClientError extends Error {
     }
 }
 
+export function getHttpStatus(error: unknown): number | undefined {
+    if (error instanceof ApiClientError) return error.status;
+
+    if (axios.isAxiosError(error)) {
+        return error.response?.status;
+    }
+
+    if (error && typeof error === "object") {
+        if ("status" in error && typeof error.status === "number") {
+            return error.status;
+        }
+
+        if (
+            "response" in error &&
+            error.response &&
+            typeof error.response === "object" &&
+            "status" in error.response &&
+            typeof error.response.status === "number"
+        ) {
+            return error.response.status;
+        }
+    }
+
+    return undefined;
+}
+
 export const api = axios.create({
     timeout: 15_000,
     headers: { Accept: "application/json" },

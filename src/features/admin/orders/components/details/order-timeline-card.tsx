@@ -1,0 +1,125 @@
+// order-timeline-card.tsx
+import {
+    Card,
+    CardContent,
+    CardHeader,
+    CardTitle,
+} from "@/shared/components/ui/card";
+import { fmt } from "@/shared/lib/format";
+import { cn } from "@/shared/lib/utils";
+import { ORDER_STATUS_LABELS } from "../../constants";
+import type { AdminOrderDetails } from "../../hooks/use-admin-order-details";
+
+type Step = { title: string; detail?: string | null; dot: string };
+
+function buildTimeline(order: AdminOrderDetails): Step[] {
+    const steps: Step[] = [
+        {
+            title: "Order placed",
+            detail: fmt(order.createdAt),
+            dot: "bg-primary",
+        },
+    ];
+
+    const reviewer = order.reviewedBy ? ` by ${order.reviewedBy.name}` : "";
+    const reviewedAt = order.reviewedAt ? fmt(order.reviewedAt) : null;
+
+    switch (order.status) {
+        case "PENDING":
+            steps.push({ title: "Awaiting review", dot: "bg-amber-500" });
+            break;
+        case "CANCELLED":
+            steps.push({
+                title: "Cancelled before approval",
+                detail: fmt(order.updatedAt),
+                dot: "bg-muted-foreground",
+            });
+            break;
+        case "REJECTED":
+            steps.push({
+                title: `Rejected${reviewer}`,
+                detail: reviewedAt,
+                dot: "bg-destructive",
+            });
+            break;
+        case "APPROVED":
+        case "COMPLETED":
+            steps.push({
+                title: `Approved${reviewer}`,
+                detail: reviewedAt,
+                dot: "bg-primary",
+            });
+            if (order.status === "COMPLETED") {
+                steps.push({
+                    title: ORDER_STATUS_LABELS.COMPLETED,
+                    detail: fmt(order.updatedAt),
+                    dot: "bg-emerald-500",
+                });
+            }
+            break;
+    }
+    return steps;
+}
+
+export default function OrderTimelineCard({
+    order,
+}: {
+    order: AdminOrderDetails;
+}) {
+    const steps = buildTimeline(order);
+
+    return (
+        <Card>
+            <CardHeader className="border-b">
+                <CardTitle>Timeline</CardTitle>
+            </CardHeader>
+            <CardContent>
+                <ol className="text-sm">
+                    {steps.map((step, i) => {
+                        const last = i === steps.length - 1;
+
+                        return (
+                            <li
+                                key={step.title}
+                                className={cn(
+                                    "relative flex gap-3",
+                                    !last && "pb-5",
+                                )}
+                            >
+                                {!last && (
+                                    <span
+                                        className="absolute left-[5px] top-4 -bottom-0 w-px bg-border"
+                                        aria-hidden
+                                    />
+                                )}
+                                <span
+                                    className={cn(
+                                        "relative mt-1 size-3 shrink-0 rounded-full ring-4 ring-background",
+                                        step.dot,
+                                    )}
+                                    aria-hidden
+                                />
+                                <div className="space-y-0.5">
+                                    <p
+                                        className={cn(
+                                            last
+                                                ? "font-semibold"
+                                                : "font-medium text-muted-foreground",
+                                        )}
+                                    >
+                                        {step.title}
+                                    </p>
+                                    {step.detail && (
+                                        <p className="text-xs text-muted-foreground">
+                                            {step.detail}
+                                        </p>
+                                    )}
+                                </div>
+                            </li>
+                        );
+                    })}
+                </ol>
+            </CardContent>
+        </Card>
+    );
+}

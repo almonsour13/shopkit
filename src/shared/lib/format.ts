@@ -1,6 +1,14 @@
-export function formatPrice(n: number) {
+export function formatMoney(value: string | number | null | undefined): string {
+    if (value === null || value === undefined || value === "") return "—";
+    const amount = typeof value === "number" ? value : Number(value);
     return new Intl.NumberFormat("en-PH", {
         style: "currency",
         currency: "PHP",
-    }).format(n);
+    }).format(amount);
 }
+export const dateFormat = new Intl.DateTimeFormat(undefined, {
+    dateStyle: "medium",
+    timeStyle: "short",
+});
+
+export const fmt = (iso: string) => dateFormat.format(new Date(iso));

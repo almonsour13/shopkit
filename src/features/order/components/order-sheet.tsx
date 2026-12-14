@@ -1,6 +1,8 @@
+// order-sheet.tsx
 "use client";
 
 import OrderPanel from "@/features/order/components/order-panel";
+import { useOrderSummary } from "@/features/order/hooks/use-order-summary";
 import { buttonVariants } from "@/shared/components/ui/button";
 import {
     Sheet,
@@ -11,12 +13,11 @@ import {
     SheetTrigger,
 } from "@/shared/components/ui/sheet";
 import { useMediaQuery } from "@/shared/hooks/use-media-query";
-import { useOrderSummary } from "@/features/order/hooks/use-order-summary";
 import { cn } from "@/shared/lib/utils";
 import { ShoppingBag } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
-type Props = {
+type OrderSheetProps = {
     trigger?: ReactNode;
     triggerClassName?: string;
 };
@@ -43,7 +44,7 @@ function CountBadge({
     );
 }
 
-export function OrderSheet({ trigger, triggerClassName }: Props) {
+export function OrderSheet({ trigger, triggerClassName }: OrderSheetProps) {
     const [orderOpen, setOrderOpen] = useState(false);
     const isDesktop = useMediaQuery("(min-width: 1024px)");
     const { itemCount } = useOrderSummary();
@@ -88,19 +89,28 @@ export function OrderSheet({ trigger, triggerClassName }: Props) {
                     "data-[side=bottom]:h-[90dvh] data-[side=bottom]:rounded-t-2xl",
                 )}
             >
+                {!isDesktop && (
+                    <div
+                        className="mx-auto mt-2 h-1 w-10 shrink-0 rounded-full bg-muted-foreground/30"
+                        aria-hidden
+                    />
+                )}
                 <SheetHeader className="gap-1 border-b p-4 pr-14">
-                    <SheetTitle className="text-lg font-semibold">
-                        Your order
-                    </SheetTitle>
+                    <div className="flex items-center gap-2">
+                        <SheetTitle className="text-xl font-semibold tracking-tight">
+                            Your order
+                        </SheetTitle>
+                        <CountBadge count={itemCount} className="static" />
+                    </div>
                     <SheetDescription>
                         {itemCount > 0
                             ? "Review your items, then check out via Messenger."
-                            : "Nothing here yet. Add items to get started."}
+                            : "Nothing here yet."}
                     </SheetDescription>
                 </SheetHeader>
                 <div className="flex min-h-0 flex-1 flex-col pb-[env(safe-area-inset-bottom)]">
                     <OrderPanel
-                        className="border-0 p-0 shadow-none ring-0"
+                        className="rounded-none border-0 p-0 shadow-none ring-0"
                         onNavigate={() => setOrderOpen(false)}
                     />
                 </div>

@@ -1,10 +1,10 @@
 "use client";
 
 import { useAuth } from "@/features/auth/components/auth-provider";
-import { NAV } from "@/layouts/admin/admin-side-bar";
+import { ADMIN_NAV_ITEMS } from "@/layouts/admin/admin-sidebar";
 import ContentContainer from "@/shared/components/content-container";
+import ScrollAreaEdgeFade from "@/shared/components/scroll-area-edge-fade";
 import { Button } from "@/shared/components/ui/button";
-import { ScrollArea, ScrollBar } from "@/shared/components/ui/scroll-area";
 import { cn } from "@/shared/lib/utils";
 import { Loader2, LogOut, ShieldCheck } from "lucide-react";
 import Link from "next/link";
@@ -28,35 +28,46 @@ export function AuthenticatedStoreBanner() {
             }
         });
 
+    const isActive = (href: string, exact?: boolean) =>
+        exact
+            ? pathname === href
+            : pathname === href || pathname.startsWith(`${href}/`);
+
     return (
-        <div className="w-full border-b bg-secondary px-4">
+        <div className="w-full border-b bg-secondary px-4 text-secondary-foreground">
             <ContentContainer className="flex min-h-11 items-center justify-between gap-3 py-1">
                 <div className="flex min-w-0 items-center gap-3">
-                    <span className="flex shrink-0 items-center gap-1.5 text-xs font-semibold uppercase tracking-wide">
-                        <ShieldCheck className="size-4" aria-hidden />
-                        Admin
+                    <span className="flex shrink-0 items-center gap-1.5 rounded-full bg-secondary-foreground px-2.5 py-1 text-xs font-semibold uppercase tracking-wide text-secondary">
+                        <ShieldCheck className="size-3.5" aria-hidden />
+                        <span className="hidden md:block">Admin</span>
                     </span>
-                    <span className="h-4 w-px shrink-0 bg-border" aria-hidden />
-                    <ScrollArea className="min-w-0 flex-1">
+                    <ScrollAreaEdgeFade
+                        wrapperClassName="min-w-0 flex-1"
+                        fadeClassName="from-secondary"
+                        hideScrollbar={false}
+                        className="[scrollbar-width:thin] [scrollbar-color:transparent_transparent] hover:[scrollbar-color:var(--border)_transparent]"
+                    >
                         <nav
                             aria-label="Admin quick navigation"
-                            className="flex w-max items-center gap-1"
+                            className="flex w-max shrink-0 items-center gap-1"
                         >
-                            {NAV.map((item) => {
-                                // const active = isNavActive(pathname, item);
+                            {ADMIN_NAV_ITEMS.map((item) => {
                                 const Icon = item.icon;
+                                const active = isActive(item.href, item.exact);
 
                                 return (
                                     <Link
                                         key={item.href}
                                         href={item.href}
                                         prefetch
-                                        // aria-current={active ? "page" : undefined}
+                                        aria-current={
+                                            active ? "page" : undefined
+                                        }
                                         className={cn(
-                                            "flex shrink-0 items-center gap-1.5 rounded-md px-2.5 py-1 text-sm transition-colors",
-                                            // active
-                                            //     ? "bg-background font-medium text-foreground shadow-sm"
-                                            //     : "text-muted-foreground hover:text-foreground",
+                                            "flex shrink-0 items-center gap-1.5 rounded-md px-2.5 py-1 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                                            active
+                                                ? "bg-secondary-foreground/10 font-semibold"
+                                                : "text-secondary-foreground/75 hover:bg-secondary-foreground/10 hover:text-secondary-foreground",
                                         )}
                                     >
                                         <Icon
@@ -68,12 +79,11 @@ export function AuthenticatedStoreBanner() {
                                 );
                             })}
                         </nav>
-                        <ScrollBar orientation="horizontal" className="h-1.5" />
-                    </ScrollArea>
+                    </ScrollAreaEdgeFade>
                 </div>
 
                 <div className="flex shrink-0 items-center gap-2">
-                    <span className="hidden text-sm text-muted-foreground sm:inline">
+                    <span className="hidden max-w-32 truncate text-sm font-medium sm:inline">
                         {user.name}
                     </span>
 
@@ -81,9 +91,10 @@ export function AuthenticatedStoreBanner() {
                         type="button"
                         variant="ghost"
                         size="sm"
-                        className="h-7 gap-1.5 px-2 text-sm"
+                        className="h-8 gap-1.5 px-2.5 text-sm hover:bg-secondary-foreground/10"
                         disabled={isLoggingOut}
                         onClick={handleLogout}
+                        aria-label="Log out"
                     >
                         {isLoggingOut ? (
                             <Loader2
@@ -93,7 +104,9 @@ export function AuthenticatedStoreBanner() {
                         ) : (
                             <LogOut className="size-3.5" aria-hidden />
                         )}
-                        {isLoggingOut ? "Logging out..." : "Logout"}
+                        <span className="hidden sm:inline">
+                            {isLoggingOut ? "Logging out..." : "Logout"}
+                        </span>
                     </Button>
                 </div>
             </ContentContainer>

@@ -1,25 +1,31 @@
 "use client";
 
-import ContentContainer from "@/shared/components/content-container";
-import { ProductFilters } from "@/features/catalog/components/product-filters";
+import CategoryTabs from "@/features/admin/product/components/list/category-tabs";
 import { ProductTile } from "@/features/catalog/components/product-tile";
-import { Button } from "@/shared/components/ui/button";
-import { Card } from "@/shared/components/ui/card";
 import { useCategories } from "@/features/catalog/hooks/use-categories";
 import { useProducts } from "@/features/catalog/hooks/use-products";
+import ContentContainer from "@/shared/components/content-container";
+import SearchInput from "@/shared/components/search-input";
+import { Button } from "@/shared/components/ui/button";
 import { cn } from "@/shared/lib/utils";
-import { PackageSearch, TriangleAlert } from "lucide-react";
+import {
+    ChevronLeft,
+    ChevronRight,
+    PackageSearch,
+    TriangleAlert,
+    X,
+} from "lucide-react";
 import { Suspense } from "react";
 
-const GRID = "grid grid-cols-2 gap-x-4 gap-y-6 md:grid-cols-3 xl:grid-cols-4";
-const SKELETON_COUNT = 8;
+const GRID = "grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 xl:grid-cols-5";
+const SKELETON_COUNT = 10;
 
 function ProductGridSkeleton() {
     return (
-        <div className={GRID} aria-hidden>
+        <div className={GRID} aria-busy="true">
             {Array.from({ length: SKELETON_COUNT }, (_, i) => (
-                <div key={i} className="flex flex-col gap-3">
-                    <Card className="aspect-3/4 animate-pulse bg-muted ring-0 md:aspect-square" />
+                <div key={i} aria-hidden className="flex flex-col gap-3">
+                    <div className="aspect-square animate-pulse rounded-lg bg-muted" />
                     <div className="space-y-2">
                         <div className="h-3 w-1/3 animate-pulse rounded bg-muted" />
                         <div className="h-4 w-4/5 animate-pulse rounded bg-muted" />
@@ -28,6 +34,46 @@ function ProductGridSkeleton() {
                     <div className="h-12 animate-pulse rounded-md bg-muted" />
                 </div>
             ))}
+            <span className="sr-only">Loading products...</span>
+        </div>
+    );
+}
+
+function StatusPanel({
+    icon: Icon,
+    title,
+    description,
+    children,
+    tone = "muted",
+}: {
+    icon: typeof PackageSearch;
+    title: string;
+    description: string;
+    children?: React.ReactNode;
+    tone?: "muted" | "destructive";
+}) {
+    return (
+        <div
+            role={tone === "destructive" ? "alert" : undefined}
+            className="flex flex-col items-center gap-4 rounded-xl border border-dashed px-6 py-16 text-center"
+        >
+            <span
+                className={cn(
+                    "flex size-14 items-center justify-center rounded-full",
+                    tone === "destructive"
+                        ? "bg-destructive/10 text-destructive"
+                        : "bg-muted text-muted-foreground",
+                )}
+            >
+                <Icon className="size-6" aria-hidden />
+            </span>
+            <div className="space-y-1">
+                <p className="text-lg font-semibold">{title}</p>
+                <p className="mx-auto max-w-sm text-sm text-muted-foreground">
+                    {description}
+                </p>
+            </div>
+            {children}
         </div>
     );
 }
@@ -64,96 +110,86 @@ function ProductsPage() {
     };
 
     return (
-        <div className="px-4 py-6 md:py-8">
+        <div className="px-4 py-8 md:py-12">
             <ContentContainer className="flex flex-col gap-6">
                 <header className="space-y-2">
-                    <h1 className="text-3xl font-bold tracking-tight">
-                        Products
+                    <h1 className="text-3xl font-semibold tracking-tight md:text-4xl">
+                        {categoryName ?? "Products"}
                     </h1>
-                    <p className="text-muted-foreground">
+                    <p className="max-w-2xl text-muted-foreground">
                         Browse our fishing gear, add items to your order and
                         send it to us on Messenger.
                     </p>
                 </header>
 
                 <div className="space-y-2">
-                    <ProductFilters
-                        search={search}
-                        onSearchChange={setSearch}
-                        category={category}
-                        onCategoryChange={setCategory}
-                        categories={categories}
-                        onReset={resetFilters}
-                    />
+                    <SearchInput search={search} onSearchChange={setSearch} />
+                    <CategoryTabs value={category} onChange={setCategory} />
 
-                    {meta && !isPending && !isError && (
-                        <p
-                            className="text-sm text-muted-foreground"
-                            aria-live="polite"
-                        >
-                            <span className="font-medium text-foreground">
-                                {meta.total}
-                            </span>{" "}
-                            {meta.total === 1 ? "product" : "products"}
-                            {searchValue && (
-                                <>
-                                    {" "}
-                                    for{" "}
-                                    <span className="font-medium text-foreground">
-                                        &ldquo;{searchValue}&rdquo;
-                                    </span>
-                                </>
-                            )}
-                            {categoryName && (
-                                <>
-                                    {" "}
-                                    in{" "}
-                                    <span className="font-medium text-foreground">
-                                        {categoryName}
-                                    </span>
-                                </>
-                            )}
-                        </p>
-                    )}
+                    <div className="flex min-h-8 flex-wrap items-center justify-between gap-2">
+                        {meta && !isPending && !isError ? (
+                            <p
+                                className="text-sm text-muted-foreground"
+                                aria-live="polite"
+                            >
+                                <span className="font-semibold tabular-nums text-foreground">
+                                    {meta.total}
+                                </span>{" "}
+                                {meta.total === 1 ? "product" : "products"}
+                                {searchValue && (
+                                    <>
+                                        {" "}
+                                        for{" "}
+                                        <span className="font-medium text-foreground">
+                                            &ldquo;{searchValue}&rdquo;
+                                        </span>
+                                    </>
+                                )}
+                            </p>
+                        ) : (
+                            <span />
+                        )}
+                        {hasFilters && (
+                            <Button
+                                type="button"
+                                variant="ghost"
+                                size="sm"
+                                className="h-8 text-muted-foreground"
+                                onClick={resetFilters}
+                            >
+                                <X className="size-4" aria-hidden />
+                                Clear filters
+                            </Button>
+                        )}
+                    </div>
                 </div>
 
                 {/* results */}
                 {isPending ? (
                     <ProductGridSkeleton />
                 ) : isError ? (
-                    <div className="flex flex-col items-center gap-3 rounded-lg border border-dashed px-6 py-16 text-center">
-                        <TriangleAlert
-                            className="size-10 text-destructive"
-                            aria-hidden
-                        />
-                        <p className="text-lg font-semibold">
-                            We couldn&apos;t load products
-                        </p>
-                        <p className="max-w-sm text-sm text-muted-foreground">
-                            Check your connection and try again.
-                        </p>
+                    <StatusPanel
+                        icon={TriangleAlert}
+                        tone="destructive"
+                        title="We couldn't load products"
+                        description="Check your connection and try again."
+                    >
                         <Button variant="outline" onClick={() => refetch()}>
                             Try again
                         </Button>
-                    </div>
+                    </StatusPanel>
                 ) : !data || data.length === 0 ? (
-                    <div className="flex flex-col items-center gap-3 rounded-lg border border-dashed px-6 py-16 text-center">
-                        <PackageSearch
-                            className="size-10 text-muted-foreground"
-                            aria-hidden
-                        />
-                        <p className="text-lg font-semibold">
-                            No products found
-                        </p>
-                        <p className="max-w-sm text-sm text-muted-foreground">
-                            Try a different search or category.
-                        </p>
+                    <StatusPanel
+                        icon={PackageSearch}
+                        title="No products found"
+                        description="Try a different search or category."
+                    >
                         {hasFilters && (
                             <Button variant="outline" onClick={resetFilters}>
                                 Clear filters
                             </Button>
                         )}
-                    </div>
+                    </StatusPanel>
                 ) : (
                     <div
                         aria-busy={isFetching}
@@ -178,14 +214,16 @@ function ProductsPage() {
                         <Button
                             variant="outline"
                             size="xl"
-                            disabled={page <= 1}
+                            disabled={page <= 1 || isFetching}
                             onClick={() => goToPage(page - 1)}
                         >
-                            Previous
+                            <ChevronLeft className="size-4" aria-hidden />
+                            <span className="hidden sm:inline">Previous</span>
+                            <span className="sr-only sm:hidden">Previous</span>
                         </Button>
-                        <span className="text-sm text-muted-foreground">
+                        <span className="text-sm tabular-nums text-muted-foreground">
                             Page{" "}
-                            <span className="font-medium text-foreground">
+                            <span className="font-semibold text-foreground">
                                 {meta.page}
                             </span>{" "}
                             of {meta.totalPages}
@@ -193,10 +231,12 @@ function ProductsPage() {
                         <Button
                             variant="outline"
                             size="xl"
-                            disabled={page >= meta.totalPages}
+                            disabled={page >= meta.totalPages || isFetching}
                             onClick={() => goToPage(page + 1)}
                         >
-                            Next
+                            <span className="hidden sm:inline">Next</span>
+                            <span className="sr-only sm:hidden">Next</span>
+                            <ChevronRight className="size-4" aria-hidden />
                         </Button>
                     </nav>
                 )}
@@ -209,7 +249,7 @@ export default function ProductCatalog() {
     return (
         <Suspense
             fallback={
-                <div className="px-4 py-6 md:py-8">
+                <div className="px-4 py-8 md:py-12">
                     <ContentContainer>
                         <ProductGridSkeleton />
                     </ContentContainer>

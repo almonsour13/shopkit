@@ -1,0 +1,33 @@
+import { api } from "@/shared/lib/api";
+import { useQuery } from "@tanstack/react-query";
+
+export type AdminOrderSummary = {
+    total: number;
+    PENDING: number;
+    APPROVED: number;
+    COMPLETED: number;
+    REJECTED: number;
+    CANCELLED: number;
+};
+
+export function useAdminOrderSummary() {
+    const query = useQuery({
+        queryKey: ["orders", "summary"],
+        queryFn: async () => {
+            const response = await api.get<{ data: AdminOrderSummary }>(
+                "/api/admin/orders/summary",
+            );
+
+            return response.data.data;
+        },
+    });
+
+    return {
+        data: query.data,
+        isPending: query.isPending,
+        isFetching: query.isFetching,
+        isError: query.isError,
+        error: query.error,
+        refetch: query.refetch,
+    };
+}

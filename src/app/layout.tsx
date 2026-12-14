@@ -1,6 +1,7 @@
 import { Providers } from "@/shared/components/providers";
+import { APP_CONFIG } from "@/shared/lib/app-config";
 import type { Metadata } from "next";
-import "./globals.css";
+import "./style.css";
 
 import { Barlow, Geist_Mono } from "next/font/google";
 
@@ -16,9 +17,14 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-    title: { default: "Ethan Fishing", template: "%s" },
-    description:
-        "Quality fishing equipment. Build your cart and order via Messenger.",
+    title: {
+        default: APP_CONFIG.name,
+        template: `%s | ${APP_CONFIG.name}`,
+    },
+    icons: {
+        icon: "/logo.png",
+    },
+    description: APP_CONFIG.description,
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

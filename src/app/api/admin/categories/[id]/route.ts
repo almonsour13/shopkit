@@ -1,0 +1,92 @@
+import { categoryFormSchema } from "@/features/admin/category/schema";
+import { requireAdmin } from "@/features/auth/session";
+import { Prisma } from "@/generated/prisma/client"; // adjust to your generator output
+import { json } from "@/shared/lib/http";
+import { prisma } from "@/shared/lib/prisma";
+
+type Ctx = { params: Promise<{ id: string }> };
+
+const select = {
+    id: true,
+    name: true,
+    slug: true,
+    imageUrl: true,
+    _count: { select: { products: { where: { deletedAt: null } } } },
+} satisfies Prisma.CategorySelect;
+
+const isCode = (e: unknown, code: string) =>
+    e instanceof Prisma.PrismaClientKnownRequestError && e.code === code;
+
+export async function PATCH(req: Request, { params }: Ctx) {
+    const admin = await requireAdmin();
+    if (!admin) return json({ message: "Unauthorized" }, 401);
+
+    const { id } = await params;
+    const parsed = categoryFormSchema.safeParse(
+        await req.json().catch(() => null),
+    );
+    if (!parsed.success) {
+        return json(
+            { message: parsed.error.issues[0]?.message ?? "Invalid data" },
+            400,
+        );
+    }
+    const name = parsed.data.name.trim();
+
+    try {
+        // same case-insensitive rule as create, ignoring the category itself
+        const duplicate = await prisma.category.findFirst({
+            where: {
+                id: { not: id },
+                name: { equals: name, mode: "insensitive" },
+            },
+            select: { id: true },
+        });
+        if (duplicate) {
+            return json(
+                { message: "A category with this name already exists" },
+                409,
+            );
+        }
+
+        // the slug is left alone on purpose, so storefront links keep working
+        const { _count, ...category } = await prisma.category.update({
+            where: { id },
+            data: { name },
+            select,
+        });
+
+        return json({ ...category, productCount: _count.products });
+    } catch (e) {
+        if (isCode(e, "P2025")) {
+            return json({ message: "Category not found" }, 404);
+        }
+        if (isCode(e, "P2002")) {
+            return json(
+                { message: "A category with this name already exists" },
+                409,
+            );
+        }
+        console.error("[PATCH /admin/categories/:id]", e);
+        return json({ message: "Something went wrong" }, 500);
+    }
+}
+
+export async function DELETE(_req: Request, { params }: Ctx) {
+    const admin = await requireAdmin();
+    if (!admin) return json({ message: "Unauthorized" }, 401);
+
+    const { id } = await params;
+
+    try {
+        // Product.category uses onDelete: SetNull, so products become uncategorized
+        await prisma.category.delete({ where: { id } });
+        return json({ ok: true });
+    } catch (e) {
+        if (isCode(e, "P2025")) {
+            return json({ message: "Category not found" }, 404);
+        }
+        console.error("[DELETE /admin/categories/:id]", e);
+        return json({ message: "Something went wrong" }, 500);
+    }
+}

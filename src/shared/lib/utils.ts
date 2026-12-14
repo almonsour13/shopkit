@@ -1,7 +1,7 @@
 export { cn } from "cn";
 
-export function slugify(s: string) {
-    return s
+export function slugify(value: string) {
+    return value
         .toLowerCase()
         .trim()
         .replace(/[^a-z0-9]+/g, "-")
@@ -15,11 +15,11 @@ export async function uniqueSlug(
 ): Promise<string> {
     const root = slugify(base) || fallback;
     let slug = root;
-    let n = 1;
+    let suffix = 1;
 
     while (await exists(slug)) {
-        n += 1;
-        slug = `${root}-${n}`;
+        suffix += 1;
+        slug = `${root}-${suffix}`;
     }
 
     return slug;

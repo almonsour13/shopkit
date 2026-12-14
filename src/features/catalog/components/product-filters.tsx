@@ -1,7 +1,7 @@
 "use client";
 
+import SearchInput from "@/shared/components/search-input";
 import { Button, buttonVariants } from "@/shared/components/ui/button";
-import { Card } from "@/shared/components/ui/card";
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -9,11 +9,10 @@ import {
     DropdownMenuRadioItem,
     DropdownMenuTrigger,
 } from "@/shared/components/ui/dropdown-menu";
-import { Input } from "@/shared/components/ui/input";
 import { cn } from "@/shared/lib/utils";
-import { ChevronDown, Search, X } from "lucide-react";
+import { ChevronDown, X } from "lucide-react";
 
-type Props = {
+type ProductFiltersProps = {
     search: string;
     onSearchChange: (value: string) => void;
     category: string;
@@ -29,27 +28,14 @@ export function ProductFilters({
     onCategoryChange,
     categories,
     onReset,
-}: Props) {
+}: ProductFiltersProps) {
     const selected = categories?.find((c) => c.slug === category);
     const hasFilters = Boolean(search || category);
 
     return (
         <div className="flex flex-col gap-2 md:flex-row md:items-center">
-            <Card className="h-10 flex-row items-center gap-2 px-3 py-0 focus-within:ring-2 focus-within:ring-ring md:w-80 md:shrink-0">
-                <Search
-                    className="size-5 shrink-0 text-muted-foreground"
-                    aria-hidden
-                />
-                <Input
-                    type="search"
-                    aria-label="Search products"
-                    className="border-none bg-transparent p-0 shadow-none outline-none ring-0 focus-visible:ring-0"
-                    placeholder="Search products..."
-                    value={search}
-                    onChange={(e) => onSearchChange(e.target.value)}
-                />
-            </Card>
-            <div className="flex items-center gap-2">
+            <SearchInput search={search} onSearchChange={onSearchChange} />
+            <div className="flaex items-center gap-2 hidden">
                 <DropdownMenu>
                     <DropdownMenuTrigger
                         aria-label={`Category: ${selected?.name ?? "All categories"}`}

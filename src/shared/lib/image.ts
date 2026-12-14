@@ -1,13 +1,13 @@
 // works whether images are string[] or { url }[]
-export function imageSrc(img: unknown): string | null {
-    if (typeof img === "string") return img;
+export function imageSrc(image: unknown): string | null {
+    if (typeof image === "string") return image;
     if (
-        img &&
-        typeof img === "object" &&
-        "url" in img &&
-        typeof img.url === "string"
+        image &&
+        typeof image === "object" &&
+        "url" in image &&
+        typeof image.url === "string"
     ) {
-        return img.url;
+        return image.url;
     }
     return null;
 }

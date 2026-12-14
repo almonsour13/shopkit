@@ -11,16 +11,19 @@ src/
 ├── app/                 # Next.js routes, layouts, API handlers, and global styles
 ├── features/
 │   ├── auth/            # Sign-in UI and session handling
+│   ├── admin/product/   # Admin product pages, hooks, and product forms
 │   ├── catalog/         # Product and category pages, hooks, and API types
 │   ├── home/            # Store homepage sections
 │   └── order/           # Cart state, checkout, and order summary
 ├── layouts/
+│   ├── admin/           # Admin shell and navigation
 │   └── store/           # Store header and footer
 ├── generated/prisma/    # Generated Prisma Client (do not edit by hand)
 └── shared/
     ├── components/      # Reusable UI primitives and application components
     ├── hooks/           # Generic React hooks
-    └── lib/             # Shared utilities and infrastructure
+    ├── lib/             # Shared utilities and infrastructure
+    └── types/           # Shared application types
 ```
 
 Keep route files in `src/app` focused on routing and composition. Put feature

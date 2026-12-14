@@ -1,4 +1,5 @@
-import { formatPrice } from "@/shared/lib/format";
+import { APP_CONFIG } from "@/shared/lib/app-config";
+import { formatMoney } from "@/shared/lib/format";
 
 const page = process.env.NEXT_PUBLIC_MESSENGER_PAGE;
 
@@ -10,14 +11,14 @@ export function buildOrderMessage(items: OrderItem[], reference?: string) {
     const total = items.reduce((n, i) => n + i.price * i.quantity, 0);
 
     return [
-        "Hi Ethan Fishing! I'd like to order:",
+        `Hi ${APP_CONFIG.name}! I'd like to order:`,
         ...(reference ? [`Order reference: ${reference}`] : []),
         "",
         ...items.map(
             (i, idx) =>
-                `${idx + 1}. ${i.name} x${i.quantity} - ${formatPrice(i.price * i.quantity)}`,
+                `${idx + 1}. ${i.name} x${i.quantity} - ${formatMoney(i.price * i.quantity)}`,
         ),
         "",
-        `Total: ${formatPrice(total)}`,
+        `Total: ${formatMoney(total)}`,
     ].join("\n");
 }

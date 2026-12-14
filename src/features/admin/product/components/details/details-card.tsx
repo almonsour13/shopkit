@@ -1,0 +1,58 @@
+// details-card.tsx
+import {
+    Card,
+    CardContent,
+    CardHeader,
+    CardTitle,
+} from "@/shared/components/ui/card";
+import { dateFormat } from "@/shared/lib/format";
+import type { AdminProduct } from "@/shared/types";
+
+export default function DetailsCard({ product }: { product: AdminProduct }) {
+    const rows = [
+        { label: "Category", value: product.category?.name ?? "—" },
+        { label: "Created by", value: product.createdBy?.name ?? "—" },
+        {
+            label: "Created",
+            value: dateFormat.format(new Date(product.createdAt)),
+        },
+        {
+            label: "Last updated",
+            value: dateFormat.format(new Date(product.updatedAt)),
+        },
+    ];
+
+    return (
+        <Card>
+            <CardHeader className="border-b">
+                <CardTitle>Details</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+                <div className="space-y-1">
+                    <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                        SKU
+                    </p>
+                    <p className="w-fit break-all rounded-md bg-muted px-2.5 py-1 font-mono text-base font-semibold">
+                        {product.sku}
+                    </p>
+                </div>
+
+                <dl className="divide-y border-t text-sm">
+                    {rows.map((row) => (
+                        <div
+                            key={row.label}
+                            className="flex items-baseline justify-between gap-4 py-2.5 last:pb-0"
+                        >
+                            <dt className="shrink-0 text-muted-foreground">
+                                {row.label}
+                            </dt>
+                            <dd className="min-w-0 break-words text-right font-medium">
+                                {row.value}
+                            </dd>
+                        </div>
+                    ))}
+                </dl>
+            </CardContent>
+        </Card>
+    );
+}

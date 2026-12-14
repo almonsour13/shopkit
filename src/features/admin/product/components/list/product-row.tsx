@@ -1,0 +1,139 @@
+import { ProductImage } from "@/shared/components/product-image";
+import { Badge } from "@/shared/components/ui/badge";
+import { Button } from "@/shared/components/ui/button";
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuSeparator,
+    DropdownMenuTrigger,
+} from "@/shared/components/ui/dropdown-menu";
+import { TableCell, TableRow } from "@/shared/components/ui/table";
+import { formatMoney } from "@/shared/lib/format";
+import { AdminProduct } from "@/shared/types";
+import { cn } from "cn";
+import { Edit, Ellipsis, Eye, PackagePlus, Star } from "lucide-react";
+import Link from "next/link";
+import { useState } from "react";
+import { STATUS_LABELS, STATUS_STYLES } from "../../constants";
+import AddStockDialog from "../add-stock-dialog";
+
+type ProductRowProps = {
+    product: AdminProduct;
+};
+
+export default function ProductRow({ product }: ProductRowProps) {
+    const [stockOpen, setStockOpen] = useState(false);
+    const detailsPath = `/admin/products/${product.slug || product.id}`;
+    const editPath = `/admin/products/${product.id}/edit`;
+
+    return (
+        <TableRow>
+            <TableCell>
+                <div className="flex items-center gap-3">
+                    <ProductImage
+                        src={product.images?.[0]?.url}
+                        className="size-12 shrink-0 rounded-md"
+                        iconClassName="size-5"
+                    />
+                    <div className="flex min-w-0 flex-col">
+                        <div className="flex items-center gap-1.5">
+                            <Link
+                                href={detailsPath}
+                                className="truncate font-medium hover:underline"
+                            >
+                                {product.name}
+                            </Link>
+                            {product.featured && (
+                                <Star
+                                    className="size-3.5 shrink-0 fill-current text-amber-500"
+                                    aria-label="Featured"
+                                />
+                            )}
+                        </div>
+                        {product.description && (
+                            <span className="max-w-xs truncate text-xs text-muted-foreground">
+                                {product.description}
+                            </span>
+                        )}
+                    </div>
+                </div>
+            </TableCell>
+
+            <TableCell className="font-medium tabular-nums">
+                {formatMoney(product.price)}
+            </TableCell>
+
+            <TableCell className="tabular-nums text-muted-foreground">
+                {formatMoney(product.costPrice)}
+            </TableCell>
+
+            <TableCell
+                className={cn(
+                    "tabular-nums",
+                    product.stocks <= 0
+                        ? "font-medium text-destructive"
+                        : "text-muted-foreground",
+                )}
+            >
+                {product.stocks <= 0 ? "Out of stock" : product.stocks}
+            </TableCell>
+
+            <TableCell className="hidden">
+                {product.featured ? (
+                    <span className="inline-flex items-center text-primary">
+                        <Star className="size-4 fill-current" aria-hidden />
+                        <span className="sr-only">Featured</span>
+                    </span>
+                ) : (
+                    <span className="text-muted-foreground">
+                        <span aria-hidden>—</span>
+                        <span className="sr-only">Not featured</span>
+                    </span>
+                )}
+            </TableCell>
+
+            <TableCell>
+                <Badge className={cn(STATUS_STYLES[product.status])}>
+                    {STATUS_LABELS[product.status]}
+                </Badge>
+            </TableCell>
+
+            <TableCell className="text-center">
+                <DropdownMenu>
+                    <DropdownMenuTrigger
+                        render={
+                            <Button
+                                variant="ghost"
+                                size="icon"
+                                aria-label={`Actions for ${product.name}`}
+                            />
+                        }
+                    >
+                        <Ellipsis className="size-4" aria-hidden />
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                        <DropdownMenuItem render={<Link href={detailsPath} />}>
+                            <Eye className="size-4" aria-hidden />
+                            View details
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => setStockOpen(true)}>
+                            <PackagePlus className="size-4" aria-hidden />
+                            Add stock
+                        </DropdownMenuItem>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem render={<Link href={editPath} />}>
+                            <Edit className="size-4" aria-hidden />
+                            Edit
+                        </DropdownMenuItem>
+                    </DropdownMenuContent>
+                </DropdownMenu>
+                <AddStockDialog
+                    product={product}
+                    open={stockOpen}
+                    onOpenChange={setStockOpen}
+                />
+            </TableCell>
+        </TableRow>
+    );
+}

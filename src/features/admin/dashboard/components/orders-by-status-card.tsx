@@ -1,0 +1,62 @@
+"use client";
+
+import {
+    ORDER_STATUS_BAR,
+    ORDER_STATUS_LABELS,
+    ORDER_STATUSES,
+} from "@/features/admin/orders/constants";
+import { cn } from "@/shared/lib/utils";
+import { useOrdersByStatus } from "../hooks/use-orders-by-status";
+import DashboardCard from "./dashboard-card";
+
+export default function OrdersByStatusCard() {
+    const query = useOrdersByStatus();
+    const total = query.data?.total ?? 0;
+    const counts = query.data?.counts;
+
+    return (
+        <DashboardCard
+            title="Orders by status"
+            query={query}
+            empty={total === 0 && "No orders yet."}
+        >
+            <div className="space-y-4">
+                <div className="flex h-2.5 overflow-hidden rounded-full bg-muted">
+                    {ORDER_STATUSES.map((s) => {
+                        const n = counts?.[s] ?? 0;
+                        return n > 0 ? (
+                            <div
+                                key={s}
+                                className={ORDER_STATUS_BAR[s]}
+                                style={{ width: `${(n / total) * 100}%` }}
+                                title={`${ORDER_STATUS_LABELS[s]}: ${n}`}
+                            />
+                        ) : null;
+                    })}
+                </div>
+                <ul className="grid grid-cols-2 gap-x-6 gap-y-2 text-sm">
+                    {ORDER_STATUSES.map((s) => (
+                        <li
+                            key={s}
+                            className="flex items-center justify-between gap-2"
+                        >
+                            <span className="flex items-center gap-2">
+                                <span
+                                    className={cn(
+                                        "size-2 rounded-full",
+                                        ORDER_STATUS_BAR[s],
+                                    )}
+                                    aria-hidden
+                                />
+                                {ORDER_STATUS_LABELS[s]}
+                            </span>
+                            <span className="font-medium tabular-nums">
+                                {counts?.[s] ?? 0}
+                            </span>
+                        </li>
+                    ))}
+                </ul>
+            </div>
+        </DashboardCard>
+    );
+}

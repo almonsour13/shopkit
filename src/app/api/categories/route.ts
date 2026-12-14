@@ -1,18 +1,35 @@
+import type { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/shared/lib/prisma";
 import { NextResponse } from "next/server";
 
-// Public list of categories, used for the storefront filter.
+// Only these fields ever leave the server on the public categories list.
+const publicSelect = {
+    id: true,
+    name: true,
+    slug: true,
+    imageUrl: true,
+    // visible products only, so the count matches what the storefront shows
+    _count: {
+        select: { products: { where: { status: "ACTIVE", deletedAt: null } } },
+    },
+} satisfies Prisma.CategorySelect;
+
+// Public list of categories, used for the storefront filter and the home page.
 export async function GET() {
     try {
-        const items = await prisma.category.findMany({
-            // Optional: only show categories that have visible products.
-            // Adjust "products" to your relation name.
-            // where: {
-            //     products: { some: { status: "ACTIVE", deletedAt: null } },
-            // },
-            // select: categorySelect, // { id, name, slug }
+        const rows = await prisma.category.findMany({
+            // hide categories with nothing to show customers
+            where: {
+                products: { some: { status: "ACTIVE", deletedAt: null } },
+            },
+            select: publicSelect,
             orderBy: [{ name: "asc" }, { id: "asc" }],
         });
+
+        const items = rows.map(({ _count, ...category }) => ({
+            ...category,
+            productCount: _count.products,
+        }));
 
         return NextResponse.json(
             { items },

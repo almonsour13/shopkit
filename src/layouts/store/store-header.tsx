@@ -1,121 +1,181 @@
 "use client";
 
-import Logo from "@/shared/components/logo";
+import { OrderSheet } from "@/features/order/components/order-sheet";
 import { useOrderSummary } from "@/features/order/hooks/use-order-summary";
+import ContentContainer from "@/shared/components/content-container";
+import Logo from "@/shared/components/logo";
+import { APP_CONFIG } from "@/shared/lib/app-config";
 import { cn } from "@/shared/lib/utils";
 import { Home, Menu, Package, ShoppingCart, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import ContentContainer from "@/shared/components/content-container";
-import { OrderSheet } from "@/features/order/components/order-sheet";
+import { useEffect, useState } from "react";
 
-import { useState } from "react";
-
-const NAV = [
+const STORE_NAV_ITEMS = [
     { href: "/", label: "Home", icon: Home },
     { href: "/products", label: "Products", icon: Package },
 ];
 
-export default function Header() {
+export default function StoreHeader() {
     const pathname = usePathname();
     const { itemCount } = useOrderSummary();
-
     const [menuOpen, setMenuOpen] = useState(false);
 
     const isActive = (href: string) =>
         href === "/" ? pathname === "/" : pathname.startsWith(href);
 
+    // close the mobile menu with Escape
+    useEffect(() => {
+        if (!menuOpen) return;
+        const onKey = (e: KeyboardEvent) => {
+            if (e.key === "Escape") setMenuOpen(false);
+        };
+        window.addEventListener("keydown", onKey);
+        return () => window.removeEventListener("keydown", onKey);
+    }, [menuOpen]);
+
     return (
-        <header className="px-4 sticky w-full top-0 z-40 h-20 border-b bg-background/85 backdrop-blur supports-[backdrop-filter]:bg-background/85">
-            <ContentContainer className="relative flex h-full items-center justify-between gap-4">
-                <div className="flex items-center gap-2">
+        <header className="sticky top-0 z-40 h-16 w-full border-b bg-background/85 px-4 backdrop-blur supports-[backdrop-filter]:bg-background/85 md:h-20">
+            <ContentContainer className="relative grid h-full grid-cols-[1fr_auto_1fr] items-center gap-4 md:flex md:justify-between">
+                {/* left: menu button (mobile) / brand (desktop) */}
+                <div className="flex items-center">
                     <button
                         type="button"
-                        className="rounded-md ransition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:hidden"
+                        className="-ml-2 inline-flex size-10 items-center justify-center rounded-md transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:hidden"
                         aria-label={menuOpen ? "Close menu" : "Open menu"}
-                        onClick={() => {
-                            setMenuOpen(!menuOpen);
-                        }}
+                        aria-expanded={menuOpen}
+                        aria-controls="mobile-menu"
+                        onClick={() => setMenuOpen((v) => !v)}
                     >
                         {menuOpen ? (
-                            <X className="size-7" aria-hidden />
+                            <X className="size-6" aria-hidden />
                         ) : (
-                            <Menu className="size-7" aria-hidden />
+                            <Menu className="size-6" aria-hidden />
                         )}
                     </button>
                     <Link
                         href="/"
-                        className="hidden md:flex items-center gap-2 text-xl font-semibold"
+                        className="hidden items-center gap-2.5 rounded-md text-xl font-semibold tracking-tight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:flex"
                     >
                         <Logo className="w-12" />
-                        <span className="">Ethan Fishing</span>
+                        <span>{APP_CONFIG.name}</span>
                     </Link>
                 </div>
 
+                {/* center: logo (mobile) */}
                 <Link
                     href="/"
-                    className="flex md:hidden items-center gap-2 text-xl font-semibold"
+                    aria-label={APP_CONFIG.name}
+                    className="flex justify-center rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:hidden"
                 >
-                    <Logo className="w-14" />
+                    <Logo className="w-12" />
                 </Link>
-                <div className="flex gap-8">
+
+                {/* right: nav + cart */}
+                <div className="flex items-center justify-end gap-6">
                     <nav
-                        className="hidden items-center justify-center gap-8 md:flex"
+                        className="hidden items-center gap-1 md:flex"
                         aria-label="Main"
                     >
-                        {NAV.map((link) => (
-                            <Link
-                                key={link.label}
-                                href={link.href}
-                                aria-current={
-                                    isActive(link.href) ? "location" : undefined
-                                }
-                                className={cn(
-                                    "relative hover:text-primary",
-
-                                    isActive(link.href) &&
-                                        "font-medium text-primary",
-                                )}
-                            >
-                                {link.label}
-                            </Link>
-                        ))}
+                        {STORE_NAV_ITEMS.map((link) => {
+                            const active = isActive(link.href);
+                            return (
+                                <Link
+                                    key={link.href}
+                                    href={link.href}
+                                    aria-current={active ? "page" : undefined}
+                                    className={cn(
+                                        "relative rounded-md px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                                        active
+                                            ? "text-primary"
+                                            : "text-muted-foreground hover:text-foreground",
+                                    )}
+                                >
+                                    {link.label}
+                                    {active && (
+                                        <span
+                                            className="absolute inset-x-3 -bottom-[17px] h-0.5 rounded-full bg-primary md:-bottom-[25px]"
+                                            aria-hidden
+                                        />
+                                    )}
+                                </Link>
+                            );
+                        })}
                     </nav>
+
+                    <span
+                        className="hidden h-6 w-px bg-border md:block"
+                        aria-hidden
+                    />
+
                     <OrderSheet
                         trigger={
-                            <span className="relative block rounded-md p-1 transition-colors hover:bg-muted">
-                                <ShoppingCart className="size-7" aria-hidden />
+                            <span className="relative flex size-10 items-center justify-center rounded-md transition-colors hover:bg-muted">
+                                <ShoppingCart className="size-6" aria-hidden />
                                 {itemCount > 0 && (
                                     <span
                                         aria-hidden
-                                        className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-xs font-medium text-primary-foreground motion-safe:animate-wiggle"
+                                        className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-[11px] font-semibold tabular-nums text-primary-foreground motion-safe:animate-wiggle"
                                     >
-                                        {itemCount}
+                                        {itemCount > 99 ? "99+" : itemCount}
                                     </span>
                                 )}
                             </span>
                         }
                     />
                 </div>
-                {menuOpen && (
-                    <div className="absolute top-20 flex w-56 flex-col gap-1 rounded border bg-background p-2 shadow-lg md:hidden">
-                        {NAV.map((link) => (
-                            <Link
-                                key={link.label}
-                                href={link.href}
-                                onClick={() => setMenuOpen(false)}
-                                className={cn(
-                                    "rounded px-4 py-2 hover:bg-muted",
-                                    isActive(link.href) &&
-                                        "bg-muted text-primary",
-                                )}
-                            >
-                                {link.label}
-                            </Link>
-                        ))}
-                    </div>
-                )}
             </ContentContainer>
+
+            {/* mobile menu */}
+            {menuOpen && (
+                <>
+                    <button
+                        type="button"
+                        aria-label="Close menu"
+                        tabIndex={-1}
+                        className="fixed inset-x-0 bottom-0 top-16 z-30 bg-black/20 md:hidden"
+                        onClick={() => setMenuOpen(false)}
+                    />
+                    <nav
+                        id="mobile-menu"
+                        aria-label="Main"
+                        className="absolute inset-x-0 top-full z-40 border-b bg-background p-2 shadow-lg md:hidden"
+                    >
+                        <ul className="mx-auto flex max-w-7xl flex-col gap-1">
+                            {STORE_NAV_ITEMS.map(
+                                ({ href, label, icon: Icon }) => {
+                                    const active = isActive(href);
+                                    return (
+                                        <li key={href}>
+                                            <Link
+                                                href={href}
+                                                aria-current={
+                                                    active ? "page" : undefined
+                                                }
+                                                onClick={() =>
+                                                    setMenuOpen(false)
+                                                }
+                                                className={cn(
+                                                    "flex h-12 items-center gap-3 rounded-md px-4 text-base transition-colors",
+                                                    active
+                                                        ? "bg-primary/10 font-semibold text-primary"
+                                                        : "hover:bg-muted",
+                                                )}
+                                            >
+                                                <Icon
+                                                    className="size-5"
+                                                    aria-hidden
+                                                />
+                                                {label}
+                                            </Link>
+                                        </li>
+                                    );
+                                },
+                            )}
+                        </ul>
+                    </nav>
+                </>
+            )}
         </header>
     );
 }

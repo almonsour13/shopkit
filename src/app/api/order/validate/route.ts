@@ -7,7 +7,7 @@ const orderValidateSchema = z.object({
         .array(
             z.object({
                 id: z.string().min(1),
-                quantity: z.number().int().min(1).max(999),
+                quantity: z.number().int().min(1).max(99),
             }),
         )
         .min(1)

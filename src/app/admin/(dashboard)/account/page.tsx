@@ -1,10 +1,29 @@
-export default function AdminAccountPage() {
+import AccountPasswordCard from "@/features/admin/account/components/account-password-card";
+import AccountProfileCard from "@/features/admin/account/components/account-profile-card";
+import { getCurrentAdmin } from "@/features/auth/session";
+import AdminPageHeader from "@/layouts/admin/admin-page-header";
+import { redirect } from "next/navigation";
+
+export default async function AdminAccountPage() {
+    const admin = await getCurrentAdmin();
+    if (!admin) redirect("/login");
+
     return (
-        <section className="space-y-2 p-6">
-            <h1 className="text-2xl font-semibold">Account</h1>
-            <p className="text-muted-foreground">
-                The account page is ready for its feature implementation.
-            </p>
+        <section className="flex flex-col">
+            <AdminPageHeader title="Account">
+                <h1>Account</h1>
+            </AdminPageHeader>
+
+            <div className="grid flex-1 content-start gap-4 p-4 lg:grid-cols-2">
+                <div className="">
+                    <AccountProfileCard
+                        name={admin.name}
+                        username={admin.username}
+                        createdAt={admin.createdAt}
+                    />
+                </div>
+                <AccountPasswordCard />
+            </div>
         </section>
     );
 }

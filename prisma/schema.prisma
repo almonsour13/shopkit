@@ -7,6 +7,20 @@ datasource db {
   provider = "postgresql"
 }
 
+// =====================================================================
+// PRODUCT VARIANTS (currently disabled)
+//
+// Every line marked "[variants]" is the new design, commented out.
+// To enable:
+//   1. Uncomment the "[variants] add" lines and the ProductVariant model.
+//   2. Remove the lines marked "[variants] remove" (they move to the variant).
+//   3. Write the migration by hand: create one default variant per product,
+//      copy sku / price / costPrice / stocks / lowStockAt into it, backfill
+//      variantId on StockMovement and OrderItem, then drop the old columns.
+//      (In development, `npm run db:reset` is simpler.)
+//   4. Update the seed to build variants (see the notes in chat).
+// =====================================================================
+
 enum ProductStatus {
   ACTIVE
   DRAFT
@@ -17,92 +31,256 @@ enum OrderStatus {
   PENDING
   APPROVED
   REJECTED
+  COMPLETED // approved and handed over / delivered
+  CANCELLED // cancelled before approval
+}
+
+enum StockMovementType {
+  RESTOCK
+  ADJUSTMENT
+  SALE
+  RETURN
 }
 
 model User {
-  id       String @id @default(cuid())
-  name     String
-  username String @unique
-  password String
+  id       String  @id @default(cuid())
+  name     String  @db.VarChar(100)
+  // always stored lowercase (enforced by a CHECK in the migration)
+  username String  @unique @db.VarChar(64)
+  password String // bcrypt hash, never the plain password
   isAdmin  Boolean @default(false)
 
-  createdProducts Product[] @relation("ProductCreatedBy")
+  createdProducts Product[]       @relation("ProductCreatedBy")
+  reviewedOrders  Order[]         @relation("OrderReviewedBy")
+  stockMovements  StockMovement[] @relation("StockMovementCreatedBy")
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
 
+model Category {
+  id        String  @id @default(cuid())
+  name      String  @unique @db.VarChar(100)
+  slug      String  @unique @db.VarChar(80)
+  imageUrl  String? @db.VarChar(2048)
+  sortOrder Int     @default(0) // lower first; ties fall back to name
+
+  products Product[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([sortOrder, name])
+}
+
 model Product {
   id          String  @id @default(cuid())
-  sku         String  @unique
-  slug        String  @unique
-  name        String
-  description String?
+  // On soft delete, rename sku and slug (see notes) so they can be reused.
+  // [variants] remove: sku moves to ProductVariant
+  sku         String  @unique @db.VarChar(64)
+  slug        String  @unique @db.VarChar(80)
+  name        String  @db.VarChar(200)
+  description String? @db.Text
 
-  price     Decimal @db.Decimal(12, 2)
-  costPrice Decimal @default(0) @db.Decimal(12, 2)
-  stocks    Int     @default(0)
-  images     String[] @default([])   // URLs, first = cover
-  featured   Boolean  @default(false)
-  lowStockAt Int      @default(5)
+  // [variants] remove: price, costPrice, stocks and lowStockAt move to ProductVariant
+  price      Decimal        @db.Decimal(12, 2)
+  costPrice  Decimal        @default(0) @db.Decimal(12, 2)
+  stocks     Int            @default(0) // CHECK stocks >= 0 in the migration
+  lowStockAt Int            @default(5)
+  images     ProductImage[] // ordered by position; the first one is the cover
+  featured   Boolean        @default(false)
 
-  status ProductStatus @default(ACTIVE)
+  // [variants] add: every product has at least one variant (a plain product
+  // gets a single default variant), so orders and stock use one code path.
+  // variants ProductVariant[]
+
+  // [variants] add (optional): lowest variant price, kept in sync whenever
+  // variants change, so the storefront can sort and show "from ₱X" cheaply.
+  // minPrice Decimal? @db.Decimal(12, 2)
+
+  // New products stay hidden until someone publishes them.
+  status ProductStatus @default(DRAFT)
 
   categoryId String?
   category   Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
 
   createdById String?
   createdBy   User?   @relation("ProductCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
-  orderItems  OrderItem[]
+
+  orderItems     OrderItem[]
+  // [variants] remove: stock movements belong to a variant now
+  stockMovements StockMovement[]
 
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
   deletedAt DateTime?
 
-  @@index([featured])
+  // Storefront list: status = ACTIVE, deletedAt IS NULL, newest first
+  @@index([status, deletedAt, createdAt(sort: Desc)])
+  // Admin list: deletedAt IS NULL, newest first (any status)
+  @@index([deletedAt, createdAt(sort: Desc)])
+  // Filter by category
+  @@index([categoryId, status, deletedAt])
+  // Featured / new-arrivals sections
+  @@index([featured, status, deletedAt])
   @@index([createdById])
-  @@index([categoryId])
-  @@index([name])
-  @@index([status, deletedAt])
+}
+
+// [variants] add: one sellable option of a product. Price, cost, stock and
+// SKU live here, so each size / color / length sells out independently.
+//
+// model ProductVariant {
+//   id        String  @id @default(cuid())
+//   productId String
+//   product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+//
+//   sku     String @unique @db.VarChar(64)
+//   // shown to customers: "6'6\" · Medium", "Size L · Blue", "Default"
+//   label   String @db.VarChar(100)
+//   // structured options for filters: { "Length": "6'6\"", "Power": "Medium" }
+//   options Json?
+//
+//   price      Decimal @db.Decimal(12, 2)
+//   costPrice  Decimal @default(0) @db.Decimal(12, 2)
+//   stocks     Int     @default(0) // CHECK stocks >= 0 in the migration
+//   lowStockAt Int     @default(5)
+//   position   Int     @default(0) // display order; 0 = default variant
+//
+//   // Optional: a photo set for this variant (see ProductImage.variantId)
+//   images         ProductImage[]
+//   stockMovements StockMovement[]
+//   orderItems     OrderItem[]
+//
+//   createdAt DateTime  @default(now())
+//   updatedAt DateTime  @updatedAt
+//   // On soft delete, rename sku (like Product) so it can be reused.
+//   deletedAt DateTime?
+//
+//   @@index([productId, position])
+//   @@index([productId, deletedAt])
+// }
+
+model ProductImage {
+  id        String  @id @default(cuid())
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  // [variants] add (optional): null = shown for every variant of the product
+  // variantId String?
+  // variant   ProductVariant? @relation(fields: [variantId], references: [id], onDelete: SetNull)
+
+  url        String  @db.VarChar(2048)
+  storageKey String? @db.VarChar(512) // e.g. the S3 / Cloudinary key, so the file can be deleted too
+  alt        String? @db.VarChar(200) // accessibility text
+  width      Int?
+  height     Int?
+
+  // Display order. 0 = cover.
+  position Int @default(0)
+
+  createdAt DateTime @default(now())
+
+  @@index([productId, position])
+}
+
+model StockMovement {
+  id        String  @id @default(cuid())
+  // [variants] remove: replaced by variantId below
+  productId String
+  // Restrict: a hard delete can't silently erase the audit trail.
+  // Products are soft-deleted, so this only blocks accidents.
+  // [variants] remove: replaced by the variant relation below
+  product   Product @relation(fields: [productId], references: [id], onDelete: Restrict)
+
+  // [variants] add: stock is tracked per variant
+  // variantId String
+  // variant   ProductVariant @relation(fields: [variantId], references: [id], onDelete: Restrict)
+
+  type       StockMovementType @default(RESTOCK)
+  delta      Int // +50 for added stock, negative for sales or corrections
+  stockAfter Int // stock level right after this movement
+  note       String?           @db.VarChar(200)
+
+  // set for SALE (and later RETURN) movements
+  orderId String?
+  order   Order?  @relation(fields: [orderId], references: [id], onDelete: SetNull)
+
+  createdById String?
+  createdBy   User?   @relation("StockMovementCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now())
+
+  // [variants] remove: replaced by the variantId index below
+  @@index([productId, createdAt(sort: Desc)])
+  // [variants] add:
+  // @@index([variantId, createdAt(sort: Desc)])
+  @@index([createdAt(sort: Desc)])
+  @@index([type, createdAt(sort: Desc)])
+  @@index([orderId])
+  @@index([createdById])
 }
 
 model Order {
-  id        String      @id @default(cuid())
-  reference String      @unique @default(cuid())
-  status    OrderStatus @default(PENDING)
-  total     Decimal     @db.Decimal(12, 2)
-  items     OrderItem[]
+  id     String      @id @default(cuid())
+  number Int         @unique @default(autoincrement()) // short, human-friendly: "Order #1042"
+  status OrderStatus @default(PENDING)
+  // Always computed on the server in the same transaction as the items.
+  total  Decimal     @db.Decimal(12, 2)
+
+  // Who placed it and how to reach them (orders are confirmed on Messenger)
+  customerName    String? @db.VarChar(100)
+  customerContact String? @db.VarChar(200) // Messenger name, phone, etc.
+  note            String? @db.VarChar(500) // delivery or pickup notes
+
+  items          OrderItem[]
+  stockMovements StockMovement[]
+
+  // Who approved / rejected it, and when (audit trail)
+  reviewedById String?
+  reviewedBy   User?     @relation("OrderReviewedBy", fields: [reviewedById], references: [id], onDelete: SetNull)
+  reviewedAt   DateTime?
+
+  // Outcome details
+  rejectionReason String?   @db.VarChar(300)
+  completedAt     DateTime?
+  cancelledAt     DateTime?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  @@index([status, createdAt])
+  @@index([status, createdAt(sort: Desc)])
+  @@index([createdAt(sort: Desc)])
+  @@index([reviewedById])
 }
 
+// A snapshot of the product at the time of ordering, so history stays
+// correct after prices change or a product is deleted.
 model OrderItem {
-  id          String  @id @default(cuid())
-  orderId     String
-  order       Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  productId   String?
-  product     Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
-  productName String
-  productSku  String
+  id      String @id @default(cuid())
+  orderId String
+  order   Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  productId String?
+  product   Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+
+  // [variants] add: which variant was bought, plus a snapshot of its label
+  // variantId    String?
+  // variant      ProductVariant? @relation(fields: [variantId], references: [id], onDelete: SetNull)
+  // variantLabel String?         @db.VarChar(100)
+
+  productName String  @db.VarChar(200)
+  productSku  String  @db.VarChar(64) // [variants] holds the variant's SKU
   unitPrice   Decimal @db.Decimal(12, 2)
-  quantity    Int
+  unitCost    Decimal @default(0) @db.Decimal(12, 2) // cost at order time, for profit reports
+  quantity    Int // CHECK quantity > 0 in the migration
   lineTotal   Decimal @db.Decimal(12, 2)
 
-  @@index([orderId])
+  // One line per product per order. Also covers lookups by orderId.
+  // [variants] remove: replaced by the variant version below
+  @@unique([orderId, productId])
+  // [variants] add: one line per variant per order
+  // @@unique([orderId, variantId])
   @@index([productId])
-}
-
-model Category {
-  id   String @id @default(cuid())
-  name String @unique
-  slug String @unique
-  imageUrl String?
-
-  products Product[]
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  // [variants] add:
+  // @@index([variantId])
 }

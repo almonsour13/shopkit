@@ -1,0 +1,30 @@
+import { Card } from "@/shared/components/ui/card";
+import { Input } from "@/shared/components/ui/input";
+import { Search } from "lucide-react";
+
+type SearchInputProps = {
+    search: string;
+    onSearchChange: (value: string) => void;
+};
+
+export default function SearchInput({
+    search,
+    onSearchChange,
+}: SearchInputProps) {
+    return (
+        <Card className="h-10 flex-row items-center gap-2 px-3 py-0 focus-within:ring-2 focus-within:ring-ring md:w-80 md:shrink-0">
+            <Search
+                className="size-5 shrink-0 text-muted-foreground"
+                aria-hidden
+            />
+            <Input
+                type="search"
+                aria-label="Search products"
+                className="border-none bg-transparent p-0 shadow-none outline-none ring-0 focus-visible:ring-0"
+                placeholder="Search products..."
+                value={search}
+                onChange={(event) => onSearchChange(event.target.value)}
+            />
+        </Card>
+    );
+}

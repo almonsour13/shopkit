@@ -1,11 +1,19 @@
+import { APP_CONFIG } from "@/shared/lib/app-config";
 import { cn } from "cn";
+import Image from "next/image";
 
-export default function Logo({ className }: { className?: string }) {
+type LogoProps = {
+    className?: string;
+};
+
+export default function Logo({ className }: LogoProps) {
     return (
-        <img
-            src="logo.png"
-            className={cn("w-10 aspect-square", className)}
-            alt="logo"
+        <Image
+            src="/logo.png"
+            width={40}
+            height={40}
+            className={cn("h-auto w-10 aspect-square", className)}
+            alt={`${APP_CONFIG.name} logo`}
         />
     );
 }

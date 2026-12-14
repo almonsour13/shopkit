@@ -1,63 +1,65 @@
+// order-panel.tsx
 "use client";
 
 import { CheckoutDialog } from "@/features/order/components/checkout-dialog";
-import { Button } from "@/shared/components/ui/button";
-import { ButtonGroup, ButtonGroupText } from "@/shared/components/ui/button-group";
-import { Card } from "@/shared/components/ui/card";
 import { useOrderSummary } from "@/features/order/hooks/use-order-summary";
-import { formatPrice } from "@/shared/lib/format";
+import { useOrderStore } from "@/features/order/store/order-store";
+import { Button } from "@/shared/components/ui/button";
+import {
+    ButtonGroup,
+    ButtonGroupText,
+} from "@/shared/components/ui/button-group";
+import { Card } from "@/shared/components/ui/card";
+import { formatMoney } from "@/shared/lib/format";
 import { imageSrc } from "@/shared/lib/image";
 import { cn } from "@/shared/lib/utils";
-import { useOrderStore } from "@/features/order/store/cart.store";
-import { ImageIcon, Minus, Plus, ShoppingCart, X } from "lucide-react";
+import { ImageIcon, Minus, Plus, ShoppingCart, Trash2 } from "lucide-react";
 import Link from "next/link";
 
-type Props = {
+type OrderPanelProps = {
     className?: string;
     onNavigate?: () => void;
 };
 
-export default function OrderPanel({ className, onNavigate }: Props) {
+export default function OrderPanel({ className, onNavigate }: OrderPanelProps) {
     const setQuantity = useOrderStore((s) => s.setQuantity);
     const clearOrder = useOrderStore((s) => s.clear);
-    const { lines, itemCount, total } = useOrderSummary();
+    const { lines, total } = useOrderSummary();
     const empty = lines.length === 0;
 
     return (
         <Card className={cn("h-full min-h-0 gap-0 p-0", className)}>
             {!empty && (
-                <div className="flex shrink-0 items-center justify-between border-b p-4 py-2">
-                    <h2 className="font-medium">
-                        <span className="text-sm font-normal text-muted-foreground">
-                            {lines.length}{" "}
-                            {lines.length === 1 ? "item" : "items"}
-                        </span>
-                    </h2>
-                    <button
+                <div className="flex shrink-0 items-center justify-between border-b px-4 py-2">
+                    <p className="text-sm text-muted-foreground tabular-nums">
+                        {lines.length} {lines.length === 1 ? "item" : "items"}
+                    </p>
+                    <Button
                         type="button"
-                        className="text-sm text-destructive"
+                        variant="ghost"
+                        size="sm"
+                        className="h-8 text-destructive hover:text-destructive"
                         onClick={() => {
                             if (window.confirm("Clear the whole order?"))
                                 clearOrder();
                         }}
                     >
+                        <Trash2 className="size-4" aria-hidden />
                         Clear
-                    </button>
+                    </Button>
                 </div>
             )}
 
-            {lines.length > 0 ? (
-                <ul className="min-h-0 flex-1 divide-y py-4 overflow-y-auto">
+            {!empty ? (
+                <ul className="min-h-0 flex-1 divide-y overflow-y-auto">
                     {lines.map(({ product, quantity }) => {
                         const src = imageSrc(product.images?.[0]);
-                        const unitPrice = Number(product.price);
                         const href = `/products/${product.slug ?? product.id}`;
+                        const price = Number(product.price);
+                        const atMax = quantity >= product.stocks;
 
                         return (
-                            <li
-                                key={product.id}
-                                className="flex flex-row gap-4 p-4 first:pt-0 last:pb-0"
-                            >
+                            <li key={product.id} className="flex gap-4 p-4">
                                 <Link
                                     href={href}
                                     onClick={onNavigate}
@@ -68,7 +70,7 @@ export default function OrderPanel({ className, onNavigate }: Props) {
                                         // eslint-disable-next-line @next/next/no-img-element
                                         <img
                                             src={src}
-                                            alt={product.name}
+                                            alt=""
                                             className="h-full w-full object-cover"
                                         />
                                     ) : (
@@ -79,75 +81,91 @@ export default function OrderPanel({ className, onNavigate }: Props) {
                                     )}
                                 </Link>
 
-                                <div className="flex min-w-0 flex-1 flex-col gap-2">
+                                <div className="flex min-w-0 flex-1 flex-col justify-between gap-2">
                                     <div className="flex items-start gap-2">
-                                        <div className="flex-1 min-w-0 flex flex-col gap-0">
+                                        <div className="min-w-0 flex-1 space-y-0.5">
                                             {product.category && (
-                                                <span className="text-xs tracking-wide text-muted-foreground">
+                                                <p className="truncate text-xs uppercase tracking-wide text-muted-foreground">
                                                     {product.category.name}
-                                                </span>
+                                                </p>
                                             )}
                                             <Link
                                                 href={href}
                                                 onClick={onNavigate}
-                                                className="line-clamp-1 text-lg font-medium hover:underline"
+                                                className="line-clamp-2 font-medium leading-snug hover:underline"
                                             >
                                                 {product.name}
                                             </Link>
-                                            <span className="text-base text-muted-foreground">
-                                                {formatPrice(product.price)}
-                                            </span>
+                                            <p className="text-sm tabular-nums text-muted-foreground">
+                                                {formatMoney(price)} each
+                                            </p>
                                         </div>
-                                        <button
+                                        <Button
+                                            type="button"
+                                            variant="ghost"
+                                            size="icon"
+                                            className="-mr-2 -mt-1 size-8 shrink-0 text-muted-foreground hover:text-destructive"
                                             aria-label={`Remove ${product.name}`}
                                             onClick={() =>
                                                 setQuantity(product.id, 0)
                                             }
                                         >
-                                            <X className="size-5 text-destructive" />
-                                        </button>
+                                            <Trash2
+                                                className="size-4"
+                                                aria-hidden
+                                            />
+                                        </Button>
                                     </div>
 
-                                    <div className="flex items-center justify-between">
-                                        <ButtonGroup>
-                                            <Button
-                                                size="icon"
-                                                variant="outline"
-                                                aria-label={`Remove one ${product.name}`}
-                                                onClick={() =>
-                                                    setQuantity(
-                                                        product.id,
-                                                        quantity - 1,
-                                                    )
-                                                }
-                                            >
-                                                <Minus className="size-4" />
-                                            </Button>
-                                            <ButtonGroupText>
-                                                {quantity}
-                                            </ButtonGroupText>
-                                            <Button
-                                                size="icon"
-                                                variant="outline"
-                                                aria-label={`Add one ${product.name}`}
-                                                disabled={
-                                                    quantity >= product.stocks
-                                                }
-                                                onClick={() =>
-                                                    setQuantity(
-                                                        product.id,
-                                                        quantity + 1,
-                                                    )
-                                                }
-                                            >
-                                                <Plus className="size-4" />
-                                            </Button>
-                                        </ButtonGroup>
-                                        <span className="text-base font-semibold tabular-nums">
-                                            {formatPrice(
-                                                product.price * quantity,
-                                            )}
-                                        </span>
+                                    <div className="space-y-1">
+                                        <div className="flex items-center justify-between gap-3">
+                                            <ButtonGroup>
+                                                <Button
+                                                    size="icon"
+                                                    variant="outline"
+                                                    aria-label={`Remove one ${product.name}`}
+                                                    onClick={() =>
+                                                        setQuantity(
+                                                            product.id,
+                                                            quantity - 1,
+                                                        )
+                                                    }
+                                                >
+                                                    <Minus
+                                                        className="size-4"
+                                                        aria-hidden
+                                                    />
+                                                </Button>
+                                                <ButtonGroupText className="min-w-10 justify-center tabular-nums">
+                                                    {quantity}
+                                                </ButtonGroupText>
+                                                <Button
+                                                    size="icon"
+                                                    variant="outline"
+                                                    aria-label={`Add one ${product.name}`}
+                                                    disabled={atMax}
+                                                    onClick={() =>
+                                                        setQuantity(
+                                                            product.id,
+                                                            quantity + 1,
+                                                        )
+                                                    }
+                                                >
+                                                    <Plus
+                                                        className="size-4"
+                                                        aria-hidden
+                                                    />
+                                                </Button>
+                                            </ButtonGroup>
+                                            <span className="text-lg font-semibold tabular-nums">
+                                                {formatMoney(price * quantity)}
+                                            </span>
+                                        </div>
+                                        {atMax && (
+                                            <p className="text-xs text-amber-600 dark:text-amber-500">
+                                                Max available in stock
+                                            </p>
+                                        )}
                                     </div>
                                 </div>
                             </li>
@@ -155,31 +173,42 @@ export default function OrderPanel({ className, onNavigate }: Props) {
                     })}
                 </ul>
             ) : (
-                <div className="flex min-h-40 flex-1 flex-col items-center justify-center gap-2 text-center text-muted-foreground">
-                    <ShoppingCart className="size-8" aria-hidden="true" />
-                    <p className="text-sm">Add a product to start the order.</p>
+                <div className="flex min-h-56 flex-1 flex-col items-center justify-center gap-3 p-6 text-center">
+                    <span className="flex size-14 items-center justify-center rounded-full bg-muted text-muted-foreground">
+                        <ShoppingCart className="size-6" aria-hidden />
+                    </span>
+                    <div className="space-y-1">
+                        <p className="font-medium">Your order is empty</p>
+                        <p className="text-sm text-muted-foreground">
+                            Add a product to start the order.
+                        </p>
+                    </div>
                 </div>
             )}
 
-            <div className="flex flex-col gap-4 border-t p-4">
-                <div className="flex items-end justify-between gap-4">
-                    <div>
-                        <p className="text-sm text-muted-foreground">Total</p>
-                        <p className="text-xs text-muted-foreground">
-                            {lines.length}{" "}
-                            {lines.length === 1 ? "item" : "items"}
+            {!empty && (
+                <div className="flex shrink-0 flex-col gap-4 border-t bg-muted/30 p-4">
+                    <div className="flex items-end justify-between gap-4">
+                        <div className="space-y-0.5">
+                            <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                                Total
+                            </p>
+                            <p className="text-xs text-muted-foreground">
+                                {lines.length}{" "}
+                                {lines.length === 1 ? "item" : "items"}
+                            </p>
+                        </div>
+                        <p className="text-3xl font-semibold tabular-nums tracking-tight">
+                            {formatMoney(total)}
                         </p>
                     </div>
-                    <p className="text-2xl font-bold tabular-nums">
-                        {formatPrice(total)}
+                    <CheckoutDialog disabled={empty} />
+                    <p className="text-center text-xs text-muted-foreground">
+                        No online payment. Confirm payment and delivery with us
+                        on Messenger.
                     </p>
                 </div>
-                <CheckoutDialog disabled={lines.length === 0} />
-                <p className="text-center text-xs text-muted-foreground">
-                    No online payment. Confirm payment and delivery with us on
-                    Messenger.
-                </p>
-            </div>
+            )}
         </Card>
     );
 }

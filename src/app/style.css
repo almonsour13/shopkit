@@ -1,0 +1,61 @@
+@import "./globals.css";
+
+@layer base {
+    * {
+        @apply border-border outline-ring/50;
+    }
+    body {
+        @apply bg-background text-foreground;
+    }
+    html {
+        /* @apply font-sans; */
+    }
+}
+button {
+    cursor: pointer;
+}
+@theme {
+    --animate-wiggle: wiggle 5s ease-in-out infinite;
+    @keyframes wiggle {
+        0%,
+        16%,
+        100% {
+            transform: rotate(0);
+        }
+        3%,
+        9% {
+            transform: rotate(-14deg) translateX(-1px);
+        }
+        6%,
+        12% {
+            transform: rotate(14deg) translateX(1px);
+        }
+    }
+}
+@layer utilities {
+    /* Horizontal scroll fade */
+    .scroll-fade-x {
+        --scroll-fade-size: 2rem;
+
+        mask-image: linear-gradient(
+            to right,
+            transparent,
+            black var(--scroll-fade-size),
+            black calc(100% - var(--scroll-fade-size)),
+            transparent
+        );
+    }
+
+    /* Vertical scroll fade */
+    .scroll-fade-y {
+        --scroll-fade-size: 2rem;
+
+        mask-image: linear-gradient(
+            to bottom,
+            transparent,
+            black var(--scroll-fade-size),
+            black calc(100% - var(--scroll-fade-size)),
+            transparent
+        );
+    }
+}

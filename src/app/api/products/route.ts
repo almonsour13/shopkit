@@ -1,25 +1,59 @@
 import type { Prisma } from "@/generated/prisma/client";
+import { buildMeta, parsePagination } from "@/shared/lib/pagination";
 import { prisma } from "@/shared/lib/prisma";
 import { NextRequest, NextResponse } from "next/server";
 
-const STATUSES = ["ACTIVE", "DRAFT", "ARCHIVED"] as const;
+const publicSelect = {
+    id: true,
+    slug: true,
+    name: true,
+    price: true,
+    stocks: true,
+    images: { select: { url: true }, orderBy: { position: "asc" }, take: 1 },
+    category: { select: { id: true, name: true, slug: true, imageUrl: true } },
+} satisfies Prisma.ProductSelect;
 
 export async function GET(request: NextRequest) {
     const sp = request.nextUrl.searchParams;
 
-    const page = Math.max(1, Number(sp.get("page")) || 1);
-    const limit = Math.min(Math.max(1, Number(sp.get("limit")) || 20), 100);
-    const search = sp.get("search")?.trim().slice(0, 100);
-    const status = STATUSES.find((s) => s === sp.get("status"));
+    const { page, limit, skip } = parsePagination(sp, {
+        defaultLimit: 12,
+        maxLimit: 48,
+    });
+    const search = (sp.get("q") ?? sp.get("search"))?.trim().slice(0, 100);
+    const categoryIdentifier = sp.get("category")?.trim() || undefined;
+    const featured = sp.get("featured") === "true";
 
     const where: Prisma.ProductWhereInput = {
+        status: "ACTIVE",
         deletedAt: null,
-        ...(status ? { status } : {}),
+
+        ...(categoryIdentifier
+            ? {
+                  category: {
+                      is: {
+                          OR: [
+                              { id: categoryIdentifier },
+                              { slug: categoryIdentifier },
+                          ],
+                      },
+                  },
+              }
+            : {}),
+
+        ...(featured ? { featured: true } : {}),
+
         ...(search
             ? {
                   OR: [
                       { name: { contains: search, mode: "insensitive" } },
                       { sku: { contains: search, mode: "insensitive" } },
+                      {
+                          description: {
+                              contains: search,
+                              mode: "insensitive",
+                          },
+                      },
                   ],
               }
             : {}),
@@ -29,33 +63,22 @@ export async function GET(request: NextRequest) {
         const [rows, total] = await prisma.$transaction([
             prisma.product.findMany({
                 where,
-                include: {
-                    category: { select: { id: true, name: true, slug: true } },
-                },
-                orderBy: { createdAt: "desc" },
-                skip: (page - 1) * limit,
+                select: publicSelect,
+                orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+                skip,
                 take: limit,
             }),
             prisma.product.count({ where }),
         ]);
 
-        const items = rows.map((p) => ({
-            ...p,
-            price: Number(p.price),
-            costPrice: Number(p.costPrice),
-        }));
+        const items = rows.map((p) => ({ ...p, price: p.price.toNumber() }));
 
         return NextResponse.json({
             items,
-            meta: {
-                page,
-                limit,
-                total,
-                totalPages: Math.max(1, Math.ceil(total / limit)),
-            },
+            meta: buildMeta(page, limit, total),
         });
     } catch (e) {
-        console.error(e);
+        console.error("[GET /api/products]", e);
         return NextResponse.json(
             { error: "Failed to load products" },
             { status: 500 },

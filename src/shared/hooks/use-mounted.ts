@@ -1,11 +1,11 @@
 import { useSyncExternalStore } from "react";
 
-const subscribe = () => () => {};
+const subscribeToMountedState = () => () => {};
 
 /** false on the server and during hydration, true once mounted on the client. */
 export function useMounted() {
     return useSyncExternalStore(
-        subscribe,
+        subscribeToMountedState,
         () => true,
         () => false,
     );

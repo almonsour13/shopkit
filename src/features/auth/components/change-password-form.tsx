@@ -1,0 +1,105 @@
+"use client";
+
+import { authApi } from "@/features/auth/api";
+import {
+    changePasswordSchema,
+    type ChangePasswordInput,
+} from "@/features/auth/schemas";
+import { Button } from "@/shared/components/ui/button";
+import { Field, FieldError, FieldLabel } from "@/shared/components/ui/field";
+import { Input } from "@/shared/components/ui/input";
+import { errorMessage } from "@/shared/lib/api";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm, type SubmitHandler } from "react-hook-form";
+import { toast } from "sonner";
+
+export function ChangePasswordForm() {
+    const {
+        register,
+        handleSubmit,
+        reset,
+        setError,
+        formState: { errors, isSubmitting },
+    } = useForm<ChangePasswordInput>({
+        resolver: zodResolver(changePasswordSchema),
+        defaultValues: {
+            currentPassword: "",
+            newPassword: "",
+            confirmPassword: "",
+        },
+    });
+
+    const onSubmit: SubmitHandler<ChangePasswordInput> = async (values) => {
+        try {
+            await authApi.changePassword(
+                values.currentPassword,
+                values.newPassword,
+            );
+            reset();
+            toast.success("Password changed");
+        } catch (error) {
+            setError("root", { message: errorMessage(error) });
+        }
+    };
+
+    return (
+        <form
+            className="flex flex-col gap-5"
+            onSubmit={handleSubmit(onSubmit)}
+            noValidate
+        >
+            {errors.root && (
+                <p
+                    role="alert"
+                    className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive"
+                >
+                    {errors.root.message}
+                </p>
+            )}
+
+            <Field>
+                <FieldLabel htmlFor="currentPassword">
+                    Current password
+                </FieldLabel>
+                <Input
+                    id="currentPassword"
+                    type="password"
+                    autoComplete="current-password"
+                    aria-invalid={Boolean(errors.currentPassword)}
+                    {...register("currentPassword")}
+                />
+                <FieldError>{errors.currentPassword?.message}</FieldError>
+            </Field>
+
+            <Field>
+                <FieldLabel htmlFor="newPassword">New password</FieldLabel>
+                <Input
+                    id="newPassword"
+                    type="password"
+                    autoComplete="new-password"
+                    aria-invalid={Boolean(errors.newPassword)}
+                    {...register("newPassword")}
+                />
+                <FieldError>{errors.newPassword?.message}</FieldError>
+            </Field>
+
+            <Field>
+                <FieldLabel htmlFor="confirmPassword">
+                    Confirm new password
+                </FieldLabel>
+                <Input
+                    id="confirmPassword"
+                    type="password"
+                    autoComplete="new-password"
+                    aria-invalid={Boolean(errors.confirmPassword)}
+                    {...register("confirmPassword")}
+                />
+                <FieldError>{errors.confirmPassword?.message}</FieldError>
+            </Field>
+
+            <Button type="submit" size="xl" disabled={isSubmitting}>
+                {isSubmitting ? "Changing password..." : "Change password"}
+            </Button>
+        </form>
+    );
+}

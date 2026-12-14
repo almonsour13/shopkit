@@ -31,7 +31,9 @@ export async function POST(request: Request) {
 
     const adminUsername = process.env.ADMIN_USERNAME?.trim();
     if (!adminUsername) {
-        console.error("POST /api/auth/login: ADMIN_USERNAME is not configured.");
+        console.error(
+            "POST /api/auth/login: ADMIN_USERNAME is not configured.",
+        );
         return NextResponse.json(
             { error: "Sign-in is not configured." },
             { status: 500 },

@@ -1,15 +1,7 @@
 import { api } from "@/shared/lib/api";
+import { Category } from "@/shared/types";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-
-export interface Category {
-    id: string;
-    name: string;
-    slug: string;
-}
-
-export const categoryKeys = {
-    all: ["categories"] as const,
-};
+import { categoryKeys } from "../query-keys";
 
 export const useCategories = () => {
     const query = useQuery({

@@ -3,9 +3,11 @@ import { PrismaPg } from "@prisma/adapter-pg";
 import bcrypt from "bcryptjs";
 import "dotenv/config";
 import {
-  Prisma,
-  PrismaClient,
-  ProductStatus,
+    OrderStatus,
+    Prisma,
+    PrismaClient,
+    ProductStatus,
+    StockMovementType,
 } from "../src/generated/prisma/client";
 
 /* ------------------------------ config ------------------------------ */
@@ -17,6 +19,7 @@ const {
     ADMIN_PASSWORD,
     ADMIN_RESET_PASSWORD,
     SEED_PRODUCTS_PER_CATEGORY,
+    SEED_ORDERS,
     ALLOW_SEED_IN_PRODUCTION,
 } = process.env;
 
@@ -32,7 +35,10 @@ if (
 }
 
 const PRODUCTS_PER_CATEGORY = Number(SEED_PRODUCTS_PER_CATEGORY) || 8;
+// SEED_ORDERS=0 turns order seeding off; default is 40 sample orders
+const ORDER_COUNT = SEED_ORDERS === undefined ? 40 : Number(SEED_ORDERS) || 0;
 const RESET = process.argv.includes("--reset"); // delete previously seeded products first
+const ADD_ORDERS = process.argv.includes("--add-orders"); // append orders even if some exist
 const RESET_ADMIN_PASSWORD = ADMIN_RESET_PASSWORD === "true";
 
 const prisma = new PrismaClient({
@@ -206,20 +212,176 @@ const categories: CategorySeed[] = [
             "1-year seller warranty",
         ],
     },
+    {
+        name: "Rod & Reel Combos",
+        slug: "rod-reel-combos",
+        prefix: "CMB",
+        types: [
+            "Spinning Combo",
+            "Baitcasting Combo",
+            "Telescopic Combo",
+            "Surf Combo",
+            "Kids Starter Combo",
+        ],
+        cost: [1200, 7000],
+        blurb: "A matched rod and reel, ready to fish straight out of the box.",
+        highlights: [
+            "Rod and reel balanced as a set",
+            "Pre-spooled with line",
+            "Great for beginners",
+            "Lightweight graphite blank",
+            "Smooth, adjustable drag",
+            "Includes carry bag",
+        ],
+    },
+    {
+        name: "Bait & Attractants",
+        slug: "bait-attractants",
+        prefix: "BAI",
+        types: [
+            "Fish Attractant Spray",
+            "Scented Soft Bait",
+            "Dough Bait",
+            "Bait Scent Gel",
+            "Artificial Worm Pack",
+            "Chum Powder",
+        ],
+        cost: [40, 500],
+        blurb: "Scents and baits that keep fish interested and biting.",
+        highlights: [
+            "Strong scent trail in the water",
+            "Long-lasting formula",
+            "Works in fresh and salt water",
+            "Resealable pack",
+            "Easy to apply on hooks and lures",
+            "Safe for most fishing setups",
+        ],
+    },
+    {
+        name: "Nets & Traps",
+        slug: "nets-traps",
+        prefix: "NET",
+        types: [
+            "Cast Net",
+            "Gill Net",
+            "Fish Trap",
+            "Minnow Trap",
+            "Crab Trap",
+            "Folding Dip Net",
+        ],
+        cost: [200, 4000],
+        blurb: "Durable nets and traps for bait, crabs and everyday catches.",
+        highlights: [
+            "Tangle-resistant mesh",
+            "Weighted lead line for fast sinking",
+            "Rust-proof frame",
+            "Folds flat for storage",
+            "Strong hand rope",
+            "Easy to rinse and dry",
+        ],
+    },
+    {
+        name: "Fishing Apparel",
+        slug: "fishing-apparel",
+        prefix: "APP",
+        types: [
+            "UV Fishing Shirt",
+            "Fishing Gloves",
+            "Face Mask Buff",
+            "Wide-Brim Hat",
+            "Rain Jacket",
+            "Rubber Boots",
+        ],
+        cost: [150, 2000],
+        blurb: "Sun, wind and splash protection for long hours outdoors.",
+        highlights: [
+            "UPF 50+ sun protection",
+            "Quick-dry breathable fabric",
+            "Non-slip grip",
+            "Lightweight and comfortable",
+            "Reinforced stitching",
+            "Machine washable",
+        ],
+    },
+    {
+        name: "Boat & Kayak Gear",
+        slug: "boat-kayak-gear",
+        prefix: "BOT",
+        types: [
+            "Life Vest",
+            "Paddle",
+            "Anchor Set",
+            "Dry Bag",
+            "Kayak Seat",
+            "Boat Light",
+        ],
+        cost: [300, 6000],
+        blurb: "Safe, practical gear for fishing from a boat or kayak.",
+        highlights: [
+            "Corrosion-resistant hardware",
+            "High-visibility color",
+            "Waterproof construction",
+            "Adjustable and easy to fit",
+            "Floats if dropped",
+            "Built for salt water",
+        ],
+    },
+    {
+        name: "Coolers & Storage",
+        slug: "coolers-storage",
+        prefix: "COO",
+        types: [
+            "Ice Cooler Box",
+            "Fish Bag",
+            "Bait Bucket",
+            "Live Bait Aerator",
+            "Waterproof Case",
+            "Fish Stringer",
+        ],
+        cost: [150, 3500],
+        blurb: "Keep your catch fresh and your gear dry.",
+        highlights: [
+            "Thick insulated walls",
+            "Leak-proof lid",
+            "Easy-carry handle",
+            "Easy to wash out",
+            "UV-resistant plastic",
+            "Stackable design",
+        ],
+    },
+];
+
+const REJECTION_REASONS = [
+    "Item not available in the requested quantity",
+    "Could not reach the customer to confirm",
+    "Payment was not confirmed",
+    "Delivery area not covered",
+];
+
+const ORDER_NOTES = [
+    "Pickup in store",
+    "Pickup tomorrow afternoon",
+    "Deliver to Aroma 1, Poblacion, Lupon",
+    "Deliver to Purok 3, Poblacion, Lupon",
+    "Please message before delivery",
 ];
 
 /* ------------------------------ helpers ----------------------------- */
 
+// Slugs are VarChar(80) in the schema, so cap the length.
 const slugify = (s: string) =>
     s
         .toLowerCase()
         .replace(/[^a-z0-9]+/g, "-")
-        .replace(/(^-|-$)/g, "");
+        .replace(/(^-|-$)/g, "")
+        .slice(0, 80)
+        .replace(/-$/, "");
 
 const roundTo5 = (n: number) => Math.max(5, Math.round(n / 5) * 5);
 
-// mix of sold out, low and healthy stock so every UI state can be tested
-function randomStock() {
+// Mix of sold out, low and healthy stock so every UI state can be tested.
+// "Low" means 1..lowStockAt, matching the product's own threshold.
+function randomStock(lowStockAt: number) {
     const bucket = faker.helpers.weightedArrayElement([
         { weight: 1, value: "out" as const },
         { weight: 2, value: "low" as const },
@@ -227,8 +389,8 @@ function randomStock() {
     ]);
 
     if (bucket === "out") return 0;
-    if (bucket === "low") return faker.number.int({ min: 1, max: 5 });
-    return faker.number.int({ min: 10, max: 100 });
+    if (bucket === "low") return faker.number.int({ min: 1, max: lowStockAt });
+    return faker.number.int({ min: lowStockAt + 5, max: 100 });
 }
 
 function randomStatus() {
@@ -239,12 +401,36 @@ function randomStatus() {
     ]);
 }
 
+// ProductImage and StockMovement rows are created after their product,
+// so keep them separate from the product data.
+type ImageSeed = {
+    url: string;
+    alt: string;
+    width: number;
+    height: number;
+    position: number;
+};
+
+type MovementSeed = {
+    type: StockMovementType;
+    delta: number;
+    stockAfter: number;
+    note: string | null;
+    createdAt: Date;
+};
+
+type ProductSeed = {
+    data: Prisma.ProductCreateManyInput;
+    images: ImageSeed[];
+    movements: MovementSeed[]; // filled in by buildMovements()
+};
+
 function buildProduct(
     category: CategorySeed,
     categoryId: string,
     adminId: string,
     index: number,
-): Prisma.ProductCreateManyInput {
+): ProductSeed {
     const sku = `${category.prefix}-${String(index + 1).padStart(4, "0")}`;
 
     // cycle through types so a category shows variety
@@ -269,25 +455,116 @@ function buildProduct(
         ...highlights.map((h) => `• ${h}`),
     ].join("\n");
 
-    // placeholder photos (remove or replace with real product images)
-    const images = Array.from(
+    const status = randomStatus();
+    const lowStockAt = faker.helpers.arrayElement([3, 5, 5, 10]);
+    const stocks = randomStock(lowStockAt);
+
+    // only products customers can actually buy get featured
+    const featured =
+        status === ProductStatus.ACTIVE &&
+        stocks > 0 &&
+        faker.datatype.boolean({ probability: 0.2 });
+
+    // placeholder photos (replace with real uploads later); position 0 = cover
+    const images: ImageSeed[] = Array.from(
         { length: faker.number.int({ min: 1, max: 3 }) },
-        (_, n) => `https://picsum.photos/seed/${slug}-${n + 1}/800/800`,
+        (_, n) => ({
+            url: `https://picsum.photos/seed/${slug}-${n + 1}/800/800`,
+            alt: n === 0 ? name : `${name} (view ${n + 1})`,
+            width: 800,
+            height: 800,
+            position: n,
+        }),
     );
 
     return {
-        sku,
-        slug,
-        name,
-        description,
-        price,
-        costPrice,
-        stocks: randomStock(),
-        status: randomStatus(),
+        data: {
+            sku,
+            slug,
+            name,
+            description,
+            price,
+            costPrice,
+            stocks,
+            lowStockAt,
+            featured,
+            status,
+            categoryId,
+            createdById: adminId,
+        },
         images,
-        categoryId,
-        createdById: adminId,
+        movements: [],
     };
+}
+
+// Builds a stock history whose last `stockAfter` equals the product's stock:
+// an opening restock, some sales, and sometimes a later restock.
+// The running total never goes negative.
+function buildMovements(finalStock: number): MovementSeed[] {
+    const MAX_SOLD = 30;
+
+    // Units sold since the first restock. Sold-out products must have sold something.
+    const sold =
+        finalStock === 0
+            ? faker.number.int({ min: 1, max: MAX_SOLD })
+            : (faker.helpers.maybe(
+                  () => faker.number.int({ min: 1, max: MAX_SOLD }),
+                  { probability: 0.6 },
+              ) ?? 0);
+
+    // Split `sold` into 1-3 sales, each at least 1 unit.
+    const saleCount = Math.min(sold, faker.number.int({ min: 1, max: 3 }));
+    const sales: number[] = [];
+    let left = sold;
+    for (let i = 0; i < saleCount; i++) {
+        const slotsAfter = saleCount - i - 1;
+        const part =
+            slotsAfter === 0
+                ? left
+                : faker.number.int({ min: 1, max: left - slotsAfter });
+        sales.push(part);
+        left -= part;
+    }
+
+    // Sometimes part of the stock arrives in a second delivery after the sales.
+    const lateRestock =
+        finalStock >= 2 && faker.datatype.boolean({ probability: 0.4 })
+            ? Math.floor(finalStock * 0.4)
+            : 0;
+    const firstRestock = sold + finalStock - lateRestock; // always > 0
+
+    const steps: Pick<MovementSeed, "type" | "delta" | "note">[] = [
+        {
+            type: StockMovementType.RESTOCK,
+            delta: firstRestock,
+            note: "Opening stock",
+        },
+        ...sales.map((n) => ({
+            type: StockMovementType.SALE,
+            delta: -n,
+            note: null,
+        })),
+    ];
+    if (lateRestock > 0) {
+        steps.push({
+            type: StockMovementType.RESTOCK,
+            delta: lateRestock,
+            note: "Supplier delivery",
+        });
+    }
+
+    // Oldest first, spread over the last 60 days.
+    const dates = faker.helpers
+        .multiple(() => faker.date.recent({ days: 60 }), {
+            count: steps.length,
+        })
+        .sort((a, b) => a.getTime() - b.getTime());
+
+    let running = 0;
+    return steps.map((step, i) => {
+        running += step.delta;
+        return { ...step, stockAfter: running, createdAt: dates[i] };
+    });
 }
 
 /* ------------------------------- seeds ------------------------------ */
@@ -302,10 +579,12 @@ async function seedAdmin() {
         throw new Error("ADMIN_PASSWORD must be at least 8 characters.");
     }
 
+    // usernames are stored lowercase (a CHECK constraint enforces it)
+    const username = ADMIN_USERNAME.trim().toLowerCase();
     const password = await bcrypt.hash(ADMIN_PASSWORD, 12);
 
     const admin = await prisma.user.upsert({
-        where: { username: ADMIN_USERNAME },
+        where: { username },
         // an existing admin keeps their password unless ADMIN_RESET_PASSWORD=true
         update: {
             name: ADMIN_NAME,
@@ -314,7 +593,7 @@ async function seedAdmin() {
         },
         create: {
             name: ADMIN_NAME,
-            username: ADMIN_USERNAME,
+            username,
             password,
             isAdmin: true,
         },
@@ -327,13 +606,22 @@ async function seedAdmin() {
 async function seedCategories() {
     const ids = new Map<string, string>();
 
-    for (const { name, slug } of categories) {
+    for (const [index, { name, slug }] of categories.entries()) {
         const category = await prisma.category.upsert({
             where: { slug },
-            update: { name },
-            create: { name, slug },
+            update: { name }, // sortOrder is left alone, so admin reordering sticks
+            create: { name, slug, sortOrder: index },
         });
         ids.set(slug, category.id);
+
+        // Placeholder image, only where none is set, so images uploaded
+        // from the admin panel are never overwritten.
+        await prisma.category.updateMany({
+            where: { id: category.id, imageUrl: null },
+            data: {
+                imageUrl: `https://picsum.photos/seed/category-${slug}/600/400`,
+            },
+        });
     }
 
     console.log(`Categories ready: ${ids.size}`);
@@ -342,17 +630,25 @@ async function seedCategories() {
 
 async function seedProducts(adminId: string, categoryIds: Map<string, string>) {
     if (RESET) {
-        const { count } = await prisma.product.deleteMany({
-            where: {
-                OR: categories.map((c) => ({
-                    sku: { startsWith: `${c.prefix}-` },
-                })),
-            },
+        const seeded: Prisma.ProductWhereInput = {
+            OR: categories.map((c) => ({
+                sku: { startsWith: `${c.prefix}-` },
+            })),
+        };
+
+        // Stock movements use onDelete: Restrict, so they must go first.
+        // Images are removed with their product (Cascade); order items keep
+        // their snapshot (productId is set to null).
+        const movements = await prisma.stockMovement.deleteMany({
+            where: { product: seeded },
         });
-        console.log(`Reset: removed ${count} previously seeded products`);
+        const { count } = await prisma.product.deleteMany({ where: seeded });
+        console.log(
+            `Reset: removed ${count} previously seeded products and ${movements.count} stock movements`,
+        );
     }
 
-    const data = categories.flatMap((category) => {
+    const seeds = categories.flatMap((category) => {
         const categoryId = categoryIds.get(category.slug);
         if (!categoryId)
             throw new Error(`Category not found: ${category.slug}`);
@@ -362,27 +658,324 @@ async function seedProducts(adminId: string, categoryIds: Map<string, string>) {
         );
     });
 
-    // existing SKUs/slugs are skipped, so edits made in the admin panel are never overwritten
-    const { count } = await prisma.product.createMany({
-        data,
-        skipDuplicates: true,
+    // Done after all product data is generated, so product names, prices and
+    // stock keep the same values as before for a given faker seed.
+    for (const seed of seeds) {
+        seed.movements = buildMovements(seed.data.stocks ?? 0);
+        // the product can't be older than its first movement
+        seed.data.createdAt = seed.movements[0].createdAt;
+    }
+
+    // One transaction: a product never ends up without its images or history.
+    const { created, existing } = await prisma.$transaction(
+        async (tx) => {
+            // existing SKUs are skipped (and so are their images and movements),
+            // so edits made in the admin panel are never overwritten or duplicated
+            const found = await tx.product.findMany({
+                where: { sku: { in: seeds.map((s) => s.data.sku) } },
+                select: { sku: true },
+            });
+            const existingSkus = new Set(found.map((p) => p.sku));
+            const fresh = seeds.filter((s) => !existingSkus.has(s.data.sku));
+
+            if (fresh.length === 0) {
+                return { created: 0, existing: existingSkus.size };
+            }
+
+            await tx.product.createMany({
+                data: fresh.map((s) => s.data),
+                skipDuplicates: true,
+            });
+
+            const rows = await tx.product.findMany({
+                where: { sku: { in: fresh.map((s) => s.data.sku) } },
+                select: { id: true, sku: true },
+            });
+            const idBySku = new Map(rows.map((r) => [r.sku, r.id]));
+
+            await tx.productImage.createMany({
+                data: fresh.flatMap((s) => {
+                    const productId = idBySku.get(s.data.sku);
+                    if (!productId) {
+                        throw new Error(`Product not created: ${s.data.sku}`);
+                    }
+                    return s.images.map((image) => ({ productId, ...image }));
+                }),
+            });
+
+            await tx.stockMovement.createMany({
+                data: fresh.flatMap((s) => {
+                    const productId = idBySku.get(s.data.sku);
+                    if (!productId) {
+                        throw new Error(`Product not created: ${s.data.sku}`);
+                    }
+                    return s.movements.map((m) => ({
+                        productId,
+                        createdById: adminId,
+                        ...m,
+                    }));
+                }),
+            });
+
+            return { created: fresh.length, existing: existingSkus.size };
+        },
+        { timeout: 60_000 },
+    );
+
+    console.log(`Products: ${created} created, ${existing} already existed`);
+}
+
+// Products seeded before the StockMovement table existed have no history.
+// This adds one opening-stock row for each of them. Safe to re-run: it only
+// touches products with no movements at all.
+async function backfillOpeningStock(adminId: string) {
+    const products = await prisma.product.findMany({
+        where: {
+            deletedAt: null,
+            stocks: { gt: 0 },
+            stockMovements: { none: {} },
+        },
+        select: { id: true, stocks: true, createdAt: true },
+    });
+    if (products.length === 0) return;
+
+    await prisma.stockMovement.createMany({
+        data: products.map((p) => ({
+            productId: p.id,
+            type: StockMovementType.RESTOCK,
+            delta: p.stocks,
+            stockAfter: p.stocks,
+            note: "Opening stock",
+            createdById: adminId,
+            createdAt: p.createdAt,
+        })),
     });
 
-    console.log(
-        `Products: ${count} created, ${data.length - count} already existed`,
-    );
+    console.log(`Stock history: backfilled ${products.length} products`);
+}
+
+type OrderableProduct = {
+    id: string;
+    sku: string;
+    name: string;
+    price: number;
+    costPrice: number;
+    stocks: number; // kept in sync with the database as orders are approved
+    lastMovementAt: number; // ms; keeps each product's history in order
+};
+
+// Sample orders so the admin order screens have something to show.
+// Orders have no natural key, so by default this only runs while the table
+// is empty; pass --add-orders to append more to an existing table.
+// Approved and completed orders reduce stock and write SALE movements,
+// the same way the real approve route does.
+async function seedOrders(adminId: string) {
+    if (ORDER_COUNT <= 0) return;
+
+    if (!ADD_ORDERS && (await prisma.order.count()) > 0) {
+        console.log(
+            "Orders: table not empty, skipped (use --add-orders to append)",
+        );
+        return;
+    }
+
+    // The fixed seed would regenerate the same customers and orders on every
+    // run, so appended orders use a random seed instead.
+    if (ADD_ORDERS) faker.seed();
+
+    const rows = await prisma.product.findMany({
+        where: {
+            status: ProductStatus.ACTIVE,
+            deletedAt: null,
+            stocks: { gt: 0 },
+        },
+        select: {
+            id: true,
+            sku: true,
+            name: true,
+            price: true,
+            costPrice: true,
+            stocks: true,
+            createdAt: true,
+            stockMovements: {
+                orderBy: { createdAt: "desc" },
+                take: 1,
+                select: { createdAt: true },
+            },
+        },
+        take: 200,
+    });
+    if (rows.length === 0) {
+        console.log("Orders: no active products to order, skipped");
+        return;
+    }
+
+    const pool: OrderableProduct[] = rows.map((p) => ({
+        id: p.id,
+        sku: p.sku,
+        name: p.name,
+        price: Number(p.price),
+        costPrice: Number(p.costPrice),
+        stocks: p.stocks,
+        lastMovementAt: (
+            p.stockMovements[0]?.createdAt ?? p.createdAt
+        ).getTime(),
+    }));
+
+    let created = 0;
+    let sales = 0;
+
+    for (let i = 0; i < ORDER_COUNT; i++) {
+        // only products that still have stock, one line per product
+        const available = pool.filter((p) => p.stocks > 0);
+        if (available.length === 0) break;
+
+        const picks = faker.helpers.arrayElements(available, {
+            min: 1,
+            max: Math.min(4, available.length),
+        });
+
+        const lines = picks.map((p) => {
+            const quantity = faker.number.int({
+                min: 1,
+                max: Math.min(3, p.stocks),
+            });
+            return {
+                product: p,
+                quantity,
+                data: {
+                    productId: p.id,
+                    productName: p.name,
+                    productSku: p.sku,
+                    unitPrice: p.price,
+                    unitCost: p.costPrice,
+                    quantity,
+                    lineTotal: p.price * quantity,
+                },
+            };
+        });
+
+        const status = faker.helpers.weightedArrayElement([
+            { weight: 5, value: OrderStatus.PENDING },
+            { weight: 2, value: OrderStatus.APPROVED },
+            { weight: 2, value: OrderStatus.COMPLETED },
+            { weight: 1, value: OrderStatus.REJECTED },
+            { weight: 1, value: OrderStatus.CANCELLED },
+        ]);
+        const isSale =
+            status === OrderStatus.APPROVED || status === OrderStatus.COMPLETED;
+        const reviewed = isSale || status === OrderStatus.REJECTED;
+
+        const now = new Date();
+        const createdAt = faker.date.recent({ days: 60 });
+        const reviewedAt = reviewed
+            ? faker.date.between({ from: createdAt, to: now })
+            : null;
+        const completedAt =
+            status === OrderStatus.COMPLETED && reviewedAt
+                ? faker.date.between({ from: reviewedAt, to: now })
+                : null;
+        const cancelledAt =
+            status === OrderStatus.CANCELLED
+                ? faker.date.between({ from: createdAt, to: now })
+                : null;
+
+        await prisma.$transaction(async (tx) => {
+            const order = await tx.order.create({
+                data: {
+                    status,
+                    total: lines.reduce((sum, l) => sum + l.data.lineTotal, 0),
+                    customerName: faker.person.fullName(),
+                    customerContact: faker.helpers.arrayElement([
+                        `+639${faker.string.numeric(9)}`,
+                        faker.person.fullName(), // a Messenger display name
+                    ]),
+                    note: faker.helpers.maybe(
+                        () => faker.helpers.arrayElement(ORDER_NOTES),
+                        { probability: 0.6 },
+                    ),
+                    createdAt,
+                    ...(reviewedAt && {
+                        reviewedById: adminId,
+                        reviewedAt,
+                    }),
+                    ...(status === OrderStatus.REJECTED && {
+                        rejectionReason:
+                            faker.helpers.arrayElement(REJECTION_REASONS),
+                    }),
+                    completedAt,
+                    cancelledAt,
+                    items: { create: lines.map((l) => l.data) },
+                },
+                select: { id: true, number: true },
+            });
+
+            if (!isSale || !reviewedAt) return;
+
+            for (const line of lines) {
+                const updated = await tx.product.update({
+                    where: { id: line.product.id },
+                    data: { stocks: { decrement: line.quantity } },
+                    select: { stocks: true },
+                });
+
+                // never earlier than the product's previous movement
+                const at = Math.min(
+                    Math.max(
+                        reviewedAt.getTime(),
+                        line.product.lastMovementAt + 1000,
+                    ),
+                    now.getTime(),
+                );
+
+                await tx.stockMovement.create({
+                    data: {
+                        productId: line.product.id,
+                        orderId: order.id,
+                        type: StockMovementType.SALE,
+                        delta: -line.quantity,
+                        stockAfter: updated.stocks,
+                        note: `Order #${order.number}`,
+                        createdById: adminId,
+                        createdAt: new Date(at),
+                    },
+                });
+
+                line.product.stocks = updated.stocks;
+                line.product.lastMovementAt = at;
+                sales++;
+            }
+        });
+
+        created++;
+    }
+
+    console.log(`Orders: ${created} created, ${sales} sale movements`);
 }
 
 async function printSummary() {
-    const rows = await prisma.product.groupBy({
-        by: ["status"],
-        where: { deletedAt: null },
-        _count: { _all: true },
-    });
+    const [byStatus, imageCount, featuredCount, orderCount, movementCount] =
+        await Promise.all([
+            prisma.product.groupBy({
+                by: ["status"],
+                where: { deletedAt: null },
+                _count: { _all: true },
+            }),
+            prisma.productImage.count(),
+            prisma.product.count({
+                where: { featured: true, deletedAt: null },
+            }),
+            prisma.order.count(),
+            prisma.stockMovement.count(),
+        ]);
 
     console.log(
         "Products by status:",
-        rows.map((r) => `${r.status}=${r._count._all}`).join(", ") || "none",
+        byStatus.map((r) => `${r.status}=${r._count._all}`).join(", ") ||
+            "none",
+    );
+    console.log(
+        `Images: ${imageCount}, featured products: ${featuredCount}, orders: ${orderCount}, stock movements: ${movementCount}`,
     );
 }
 
@@ -392,6 +985,8 @@ async function main() {
     const admin = await seedAdmin();
     const categoryIds = await seedCategories();
     await seedProducts(admin.id, categoryIds);
+    await backfillOpeningStock(admin.id);
+    await seedOrders(admin.id);
     await printSummary();
 
     console.log("Seeding completed.");

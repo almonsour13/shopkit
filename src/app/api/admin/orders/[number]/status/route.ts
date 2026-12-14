@@ -1,0 +1,150 @@
+import {
+    ORDER_STATUSES,
+    ORDER_TRANSITIONS,
+} from "@/features/admin/orders/constants";
+import { requireAdmin } from "@/features/auth/session";
+import { Prisma } from "@/generated/prisma/client"; // adjust to your generator output
+import { prisma } from "@/shared/lib/prisma";
+import { NextResponse } from "next/server";
+import { z } from "zod";
+
+const NO_STORE = { "Cache-Control": "private, no-store" };
+const json = (body: unknown, status = 200) =>
+    NextResponse.json(body, { status, headers: NO_STORE });
+
+class HttpError extends Error {
+    constructor(
+        public status: number,
+        message: string,
+    ) {
+        super(message);
+    }
+}
+
+const bodySchema = z.object({ status: z.enum(ORDER_STATUSES) });
+
+export async function PATCH(
+    req: Request,
+    { params }: { params: Promise<{ number: string }> },
+) {
+    const admin = await requireAdmin();
+    if (!admin) return json({ message: "Unauthorized" }, 401);
+
+    const number = Number((await params).number);
+    if (!Number.isInteger(number) || number < 1 || number > 2_147_483_647) {
+        return json({ message: "Order not found" }, 404);
+    }
+
+    const parsed = bodySchema.safeParse(await req.json().catch(() => null));
+    if (!parsed.success) return json({ message: "Invalid status" }, 400);
+    const target = parsed.data.status;
+
+    // adjust to whatever requireAdmin returns (e.g. admin.user.id)
+    const reviewerId = admin.id;
+
+    try {
+        const result = await prisma.$transaction(async (tx) => {
+            const order = await tx.order.findUnique({
+                where: { number },
+                select: {
+                    id: true,
+                    status: true,
+                    items: {
+                        select: {
+                            productId: true,
+                            productName: true,
+                            quantity: true,
+                        },
+                    },
+                },
+            });
+            if (!order) throw new HttpError(404, "Order not found");
+
+            if (!ORDER_TRANSITIONS[order.status].includes(target)) {
+                throw new HttpError(
+                    409,
+                    `An order can't go from ${order.status} to ${target}`,
+                );
+            }
+
+            // Only approve/reject are reviews. The status in `where` makes this
+            // fail if someone else changed the order a moment ago.
+            const isReview = target === "APPROVED" || target === "REJECTED";
+            const { count } = await tx.order.updateMany({
+                where: { id: order.id, status: order.status },
+                data: {
+                    status: target,
+                    ...(isReview && {
+                        reviewedById: reviewerId,
+                        reviewedAt: new Date(),
+                    }),
+                },
+            });
+            if (count === 0) {
+                throw new HttpError(
+                    409,
+                    "This order was just changed by someone else. Refresh and try again.",
+                );
+            }
+
+            if (target === "APPROVED") {
+                // same lock order for every approval, so two orders can't deadlock
+                const items = [...order.items].sort((a, b) =>
+                    (a.productId ?? "").localeCompare(b.productId ?? ""),
+                );
+
+                for (const item of items) {
+                    if (!item.productId) {
+                        throw new HttpError(
+                            409,
+                            `${item.productName} no longer exists`,
+                        );
+                    }
+                    try {
+                        // atomic: only succeeds while enough stock remains
+                        const updated = await tx.product.update({
+                            where: {
+                                id: item.productId,
+                                deletedAt: null,
+                                stocks: { gte: item.quantity },
+                            },
+                            data: { stocks: { decrement: item.quantity } },
+                            select: { stocks: true },
+                        });
+
+                        await tx.stockMovement.create({
+                            data: {
+                                productId: item.productId,
+                                type: "SALE",
+                                delta: -item.quantity,
+                                stockAfter: updated.stocks,
+                                note: `Order #${number}`,
+                                createdById: reviewerId,
+                            },
+                        });
+                    } catch (e) {
+                        if (
+                            e instanceof Prisma.PrismaClientKnownRequestError &&
+                            e.code === "P2025"
+                        ) {
+                            throw new HttpError(
+                                409,
+                                `Not enough stock for ${item.productName}`,
+                            );
+                        }
+                        throw e;
+                    }
+                }
+            }
+
+            return { number, status: target };
+        });
+
+        return json(result);
+    } catch (e) {
+        if (e instanceof HttpError)
+            return json({ message: e.message }, e.status);
+        console.error("[PATCH /admin/orders/:number/status]", e);
+        return json({ message: "Something went wrong" }, 500);
+    }
+}

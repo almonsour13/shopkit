@@ -1,41 +1,67 @@
 "use client";
 
-import { api } from "@/shared/lib/api";
-import type { PublicProduct } from "@/features/catalog/types/product";
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { useParams } from "next/navigation";
-import { useState } from "react";
 import { useDebounce } from "@/shared/hooks/use-debounce";
+import { useUpdateSearchParams } from "@/shared/hooks/use-update-search-params";
+import { api } from "@/shared/lib/api";
+import type { Paginated, Product } from "@/shared/types";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { useCallback, useEffect, useState } from "react";
+import { productKeys } from "../query-keys";
 
-export interface PageMeta {
-    page: number;
-    limit: number;
-    total: number;
-    totalPages: number;
-}
+const PAGE_SIZE = 12;
 
-export interface Paginated<T> {
-    items: T[];
-    meta: PageMeta;
-}
+// module-level so the object identity is stable across renders
+const URL_DEFAULTS = { page: 1, q: "", category: "" };
+const URL_KEYS = ["q", "category", "page"];
 
-export const useProducts = () => {
-    const [status, setStatus] = useState();
-    const [search, setSearch] = useState("");
-    const [page, setPage] = useState(1);
-    const [category, setCategory] = useState("");
-    const searchValue = useDebounce(search.trim());
+export const useProducts = ({ limit = PAGE_SIZE } = {}) => {
+    const { searchParams, updateParams, clearParams } = useUpdateSearchParams({
+        defaults: URL_DEFAULTS,
+    });
+
+    // URL is the source of truth for category and page
+    const category = searchParams.get("category") ?? "";
+    const page = Math.max(1, Math.floor(Number(searchParams.get("page"))) || 1);
+
+    // Local state only for the input, so typing stays responsive
+    const [search, setSearch] = useState(searchParams.get("q") ?? "");
+    const debouncedSearch = useDebounce(search.trim());
+
+    // Push the debounced search to the URL and go back to page 1
+    useEffect(() => {
+        if (debouncedSearch !== (searchParams.get("q") ?? "")) {
+            updateParams({ q: debouncedSearch, page: 1 });
+        }
+    }, [debouncedSearch, searchParams, updateParams]);
+
+    const setPage = useCallback(
+        (p: number) => updateParams({ page: p }),
+        [updateParams],
+    );
+
+    const setCategory = useCallback(
+        (next: string) => updateParams({ category: next, page: 1 }),
+        [updateParams],
+    );
+
+    const reset = useCallback(() => {
+        setSearch("");
+        clearParams(URL_KEYS);
+    }, [clearParams]);
+
+    const filters = { q: debouncedSearch, category, page, limit };
 
     const query = useQuery({
-        queryKey: ["storefront-products", { q: searchValue, category, page }],
+        queryKey: productKeys.list(filters),
         queryFn: async ({ signal }) => {
-            const { data } = await api.get<Paginated<PublicProduct>>(
+            const { data } = await api.get<Paginated<Product>>(
                 "/api/products",
                 {
                     params: {
-                        q: search || undefined,
+                        search: debouncedSearch || undefined,
                         category: category || undefined,
-                        page: page > 1 ? page : undefined,
+                        page,
+                        limit,
                     },
                     signal,
                 },
@@ -48,74 +74,20 @@ export const useProducts = () => {
     return {
         data: query.data?.items,
         meta: query.data?.meta,
-        status,
-        setStatus,
         search,
-        searchValue,
+        searchValue: debouncedSearch, // the applied search, for "12 products for ..." text
         setSearch,
         page,
         setPage,
         category,
         setCategory,
+        reset,
+        hasFilters: Boolean(debouncedSearch || category),
         isPending: query.isPending,
         isFetching: query.isFetching,
+        isPlaceholderData: query.isPlaceholderData,
         isError: query.isError,
         error: query.error,
         refetch: query.refetch,
     };
 };
-
-const statusOf = (e: unknown): number | undefined => {
-    const err = e as {
-        status?: number;
-        response?: { status?: number };
-    } | null;
-    return err?.response?.status ?? err?.status;
-};
-
-export const useProductDetails = () => {
-    // the [id] segment may hold either the product id or its slug
-    const { id } = useParams<{ id: string }>();
-
-    const query = useQuery({
-        queryKey: ["storefront-products", "details", id],
-
-        queryFn: async ({ signal }) => {
-            const { data } = await api.get<PublicProduct>(
-                `/api/products/${id}`,
-                { signal },
-            );
-
-            return data;
-        },
-
-        enabled: Boolean(id),
-        staleTime: 60_000,
-        // a 404 won't fix itself, so don't retry it
-        retry: (failureCount, error) =>
-            statusOf(error) !== 404 && failureCount < 2,
-    });
-
-    return {
-        data: query.data,
-        isPending: query.isPending,
-        isFetching: query.isFetching,
-        isError: query.isError,
-        isNotFound: statusOf(query.error) === 404,
-        error: query.error,
-        refetch: query.refetch,
-    };
-};
-
-export const useFeaturedProducts = (limit = 8) =>
-    useQuery({
-        queryKey: ["storefront-products", "featured", limit],
-        queryFn: async ({ signal }) => {
-            const { data } = await api.get<Paginated<PublicProduct>>(
-                "/api/products",
-                { params: { limit }, signal },
-            );
-            return data.items; // API sorts newest first
-        },
-        staleTime: 60_000,
-    });

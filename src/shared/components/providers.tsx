@@ -3,6 +3,7 @@
 import { AuthProvider } from "@/features/auth/components/auth-provider";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "sonner";
+import { ThemeProvider } from "./theme-provider";
 
 const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: false } },
@@ -10,15 +11,22 @@ const queryClient = new QueryClient({
 
 export function Providers({ children }: { children: React.ReactNode }) {
     return (
-        <QueryClientProvider client={queryClient}>
-            <Toaster
-                richColors
-                position="top-center"
-                closeButton
-                swipeDirections={["top", "left", "right"]}
-                duration={3000}
-            />
-            <AuthProvider>{children}</AuthProvider>
-        </QueryClientProvider>
+        <ThemeProvider
+            attribute="class"
+            defaultTheme="light"
+            enableSystem
+            disableTransitionOnChange
+        >
+            <QueryClientProvider client={queryClient}>
+                <Toaster
+                    richColors
+                    position="top-center"
+                    closeButton
+                    swipeDirections={["top", "left", "right"]}
+                    duration={3000}
+                />
+                <AuthProvider>{children}</AuthProvider>
+            </QueryClientProvider>
+        </ThemeProvider>
     );
 }

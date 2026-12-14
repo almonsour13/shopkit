@@ -1,7 +1,6 @@
 import { createOrderSchema } from "@/features/order/schemas";
 import { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/shared/lib/prisma";
-import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 
 export async function POST(request: Request) {
@@ -9,7 +8,10 @@ export async function POST(request: Request) {
     try {
         body = await request.json();
     } catch {
-        return NextResponse.json({ error: "Invalid JSON body." }, { status: 400 });
+        return NextResponse.json(
+            { error: "Invalid JSON body." },
+            { status: 400 },
+        );
     }
 
     const parsed = createOrderSchema.safeParse(body);
@@ -31,9 +33,17 @@ export async function POST(request: Request) {
                     status: "ACTIVE",
                     deletedAt: null,
                 },
-                select: { id: true, sku: true, name: true, price: true, stocks: true },
+                select: {
+                    id: true,
+                    sku: true,
+                    name: true,
+                    price: true,
+                    stocks: true,
+                },
             });
-            const byId = new Map(products.map((product) => [product.id, product]));
+            const byId = new Map(
+                products.map((product) => [product.id, product]),
+            );
             if (byId.size !== parsed.data.items.length) return null;
 
             const snapshots = parsed.data.items.map((item) => {
@@ -60,23 +70,58 @@ export async function POST(request: Request) {
                 (total, item) => total + item.lineTotalCents,
                 0,
             );
-            return transaction.order.create({
+            const order = await transaction.order.create({
                 data: {
-                    reference: randomUUID(),
                     total: (totalCents / 100).toFixed(2),
                     items: {
-                        create: validSnapshots.map(
-                            ({ lineTotalCents: _lineTotalCents, ...item }) => item,
-                        ),
+                        create: validSnapshots.map((snapshot) => ({
+                            productId: snapshot.productId,
+                            productName: snapshot.productName,
+                            productSku: snapshot.productSku,
+                            unitPrice: snapshot.unitPrice,
+                            quantity: snapshot.quantity,
+                            lineTotal: snapshot.lineTotal,
+                        })),
                     },
                 },
                 include: { items: true },
             });
+
+            for (const snapshot of validSnapshots) {
+                const updated = await transaction.product.updateMany({
+                    where: {
+                        id: snapshot.productId,
+                        stocks: { gte: snapshot.quantity },
+                    },
+                    data: {
+                        stocks: { decrement: snapshot.quantity },
+                    },
+                });
+
+                if (updated.count !== 1) return null;
+
+                const product = byId.get(snapshot.productId);
+                if (!product) return null;
+
+                await transaction.stockMovement.create({
+                    data: {
+                        productId: snapshot.productId,
+                        type: "SALE",
+                        delta: -snapshot.quantity,
+                        stockAfter: product.stocks - snapshot.quantity,
+                        note: `Order #${order.number}`,
+                    },
+                });
+            }
+
+            return order;
         });
 
         if (!order) {
             return NextResponse.json(
-                { error: "An item is unavailable or no longer has enough stock." },
+                {
+                    error: "An item is unavailable or no longer has enough stock.",
+                },
                 { status: 409 },
             );
         }
@@ -84,7 +129,7 @@ export async function POST(request: Request) {
         return NextResponse.json(
             {
                 id: order.id,
-                reference: order.reference,
+                reference: String(order.number),
                 status: order.status,
                 total: Number(order.total),
                 items: order.items.map((item) => ({

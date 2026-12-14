@@ -1,48 +1,87 @@
-import { Section } from "@/features/home/components/section";
-import { Card } from "@/shared/components/ui/card";
-import { MessageCircle, Search, ShoppingCart } from "lucide-react";
+import ContentContainer from "@/shared/components/content-container";
+import Section from "@/shared/components/section";
+import { Card, CardContent } from "@/shared/components/ui/card";
+import {
+    MessageCircle,
+    PackageCheck,
+    Search,
+    ShoppingCart,
+    type LucideIcon,
+} from "lucide-react";
 
-const STEPS = [
+// Edit the copy to match how orders really work in your shop.
+const STEPS: { icon: LucideIcon; title: string; text: string }[] = [
     {
         icon: Search,
-        title: "Browse",
-        text: "Find the gear you need in our catalog.",
+        title: "Browse the gear",
+        text: "Pick rods, reels, lines and lures. Stock shown is what's on the shelf.",
     },
     {
         icon: ShoppingCart,
-        title: "Build your order",
-        text: "Add items to your order. No account needed.",
+        title: "Add to your order",
+        text: "Choose the quantity and add items. Review everything before you send.",
     },
     {
         icon: MessageCircle,
-        title: "Message us",
-        text: "Send your order on Messenger and we'll confirm payment and delivery.",
+        title: "Confirm on Messenger",
+        text: "We review your order and message you to confirm payment and delivery.",
+    },
+    {
+        icon: PackageCheck,
+        title: "Pay and receive",
+        text: "Pay us directly, then pick up in store or get it delivered.",
     },
 ];
 
 export default function HowToOrder() {
     return (
-        <Section title="How to order" tone="muted">
-            <ol className="grid gap-4 md:grid-cols-3">
-                {STEPS.map(({ icon: Icon, title, text }, i) => (
-                    <li key={title}>
-                        <Card className="h-full gap-3 p-6">
-                            <div className="flex items-center justify-between">
-                                <div className="flex size-10 items-center justify-center rounded-full bg-primary/10 text-primary">
-                                    <Icon className="size-5" aria-hidden />
-                                </div>
-                                <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                                    Step {i + 1}
-                                </span>
-                            </div>
-                            <h3 className="text-lg font-semibold">{title}</h3>
-                            <p className="text-sm text-muted-foreground">
-                                {text}
-                            </p>
-                        </Card>
-                    </li>
-                ))}
-            </ol>
+        <Section id="how-to-order-title" aria-labelledby="how-to-order-title">
+            <ContentContainer className="space-y-6">
+                <div className="space-y-1">
+                    <h2 className="text-2xl font-semibold tracking-tight">
+                        How to order
+                    </h2>
+                    <p className="text-sm text-muted-foreground">
+                        Four simple steps. No online payment needed.
+                    </p>
+                </div>
+
+                <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                    {STEPS.map(({ icon: Icon, title, text }, i) => (
+                        <li key={title} className="flex">
+                            <Card className="w-full">
+                                <CardContent className="flex flex-col gap-4">
+                                    <div className="flex items-center justify-between">
+                                        <span
+                                            className="flex size-11 items-center justify-center rounded-xl bg-primary/10 text-primary"
+                                            aria-hidden
+                                        >
+                                            <Icon className="size-5" />
+                                        </span>
+                                        <span
+                                            className="text-3xl font-bold tabular-nums text-muted-foreground/30"
+                                            aria-hidden
+                                        >
+                                            {String(i + 1).padStart(2, "0")}
+                                        </span>
+                                    </div>
+                                    <div className="space-y-1">
+                                        <h3 className="font-semibold">
+                                            <span className="sr-only">
+                                                Step {i + 1}:{" "}
+                                            </span>
+                                            {title}
+                                        </h3>
+                                        <p className="text-sm text-muted-foreground">
+                                            {text}
+                                        </p>
+                                    </div>
+                                </CardContent>
+                            </Card>
+                        </li>
+                    ))}
+                </ol>
+            </ContentContainer>
         </Section>
     );
 }

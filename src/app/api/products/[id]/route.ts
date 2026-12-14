@@ -1,4 +1,4 @@
-import { publicProductSelect, toPublicProduct } from "@/features/catalog/mappers";
+import type { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/shared/lib/prisma";
 import { NextRequest, NextResponse } from "next/server";
 
@@ -8,6 +8,22 @@ interface RouteContext {
     }>;
 }
 
+// Only these fields ever leave the server on the public storefront. Never add
+// costPrice, sku, status, deletedAt or createdById here.
+const publicSelect = {
+    id: true,
+    slug: true,
+    name: true,
+    description: true,
+    price: true,
+    stocks: true,
+    lowStockAt: true,
+    featured: true,
+    images: { select: { url: true }, orderBy: { position: "asc" } },
+    category: { select: { id: true, name: true, slug: true, imageUrl: true } },
+} satisfies Prisma.ProductSelect;
+
+// public product details
 export async function GET(_request: NextRequest, { params }: RouteContext) {
     try {
         const { id } = await params;
@@ -18,8 +34,7 @@ export async function GET(_request: NextRequest, { params }: RouteContext) {
                 deletedAt: null,
                 OR: [{ id }, { slug: id }],
             },
-            // Sensitive product fields are excluded from this public response.
-            select: publicProductSelect,
+            select: publicSelect,
         });
 
         if (!product) {
@@ -29,7 +44,13 @@ export async function GET(_request: NextRequest, { params }: RouteContext) {
             );
         }
 
-        return NextResponse.json(toPublicProduct(product));
+        const { price, images, ...rest } = product;
+
+        return NextResponse.json({
+            ...rest,
+            price: price.toNumber(),
+            images: images.map((image) => image.url), // string[], as the UI expects
+        });
     } catch (error) {
         console.error("GET /api/products/[id]:", error);
 

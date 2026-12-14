@@ -1,0 +1,73 @@
+"use client";
+
+import { useCategories } from "@/features/catalog/hooks/use-categories";
+import ScrollAreaEdgeFade from "@/shared/components/scroll-area-edge-fade";
+import { Button, buttonVariants } from "@/shared/components/ui/button";
+import { Skeleton } from "@/shared/components/ui/skeleton";
+import { cn } from "@/shared/lib/utils";
+
+const SKELETON_WIDTHS = ["w-16", "w-24", "w-20", "w-28", "w-24"];
+
+export default function CategoryTabs({
+    value,
+    onChange,
+}: {
+    value: string;
+    onChange: (slug: string) => void;
+}) {
+    const { data: categories, isPending } = useCategories();
+    const hasCategories = Boolean(categories && categories.length > 0);
+
+    return (
+        <ScrollAreaEdgeFade
+            hideScrollbar={false}
+            className="flex w-full gap-2 overflow-x-auto"
+            fadeClassName="from-sidebar"
+        >
+            {isPending ? (
+                SKELETON_WIDTHS.map((width, i) => (
+                    <Skeleton
+                        key={i}
+                        className={cn(
+                            buttonVariants(),
+                            "shrink-0 bg-muted",
+                            width,
+                        )}
+                    />
+                ))
+            ) : hasCategories ? (
+                <>
+                    <Button
+                        className="shrink-0"
+                        variant={value ? "outline" : "default"}
+                        aria-pressed={!value}
+                        onClick={() => onChange("")}
+                    >
+                        All
+                    </Button>
+                    {categories?.map((c) => {
+                        const active = value === c.slug;
+                        return (
+                            <Button
+                                key={c.id}
+                                className="shrink-0"
+                                variant={active ? "default" : "outline"}
+                                aria-pressed={active}
+                                onClick={() => onChange(active ? "" : c.slug)}
+                            >
+                                {c.name}
+                                <span className="tabular-nums opacity-70">
+                                    ({c.productCount})
+                                </span>
+                            </Button>
+                        );
+                    })}
+                </>
+            ) : (
+                <p className="text-sm text-muted-foreground">
+                    No categories yet.
+                </p>
+            )}
+        </ScrollAreaEdgeFade>
+    );
+}

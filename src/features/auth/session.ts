@@ -1,9 +1,10 @@
 import "server-only";
 
+import { prisma } from "@/shared/lib/prisma";
 import { jwtVerify, SignJWT } from "jose";
+import { io } from "next/cache";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
-import { prisma } from "@/shared/lib/prisma";
 
 const COOKIE_NAME = "ethan_auth_session";
 const SESSION_DURATION_SECONDS = 60 * 60 * 12;
@@ -11,7 +12,9 @@ const SESSION_DURATION_SECONDS = 60 * 60 * 12;
 function getSessionKey() {
     const secret = process.env.AUTH_SESSION_SECRET;
     if (!secret || new TextEncoder().encode(secret).length < 32) {
-        throw new Error("AUTH_SESSION_SECRET must be set to at least 32 characters.");
+        throw new Error(
+            "AUTH_SESSION_SECRET must be set to at least 32 characters.",
+        );
     }
     return new TextEncoder().encode(secret);
 }
@@ -72,6 +75,11 @@ export async function getCurrentAdmin() {
 
     return prisma.user.findFirst({
         where: { id: subject, username: adminUsername },
-        select: { id: true, name: true, username: true },
+        select: { id: true, name: true, username: true, createdAt: true },
     });
+}
+
+export async function requireAdmin() {
+    await io();
+    return getCurrentAdmin();
 }
