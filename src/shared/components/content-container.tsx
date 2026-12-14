@@ -1,4 +1,4 @@
-import { cn } from "cn";
+import { cn } from "@/shared/lib/utils";
 
 type ContentContainerProps = {
     children: React.ReactNode;

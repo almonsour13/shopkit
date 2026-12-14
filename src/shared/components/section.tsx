@@ -1,4 +1,4 @@
-import { cn } from "cn";
+import { cn } from "@/shared/lib/utils";
 import { forwardRef } from "react";
 
 type SectionProps = React.ComponentPropsWithoutRef<"section">;

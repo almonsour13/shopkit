@@ -1,6 +1,6 @@
 "use client";
 
-import { cn } from "cn";
+import { cn } from "@/shared/lib/utils";
 import { TextAlignJustify } from "lucide-react";
 import { useEffect, type ReactNode } from "react";
 import { useAdminSidebar } from "./admin-sidebar-provider";

@@ -1,7 +1,7 @@
 "use client";
 
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
-import { cn } from "cn";
+import { cn } from "@/shared/lib/utils";
 import * as React from "react";
 
 import { Button } from "@/shared/components/ui/button";

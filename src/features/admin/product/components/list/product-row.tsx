@@ -11,7 +11,7 @@ import {
 import { TableCell, TableRow } from "@/shared/components/ui/table";
 import { formatMoney } from "@/shared/lib/format";
 import { AdminProduct } from "@/shared/types";
-import { cn } from "cn";
+import { cn } from "@/shared/lib/utils";
 import { Edit, Ellipsis, Eye, PackagePlus, Star } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
