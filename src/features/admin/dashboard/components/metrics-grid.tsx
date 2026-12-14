@@ -1,6 +1,6 @@
 "use client";
 
-import { type StockState } from "@/features/admin/inventory/constants";
+import type { StockState } from "@/shared/types/stock-state";
 import { Button } from "@/shared/components/ui/button";
 import {
     Card,

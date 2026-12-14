@@ -3,7 +3,7 @@
 import {
     getStockState,
     STOCK_STATE_STYLES,
-} from "@/features/admin/inventory/constants";
+} from "@/shared/lib/stock-state";
 import { ProductImage } from "@/shared/components/product-image";
 import { formatMoney } from "@/shared/lib/format";
 import { cn } from "@/shared/lib/utils";

@@ -3,7 +3,7 @@
 import {
     getStockState,
     STOCK_STATE_STYLES,
-} from "@/features/admin/inventory/constants";
+} from "@/shared/lib/stock-state";
 import AddStockDialog from "@/features/admin/product/components/add-stock-dialog";
 import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";

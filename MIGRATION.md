@@ -19,3 +19,7 @@
 ## Step 5: Consolidate date formatter definitions
 
 - Local `Intl.DateTimeFormat` instances and the `fmt` wrapper -> `src/shared/lib/format.ts`
+
+## Step 6: Share inventory stock state rules
+
+- Stock-state type, labels, styles, and threshold helper -> `src/shared/types/stock-state.ts` and `src/shared/lib/stock-state.ts`

@@ -1,41 +1,8 @@
-import { InventoryFilter } from "./hooks/use-admin-inventory";
+import type { StockState } from "@/shared/types/stock-state";
+import type { InventoryFilter } from "./hooks/use-admin-inventory";
 
-export type StockState = "out" | "low" | "ok";
-
-export const STOCK_STATE_STYLES: Record<
-    StockState,
-    {
-        label: string | null;
-        text: string;
-        bgColor: string;
-        border: string;
-    }
-> = {
-    out: {
-        label: "Out",
-        text: "text-destructive",
-        bgColor: "bg-destructive",
-        border: "border-destructive/40",
-    },
-    low: {
-        label: "Low",
-        text: "text-amber-600 dark:text-amber-500",
-        bgColor: "bg-amber-500",
-        border: "border-amber-500/40",
-    },
-    ok: {
-        label: null,
-        text: "", // keeps the default text color
-        bgColor: "bg-primary",
-        border: "border-border", // neutral, same as a normal border
-    },
-};
-
-export function getStockState(stocks: number, lowStockAt: number): StockState {
-    if (stocks <= 0) return "out";
-    if (stocks <= lowStockAt) return "low";
-    return "ok";
-}
+export { getStockState, STOCK_STATE_STYLES } from "@/shared/lib/stock-state";
+export type { StockState } from "@/shared/types/stock-state";
 
 export const SUMMARY_CARDS: {
     key: InventoryFilter;

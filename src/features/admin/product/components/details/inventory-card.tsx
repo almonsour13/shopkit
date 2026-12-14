@@ -2,7 +2,7 @@
 import {
     getStockState,
     STOCK_STATE_STYLES,
-} from "@/features/admin/inventory/constants";
+} from "@/shared/lib/stock-state";
 import { Button } from "@/shared/components/ui/button";
 import {
     Card,
