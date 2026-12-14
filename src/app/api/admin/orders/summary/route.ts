@@ -1,7 +1,7 @@
 import { requireAdmin } from "@/features/auth/session";
+import { json } from "@/shared/lib/http";
 import { prisma } from "@/shared/lib/prisma";
 import { ORDER_STATUSES } from "@/shared/types";
-import { NextResponse } from "next/server";
 
 const NO_STORE = { "Cache-Control": "private, no-store" };
 
@@ -9,7 +9,7 @@ export async function GET() {
     const admin = await requireAdmin();
 
     if (!admin) {
-        return NextResponse.json(
+        return json(
             { message: "Unauthorized" },
             { status: 401, headers: NO_STORE },
         );
@@ -31,7 +31,7 @@ export async function GET() {
             ORDER_STATUSES.map((status) => [status, counts[status] ?? 0]),
         );
 
-        return NextResponse.json(
+        return json(
             {
                 data: {
                     total: Object.values(summary).reduce(
@@ -46,7 +46,7 @@ export async function GET() {
     } catch (error) {
         console.error("[GET /admin/orders/summary]", error);
 
-        return NextResponse.json(
+        return json(
             { message: "Something went wrong" },
             { status: 500, headers: NO_STORE },
         );

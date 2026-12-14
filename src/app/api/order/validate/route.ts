@@ -1,5 +1,5 @@
+import { json } from "@/shared/lib/http";
 import { prisma } from "@/shared/lib/prisma";
-import { NextResponse } from "next/server";
 import { z } from "zod";
 
 const orderValidateSchema = z.object({
@@ -19,18 +19,12 @@ export async function POST(request: Request) {
     try {
         body = await request.json();
     } catch {
-        return NextResponse.json(
-            { message: "Invalid JSON body" },
-            { status: 400 },
-        );
+        return json({ message: "Invalid JSON body" }, 400);
     }
 
     const parsed = orderValidateSchema.safeParse(body);
     if (!parsed.success) {
-        return NextResponse.json(
-            { message: "Invalid order data" },
-            { status: 400 },
-        );
+        return json({ message: "Invalid order data" }, 400);
     }
 
     try {
@@ -43,14 +37,11 @@ export async function POST(request: Request) {
             select: { id: true, name: true, price: true, stocks: true },
         });
 
-        return NextResponse.json({
+        return json({
             products: rows.map((p) => ({ ...p, price: Number(p.price) })),
         });
     } catch (error) {
         console.error("POST /api/order/validate:", error);
-        return NextResponse.json(
-            { message: "Failed to verify order" },
-            { status: 500 },
-        );
+        return json({ message: "Failed to verify order" }, 500);
     }
 }

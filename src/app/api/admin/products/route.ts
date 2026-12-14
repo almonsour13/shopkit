@@ -5,9 +5,10 @@ import {
 } from "@/features/admin/product/server";
 import { requireAdmin } from "@/features/auth/session";
 import type { Prisma } from "@/generated/prisma/client";
+import { json } from "@/shared/lib/http";
 import { buildMeta, parsePagination } from "@/shared/lib/pagination";
 import { prisma } from "@/shared/lib/prisma";
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest } from "next/server";
 
 const STATUSES = ["ACTIVE", "DRAFT", "ARCHIVED"] as const;
 const NO_STORE = { "Cache-Control": "private, no-store" };
@@ -16,7 +17,7 @@ const NO_STORE = { "Cache-Control": "private, no-store" };
 export async function GET(request: NextRequest) {
     const admin = await requireAdmin();
     if (!admin) {
-        return NextResponse.json(
+        return json(
             { message: "Unauthorized" },
             { status: 401, headers: NO_STORE },
         );
@@ -98,13 +99,13 @@ export async function GET(request: NextRequest) {
 
         const items = rows.map(serializeAdminProduct);
 
-        return NextResponse.json(
+        return json(
             { items, meta: buildMeta(page, limit, total) },
             { headers: NO_STORE },
         );
     } catch (e) {
         console.error("[GET /api/admin/products]", e);
-        return NextResponse.json(
+        return json(
             { message: "Failed to load products" },
             { status: 500, headers: NO_STORE },
         );
@@ -114,7 +115,7 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
     const admin = await requireAdmin();
     if (!admin) {
-        return NextResponse.json(
+        return json(
             { message: "Unauthorized" },
             { status: 401, headers: NO_STORE },
         );
@@ -124,7 +125,7 @@ export async function POST(request: NextRequest) {
     try {
         body = await request.json();
     } catch {
-        return NextResponse.json(
+        return json(
             { message: "Invalid JSON body" },
             { status: 400, headers: NO_STORE },
         );
@@ -132,7 +133,7 @@ export async function POST(request: NextRequest) {
 
     const parsed = adminProductMutationSchema.safeParse(body);
     if (!parsed.success) {
-        return NextResponse.json(
+        return json(
             {
                 error: "Invalid product data",
                 fieldErrors: parsed.error.flatten().fieldErrors,
@@ -143,13 +144,13 @@ export async function POST(request: NextRequest) {
 
     try {
         const product = await createAdminProduct(parsed.data, admin.id);
-        return NextResponse.json(product, {
+        return json(product, {
             status: 201,
             headers: NO_STORE,
         });
     } catch (error) {
         console.error("[POST /api/admin/products]", error);
-        return NextResponse.json(
+        return json(
             {
                 error:
                     error instanceof Error

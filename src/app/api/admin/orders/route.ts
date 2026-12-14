@@ -2,13 +2,9 @@ import { ORDER_STATUSES } from "@/features/admin/orders/constants";
 import { requireAdmin } from "@/features/auth/session";
 import type { Prisma } from "@/generated/prisma/client";
 import { buildMeta, parsePagination } from "@/shared/lib/pagination";
+import { json } from "@/shared/lib/http";
 import { prisma } from "@/shared/lib/prisma";
-import { NextRequest, NextResponse } from "next/server";
-
-const NO_STORE = { "Cache-Control": "private, no-store" };
-
-const json = (body: unknown, status = 200) =>
-    NextResponse.json(body, { status, headers: NO_STORE });
+import { NextRequest } from "next/server";
 
 export async function GET(request: NextRequest) {
     const admin = await requireAdmin();

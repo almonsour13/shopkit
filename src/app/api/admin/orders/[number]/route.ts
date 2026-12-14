@@ -1,11 +1,6 @@
 import { requireAdmin } from "@/features/auth/session";
+import { json } from "@/shared/lib/http";
 import { prisma } from "@/shared/lib/prisma";
-import { NextResponse } from "next/server";
-
-const NO_STORE = { "Cache-Control": "private, no-store" };
-
-const json = (body: unknown, status = 200) =>
-    NextResponse.json(body, { status, headers: NO_STORE });
 
 export async function GET(
     _req: Request,

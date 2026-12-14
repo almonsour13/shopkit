@@ -1,14 +1,14 @@
 import { createOrderSchema } from "@/features/order/schemas";
 import { Prisma } from "@/generated/prisma/client";
+import { json } from "@/shared/lib/http";
 import { prisma } from "@/shared/lib/prisma";
-import { NextResponse } from "next/server";
 
 export async function POST(request: Request) {
     let body: unknown;
     try {
         body = await request.json();
     } catch {
-        return NextResponse.json(
+        return json(
             { message: "Invalid JSON body." },
             { status: 400 },
         );
@@ -16,7 +16,7 @@ export async function POST(request: Request) {
 
     const parsed = createOrderSchema.safeParse(body);
     if (!parsed.success) {
-        return NextResponse.json(
+        return json(
             {
                 error: "Invalid order data.",
                 fieldErrors: parsed.error.flatten().fieldErrors,
@@ -118,7 +118,7 @@ export async function POST(request: Request) {
         });
 
         if (!order) {
-            return NextResponse.json(
+            return json(
                 {
                     error: "An item is unavailable or no longer has enough stock.",
                 },
@@ -126,7 +126,7 @@ export async function POST(request: Request) {
             );
         }
 
-        return NextResponse.json(
+        return json(
             {
                 id: order.id,
                 reference: String(order.number),
@@ -146,7 +146,7 @@ export async function POST(request: Request) {
         } else {
             console.error("POST /api/order:", error);
         }
-        return NextResponse.json(
+        return json(
             { message: "Unable to save the order. Please try again." },
             { status: 500 },
         );

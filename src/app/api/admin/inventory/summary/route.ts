@@ -1,7 +1,7 @@
 import { requireAdmin } from "@/features/auth/session";
 import { Prisma } from "@/generated/prisma/client";
+import { json } from "@/shared/lib/http";
 import { prisma } from "@/shared/lib/prisma";
-import { NextResponse } from "next/server";
 
 const NO_STORE = { "Cache-Control": "private, no-store" };
 
@@ -9,7 +9,7 @@ export async function GET() {
     const admin = await requireAdmin();
 
     if (!admin) {
-        return NextResponse.json(
+        return json(
             { message: "Unauthorized" },
             { status: 401, headers: NO_STORE },
         );
@@ -40,7 +40,7 @@ export async function GET() {
             }),
         ]);
 
-        return NextResponse.json(
+        return json(
             {
                 data: {
                     total,
@@ -54,7 +54,7 @@ export async function GET() {
     } catch (error) {
         console.error("[GET /admin/inventory/summary]", error);
 
-        return NextResponse.json(
+        return json(
             { message: "Something went wrong" },
             { status: 500, headers: NO_STORE },
         );

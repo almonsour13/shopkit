@@ -1,7 +1,7 @@
 import { requireAdmin } from "@/features/auth/session";
 import { Prisma } from "@/generated/prisma/client";
+import { json } from "@/shared/lib/http";
 import { prisma } from "@/shared/lib/prisma";
-import { NextResponse } from "next/server";
 import { z } from "zod";
 
 const querySchema = z.object({
@@ -15,7 +15,7 @@ const NO_STORE = { "Cache-Control": "private, no-store" };
 export async function GET(req: Request) {
     const admin = await requireAdmin();
     if (!admin) {
-        return NextResponse.json(
+        return json(
             { message: "Unauthorized" },
             { status: 401, headers: NO_STORE },
         );
@@ -25,7 +25,7 @@ export async function GET(req: Request) {
         Object.fromEntries(new URL(req.url).searchParams),
     );
     if (!parsed.success) {
-        return NextResponse.json(
+        return json(
             { message: parsed.error.issues[0].message },
             { status: 400 },
         );
@@ -84,7 +84,7 @@ export async function GET(req: Request) {
             prisma.product.count({ where: { ...base, ...filters.attention } }),
         ]);
 
-        return NextResponse.json({
+        return json({
             data: items,
             meta: {
                 page,
@@ -101,7 +101,7 @@ export async function GET(req: Request) {
         });
     } catch (e) {
         console.error("[GET /inventory]", e);
-        return NextResponse.json(
+        return json(
             { message: "Something went wrong" },
             { status: 500 },
         );

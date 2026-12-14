@@ -1,5 +1,5 @@
+import { json } from "@/shared/lib/http";
 import { prisma } from "@/shared/lib/prisma";
-import { NextResponse } from "next/server";
 
 const DAYS = 90;
 const MAX = 12;
@@ -27,7 +27,7 @@ export async function GET(req: Request) {
         });
 
         if (groups.length === 0) {
-            return NextResponse.json({ items: [] });
+            return json({ items: [] });
         }
 
         const products = await prisma.product.findMany({
@@ -51,7 +51,7 @@ export async function GET(req: Request) {
             return p ? [{ ...p, unitsSold: g._sum.quantity ?? 0 }] : [];
         });
 
-        return NextResponse.json(
+        return json(
             { items },
             {
                 headers: {
@@ -62,9 +62,6 @@ export async function GET(req: Request) {
         );
     } catch (error) {
         console.error("GET /api/products/best-sellers:", error);
-        return NextResponse.json(
-            { message: "Failed to load best sellers" },
-            { status: 500 },
-        );
+        return json({ message: "Failed to load best sellers" }, 500);
     }
 }

@@ -1,6 +1,7 @@
 import type { Prisma } from "@/generated/prisma/client";
+import { json } from "@/shared/lib/http";
 import { prisma } from "@/shared/lib/prisma";
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest } from "next/server";
 
 interface RouteContext {
     params: Promise<{
@@ -38,15 +39,12 @@ export async function GET(_request: NextRequest, { params }: RouteContext) {
         });
 
         if (!product) {
-            return NextResponse.json(
-                { message: "Product not found" },
-                { status: 404 },
-            );
+            return json({ message: "Product not found" }, 404);
         }
 
         const { price, images, ...rest } = product;
 
-        return NextResponse.json({
+        return json({
             ...rest,
             price: price.toNumber(),
             images: images.map((image) => image.url), // string[], as the UI expects
@@ -54,9 +52,6 @@ export async function GET(_request: NextRequest, { params }: RouteContext) {
     } catch (error) {
         console.error("GET /api/products/[id]:", error);
 
-        return NextResponse.json(
-            { message: "Failed to load product" },
-            { status: 500 },
-        );
+        return json({ message: "Failed to load product" }, 500);
     }
 }

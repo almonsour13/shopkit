@@ -1,6 +1,6 @@
 import { clearAuthSessionCookie } from "@/features/auth/session";
-import { NextResponse } from "next/server";
+import { json } from "@/shared/lib/http";
 
 export async function POST() {
-    return clearAuthSessionCookie(NextResponse.json({ success: true }));
+    return clearAuthSessionCookie(json({ success: true }));
 }
