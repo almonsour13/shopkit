@@ -1,4 +1,4 @@
-import { Providers } from "@/shared/components/providers";
+import { Providers } from "./providers";
 import { APP_CONFIG } from "@/shared/lib/app-config";
 import type { Metadata } from "next";
 import "./style.css";
