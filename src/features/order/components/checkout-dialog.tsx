@@ -37,7 +37,6 @@ function errorText(error: unknown) {
     if (isAxiosError(error)) {
         if (!error.response) return "Cannot reach the server";
         const data = error.response.data;
-        if (typeof data?.error === "string") return data.error;
         if (typeof data?.message === "string") return data.message;
         return `Request failed (${error.response.status})`;
     }

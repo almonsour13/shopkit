@@ -80,7 +80,7 @@ export async function GET(request: NextRequest) {
     } catch (e) {
         console.error("[GET /api/products]", e);
         return NextResponse.json(
-            { error: "Failed to load products" },
+            { message: "Failed to load products" },
             { status: 500 },
         );
     }

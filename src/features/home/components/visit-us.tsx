@@ -5,6 +5,7 @@ import ContentContainer from "@/shared/components/content-container";
 import Section from "@/shared/components/section";
 import { buttonVariants } from "@/shared/components/ui/button";
 import { Card } from "@/shared/components/ui/card";
+import { MESSENGER_URL } from "@/shared/lib/messenger";
 import { DAY_NAMES, STORE_INFO } from "@/shared/lib/store-info";
 import { cn } from "@/shared/lib/utils";
 import { Clock, MapPin, MessageCircle, Phone } from "lucide-react";
@@ -109,21 +110,23 @@ export default function VisitUs() {
                                         (opens in a new tab)
                                     </span>
                                 </a>
-                                <a
-                                    href={STORE_INFO.messengerUrl}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className={ACTION}
-                                >
-                                    <MessageCircle
-                                        className="size-4"
-                                        aria-hidden
-                                    />
-                                    Messenger
-                                    <span className="sr-only">
-                                        (opens in a new tab)
-                                    </span>
-                                </a>
+                                {MESSENGER_URL && (
+                                    <a
+                                        href={MESSENGER_URL}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className={ACTION}
+                                    >
+                                        <MessageCircle
+                                            className="size-4"
+                                            aria-hidden
+                                        />
+                                        Messenger
+                                        <span className="sr-only">
+                                            (opens in a new tab)
+                                        </span>
+                                    </a>
+                                )}
                                 <a
                                     href={STORE_INFO.facebookUrl}
                                     target="_blank"

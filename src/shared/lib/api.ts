@@ -61,8 +61,8 @@ api.interceptors.response.use(
         const { status, data } = error.response;
 
         const message =
-            typeof data?.error === "string" && data.error
-                ? data.error
+            typeof data?.message === "string" && data.message
+                ? data.message
                 : "Something went wrong";
 
         return Promise.reject(

@@ -10,7 +10,7 @@ export async function GET() {
 
     if (!admin) {
         return NextResponse.json(
-            { error: "Unauthorized" },
+            { message: "Unauthorized" },
             { status: 401, headers: NO_STORE },
         );
     }
@@ -55,7 +55,7 @@ export async function GET() {
         console.error("[GET /admin/inventory/summary]", error);
 
         return NextResponse.json(
-            { error: "Something went wrong" },
+            { message: "Something went wrong" },
             { status: 500, headers: NO_STORE },
         );
     }

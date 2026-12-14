@@ -7,7 +7,7 @@ import { NextResponse } from "next/server";
 export async function POST(request: Request) {
     const admin = await requireAdmin();
     if (!admin) {
-        return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+        return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
     }
 
     let body: unknown;
@@ -15,7 +15,7 @@ export async function POST(request: Request) {
         body = await request.json();
     } catch {
         return NextResponse.json(
-            { error: "Invalid JSON body" },
+            { message: "Invalid JSON body" },
             { status: 400 },
         );
     }
@@ -42,7 +42,7 @@ export async function POST(request: Request) {
             !(await bcrypt.compare(parsed.data.currentPassword, user.password))
         ) {
             return NextResponse.json(
-                { error: "Current password is incorrect" },
+                { message: "Current password is incorrect" },
                 { status: 401 },
             );
         }
@@ -58,7 +58,7 @@ export async function POST(request: Request) {
     } catch (error) {
         console.error("POST /api/auth/password:", error);
         return NextResponse.json(
-            { error: "Unable to change your password" },
+            { message: "Unable to change your password" },
             { status: 500 },
         );
     }

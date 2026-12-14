@@ -63,7 +63,7 @@ export async function GET(req: Request) {
     } catch (error) {
         console.error("GET /api/products/best-sellers:", error);
         return NextResponse.json(
-            { error: "Failed to load best sellers" },
+            { message: "Failed to load best sellers" },
             { status: 500 },
         );
     }

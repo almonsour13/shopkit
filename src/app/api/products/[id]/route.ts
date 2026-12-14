@@ -39,7 +39,7 @@ export async function GET(_request: NextRequest, { params }: RouteContext) {
 
         if (!product) {
             return NextResponse.json(
-                { error: "Product not found" },
+                { message: "Product not found" },
                 { status: 404 },
             );
         }
@@ -55,7 +55,7 @@ export async function GET(_request: NextRequest, { params }: RouteContext) {
         console.error("GET /api/products/[id]:", error);
 
         return NextResponse.json(
-            { error: "Failed to load product" },
+            { message: "Failed to load product" },
             { status: 500 },
         );
     }

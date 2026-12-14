@@ -7,7 +7,6 @@ type Hours = { open: string; close: string } | null;
 export const STORE_INFO = {
     name: "A&J Store",
     facebookUrl: `https://www.facebook.com/${FACEBOOK_PAGE}`,
-    messengerUrl: `https://m.me/${FACEBOOK_PAGE}`,
     phone: null as string | null, // e.g. "+63 900 000 0000"; hidden while null
     address: {
         line1: "Aroma 1, Poblacion",

@@ -45,7 +45,7 @@ export async function GET() {
         console.error("GET /api/categories:", error);
 
         return NextResponse.json(
-            { error: "Failed to load categories" },
+            { message: "Failed to load categories" },
             { status: 500 },
         );
     }
