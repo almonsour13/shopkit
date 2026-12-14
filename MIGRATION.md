@@ -7,3 +7,7 @@
 ## Step 2: Shared stock movement definitions
 
 - Duplicate movement labels and type -> `src/shared/lib/stock-movement.ts` and `src/shared/types/stock-movement.ts`
+
+## Step 3: Move reusable social icon out of layout
+
+- `src/layouts/store/store-footer.tsx` (`FacebookIcon`) -> `src/shared/components/facebook-icon.tsx`
