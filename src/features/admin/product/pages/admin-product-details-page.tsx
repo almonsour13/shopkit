@@ -1,8 +1,10 @@
 "use client";
 
-import AdminPage from "@/layouts/admin/admin-page";
-import AdminPageContent from "@/layouts/admin/admin-page-content";
-import AdminPageHeader from "@/layouts/admin/admin-page-header";
+import {
+    AdminPage,
+    AdminPageContent,
+    AdminPageHeader,
+} from "@/features/admin";
 import BackButton from "@/shared/components/back-button";
 import { ProductGallery } from "@/shared/components/product-gallery";
 import { Button, buttonVariants } from "@/shared/components/ui/button";

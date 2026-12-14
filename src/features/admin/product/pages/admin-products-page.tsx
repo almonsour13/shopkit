@@ -1,8 +1,10 @@
 "use client";
 
-import AdminPage from "@/layouts/admin/admin-page";
-import AdminPageContent from "@/layouts/admin/admin-page-content";
-import AdminPageHeader from "@/layouts/admin/admin-page-header";
+import {
+    AdminPage,
+    AdminPageContent,
+    AdminPageHeader,
+} from "@/features/admin";
 import SearchInput from "@/shared/components/search-input";
 import TableSkeleton from "@/shared/components/table-skeleton";
 import { Button } from "@/shared/components/ui/button";

@@ -11,7 +11,7 @@ import Logo from "@/shared/components/logo";
 import { Button, buttonVariants } from "@/shared/components/ui/button";
 import { APP_CONFIG } from "@/shared/lib/app-config";
 import { cn } from "@/shared/lib/utils";
-import { useAdminSidebar } from "./admin-sidebar-provider";
+import { useAdminSidebar } from "@/features/admin";
 
 const isNavigationItemActive = (
     pathname: string,

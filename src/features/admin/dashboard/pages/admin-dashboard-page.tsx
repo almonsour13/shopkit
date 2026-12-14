@@ -1,8 +1,10 @@
 "use client";
 
-import AdminPage from "@/layouts/admin/admin-page";
-import AdminPageContent from "@/layouts/admin/admin-page-content";
-import AdminPageHeader from "@/layouts/admin/admin-page-header";
+import {
+    AdminPage,
+    AdminPageContent,
+    AdminPageHeader,
+} from "@/features/admin";
 import InventoryAttentionCard from "../components/inventory-attention-card";
 import MetricsGrid from "../components/metrics-grid";
 import RecentOrdersCard from "../components/recent-orders-card";

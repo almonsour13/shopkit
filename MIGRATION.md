@@ -23,3 +23,10 @@
 ## Step 6: Share inventory stock state rules
 
 - Stock-state type, labels, styles, and threshold helper -> `src/shared/types/stock-state.ts` and `src/shared/lib/stock-state.ts`
+
+## Step 7: Move reusable admin shell components into the admin feature
+
+- `src/layouts/admin/admin-page.tsx` -> `src/features/admin/components/admin-page.tsx`
+- `src/layouts/admin/admin-page-content.tsx` -> `src/features/admin/components/admin-page-content.tsx`
+- `src/layouts/admin/admin-page-header.tsx` -> `src/features/admin/components/admin-page-header.tsx`
+- `src/layouts/admin/admin-sidebar-provider.tsx` -> `src/features/admin/components/admin-sidebar-provider.tsx`

@@ -1,6 +1,6 @@
 import { getCurrentAdmin } from "@/features/auth/session";
 import AdminSidebar from "@/layouts/admin/admin-sidebar";
-import { AdminSidebarProvider } from "@/layouts/admin/admin-sidebar-provider";
+import { AdminSidebarProvider } from "@/features/admin";
 import { redirect } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 
