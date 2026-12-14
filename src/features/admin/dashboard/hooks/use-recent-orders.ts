@@ -1,4 +1,4 @@
-import type { OrderStatus } from "@/features/admin/orders/constants";
+import type { OrderStatus } from "@/features/admin/orders";
 import { api } from "@/shared/lib/api";
 import { useQuery } from "@tanstack/react-query";
 

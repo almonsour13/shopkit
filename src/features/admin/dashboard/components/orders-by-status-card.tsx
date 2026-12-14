@@ -4,7 +4,7 @@ import {
     ORDER_STATUS_BAR,
     ORDER_STATUS_LABELS,
     ORDER_STATUSES,
-} from "@/features/admin/orders/constants";
+} from "@/features/admin/orders";
 import { cn } from "@/shared/lib/utils";
 import { useAdminDashboard } from "../hooks/use-admin-dashboard";
 import DashboardCard from "./dashboard-card";

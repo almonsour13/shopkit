@@ -1,8 +1,7 @@
 // features/admin/product/components/form/basic-info-card.tsx
 "use client";
 
-import AddCategoryDialog from "@/features/admin/category/components/add-category-dialog";
-import { useAdminCategories } from "@/features/admin/category/hooks/use-admin-categories";
+import { AddCategoryDialog, useAdminCategories } from "@/features/admin/category";
 import {
     Field,
     FieldDescription,

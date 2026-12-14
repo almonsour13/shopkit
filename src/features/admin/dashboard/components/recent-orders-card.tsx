@@ -3,7 +3,7 @@
 import {
     ORDER_STATUS_LABELS,
     ORDER_STATUS_STYLES,
-} from "@/features/admin/orders/constants";
+} from "@/features/admin/orders";
 import { Badge } from "@/shared/components/ui/badge";
 import { dateFormat, formatMoney } from "@/shared/lib/format";
 import { cn } from "@/shared/lib/utils";
