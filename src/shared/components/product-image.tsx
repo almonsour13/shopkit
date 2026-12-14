@@ -37,7 +37,7 @@ export function ProductImage({
     return (
         <Card
             className={cn(
-                "p-0 relative flex aspect-square items-center justify-center overflow-hidden bg-muted",
+                "p-0 relative flex aspect-square rounded items-center justify-center overflow-hidden bg-muted",
                 className,
             )}
         >

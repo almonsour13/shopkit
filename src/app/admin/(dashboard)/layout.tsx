@@ -11,10 +11,11 @@ async function ProtectedDashboard({ children }: { children: ReactNode }) {
 
     return (
         <AdminSidebarProvider>
-            <div className="flex min-h-screen">
+            <div className="flex h-svh bg-sidebar">
                 <AdminSidebar />
-
-                <main className="min-w-0 flex-1 bg-background">{children}</main>
+                <main className="flex min-h-0 min-w-0 flex-1 flex-col">
+                    {children}
+                </main>
             </div>
         </AdminSidebarProvider>
     );

@@ -1,5 +1,7 @@
 "use client";
 
+import AdminPage from "@/layouts/admin/admin-page";
+import AdminPageContent from "@/layouts/admin/admin-page-content";
 import AdminPageHeader from "@/layouts/admin/admin-page-header";
 import BackButton from "@/shared/components/back-button";
 import { ProductGallery } from "@/shared/components/product-gallery";
@@ -12,6 +14,7 @@ import DetailsCard from "../components/details/details-card";
 import InventoryCard from "../components/details/inventory-card";
 import PricingCard from "../components/details/pricing-card";
 import ProductHero from "../components/details/product-hero";
+import RevenueCard from "../components/details/revenue-card";
 import StockHistoryCard from "../components/details/stock-history-card";
 import { useAdminProductDetails } from "../hooks/use-admin-product-details";
 
@@ -27,7 +30,7 @@ export default function AdminProductDetailsPage() {
     } = useAdminProductDetails();
 
     return (
-        <section>
+        <AdminPage>
             <AdminPageHeader
                 title="Product details"
                 hideMenu
@@ -48,7 +51,7 @@ export default function AdminProductDetailsPage() {
                 </div>
             </AdminPageHeader>
 
-            <div className="flex flex-1 flex-col gap-6 p-4">
+            <AdminPageContent>
                 {isPending ? (
                     <p className="text-muted-foreground">Loading product...</p>
                 ) : isNotFound ? (
@@ -78,6 +81,7 @@ export default function AdminProductDetailsPage() {
                                     price={product.price}
                                     costPrice={product.costPrice}
                                 />
+                                <RevenueCard />
                                 <InventoryCard
                                     stocks={product.stocks}
                                     lowStockAt={product.lowStockAt}
@@ -95,7 +99,7 @@ export default function AdminProductDetailsPage() {
                         />
                     </>
                 )}
-            </div>
-        </section>
+            </AdminPageContent>
+        </AdminPage>
     );
 }

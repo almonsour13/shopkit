@@ -41,7 +41,7 @@ export default function InventoryTable({
         >
             <Card className="overflow-hidden p-0">
                 <Table>
-                    <TableHeader className="bg-muted/50">
+                    <TableHeader>
                         <TableRow className="hover:bg-transparent">
                             <TableHead className={head}>Product</TableHead>
                             <TableHead className={head}>Status</TableHead>
@@ -82,7 +82,7 @@ export default function InventoryTable({
                 <div className="flex gap-2">
                     <Button
                         variant="outline"
-                        size="sm"
+                        size="xl"
                         disabled={page <= 1 || isFetching}
                         onClick={() => onPageChange(page - 1)}
                     >
@@ -91,7 +91,7 @@ export default function InventoryTable({
                     </Button>
                     <Button
                         variant="outline"
-                        size="sm"
+                        size="xl"
                         disabled={page >= totalPages || isFetching}
                         onClick={() => onPageChange(page + 1)}
                     >

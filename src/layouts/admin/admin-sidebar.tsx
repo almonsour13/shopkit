@@ -51,17 +51,19 @@ export default function AdminSidebar() {
             {isOpen && (
                 <div
                     onClick={closeSidebar}
-                    className="fixed z-40 inset-0 isolate bg-black/10 duration-100 supports-backdrop-filter:backdrop-blur-xs data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0 md:hidden"
-                ></div>
+                    aria-hidden="true"
+                    data-state={isOpen ? "open" : "closed"}
+                    className="fixed inset-0 z-40 bg-black/10 transition-opacity duration-200 data-[state=closed]:pointer-events-none data-[state=closed]:opacity-0 md:hidden"
+                />
             )}
             <aside
                 className={cn(
-                    "fixed left-0 top-0 z-50 h-screen w-72 shrink-0 border-r bg-sidebar transition-transform duration-300 md:sticky md:translate-x-0",
+                    "fixed inset-y-0 left-0 z-50 h-svh w-72 shrink-0 border-qr bg-sidebar transition-transform duration-300 md:static md:translate-x-0",
                     isOpen ? "translate-x-0" : "-translate-x-full",
                 )}
             >
                 <div className="flex h-full flex-col">
-                    <div className="flex h-16 shrink-0 items-center gap-2.5 border-b px-4">
+                    <div className="flex h-16 shrink-0 items-center gap-2.5 border-b mx-2 px-2">
                         <Logo className="w-9" />
                         <div className="min-w-0 leading-tight">
                             <p className="truncate text-lg font-semibold tracking-tight">
@@ -109,13 +111,13 @@ export default function AdminSidebar() {
                         })}
                     </nav>
 
-                    <div className="space-y-3 border-t p-3">
+                    <div className="space-y-2 border-t  mx-2 py-4 pt-2">
                         <Link
                             href="/"
                             rel="noopener noreferrer"
                             className={cn(
                                 buttonVariants({
-                                    variant: "ghost",
+                                    variant: "outline",
                                     size: "xl",
                                 }),
                                 "w-full justify-start gap-3 px-3 text-muted-foreground hover:text-foreground",
@@ -128,7 +130,7 @@ export default function AdminSidebar() {
                             View store
                         </Link>
 
-                        <div className="flex items-center gap-3 rounded-lg border bg-background p-2">
+                        <div className="flex items-center gap-3 rounded-md border bg-background p-2">
                             {user && (
                                 <>
                                     <span

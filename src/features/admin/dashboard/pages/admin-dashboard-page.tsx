@@ -1,5 +1,7 @@
 "use client";
 
+import AdminPage from "@/layouts/admin/admin-page";
+import AdminPageContent from "@/layouts/admin/admin-page-content";
 import AdminPageHeader from "@/layouts/admin/admin-page-header";
 import InventoryAttentionCard from "../components/inventory-attention-card";
 import MetricsGrid from "../components/metrics-grid";
@@ -10,12 +12,12 @@ import TopProductsCard from "../components/top-products-card";
 
 export default function AdminDashboardPage() {
     return (
-        <section className="flex flex-col">
+        <AdminPage>
             <AdminPageHeader title="Dashboard">
                 <h1>Dashboard</h1>
             </AdminPageHeader>
 
-            <div className="flex flex-1 flex-col gap-4 p-4">
+            <AdminPageContent>
                 <MetricsGrid />
                 <SalesTrendCard />
                 <div className="grid gap-4 lg:grid-cols-2">
@@ -24,7 +26,7 @@ export default function AdminDashboardPage() {
                     <RecentStockActivityCard />
                     <TopProductsCard />
                 </div>
-            </div>
-        </section>
+            </AdminPageContent>
+        </AdminPage>
     );
 }

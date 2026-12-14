@@ -122,7 +122,7 @@ export default function StockMovementsTable({
         >
             <Card className="overflow-hidden p-0">
                 <Table>
-                    <TableHeader className="bg-muted/50">
+                    <TableHeader>
                         <TableRow className="hover:bg-transparent">
                             <TableHead className={head}>Product</TableHead>
                             <TableHead className={cn(head, "text-right")}>
@@ -157,7 +157,7 @@ export default function StockMovementsTable({
                 <div className="flex gap-2">
                     <Button
                         variant="outline"
-                        size="sm"
+                        size="xl"
                         disabled={page <= 1 || isFetching}
                         onClick={() => onPageChange(page - 1)}
                     >
@@ -166,7 +166,7 @@ export default function StockMovementsTable({
                     </Button>
                     <Button
                         variant="outline"
-                        size="sm"
+                        size="xl"
                         disabled={page >= totalPages || isFetching}
                         onClick={() => onPageChange(page + 1)}
                     >

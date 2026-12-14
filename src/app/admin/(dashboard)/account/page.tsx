@@ -1,6 +1,8 @@
 import AccountPasswordCard from "@/features/admin/account/components/account-password-card";
 import AccountProfileCard from "@/features/admin/account/components/account-profile-card";
 import { getCurrentAdmin } from "@/features/auth/session";
+import AdminPage from "@/layouts/admin/admin-page";
+import AdminPageContent from "@/layouts/admin/admin-page-content";
 import AdminPageHeader from "@/layouts/admin/admin-page-header";
 import { redirect } from "next/navigation";
 
@@ -9,12 +11,12 @@ export default async function AdminAccountPage() {
     if (!admin) redirect("/login");
 
     return (
-        <section className="flex flex-col">
+        <AdminPage>
             <AdminPageHeader title="Account">
                 <h1>Account</h1>
             </AdminPageHeader>
 
-            <div className="grid flex-1 content-start gap-4 p-4 lg:grid-cols-2">
+            <AdminPageContent contentClassName="grid flex-1 content-start gap-4 lg:grid-cols-2">
                 <div className="">
                     <AccountProfileCard
                         name={admin.name}
@@ -23,7 +25,7 @@ export default async function AdminAccountPage() {
                     />
                 </div>
                 <AccountPasswordCard />
-            </div>
-        </section>
+            </AdminPageContent>
+        </AdminPage>
     );
 }

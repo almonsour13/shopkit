@@ -1,5 +1,7 @@
 "use client";
 
+import AdminPage from "@/layouts/admin/admin-page";
+import AdminPageContent from "@/layouts/admin/admin-page-content";
 import AdminPageHeader from "@/layouts/admin/admin-page-header";
 import SearchInput from "@/shared/components/search-input";
 import TableSkeleton from "@/shared/components/table-skeleton";
@@ -30,12 +32,12 @@ export default function OrdersPage() {
     } = useAdminOrders();
 
     return (
-        <section className="flex flex-col">
+        <AdminPage>
             <AdminPageHeader title="Orders">
                 <h1>Orders</h1>
             </AdminPageHeader>
 
-            <div className="flex flex-1 flex-col gap-4 p-4">
+            <AdminPageContent>
                 <div className="flex flex-col gap-2">
                     <SearchInput search={search} onSearchChange={setSearch} />
                     <OrderStatusTabs value={status} onChange={setStatus} />
@@ -66,7 +68,7 @@ export default function OrdersPage() {
                         onClear={reset}
                     />
                 )}
-            </div>
-        </section>
+            </AdminPageContent>
+        </AdminPage>
     );
 }

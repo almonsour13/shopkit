@@ -1,5 +1,7 @@
 "use client";
 
+import AdminPage from "@/layouts/admin/admin-page";
+import AdminPageContent from "@/layouts/admin/admin-page-content";
 import AdminPageHeader from "@/layouts/admin/admin-page-header";
 import BackButton from "@/shared/components/back-button";
 import { Button, buttonVariants } from "@/shared/components/ui/button";
@@ -31,13 +33,13 @@ export default function OrderDetailsPage() {
     const units = items.reduce((n, i) => n + i.quantity, 0);
 
     return (
-        <section className="flex flex-col">
+        <AdminPage>
             <AdminPageHeader title="Order details" hideMenu>
                 <BackButton />
                 <h1>{order ? `Order #${order.number}` : "Order details"}</h1>
             </AdminPageHeader>
 
-            <div className="flex flex-1 flex-col gap-6 p-4">
+            <AdminPageContent>
                 {isPending ? (
                     <OrderDetailsSkeleton />
                 ) : isNotFound ? (
@@ -89,7 +91,7 @@ export default function OrderDetailsPage() {
                         />
                     </>
                 )}
-            </div>
-        </section>
+            </AdminPageContent>
+        </AdminPage>
     );
 }

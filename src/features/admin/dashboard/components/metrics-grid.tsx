@@ -4,11 +4,11 @@ import { type StockState } from "@/features/admin/inventory/constants";
 import { Button } from "@/shared/components/ui/button";
 import {
     Card,
-    CardAction,
     CardDescription,
     CardHeader,
     CardTitle,
 } from "@/shared/components/ui/card";
+import { Skeleton } from "@/shared/components/ui/skeleton";
 import { errorMessage } from "@/shared/lib/api";
 import { formatMoney } from "@/shared/lib/format";
 import { cn } from "@/shared/lib/utils";
@@ -22,7 +22,7 @@ import {
 import Link from "next/link";
 import { useDashboardMetrics } from "../hooks/use-dashboard-metrics";
 
-const GRID = "grid gap-4 grid-cols-2 lg:grid-cols-4";
+const GRID = "grid gap-2 md:gap-4 grid-cols-2 lg:grid-cols-4";
 
 type MetricState = Exclude<StockState, "ok">;
 
@@ -49,10 +49,7 @@ export default function MetricsGrid() {
         return (
             <div className={GRID} aria-busy="true" aria-live="polite">
                 {Array.from({ length: 4 }).map((_, i) => (
-                    <div
-                        key={i}
-                        className="h-32 animate-pulse rounded-xl bg-muted"
-                    />
+                    <Skeleton key={i} className="h-28" />
                 ))}
                 <span className="sr-only">Loading metrics...</span>
             </div>
@@ -127,9 +124,15 @@ export default function MetricsGrid() {
                             )}
                         >
                             <CardHeader>
-                                <CardDescription className="text-xs font-medium uppercase tracking-wide">
-                                    {label}
-                                </CardDescription>
+                                <div className="flex justify-between items-center">
+                                    <CardDescription className="text-xs font-medium uppercase tracking-wide">
+                                        {label}
+                                    </CardDescription>
+                                    <Icon
+                                        className="size-4 text-muted-foreground"
+                                        aria-hidden
+                                    />
+                                </div>
                                 <CardTitle
                                     className={cn(
                                         "text-2xl font-semibold tabular-nums tracking-tight md:text-3xl",
@@ -138,12 +141,6 @@ export default function MetricsGrid() {
                                 >
                                     {value}
                                 </CardTitle>
-                                <CardAction className="">
-                                    <Icon
-                                        className="size-5 text-muted-foreground"
-                                        aria-hidden
-                                    />
-                                </CardAction>
                                 <CardDescription
                                     className={cn(
                                         "flex items-center justify-between gap-2 text-xs",

@@ -27,19 +27,14 @@ export default function OrderStatusTabs({
 
     return (
         <ScrollAreaEdgeFade
-            hideScrollbar={false}
-            className="flex gap-2 overflow-x-auto"
-            fadeClassName="from-sidebar"
+            contentClassName="gap-2"
+            fadeClassName="from-background"
         >
             {isPending
                 ? SKELETON_WIDTHS.map((width, i) => (
                       <Skeleton
                           key={i}
-                          className={cn(
-                              buttonVariants(),
-                              "shrink-0 bg-muted",
-                              width,
-                          )}
+                          className={cn(buttonVariants(), "shrink-0", width)}
                       />
                   ))
                 : TABS.map((tab) => {

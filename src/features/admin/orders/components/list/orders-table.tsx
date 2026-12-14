@@ -62,7 +62,7 @@ export default function OrdersTable({
                 <div className="flex gap-2">
                     <Button
                         variant="outline"
-                        size="lg"
+                        size="xl"
                         disabled={page <= 1 || isFetching}
                         onClick={() => onPageChange(page - 1)}
                     >
@@ -70,7 +70,7 @@ export default function OrdersTable({
                     </Button>
                     <Button
                         variant="outline"
-                        size="lg"
+                        size="xl"
                         disabled={page >= totalPages || isFetching}
                         onClick={() => onPageChange(page + 1)}
                     >

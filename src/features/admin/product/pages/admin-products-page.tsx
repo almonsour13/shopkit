@@ -1,5 +1,7 @@
 "use client";
 
+import AdminPage from "@/layouts/admin/admin-page";
+import AdminPageContent from "@/layouts/admin/admin-page-content";
 import AdminPageHeader from "@/layouts/admin/admin-page-header";
 import SearchInput from "@/shared/components/search-input";
 import TableSkeleton from "@/shared/components/table-skeleton";
@@ -40,15 +42,14 @@ export default function AdminProductsPage() {
     };
 
     return (
-        <section>
+        <AdminPage>
             <AdminPageHeader title="Products" hideMenu={false}>
                 <div className="flex flex-1 items-center justify-between">
                     <h1>Products</h1>
                     <NewProductLink className="md:hidden" />
                 </div>
             </AdminPageHeader>
-
-            <div className="flex flex-1 flex-col gap-4 p-4">
+            <AdminPageContent>
                 <div className="flex flex-col gap-2">
                     <div className="flex justify-between gap-2">
                         <div className="flex gap-2">
@@ -87,7 +88,7 @@ export default function AdminProductsPage() {
                         onClear={clearFilters}
                     />
                 )}
-            </div>
-        </section>
+            </AdminPageContent>
+        </AdminPage>
     );
 }

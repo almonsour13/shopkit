@@ -1,6 +1,8 @@
 // admin-product-form-page.tsx
 "use client";
 
+import AdminPage from "@/layouts/admin/admin-page";
+import AdminPageContent from "@/layouts/admin/admin-page-content";
 import AdminPageHeader from "@/layouts/admin/admin-page-header";
 import BackButton from "@/shared/components/back-button";
 import { errorMessage } from "@/shared/lib/api";
@@ -94,7 +96,7 @@ export default function AdminProductFormPage() {
     };
 
     return (
-        <section>
+        <AdminPage>
             <AdminPageHeader title="Products" hideMenu>
                 <BackButton />
                 <h1 className="truncate font-semibold tracking-tight">
@@ -104,7 +106,7 @@ export default function AdminProductFormPage() {
                 </h1>
             </AdminPageHeader>
 
-            <div className="flex flex-1 flex-col gap-6 p-4">
+            <AdminPageContent>
                 {isEdit && isPending ? (
                     <FormSkeleton />
                 ) : isEdit && (isError || !product) ? (
@@ -162,7 +164,7 @@ export default function AdminProductFormPage() {
                         </form>
                     </FormProvider>
                 )}
-            </div>
-        </section>
+            </AdminPageContent>
+        </AdminPage>
     );
 }

@@ -1,3 +1,5 @@
+import { Skeleton } from "@/shared/components/ui/skeleton";
+
 export default function FormSkeleton() {
     return (
         <div
@@ -5,10 +7,10 @@ export default function FormSkeleton() {
             aria-busy="true"
             aria-live="polite"
         >
-            <div className="aspect-square flex-1 animate-pulse rounded-lg bg-muted" />
+            <Skeleton className="aspect-square flex-1" />
             <div className="flex flex-2 flex-col gap-4">
-                <div className="h-56 animate-pulse rounded-xl bg-muted" />
-                <div className="h-40 animate-pulse rounded-xl bg-muted" />
+                <Skeleton className="h-56 " />
+                <Skeleton className="h-40 " />
             </div>
             <span className="sr-only">Loading product...</span>
         </div>

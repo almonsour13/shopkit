@@ -61,7 +61,7 @@ export default function ProductsTable({
                 <div className="flex gap-2">
                     <Button
                         variant="outline"
-                        size="lg"
+                        size="xl"
                         disabled={page <= 1 || isFetching}
                         onClick={() => onPageChange(page - 1)}
                     >
@@ -69,7 +69,7 @@ export default function ProductsTable({
                     </Button>
                     <Button
                         variant="outline"
-                        size="lg"
+                        size="xl"
                         disabled={page >= totalPages || isFetching}
                         onClick={() => onPageChange(page + 1)}
                     >

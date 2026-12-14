@@ -22,9 +22,8 @@ export default function InventoryFilterTabs({
 
     return (
         <ScrollAreaEdgeFade
-            hideScrollbar={false}
-            className="flex gap-2 overflow-x-auto"
-            fadeClassName="from-sidebar"
+            contentClassName="gap-2"
+            fadeClassName="from-background"
         >
             {isPending
                 ? SKELETON_WIDTHS.map((width, i) => (

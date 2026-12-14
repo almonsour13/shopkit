@@ -166,7 +166,7 @@ export default function OrderStatusDialog({ order, target, onClose }: Props) {
                         type="button"
                         variant="outline"
                         disabled={update.isPending}
-                        size="2xl"
+                        size="xl"
                         onClick={onClose}
                     >
                         Keep as is
@@ -176,7 +176,7 @@ export default function OrderStatusDialog({ order, target, onClose }: Props) {
                         variant={action.destructive ? "destructive" : "default"}
                         disabled={update.isPending || blocked}
                         onClick={onConfirm}
-                        size="2xl"
+                        size="xl"
                     >
                         {update.isPending && (
                             <Loader2

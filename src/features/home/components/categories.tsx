@@ -25,11 +25,7 @@ export default function Categories() {
                 </ContentContainer>
             </div>
             <ContentContainer>
-                <ScrollAreaEdgeFade
-                    hideScrollbar={false}
-                    className="gap-3 [scrollbar-width:thin] [scrollbar-color:transparent_transparent] hover:[scrollbar-color:var(--border)_transparent]"
-                    fadeClassName="from-background"
-                >
+                <ScrollAreaEdgeFade contentClassName="gap-2">
                     {isPending
                         ? Array.from({ length: SKELETON_COUNT }, (_, i) => (
                               <div

@@ -210,13 +210,13 @@ export default function AddStockDialog({
                         <Button
                             type="button"
                             variant="outline"
-                            size="2xl"
+                            size="xl"
                             disabled={isBusy}
                             onClick={() => onOpenChange(false)}
                         >
                             Cancel
                         </Button>
-                        <Button type="submit" size="2xl" disabled={isBusy}>
+                        <Button type="submit" size="xl" disabled={isBusy}>
                             {isBusy
                                 ? "Adding..."
                                 : isValidQuantity

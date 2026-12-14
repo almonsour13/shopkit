@@ -27,9 +27,8 @@ export default function StockMovementTypeTabs({
 }) {
     return (
         <ScrollAreaEdgeFade
-            hideScrollbar={false}
-            className="flex gap-2 overflow-x-auto"
-            fadeClassName="from-sidebar"
+            contentClassName="gap-2"
+            fadeClassName="from-background"
         >
             {TABS.map((tab) => {
                 const active = value === tab.key;

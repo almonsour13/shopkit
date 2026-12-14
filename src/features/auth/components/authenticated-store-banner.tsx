@@ -44,8 +44,7 @@ export function AuthenticatedStoreBanner() {
                     <ScrollAreaEdgeFade
                         wrapperClassName="min-w-0 flex-1"
                         fadeClassName="from-secondary"
-                        hideScrollbar={false}
-                        className="[scrollbar-width:thin] [scrollbar-color:transparent_transparent] hover:[scrollbar-color:var(--border)_transparent]"
+                        contentClassName="gap-2"
                     >
                         <nav
                             aria-label="Admin quick navigation"
