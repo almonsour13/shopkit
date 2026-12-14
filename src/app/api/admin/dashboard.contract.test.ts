@@ -185,6 +185,52 @@ describe("admin dashboard API response contracts", () => {
         }
     });
 
+    it("keeps February 29 in the UTC sales-trend range during a leap year", async () => {
+        vi.useFakeTimers();
+        vi.setSystemTime(new Date("2024-03-01T00:30:00.000Z"));
+        prismaMock.order.findMany.mockResolvedValue([
+            { createdAt: new Date("2024-02-29T14:00:00.000Z"), total: "28.50" },
+            { createdAt: new Date("2024-03-01T00:00:00.000Z"), total: "7.50" },
+        ]);
+
+        try {
+            const response = await getSalesTrend(
+                request("/api/admin/dashboard/sales-trend?days=7"),
+            );
+            const body = await response.json();
+
+            expect(response.status).toBe(200);
+            expect(prismaMock.order.findMany).toHaveBeenCalledWith(
+                expect.objectContaining({
+                    where: expect.objectContaining({
+                        createdAt: { gte: new Date("2024-02-24T00:00:00.000Z") },
+                    }),
+                }),
+            );
+            expect(body.points.map((point: { date: string }) => point.date)).toEqual([
+                "2024-02-24",
+                "2024-02-25",
+                "2024-02-26",
+                "2024-02-27",
+                "2024-02-28",
+                "2024-02-29",
+                "2024-03-01",
+            ]);
+            expect(body.points[5]).toEqual({
+                date: "2024-02-29",
+                revenue: 28.5,
+                orders: 1,
+            });
+            expect(body.points[6]).toEqual({
+                date: "2024-03-01",
+                revenue: 7.5,
+                orders: 1,
+            });
+        } finally {
+            vi.useRealTimers();
+        }
+    });
+
     it("defaults unsupported sales-trend ranges to 30 days", async () => {
         vi.useFakeTimers();
         vi.setSystemTime(new Date("2026-12-15T12:30:00.000Z"));
