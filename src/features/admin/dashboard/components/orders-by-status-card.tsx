@@ -6,13 +6,13 @@ import {
     ORDER_STATUSES,
 } from "@/features/admin/orders/constants";
 import { cn } from "@/shared/lib/utils";
-import { useOrdersByStatus } from "../hooks/use-orders-by-status";
+import { useAdminDashboard } from "../hooks/use-admin-dashboard";
 import DashboardCard from "./dashboard-card";
 
 export default function OrdersByStatusCard() {
-    const query = useOrdersByStatus();
-    const total = query.data?.total ?? 0;
-    const counts = query.data?.counts;
+    const query = useAdminDashboard();
+    const total = query.data?.metrics.orders ?? 0;
+    const counts = query.data?.ordersByStatus;
 
     return (
         <DashboardCard

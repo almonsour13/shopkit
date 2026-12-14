@@ -85,6 +85,7 @@ export default function OrderDetailsPage() {
                         </div>
 
                         <OrderStatusDialog
+                            key={target}
                             order={order}
                             target={target}
                             onClose={() => setTarget(null)}

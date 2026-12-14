@@ -50,7 +50,7 @@ function StockBar({
 export default function InventoryAttentionCard() {
     const query = useInventoryAttention();
     const [selected, setSelected] = useState<AttentionItem | null>(null);
-    const items = query.data ?? [];
+    const items = useMemo(() => query.data ?? [], [query.data]);
 
     const counts = useMemo(() => {
         const out = items.filter((p) => p.stocks <= 0).length;

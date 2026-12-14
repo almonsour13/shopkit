@@ -47,7 +47,7 @@ export const useProducts = ({ limit = PAGE_SIZE } = {}) => {
     const reset = useCallback(() => {
         setSearch("");
         clearParams(URL_KEYS);
-    }, [clearParams]);
+    }, [clearParams, setSearch]);
 
     const filters = { q: debouncedSearch, category, page, limit };
 

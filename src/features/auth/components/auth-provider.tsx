@@ -114,9 +114,12 @@ export function AuthProvider({ children }: PropsWithChildren) {
     }, [queryClient, router]);
 
     useEffect(() => {
+        // The async session check intentionally updates React state after its request resolves.
+        // eslint-disable-next-line react-hooks/set-state-in-effect
         void load(false);
+        const requestIdRef = requestId;
         return () => {
-            requestId.current++;
+            requestIdRef.current++;
         };
     }, [load]);
 
