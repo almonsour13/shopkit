@@ -1,7 +1,8 @@
 import type { Prisma } from "@/generated/prisma/client";
 import { buildMeta, parsePagination } from "@/shared/lib/pagination";
+import { json } from "@/shared/lib/http";
 import { prisma } from "@/shared/lib/prisma";
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest } from "next/server";
 
 const publicSelect = {
     id: true,
@@ -73,15 +74,12 @@ export async function GET(request: NextRequest) {
 
         const items = rows.map((p) => ({ ...p, price: p.price.toNumber() }));
 
-        return NextResponse.json({
+        return json({
             items,
             meta: buildMeta(page, limit, total),
         });
     } catch (e) {
         console.error("[GET /api/products]", e);
-        return NextResponse.json(
-            { message: "Failed to load products" },
-            { status: 500 },
-        );
+        return json({ message: "Failed to load products" }, 500);
     }
 }

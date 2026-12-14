@@ -1,6 +1,6 @@
 import { requireAdmin } from "@/features/auth/session";
+import { json } from "@/shared/lib/http";
 import { prisma } from "@/shared/lib/prisma";
-import { NextResponse } from "next/server";
 
 const DEFAULT_LIMIT = 20;
 const MAX_LIMIT = 100;
@@ -11,7 +11,7 @@ export async function GET(
 ) {
     const admin = await requireAdmin();
     if (!admin) {
-        return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+        return json({ message: "Unauthorized" }, 401);
     }
 
     // Holds a slug, or an id for older links
@@ -31,10 +31,7 @@ export async function GET(
             select: { id: true },
         });
         if (!product) {
-            return NextResponse.json(
-                { message: "Product not found" },
-                { status: 404 },
-            );
+            return json({ message: "Product not found" }, 404);
         }
 
         const movements = await prisma.stockMovement.findMany({
@@ -52,12 +49,9 @@ export async function GET(
             },
         });
 
-        return NextResponse.json(movements);
+        return json(movements);
     } catch (e) {
         console.error("[GET /products/:slug/stock-movements]", e);
-        return NextResponse.json(
-            { message: "Something went wrong" },
-            { status: 500 },
-        );
+        return json({ message: "Something went wrong" }, 500);
     }
 }
