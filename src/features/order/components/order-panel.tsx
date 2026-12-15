@@ -4,18 +4,13 @@
 import CheckoutDialog from "@/features/order/components/checkout-dialog";
 import { useOrderSummary } from "@/features/order/hooks/use-order-summary";
 import { useOrderStore } from "@/features/order/store/order-store";
+import OrderLineItem from "@/features/order/components/order-line-item";
 import { Button } from "@/shared/components/ui/button";
-import {
-    ButtonGroup,
-    ButtonGroupText,
-} from "@/shared/components/ui/button-group";
 import { Card } from "@/shared/components/ui/card";
 import { MoneyText } from "@/shared/components/money-text";
 import { StatusPanel } from "@/shared/components/status-panel";
-import { imageSrc } from "@/shared/lib/image";
 import { cn } from "@/shared/lib/utils";
-import { ImageIcon, Minus, Plus, ShoppingCart, Trash2 } from "lucide-react";
-import Link from "next/link";
+import { ShoppingCart, Trash2 } from "lucide-react";
 
 type OrderPanelProps = {
     className?: string;
@@ -54,125 +49,15 @@ export default function OrderPanel({ className, onNavigate }: OrderPanelProps) {
 
             {!empty ? (
                 <ul className="min-h-0 flex-1 divide-y overflow-y-auto">
-                    {lines.map(({ product, quantity }) => {
-                        const src = imageSrc(product.images?.[0]);
-                        const href = `/products/${product.slug ?? product.id}`;
-                        const price = Number(product.price);
-                        const atMax = quantity >= product.stocks;
-
-                        return (
-                            <li key={product.id} className="flex gap-4 p-4">
-                                <Link
-                                    href={href}
-                                    onClick={onNavigate}
-                                    aria-label={`View ${product.name}`}
-                                    className="flex aspect-square w-24 shrink-0 items-center justify-center overflow-hidden rounded-md bg-muted"
-                                >
-                                    {src ? (
-                                        // eslint-disable-next-line @next/next/no-img-element
-                                        <img
-                                            src={src}
-                                            alt=""
-                                            className="h-full w-full object-cover"
-                                        />
-                                    ) : (
-                                        <ImageIcon
-                                            className="text-muted-foreground"
-                                            aria-hidden
-                                        />
-                                    )}
-                                </Link>
-
-                                <div className="flex min-w-0 flex-1 flex-col justify-between gap-2">
-                                    <div className="flex items-start gap-2">
-                                        <div className="flex min-w-0 flex-1 flex-col gap-1">
-                                            {product.category && (
-                                                <p className="truncate text-xs uppercase tracking-wide text-muted-foreground">
-                                                    {product.category.name}
-                                                </p>
-                                            )}
-                                            <Link
-                                                href={href}
-                                                onClick={onNavigate}
-                                                className="line-clamp-2 font-medium leading-snug hover:underline"
-                                            >
-                                                {product.name}
-                                            </Link>
-                                            <p className="text-sm tabular-nums text-muted-foreground">
-                                                <MoneyText value={price} /> each
-                                            </p>
-                                        </div>
-                                        <Button
-                                            type="button"
-                                            variant="ghost"
-                                            size="icon"
-                                            className="-mr-2 -mt-1 size-8 shrink-0 text-muted-foreground hover:text-destructive"
-                                            aria-label={`Remove ${product.name}`}
-                                            onClick={() =>
-                                                setQuantity(product.id, 0)
-                                            }
-                                        >
-                                            <Trash2
-                                                className="size-4"
-                                                aria-hidden
-                                            />
-                                        </Button>
-                                    </div>
-
-                                    <div className="flex flex-col gap-1">
-                                        <div className="flex items-center justify-between gap-3">
-                                            <ButtonGroup>
-                                                <Button
-                                                    size="icon"
-                                                    variant="outline"
-                                                    aria-label={`Remove one ${product.name}`}
-                                                    onClick={() =>
-                                                        setQuantity(
-                                                            product.id,
-                                                            quantity - 1,
-                                                        )
-                                                    }
-                                                >
-                                                    <Minus
-                                                        className="size-4"
-                                                        aria-hidden
-                                                    />
-                                                </Button>
-                                                <ButtonGroupText className="min-w-10 justify-center tabular-nums">
-                                                    {quantity}
-                                                </ButtonGroupText>
-                                                <Button
-                                                    size="icon"
-                                                    variant="outline"
-                                                    aria-label={`Add one ${product.name}`}
-                                                    disabled={atMax}
-                                                    onClick={() =>
-                                                        setQuantity(
-                                                            product.id,
-                                                            quantity + 1,
-                                                        )
-                                                    }
-                                                >
-                                                    <Plus
-                                                        className="size-4"
-                                                        aria-hidden
-                                                    />
-                                                </Button>
-                                            </ButtonGroup>
-                                            <span className="text-lg font-semibold tabular-nums">
-                                                <MoneyText value={price * quantity} />
-                                            </span>
-                                        </div>
-                                        {atMax && (
-                                            <p className="text-xs text-secondary-foreground">
-                                                Max available in stock
-                                            </p>
-                                        )}
-                                    </div>
-                                </div>
-                            </li>
-                        );
-                    })}
+                    {lines.map(({ product, quantity }) => (
+                        <OrderLineItem
+                            key={product.id}
+                            product={product}
+                            quantity={quantity}
+                            onQuantityChange={setQuantity}
+                            onNavigate={onNavigate}
+                        />
+                    ))}
                 </ul>
             ) : (
                 <StatusPanel

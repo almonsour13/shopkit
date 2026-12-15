@@ -10,8 +10,8 @@ import {
     DialogTitle,
 } from "@/shared/components/ui/dialog";
 import { errorMessage } from "@/shared/lib/api";
-import { cn } from "@/shared/lib/utils";
-import { AlertCircle, ArrowRight, Loader2 } from "lucide-react";
+import OrderStockImpactList from "@/features/admin/orders/components/order-stock-impact-list";
+import { AlertCircle, Loader2 } from "lucide-react";
 import { useState } from "react";
 import { ORDER_ACTIONS, type OrderStatus } from "@/features/admin/orders/constants";
 import type { AdminOrderDetails } from "@/features/admin/orders/hooks/use-admin-order-details";
@@ -68,65 +68,7 @@ export default function OrderStatusDialog({ order, target, onClose }: Props) {
                 </DialogHeader>
 
                 {target === "APPROVED" && (
-                    <div className="flex flex-col gap-2">
-                        <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                            Stock after approval
-                        </p>
-                        <ul className="max-h-60 divide-y overflow-y-auto rounded-lg border text-sm">
-                            {items.map((i) => {
-                                const available = i.product?.stocks ?? 0;
-                                const short =
-                                    !i.product || available < i.quantity;
-                                return (
-                                    <li
-                                        key={i.id}
-                                        className={cn(
-                                            "flex items-center justify-between gap-3 px-3 py-3",
-                                            short && "bg-destructive/5",
-                                        )}
-                                    >
-                                        <div className="min-w-0">
-                                            <p className="truncate font-medium">
-                                                {i.productName}
-                                            </p>
-                                            <p className="text-xs tabular-nums text-muted-foreground">
-                                                Ordering {i.quantity}
-                                            </p>
-                                        </div>
-                                        {i.product ? (
-                                            <span
-                                                className={cn(
-                                                    "flex shrink-0 items-center gap-2 tabular-nums",
-                                                    short
-                                                        ? "font-semibold text-destructive"
-                                                        : "text-muted-foreground",
-                                                )}
-                                            >
-                                                {available}
-                                                <ArrowRight
-                                                    className="size-3.5"
-                                                    aria-hidden
-                                                />
-                                                <span
-                                                    className={cn(
-                                                        "font-semibold",
-                                                        !short &&
-                                                            "text-foreground",
-                                                    )}
-                                                >
-                                                    {available - i.quantity}
-                                                </span>
-                                            </span>
-                                        ) : (
-                                            <span className="shrink-0 text-xs font-medium text-destructive">
-                                                Product removed
-                                            </span>
-                                        )}
-                                    </li>
-                                );
-                            })}
-                        </ul>
-                    </div>
+                    <OrderStockImpactList items={items} />
                 )}
 
                 {(blocked || error) && (
