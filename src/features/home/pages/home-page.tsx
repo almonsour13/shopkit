@@ -6,7 +6,7 @@ import ContactCta from "@/features/home/components/contact-cta";
 import Hero from "@/features/home/components/hero";
 import HowToOrder from "@/features/home/components/how-to-order";
 import VisitUs from "@/features/home/components/visit-us";
-import FeaturedProducts from "../components/featured-products";
+import FeaturedProducts from "@/features/home/components/featured-products";
 
 export default function HomePage() {
     return (

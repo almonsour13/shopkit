@@ -5,21 +5,12 @@ import { useUpdateSearchParams } from "@/shared/hooks/use-update-search-params";
 import { api } from "@/shared/lib/api";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useCallback, useEffect, useState } from "react";
-
-export const INVENTORY_FILTERS = ["attention", "out", "low", "all"] as const;
-export type InventoryFilter = (typeof INVENTORY_FILTERS)[number];
-
-export type InventoryItem = {
-    id: string;
-    slug: string;
-    name: string;
-    sku: string;
-    stocks: number;
-    lowStockAt: number;
-    status: "ACTIVE" | "DRAFT" | "ARCHIVED";
-    category: { name: string } | null;
-    images: { url: string }[];
-};
+import { inventoryKeys } from "@/features/admin/inventory/query-keys";
+import {
+    INVENTORY_FILTERS,
+    type InventoryFilter,
+    type InventoryItem,
+} from "@/features/admin/inventory/types";
 
 type InventoryResponse = {
     data: InventoryItem[];
@@ -66,15 +57,15 @@ export function useAdminInventory(pageSize = 20) {
     const reset = useCallback(() => {
         setSearch("");
         clearParams(URL_KEYS);
-    }, [clearParams]);
+    }, [clearParams, setSearch]);
 
     const query = useQuery({
-        // starts with "products", so useAddStock's invalidation refreshes it
-        queryKey: [
-            "products",
-            "inventory",
-            { filter, search: debouncedSearch, page, pageSize },
-        ],
+        queryKey: inventoryKeys.list({
+            filter,
+            search: debouncedSearch,
+            page,
+            pageSize,
+        }),
         queryFn: async ({ signal }) =>
             (
                 await api.get<InventoryResponse>("/api/admin/inventory", {

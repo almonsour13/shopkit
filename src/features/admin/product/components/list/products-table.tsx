@@ -9,7 +9,7 @@ import {
 } from "@/shared/components/ui/table";
 import { cn } from "@/shared/lib/utils";
 import type { AdminProduct } from "@/shared/types";
-import ProductRow from "./product-row";
+import ProductRow from "@/features/admin/product/components/list/product-row";
 
 export default function ProductsTable({
     products,

@@ -1,4 +1,5 @@
 import { api } from "@/shared/lib/api";
+import { dashboardKeys } from "@/features/admin/dashboard/query-keys";
 import { useQuery } from "@tanstack/react-query";
 
 export type DashboardMetrics = {
@@ -14,8 +15,7 @@ export type DashboardMetrics = {
 
 export const useDashboardMetrics = () =>
     useQuery({
-        // mixes stock and order data, and both mutations invalidate "products"
-        queryKey: ["products", "dashboard", "metrics"],
+        queryKey: dashboardKeys.metrics(),
         queryFn: async ({ signal }) =>
             (
                 await api.get<DashboardMetrics>(

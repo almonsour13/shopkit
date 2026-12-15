@@ -11,8 +11,8 @@ import {
 } from "@/shared/components/ui/table";
 import { cn } from "@/shared/lib/utils";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import type { InventoryItem } from "../../hooks/use-admin-inventory";
-import InventoryRow from "./inventory-row";
+import type { InventoryItem } from "@/features/admin/inventory/types";
+import InventoryRow from "@/features/admin/inventory/components/stock/inventory-row";
 
 const head =
     "text-xs font-medium uppercase tracking-wide text-muted-foreground";

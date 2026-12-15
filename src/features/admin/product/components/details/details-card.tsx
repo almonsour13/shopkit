@@ -5,20 +5,21 @@ import {
     CardHeader,
     CardTitle,
 } from "@/shared/components/ui/card";
-import { dateFormat } from "@/shared/lib/format";
+import { DateText } from "@/shared/components/date-text";
+import type { ReactNode } from "react";
 import type { AdminProduct } from "@/shared/types";
 
 export default function DetailsCard({ product }: { product: AdminProduct }) {
-    const rows = [
+    const rows: { label: string; value: ReactNode }[] = [
         { label: "Category", value: product.category?.name ?? "—" },
         { label: "Created by", value: product.createdBy?.name ?? "—" },
         {
             label: "Created",
-            value: dateFormat.format(new Date(product.createdAt)),
+            value: <DateText value={product.createdAt} />,
         },
         {
             label: "Last updated",
-            value: dateFormat.format(new Date(product.updatedAt)),
+            value: <DateText value={product.updatedAt} />,
         },
     ];
 

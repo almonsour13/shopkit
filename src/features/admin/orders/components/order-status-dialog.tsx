@@ -12,10 +12,10 @@ import {
 import { errorMessage } from "@/shared/lib/api";
 import { cn } from "@/shared/lib/utils";
 import { AlertCircle, ArrowRight, Loader2 } from "lucide-react";
-import { useEffect, useState } from "react";
-import { ORDER_ACTIONS, type OrderStatus } from "../constants";
-import type { AdminOrderDetails } from "../hooks/use-admin-order-details";
-import { useUpdateOrderStatus } from "../hooks/use-update-order-status";
+import { useState } from "react";
+import { ORDER_ACTIONS, type OrderStatus } from "@/features/admin/orders/constants";
+import type { AdminOrderDetails } from "@/features/admin/orders/hooks/use-admin-order-details";
+import { useUpdateOrderStatus } from "@/features/admin/orders/hooks/use-update-order-status";
 
 type Props = {
     order: AdminOrderDetails;
@@ -26,14 +26,6 @@ type Props = {
 export default function OrderStatusDialog({ order, target, onClose }: Props) {
     const update = useUpdateOrderStatus();
     const [error, setError] = useState<string | null>(null);
-
-    useEffect(() => {
-        if (target) {
-            setError(null);
-            update.reset();
-        }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [target]);
 
     const action = target ? ORDER_ACTIONS[target] : undefined;
     if (!target || !action) return null;

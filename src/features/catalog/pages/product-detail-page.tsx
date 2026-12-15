@@ -1,15 +1,14 @@
 "use client";
 
-import { useOrderSummary } from "@/features/order/hooks/use-order-summary";
-import { useOrderStore } from "@/features/order/store/order-store";
-import ContentContainer from "@/shared/components/content-container";
+import { useOrderStore, useOrderSummary } from "@/features/order";
+import { ContentContainer } from "@/shared/components/content-container";
+import { MoneyText } from "@/shared/components/money-text";
 import { Button, buttonVariants } from "@/shared/components/ui/button";
 import {
     ButtonGroup,
     ButtonGroupText,
 } from "@/shared/components/ui/button-group";
 import { Card } from "@/shared/components/ui/card";
-import { formatMoney } from "@/shared/lib/format";
 import { imageSrc } from "@/shared/lib/image";
 import { cn } from "@/shared/lib/utils";
 import { Product } from "@/shared/types";
@@ -26,7 +25,7 @@ import {
 import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
-import { useProductDetails } from "../hooks/use-product-details";
+import { useProductDetails } from "@/features/catalog/hooks/use-product-details";
 
 const LOW_STOCK = 5;
 
@@ -215,7 +214,7 @@ function ProductView({ product }: { product: Product }) {
 
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
                     <p className="text-4xl font-semibold tabular-nums tracking-tight">
-                        {formatMoney(price)}
+                        <MoneyText value={price} />
                     </p>
                     <span
                         className={cn(
@@ -308,7 +307,7 @@ function ProductView({ product }: { product: Product }) {
                         ) : (
                             <>
                                 <ShoppingCart className="size-4" aria-hidden />
-                                Add to order · {formatMoney(price * safeQty)}
+                                Add to order · <MoneyText value={price * safeQty} />
                             </>
                         )}
                     </Button>

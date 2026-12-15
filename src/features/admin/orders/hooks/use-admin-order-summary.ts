@@ -1,4 +1,5 @@
 import { api } from "@/shared/lib/api";
+import { orderKeys } from "@/features/admin/orders/query-keys";
 import { useQuery } from "@tanstack/react-query";
 
 export type AdminOrderSummary = {
@@ -12,7 +13,7 @@ export type AdminOrderSummary = {
 
 export function useAdminOrderSummary() {
     const query = useQuery({
-        queryKey: ["orders", "summary"],
+        queryKey: orderKeys.summary(),
         queryFn: async () => {
             const response = await api.get<{ data: AdminOrderSummary }>(
                 "/api/admin/orders/summary",

@@ -1,4 +1,5 @@
 import { api } from "@/shared/lib/api";
+import { dashboardKeys } from "@/features/admin/dashboard/query-keys";
 import { useQuery } from "@tanstack/react-query";
 
 export type OrderStatus =
@@ -47,8 +48,7 @@ export type DashboardData = {
 
 export const useAdminDashboard = () =>
     useQuery({
-        // starts with "products", so useAddStock's invalidation refreshes it
-        queryKey: ["products", "dashboard"],
+        queryKey: dashboardKeys.combined(),
         queryFn: async () =>
             (await api.get<DashboardData>("/api/admin/dashboard")).data,
         staleTime: 30_000,

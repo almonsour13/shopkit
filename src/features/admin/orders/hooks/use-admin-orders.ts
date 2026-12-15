@@ -6,7 +6,8 @@ import { api } from "@/shared/lib/api";
 import type { Paginated } from "@/shared/types";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useCallback, useEffect, useState } from "react";
-import { ORDER_STATUSES, type OrderStatus } from "../constants";
+import { ORDER_STATUSES, type OrderStatus } from "@/features/admin/orders/constants";
+import { orderKeys } from "@/features/admin/orders/query-keys";
 
 const PAGE_SIZE = 20;
 
@@ -65,14 +66,15 @@ export function useAdminOrders({ limit = PAGE_SIZE } = {}) {
     const reset = useCallback(() => {
         setSearch("");
         clearParams(URL_KEYS);
-    }, [clearParams]);
+    }, [clearParams, setSearch]);
 
     const query = useQuery({
-        queryKey: [
-            "orders",
-            "list",
-            { search: debouncedSearch, status, page, limit },
-        ],
+        queryKey: orderKeys.list({
+            search: debouncedSearch,
+            status,
+            page,
+            limit,
+        }),
         queryFn: async ({ signal }) =>
             (
                 await api.get<Paginated<AdminOrder>>("/api/admin/orders", {

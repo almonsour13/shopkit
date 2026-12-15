@@ -1,7 +1,7 @@
 // stock-history-card.tsx
 "use client";
 
-import { Button } from "@/shared/components/ui/button";
+import { ErrorState } from "@/shared/components/error-state";
 import {
     Card,
     CardContent,
@@ -9,17 +9,11 @@ import {
     CardTitle,
 } from "@/shared/components/ui/card";
 import { errorMessage } from "@/shared/lib/api";
-import { dateFormat } from "@/shared/lib/format";
+import { DateText } from "@/shared/components/date-text";
+import { STOCK_MOVEMENT_LABELS } from "@/shared/lib/stock-movement";
 import { cn } from "@/shared/lib/utils";
 import { ArrowDownRight, ArrowUpRight } from "lucide-react";
-import { useStockMovements } from "../../hooks/use-stock-movements";
-
-export const TYPE_LABELS = {
-    RESTOCK: "Restock",
-    ADJUSTMENT: "Adjustment",
-    SALE: "Sale",
-    RETURN: "Return",
-} as const;
+import { useStockMovements } from "@/features/admin/product/hooks/use-stock-movements";
 
 export default function StockHistoryCard() {
     const { data, isPending, isError, error, refetch } = useStockMovements();
@@ -47,18 +41,12 @@ export default function StockHistoryCard() {
                         </span>
                     </div>
                 ) : isError ? (
-                    <div className="flex flex-col items-start gap-2">
-                        <p className="text-sm text-destructive">
-                            {errorMessage(error)}
-                        </p>
-                        <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => refetch()}
-                        >
-                            Try again
-                        </Button>
-                    </div>
+                    <ErrorState
+                        message={errorMessage(error)}
+                        onRetry={() => refetch()}
+                        retrySize="sm"
+                        className="gap-2 p-0 text-sm"
+                    />
                 ) : data.length === 0 ? (
                     <p className="text-sm text-muted-foreground">
                         No stock changes yet.
@@ -88,7 +76,7 @@ export default function StockHistoryCard() {
 
                                     <div className="min-w-0 flex-1 space-y-0.5">
                                         <p className="font-medium">
-                                            {TYPE_LABELS[m.type]}
+                                            {STOCK_MOVEMENT_LABELS[m.type]}
                                         </p>
                                         {m.note && (
                                             <p className="break-words text-sm text-foreground/80">
@@ -97,9 +85,7 @@ export default function StockHistoryCard() {
                                         )}
                                         <p className="text-xs text-muted-foreground">
                                             {m.createdBy?.name ?? "Unknown"} ·{" "}
-                                            {dateFormat.format(
-                                                new Date(m.createdAt),
-                                            )}
+<DateText value={m.createdAt} />
                                         </p>
                                     </div>
 

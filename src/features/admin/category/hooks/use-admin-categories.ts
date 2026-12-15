@@ -1,3 +1,4 @@
+import { adminCategoryKeys } from "@/features/admin/category/query-keys";
 import { api } from "@/shared/lib/api";
 import { useQuery } from "@tanstack/react-query";
 
@@ -12,7 +13,7 @@ export type AdminCategory = {
 export const useAdminCategories = () =>
     useQuery({
         // nested under ["categories"], so invalidating ["categories"] refreshes both lists
-        queryKey: ["categories", "admin"],
+        queryKey: adminCategoryKeys.all(),
         queryFn: async ({ signal }) =>
             (
                 await api.get<{ items: AdminCategory[] }>(

@@ -1,12 +1,12 @@
 "use client";
 
-import ScrollAreaEdgeFade from "@/shared/components/scroll-area-edge-fade";
+import { ScrollAreaEdgeFade } from "@/shared/components/scroll-area-edge-fade";
 import { Button } from "@/shared/components/ui/button";
-import { STOCK_MOVEMENT_LABELS, STOCK_MOVEMENT_TYPES } from "../../constants";
+import { STOCK_MOVEMENT_LABELS, STOCK_MOVEMENT_TYPES } from "@/features/admin/inventory/constants";
 import type {
     MovementTypeFilter,
     StockMovementType,
-} from "../../hooks/use-admin-stock-movements";
+} from "@/features/admin/inventory/hooks/use-admin-stock-movements";
 
 const TABS: { key: MovementTypeFilter; label: string }[] = [
     { key: "ALL", label: "All" },

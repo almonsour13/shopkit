@@ -11,4 +11,6 @@ export const dateFormat = new Intl.DateTimeFormat(undefined, {
     timeStyle: "short",
 });
 
-export const fmt = (iso: string) => dateFormat.format(new Date(iso));
+export const longDateFormat = new Intl.DateTimeFormat(undefined, {
+    dateStyle: "long",
+});

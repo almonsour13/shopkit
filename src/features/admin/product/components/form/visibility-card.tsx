@@ -18,9 +18,9 @@ import { Switch } from "@/shared/components/ui/switch";
 import { cn } from "@/shared/lib/utils";
 import { Star } from "lucide-react";
 import { Controller, useFormContext } from "react-hook-form";
-import { STATUS_LABELS } from "../../constants";
-import { PRODUCT_STATUSES, type ProductFormInput } from "../../schema";
-import FormCard from "./form-card";
+import { STATUS_LABELS } from "@/features/admin/product/constants";
+import { PRODUCT_STATUSES, type ProductFormInput } from "@/features/admin/product/schema";
+import FormCard from "@/features/admin/product/components/form/form-card";
 
 const STATUS_HINTS: Record<string, string> = {
     ACTIVE: "Visible and purchasable in the store.",

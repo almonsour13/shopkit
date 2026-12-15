@@ -1,18 +1,20 @@
 "use client";
 
-import AdminPage from "@/layouts/admin/admin-page";
-import AdminPageContent from "@/layouts/admin/admin-page-content";
-import AdminPageHeader from "@/layouts/admin/admin-page-header";
-import SearchInput from "@/shared/components/search-input";
-import TableSkeleton from "@/shared/components/table-skeleton";
-import { Button } from "@/shared/components/ui/button";
+import {
+    AdminPage,
+    AdminPageContent,
+    AdminPageHeader,
+} from "@/features/admin";
+import { SearchInput } from "@/shared/components/search-input";
+import { TableSkeleton } from "@/shared/components/table-skeleton";
+import { ErrorState } from "@/shared/components/error-state";
 import { errorMessage } from "@/shared/lib/api";
-import CategoryTabs from "../components/list/category-tabs";
-import NewProductLink from "../components/list/new-product-link";
-import ProductsEmptyState from "../components/list/products-empty-state";
-import ProductsTable from "../components/list/products-table";
-import StatusFilter from "../components/list/status-filter";
-import { useAdminProducts } from "../hooks/use-admin-products";
+import { CategoryTabs } from "@/features/catalog";
+import NewProductLink from "@/features/admin/product/components/list/new-product-link";
+import ProductsEmptyState from "@/features/admin/product/components/list/products-empty-state";
+import ProductsTable from "@/features/admin/product/components/list/products-table";
+import StatusFilter from "@/features/admin/product/components/list/status-filter";
+import { useAdminProducts } from "@/features/admin/product/hooks/use-admin-products";
 
 export default function AdminProductsPage() {
     const {
@@ -65,14 +67,12 @@ export default function AdminProductsPage() {
                 </div>
 
                 {isPending ? (
-                    <TableSkeleton />
+                    <TableSkeleton label="Loading products..." />
                 ) : isError ? (
-                    <div className="flex flex-col items-start gap-3 p-6 text-destructive">
-                        <p>{errorMessage(error)}</p>
-                        <Button variant="outline" onClick={() => refetch()}>
-                            Try again
-                        </Button>
-                    </div>
+                    <ErrorState
+                        message={errorMessage(error)}
+                        onRetry={() => refetch()}
+                    />
                 ) : data && data.length > 0 ? (
                     <ProductsTable
                         products={data}

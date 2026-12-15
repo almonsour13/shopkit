@@ -1,9 +1,9 @@
-import { cn } from "cn";
+import { cn } from "@/shared/lib/utils";
 import { forwardRef } from "react";
 
 type SectionProps = React.ComponentPropsWithoutRef<"section">;
 
-const Section = forwardRef<HTMLElement, SectionProps>(function Section(
+export const Section = forwardRef<HTMLElement, SectionProps>(function Section(
     { children, className, ...props },
     ref,
 ) {
@@ -19,5 +19,3 @@ const Section = forwardRef<HTMLElement, SectionProps>(function Section(
 });
 
 Section.displayName = "Section";
-
-export default Section;

@@ -7,7 +7,7 @@ type SearchInputProps = {
     onSearchChange: (value: string) => void;
 };
 
-export default function SearchInput({
+export function SearchInput({
     search,
     onSearchChange,
 }: SearchInputProps) {

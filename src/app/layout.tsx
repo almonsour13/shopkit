@@ -1,7 +1,7 @@
-import { Providers } from "@/shared/components/providers";
+import { Providers } from "@/app/providers";
 import { APP_CONFIG } from "@/shared/lib/app-config";
 import type { Metadata } from "next";
-import "./style.css";
+import "@/app/style.css";
 
 import { Barlow, Geist_Mono } from "next/font/google";
 

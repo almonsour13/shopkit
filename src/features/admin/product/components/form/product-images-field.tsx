@@ -10,11 +10,11 @@ import { cn } from "@/shared/lib/utils";
 import { ImagePlus, Plus, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useController, useFormContext } from "react-hook-form";
-import type { ProductFormInput } from "../../schema";
-import FormCard from "./form-card";
+import type { ProductFormInput } from "@/features/admin/product/schema";
+import FormCard from "@/features/admin/product/components/form/form-card";
 
 const ACCEPTED_TYPES = ["image/jpeg", "image/png", "image/webp"];
-const MAX_SIZE_MB = 5;
+const MAX_SIZE_MB = 4;
 const MAX_IMAGES = 8;
 
 export default function ProductImagesField({

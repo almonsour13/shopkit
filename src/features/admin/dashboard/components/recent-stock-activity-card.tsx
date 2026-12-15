@@ -1,12 +1,12 @@
 "use client";
 
-import { STOCK_MOVEMENT_LABELS } from "@/features/admin/inventory/constants";
-import { dateFormat } from "@/shared/lib/format";
+import { STOCK_MOVEMENT_LABELS } from "@/shared/lib/stock-movement";
+import { DateText } from "@/shared/components/date-text";
 import { cn } from "@/shared/lib/utils";
 import { ArrowDownRight, ArrowUpRight } from "lucide-react";
 import Link from "next/link";
-import { useRecentStockActivity } from "../hooks/use-recent-stock-activity";
-import DashboardCard from "./dashboard-card";
+import { useRecentStockActivity } from "@/features/admin/dashboard/hooks/use-recent-stock-activity";
+import DashboardCard from "@/features/admin/dashboard/components/dashboard-card";
 
 export default function RecentStockActivityCard() {
     const query = useRecentStockActivity();
@@ -50,7 +50,7 @@ export default function RecentStockActivityCard() {
                                 <p className="truncate text-xs text-muted-foreground">
                                     {STOCK_MOVEMENT_LABELS[m.type]} ·{" "}
                                     {m.createdBy?.name ?? "Unknown"} ·{" "}
-                                    {dateFormat.format(new Date(m.createdAt))}
+                                    <DateText value={m.createdAt} />
                                 </p>
                             </div>
 

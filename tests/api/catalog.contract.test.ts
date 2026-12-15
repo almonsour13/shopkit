@@ -1,0 +1,171 @@
+import { NextRequest } from "next/server";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const { prismaMock } = vi.hoisted(() => ({
+    prismaMock: {
+        category: { findMany: vi.fn() },
+        product: { count: vi.fn(), findFirst: vi.fn(), findMany: vi.fn() },
+        $transaction: vi.fn(),
+    },
+}));
+
+vi.mock("@/shared/lib/prisma", () => ({ prisma: prismaMock }));
+vi.mock("server-only", () => ({}));
+
+import { GET as getCategories } from "@/app/api/categories/route";
+import { GET as getProduct } from "@/app/api/products/[id]/route";
+import { GET as getProducts } from "@/app/api/products/route";
+
+const request = (url: string) => new NextRequest(`http://localhost${url}`);
+
+describe("public catalog API response contracts", () => {
+    beforeEach(() => {
+        vi.clearAllMocks();
+        vi.spyOn(console, "error").mockImplementation(() => undefined);
+    });
+
+    describe("GET /api/categories", () => {
+        it("returns a public items envelope with the visible product count", async () => {
+            prismaMock.category.findMany.mockResolvedValue([
+                {
+                    id: "cat-1",
+                    name: "Accessories",
+                    slug: "accessories",
+                    imageUrl: null,
+                    _count: { products: 3 },
+                },
+            ]);
+
+            const response = await getCategories();
+
+            expect(response.status).toBe(200);
+            expect(response.headers.get("content-type")).toContain("application/json");
+            expect(response.headers.get("cache-control")).toContain("s-maxage=300");
+            await expect(response.json()).resolves.toEqual({
+                items: [
+                    {
+                        id: "cat-1",
+                        name: "Accessories",
+                        slug: "accessories",
+                        imageUrl: null,
+                        productCount: 3,
+                    },
+                ],
+            });
+        });
+
+        it("returns the standard message error envelope on failure", async () => {
+            prismaMock.category.findMany.mockRejectedValue(new Error("db unavailable"));
+
+            const response = await getCategories();
+
+            expect(response.status).toBe(500);
+            await expect(response.json()).resolves.toEqual({
+                error: "Failed to load categories",
+            });
+        });
+    });
+
+    describe("GET /api/products", () => {
+        it("returns items and pagination metadata, excluding private fields", async () => {
+            const item = {
+                id: "product-1",
+                slug: "daily-pack",
+                name: "Daily Pack",
+                price: { toNumber: () => 42.5 },
+                stocks: 7,
+                images: [{ url: "/uploads/pack.png" }],
+                category: {
+                    id: "cat-1",
+                    name: "Bags",
+                    slug: "bags",
+                    imageUrl: null,
+                },
+            };
+            prismaMock.$transaction.mockResolvedValue([[item], 13]);
+
+            const response = await getProducts(request("/api/products?page=2&limit=5"));
+
+            expect(response.status).toBe(200);
+            expect(response.headers.get("cache-control")).toBe("private, no-store");
+            const body = await response.json();
+            expect(body).toEqual({
+                items: [{ ...item, price: 42.5 }],
+                meta: { page: 2, limit: 5, total: 13, totalPages: 3 },
+            });
+            expect(body.items[0]).not.toHaveProperty("costPrice");
+        });
+
+        it("returns the standard message error envelope on failure", async () => {
+            prismaMock.$transaction.mockRejectedValue(new Error("db unavailable"));
+
+            const response = await getProducts(request("/api/products"));
+
+            expect(response.status).toBe(500);
+            await expect(response.json()).resolves.toEqual({
+                error: "Failed to load products",
+            });
+        });
+    });
+
+    describe("GET /api/products/[id]", () => {
+        it("serializes detail prices and images to the public response shape", async () => {
+            prismaMock.product.findFirst.mockResolvedValue({
+                id: "product-1",
+                slug: "daily-pack",
+                name: "Daily Pack",
+                description: "A durable everyday bag",
+                price: { toNumber: () => 42.5 },
+                stocks: 7,
+                lowStockAt: 2,
+                featured: true,
+                images: [{ url: "/uploads/one.png" }, { url: "/uploads/two.png" }],
+                category: { id: "cat-1", name: "Bags", slug: "bags", imageUrl: null },
+            });
+
+            const response = await getProduct(request("/api/products/daily-pack"), {
+                params: Promise.resolve({ id: "daily-pack" }),
+            });
+
+            expect(response.status).toBe(200);
+            await expect(response.json()).resolves.toEqual({
+                id: "product-1",
+                slug: "daily-pack",
+                name: "Daily Pack",
+                description: "A durable everyday bag",
+                price: 42.5,
+                stocks: 7,
+                lowStockAt: 2,
+                featured: true,
+                images: ["/uploads/one.png", "/uploads/two.png"],
+                category: { id: "cat-1", name: "Bags", slug: "bags", imageUrl: null },
+            });
+        });
+
+        it("returns a message envelope and 404 when the product does not exist", async () => {
+            prismaMock.product.findFirst.mockResolvedValue(null);
+
+            const response = await getProduct(request("/api/products/missing"), {
+                params: Promise.resolve({ id: "missing" }),
+            });
+
+            expect(response.status).toBe(404);
+            await expect(response.json()).resolves.toEqual({
+                error: "Product not found",
+            });
+        });
+
+        it("returns the standard message error envelope on failure", async () => {
+            prismaMock.product.findFirst.mockRejectedValue(new Error("db unavailable"));
+
+            const response = await getProduct(request("/api/products/daily-pack"), {
+                params: Promise.resolve({ id: "daily-pack" }),
+            });
+
+            expect(response.status).toBe(500);
+            await expect(response.json()).resolves.toEqual({
+                error: "Failed to load product",
+            });
+        });
+    });
+});

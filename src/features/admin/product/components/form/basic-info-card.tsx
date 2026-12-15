@@ -1,8 +1,7 @@
 // features/admin/product/components/form/basic-info-card.tsx
 "use client";
 
-import AddCategoryDialog from "@/features/admin/category/components/add-category-dialog";
-import { useAdminCategories } from "@/features/admin/category/hooks/use-admin-categories";
+import { AddCategoryDialog, useAdminCategories } from "@/features/admin/category";
 import {
     Field,
     FieldDescription,
@@ -20,8 +19,8 @@ import {
 import { Textarea } from "@/shared/components/ui/textarea";
 import { useMemo, useState } from "react";
 import { Controller, useFormContext } from "react-hook-form";
-import type { ProductFormInput } from "../../schema";
-import FormCard from "./form-card";
+import type { ProductFormInput } from "@/features/admin/product/schema";
+import FormCard from "@/features/admin/product/components/form/form-card";
 
 type Category = { id: string; name: string };
 

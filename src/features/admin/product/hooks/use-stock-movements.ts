@@ -1,8 +1,8 @@
 import { api } from "@/shared/lib/api";
+import { productKeys } from "@/features/admin/product/query-keys";
+import type { StockMovementType } from "@/shared/types/stock-movement";
 import { useQuery } from "@tanstack/react-query";
 import { useParams } from "next/navigation";
-
-export type StockMovementType = "RESTOCK" | "ADJUSTMENT" | "SALE" | "RETURN";
 
 export type StockMovement = {
     id: string;
@@ -17,7 +17,7 @@ export type StockMovement = {
 export const useStockMovements = () => {
     const { id } = useParams<{ id: string }>();
     return useQuery({
-        queryKey: ["products", id, "stock-movements"],
+        queryKey: productKeys.stockMovements(id),
         queryFn: async () =>
             (
                 await api.get<StockMovement[]>(

@@ -3,8 +3,8 @@
 import {
     getStockState,
     STOCK_STATE_STYLES,
-} from "@/features/admin/inventory/constants";
-import AddStockDialog from "@/features/admin/product/components/add-stock-dialog";
+} from "@/shared/lib/stock-state";
+import { AddStockDialog } from "@/features/admin/product";
 import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
 import { cn } from "@/shared/lib/utils";
@@ -14,8 +14,8 @@ import { useMemo, useState } from "react";
 import {
     useInventoryAttention,
     type AttentionItem,
-} from "../hooks/use-inventory-attention";
-import DashboardCard from "./dashboard-card";
+} from "@/features/admin/dashboard/hooks/use-inventory-attention";
+import DashboardCard from "@/features/admin/dashboard/components/dashboard-card";
 
 function StockBar({
     stocks,
@@ -50,7 +50,7 @@ function StockBar({
 export default function InventoryAttentionCard() {
     const query = useInventoryAttention();
     const [selected, setSelected] = useState<AttentionItem | null>(null);
-    const items = query.data ?? [];
+    const items = useMemo(() => query.data ?? [], [query.data]);
 
     const counts = useMemo(() => {
         const out = items.filter((p) => p.stocks <= 0).length;

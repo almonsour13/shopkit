@@ -1,5 +1,6 @@
 import { api } from "@/shared/lib/api";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { dashboardKeys } from "@/features/admin/dashboard/query-keys";
 
 export type SalesRange = 7 | 30 | 90;
 
@@ -12,7 +13,7 @@ export type SalesTrend = {
 
 export const useSalesTrend = (days: SalesRange) =>
     useQuery({
-        queryKey: ["orders", "dashboard", "sales-trend", days],
+        queryKey: dashboardKeys.salesTrend(days),
         queryFn: async ({ signal }) =>
             (
                 await api.get<SalesTrend>("/api/admin/dashboard/sales-trend", {

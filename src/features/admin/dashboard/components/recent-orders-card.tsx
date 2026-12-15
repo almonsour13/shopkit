@@ -3,13 +3,14 @@
 import {
     ORDER_STATUS_LABELS,
     ORDER_STATUS_STYLES,
-} from "@/features/admin/orders/constants";
+} from "@/features/admin/orders";
 import { Badge } from "@/shared/components/ui/badge";
-import { dateFormat, formatMoney } from "@/shared/lib/format";
+import { DateText } from "@/shared/components/date-text";
+import { MoneyText } from "@/shared/components/money-text";
 import { cn } from "@/shared/lib/utils";
 import Link from "next/link";
-import { useRecentOrders } from "../hooks/use-recent-orders";
-import DashboardCard from "./dashboard-card";
+import { useRecentOrders } from "@/features/admin/dashboard/hooks/use-recent-orders";
+import DashboardCard from "@/features/admin/dashboard/components/dashboard-card";
 
 export default function RecentOrdersCard() {
     const query = useRecentOrders();
@@ -36,7 +37,7 @@ export default function RecentOrdersCard() {
                                 Order #{o.number}
                             </Link>
                             <p className="text-xs text-muted-foreground">
-                                {dateFormat.format(new Date(o.createdAt))}
+                                <DateText value={o.createdAt} />
                             </p>
                         </div>
                         <div className="flex shrink-0 items-center gap-3">
@@ -46,7 +47,7 @@ export default function RecentOrdersCard() {
                                 {ORDER_STATUS_LABELS[o.status]}
                             </Badge>
                             <span className="w-24 text-right font-medium tabular-nums">
-                                {formatMoney(o.total)}
+                                <MoneyText value={o.total} />
                             </span>
                         </div>
                     </li>

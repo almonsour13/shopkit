@@ -1,7 +1,7 @@
 // order-hero.tsx
 import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
-import { fmt } from "@/shared/lib/format";
+import { DateText } from "@/shared/components/date-text";
 import { cn } from "@/shared/lib/utils";
 import {
     ORDER_ACTIONS,
@@ -9,8 +9,8 @@ import {
     ORDER_STATUS_STYLES,
     ORDER_TRANSITIONS,
     type OrderStatus,
-} from "../../constants";
-import type { AdminOrderDetails } from "../../hooks/use-admin-order-details";
+} from "@/features/admin/orders/constants";
+import type { AdminOrderDetails } from "@/features/admin/orders/hooks/use-admin-order-details";
 
 const PRIMARY: OrderStatus[] = ["APPROVED", "COMPLETED"];
 const NEGATIVE: OrderStatus[] = ["REJECTED", "CANCELLED"];
@@ -34,7 +34,7 @@ export default function OrderHero({
                     Order #{order.number}
                 </h2>
                 <p className="text-sm text-muted-foreground">
-                    Placed {fmt(order.createdAt)}
+                    Placed <DateText value={order.createdAt} />
                 </p>
             </div>
 

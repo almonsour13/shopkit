@@ -4,7 +4,8 @@ import {
     updateAdminProduct,
 } from "@/features/admin/product/server";
 import { requireAdmin } from "@/features/auth/session";
-import { NextRequest, NextResponse } from "next/server";
+import { json } from "@/shared/lib/http";
+import { NextRequest } from "next/server";
 
 interface RouteContext {
     params: Promise<{
@@ -16,7 +17,7 @@ const NO_STORE = { "Cache-Control": "private, no-store" };
 export async function GET(_request: NextRequest, { params }: RouteContext) {
     const admin = await requireAdmin();
     if (!admin) {
-        return NextResponse.json(
+        return json(
             { error: "Unauthorized" },
             { status: 401, headers: NO_STORE },
         );
@@ -27,17 +28,17 @@ export async function GET(_request: NextRequest, { params }: RouteContext) {
         const product = await findAdminProductByKey(id);
 
         if (!product) {
-            return NextResponse.json(
+            return json(
                 { error: "Product not found" },
                 { status: 404 },
             );
         }
 
-        return NextResponse.json(product, { headers: NO_STORE });
+        return json(product, { headers: NO_STORE });
     } catch (error) {
         console.error("GET /api/products/[id]:", error);
 
-        return NextResponse.json(
+        return json(
             { error: "Failed to load product" },
             { status: 500 },
         );
@@ -47,7 +48,7 @@ export async function GET(_request: NextRequest, { params }: RouteContext) {
 export async function PATCH(request: NextRequest, { params }: RouteContext) {
     const admin = await requireAdmin();
     if (!admin) {
-        return NextResponse.json(
+        return json(
             { error: "Unauthorized" },
             { status: 401, headers: NO_STORE },
         );
@@ -57,7 +58,7 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
     try {
         body = await request.json();
     } catch {
-        return NextResponse.json(
+        return json(
             { error: "Invalid JSON body" },
             { status: 400, headers: NO_STORE },
         );
@@ -65,7 +66,7 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
 
     const parsed = adminProductMutationSchema.safeParse(body);
     if (!parsed.success) {
-        return NextResponse.json(
+        return json(
             {
                 error: "Invalid product data",
                 fieldErrors: parsed.error.flatten().fieldErrors,
@@ -79,16 +80,16 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
         const product = await updateAdminProduct(id, parsed.data);
 
         if (!product) {
-            return NextResponse.json(
+            return json(
                 { error: "Product not found" },
                 { status: 404, headers: NO_STORE },
             );
         }
 
-        return NextResponse.json(product, { headers: NO_STORE });
+        return json(product, { headers: NO_STORE });
     } catch (error) {
         console.error("PATCH /api/admin/products/[id]:", error);
-        return NextResponse.json(
+        return json(
             {
                 error:
                     error instanceof Error

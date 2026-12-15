@@ -4,7 +4,7 @@ import { api, getHttpStatus } from "@/shared/lib/api";
 import { Product } from "@/shared/types";
 import { useQuery } from "@tanstack/react-query";
 import { useParams } from "next/navigation";
-import { productKeys } from "../query-keys";
+import { productKeys } from "@/features/catalog/query-keys";
 
 export const useProductDetails = () => {
     // the [id] segment may hold either the product id or its slug

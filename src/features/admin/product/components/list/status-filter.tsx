@@ -8,8 +8,8 @@ import {
 } from "@/shared/components/ui/dropdown-menu";
 import { cn } from "@/shared/lib/utils";
 import { ChevronDown } from "lucide-react";
-import { STATUS_LABELS } from "../../constants";
-import { PRODUCT_STATUSES } from "../../schema";
+import { STATUS_LABELS } from "@/features/admin/product/constants";
+import { PRODUCT_STATUSES } from "@/features/admin/product/schema";
 
 export type StatusFilterValue = "ALL" | (typeof PRODUCT_STATUSES)[number];
 

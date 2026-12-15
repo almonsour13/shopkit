@@ -1,6 +1,8 @@
+import { categoryKeys } from "@/shared/lib/query-keys/category-keys";
+import { productKeys } from "@/features/admin/product";
 import { api } from "@/shared/lib/api";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import type { CategoryFormValues } from "../schema";
+import type { CategoryFormValues } from "@/features/admin/category/schema";
 
 export type CreatedCategory = { id: string; name: string; slug: string };
 
@@ -13,9 +15,8 @@ export const useCreateCategory = () => {
                 .data,
         onSuccess: () =>
             Promise.all([
-                // adjust to the key your useCategories hook uses
-                queryClient.invalidateQueries({ queryKey: ["categories"] }),
-                queryClient.invalidateQueries({ queryKey: ["products"] }),
+                queryClient.invalidateQueries({ queryKey: categoryKeys.all }),
+                queryClient.invalidateQueries({ queryKey: productKeys.all }),
             ]),
     });
 };

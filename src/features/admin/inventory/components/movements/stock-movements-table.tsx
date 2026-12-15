@@ -8,7 +8,7 @@ import {
     TableHeader,
     TableRow,
 } from "@/shared/components/ui/table";
-import { dateFormat } from "@/shared/lib/format";
+import { DateText } from "@/shared/components/date-text";
 import { cn } from "@/shared/lib/utils";
 import {
     ArrowDownRight,
@@ -17,8 +17,8 @@ import {
     ChevronRight,
 } from "lucide-react";
 import Link from "next/link";
-import { STOCK_MOVEMENT_LABELS } from "../../constants";
-import type { StockMovementItem } from "../../hooks/use-admin-stock-movements";
+import { STOCK_MOVEMENT_LABELS } from "@/features/admin/inventory/constants";
+import type { StockMovementItem } from "@/features/admin/inventory/hooks/use-admin-stock-movements";
 
 const head =
     "text-xs font-medium uppercase tracking-wide text-muted-foreground";
@@ -91,7 +91,7 @@ function MovementRow({ m }: { m: StockMovementItem }) {
             <TableCell className="whitespace-nowrap text-sm">
                 <p>{m.createdBy?.name ?? "—"}</p>
                 <p className="text-xs text-muted-foreground">
-                    {dateFormat.format(new Date(m.createdAt))}
+                    <DateText value={m.createdAt} />
                 </p>
             </TableCell>
         </TableRow>

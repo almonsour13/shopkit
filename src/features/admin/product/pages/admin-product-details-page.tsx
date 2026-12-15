@@ -1,22 +1,25 @@
 "use client";
 
-import AdminPage from "@/layouts/admin/admin-page";
-import AdminPageContent from "@/layouts/admin/admin-page-content";
-import AdminPageHeader from "@/layouts/admin/admin-page-header";
-import BackButton from "@/shared/components/back-button";
+import {
+    AdminPage,
+    AdminPageContent,
+    AdminPageHeader,
+} from "@/features/admin";
+import { BackButton } from "@/shared/components/back-button";
 import { ProductGallery } from "@/shared/components/product-gallery";
-import { Button, buttonVariants } from "@/shared/components/ui/button";
+import { buttonVariants } from "@/shared/components/ui/button";
+import { ErrorState } from "@/shared/components/error-state";
 import { Pencil } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
-import AddStockDialog from "../components/add-stock-dialog";
-import DetailsCard from "../components/details/details-card";
-import InventoryCard from "../components/details/inventory-card";
-import PricingCard from "../components/details/pricing-card";
-import ProductHero from "../components/details/product-hero";
-import RevenueCard from "../components/details/revenue-card";
-import StockHistoryCard from "../components/details/stock-history-card";
-import { useAdminProductDetails } from "../hooks/use-admin-product-details";
+import AddStockDialog from "@/features/admin/product/components/add-stock-dialog";
+import DetailsCard from "@/features/admin/product/components/details/details-card";
+import InventoryCard from "@/features/admin/product/components/details/inventory-card";
+import PricingCard from "@/features/admin/product/components/details/pricing-card";
+import ProductHero from "@/features/admin/product/components/details/product-hero";
+import RevenueCard from "@/features/admin/product/components/details/revenue-card";
+import StockHistoryCard from "@/features/admin/product/components/details/stock-history-card";
+import { useAdminProductDetails } from "@/features/admin/product/hooks/use-admin-product-details";
 
 export default function AdminProductDetailsPage() {
     const [stockOpen, setStockOpen] = useState(false);
@@ -57,14 +60,11 @@ export default function AdminProductDetailsPage() {
                 ) : isNotFound ? (
                     <p className="text-muted-foreground">Product not found.</p>
                 ) : isError || !product ? (
-                    <div className="flex items-center gap-3">
-                        <p className="text-destructive">
-                            Couldn&apos;t load this product.
-                        </p>
-                        <Button variant="outline" onClick={() => refetch()}>
-                            Try again
-                        </Button>
-                    </div>
+                    <ErrorState
+                        message="Couldn&apos;t load this product."
+                        onRetry={() => refetch()}
+                        className="flex-row items-center"
+                    />
                 ) : (
                     <>
                         <div className="flex flex-col gap-8 md:flex-row md:items-start">

@@ -1,12 +1,12 @@
 import { requireAdmin } from "@/features/auth/session";
+import { json } from "@/shared/lib/http";
 import { prisma } from "@/shared/lib/prisma";
-import { NextResponse } from "next/server";
 const NO_STORE = { "Cache-Control": "private, no-store" };
 
 export async function GET() {
     const admin = await requireAdmin();
     if (!admin) {
-        return NextResponse.json(
+        return json(
             { error: "Unauthorized" },
             { status: 401, headers: NO_STORE },
         );
@@ -86,7 +86,7 @@ export async function GET() {
             .filter((g) => g.status === "APPROVED" || g.status === "COMPLETED")
             .reduce((sum, g) => sum + Number(g._sum.total ?? 0), 0);
 
-        return NextResponse.json({
+        return json({
             metrics: {
                 products: productCount,
                 activeProducts: activeCount,
@@ -107,7 +107,7 @@ export async function GET() {
         });
     } catch (e) {
         console.error("[GET /dashboard]", e);
-        return NextResponse.json(
+        return json(
             { message: "Something went wrong" },
             { status: 500 },
         );

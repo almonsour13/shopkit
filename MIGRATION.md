@@ -1,0 +1,83 @@
+# Migration log
+
+## Step 1: Catalog category tabs boundary
+
+- `src/features/admin/product/components/list/category-tabs.tsx` -> `src/features/catalog/components/category-tabs.tsx`
+
+## Step 2: Shared stock movement definitions
+
+- Duplicate movement labels and type -> `src/shared/lib/stock-movement.ts` and `src/shared/types/stock-movement.ts`
+
+## Step 3: Move reusable social icon out of layout
+
+- `src/layouts/store/store-footer.tsx` (`FacebookIcon`) -> `src/shared/components/facebook-icon.tsx`
+
+## Step 4: Move admin navigation data into its feature
+
+- `src/layouts/admin/admin-sidebar.tsx` (`ADMIN_NAV_ITEMS`) -> `src/features/admin/navigation.ts`
+
+## Step 5: Consolidate date formatter definitions
+
+- Local `Intl.DateTimeFormat` instances and the `fmt` wrapper -> `src/shared/lib/format.ts`
+
+## Step 6: Share inventory stock state rules
+
+- Stock-state type, labels, styles, and threshold helper -> `src/shared/types/stock-state.ts` and `src/shared/lib/stock-state.ts`
+
+## Step 7: Move reusable admin shell components into the admin feature
+
+- `src/layouts/admin/admin-page.tsx` -> `src/features/admin/components/admin-page.tsx`
+- `src/layouts/admin/admin-page-content.tsx` -> `src/features/admin/components/admin-page-content.tsx`
+- `src/layouts/admin/admin-page-header.tsx` -> `src/features/admin/components/admin-page-header.tsx`
+- `src/layouts/admin/admin-sidebar-provider.tsx` -> `src/features/admin/components/admin-sidebar-provider.tsx`
+
+## Step 8: Move application provider composition out of shared
+
+- `src/shared/components/providers.tsx` -> `src/app/providers.tsx`
+
+## Step 9: Normalize feature filenames and component exports
+
+- `src/features/admin/inventory/hooks/use-admin-inventor-summary.ts` -> `use-admin-inventory-summary.ts`
+- `src/features/auth/schemas.ts` -> `src/features/auth/schema.ts`
+- `src/features/order/schemas.ts` -> `src/features/order/schema.ts`
+- Standardized shared UI component exports as named exports and feature components as defaults, retaining named barrel surfaces.
+- Converted application-relative imports under `src/` to the configured `@/` alias.
+
+## Step 10: Add shared UI and data primitives
+
+- Added shared `EmptyState`, `ErrorState`, `MoneyText`, `DateText`, and `ProductGrid` components; extended `TableSkeleton` with accessible labels and optional layout props.
+- Replaced the `cn` package bridge with the project-owned `clsx` + `tailwind-merge` utility.
+- Centralized category query-key roots, admin category keys, inventory feature types, and shared stock type exports.
+- Removed the unused `DetailsSection` component after confirming it had no consumers.
+
+## Step 11: Correct shared boundaries and server data ownership
+
+- `src/features/admin/navigation.ts` -> `src/shared/lib/admin-navigation.ts`; storefront auth UI no longer imports admin feature code.
+- Added typed shared Prisma projections in `src/shared/lib/prisma/selects.ts`.
+- Added `src/features/catalog/server.ts` and moved public catalog query/data access out of route handlers while preserving route URLs, response bodies, status codes, ordering, and Decimal mapping.
+
+API response payloads and inventory transaction behavior were not changed. The separately documented product error-envelope mismatch and inventory concurrency findings remain deferred pending their explicit approval gates.
+
+## Step 12: Migrate the auth feature
+
+- Added `src/features/auth/constants.ts`, `src/features/auth/query-keys.ts`, and auth hooks for session reads, login, logout, and password changes.
+- Routed auth API access through feature hooks and exported auth UI through `src/features/auth/index.ts`.
+- Added the shared `src/shared/components/form-alert.tsx` used by the login and password forms, and extracted the login password control to keep the form within the component size limit.
+- Standardized login, password, and session error responses from `{ error }` to `{ message }`, preserving status codes, success payloads, validation order, and route URLs.
+- No files were renamed or moved in this phase.
+
+## Step 13: Separate contract tests from application source
+
+- `src/app/api/admin/admin.contract.test.ts` -> `tests/api/admin/admin.contract.test.ts`
+- `src/app/api/admin/categories.contract.test.ts` -> `tests/api/admin/categories.contract.test.ts`
+- `src/app/api/admin/dashboard.contract.test.ts` -> `tests/api/admin/dashboard.contract.test.ts`
+- `src/app/api/admin/inventory.contract.test.ts` -> `tests/api/admin/inventory.contract.test.ts`
+- `src/app/api/admin/uploads.contract.test.ts` -> `tests/api/admin/uploads.contract.test.ts`
+- `src/app/api/auth/login.contract.test.ts` -> `tests/api/auth/login.contract.test.ts`
+- `src/app/api/auth/password.contract.test.ts` -> `tests/api/auth/password.contract.test.ts`
+- `src/app/api/catalog.contract.test.ts` -> `tests/api/catalog.contract.test.ts`
+- `src/app/api/order.contract.test.ts` -> `tests/api/order.contract.test.ts`
+- `src/features/auth/login-rate-limit.contract.test.ts` -> `tests/features/auth/login-rate-limit.contract.test.ts`
+- `src/features/auth/session.contract.test.ts` -> `tests/features/auth/session.contract.test.ts`
+- `src/shared/lib/storage.contract.test.ts` -> `tests/shared/lib/storage.contract.test.ts`
+- Updated Vitest discovery to run contract tests from `tests/`.

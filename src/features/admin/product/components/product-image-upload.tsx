@@ -13,7 +13,7 @@ import { ImagePlus, Plus, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 const ACCEPTED_TYPES = ["image/jpeg", "image/png", "image/webp"];
-const MAX_SIZE_MB = 5;
+const MAX_SIZE_MB = 4;
 
 type ProductImageUploadProps = {
     /** Already-saved image URLs (the form's `images` value). */

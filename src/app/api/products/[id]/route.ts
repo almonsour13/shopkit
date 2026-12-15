@@ -1,6 +1,6 @@
-import type { Prisma } from "@/generated/prisma/client";
-import { prisma } from "@/shared/lib/prisma";
-import { NextRequest, NextResponse } from "next/server";
+import { findStoreProductByIdOrSlug } from "@/features/catalog/server";
+import { json } from "@/shared/lib/http";
+import { NextRequest } from "next/server";
 
 interface RouteContext {
     params: Promise<{
@@ -8,45 +8,20 @@ interface RouteContext {
     }>;
 }
 
-// Only these fields ever leave the server on the public storefront. Never add
-// costPrice, sku, status, deletedAt or createdById here.
-const publicSelect = {
-    id: true,
-    slug: true,
-    name: true,
-    description: true,
-    price: true,
-    stocks: true,
-    lowStockAt: true,
-    featured: true,
-    images: { select: { url: true }, orderBy: { position: "asc" } },
-    category: { select: { id: true, name: true, slug: true, imageUrl: true } },
-} satisfies Prisma.ProductSelect;
-
 // public product details
 export async function GET(_request: NextRequest, { params }: RouteContext) {
     try {
         const { id } = await params;
 
-        const product = await prisma.product.findFirst({
-            where: {
-                status: "ACTIVE",
-                deletedAt: null,
-                OR: [{ id }, { slug: id }],
-            },
-            select: publicSelect,
-        });
+        const product = await findStoreProductByIdOrSlug(id);
 
         if (!product) {
-            return NextResponse.json(
-                { error: "Product not found" },
-                { status: 404 },
-            );
+            return json({ error: "Product not found" }, 404);
         }
 
         const { price, images, ...rest } = product;
 
-        return NextResponse.json({
+        return json({
             ...rest,
             price: price.toNumber(),
             images: images.map((image) => image.url), // string[], as the UI expects
@@ -54,9 +29,6 @@ export async function GET(_request: NextRequest, { params }: RouteContext) {
     } catch (error) {
         console.error("GET /api/products/[id]:", error);
 
-        return NextResponse.json(
-            { error: "Failed to load product" },
-            { status: 500 },
-        );
+        return json({ error: "Failed to load product" }, 500);
     }
 }

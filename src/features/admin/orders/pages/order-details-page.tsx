@@ -1,21 +1,24 @@
 "use client";
 
-import AdminPage from "@/layouts/admin/admin-page";
-import AdminPageContent from "@/layouts/admin/admin-page-content";
-import AdminPageHeader from "@/layouts/admin/admin-page-header";
-import BackButton from "@/shared/components/back-button";
-import { Button, buttonVariants } from "@/shared/components/ui/button";
+import {
+    AdminPage,
+    AdminPageContent,
+    AdminPageHeader,
+} from "@/features/admin";
+import { BackButton } from "@/shared/components/back-button";
+import { buttonVariants } from "@/shared/components/ui/button";
+import { ErrorState } from "@/shared/components/error-state";
 import { errorMessage } from "@/shared/lib/api";
 import Link from "next/link";
 import { useState } from "react";
-import OrderDetailsSkeleton from "../components/details/order-details-skeleton";
-import OrderHero from "../components/details/order-hero";
-import OrderItemsCard from "../components/details/order-items-card";
-import OrderSummaryCard from "../components/details/order-summary-card";
-import OrderTimelineCard from "../components/details/order-timeline-card";
-import OrderStatusDialog from "../components/order-status-dialog";
-import type { OrderStatus } from "../constants";
-import { useAdminOrderDetails } from "../hooks/use-admin-order-details";
+import OrderDetailsSkeleton from "@/features/admin/orders/components/details/order-details-skeleton";
+import OrderHero from "@/features/admin/orders/components/details/order-hero";
+import OrderItemsCard from "@/features/admin/orders/components/details/order-items-card";
+import OrderSummaryCard from "@/features/admin/orders/components/details/order-summary-card";
+import OrderTimelineCard from "@/features/admin/orders/components/details/order-timeline-card";
+import OrderStatusDialog from "@/features/admin/orders/components/order-status-dialog";
+import type { OrderStatus } from "@/features/admin/orders/constants";
+import { useAdminOrderDetails } from "@/features/admin/orders/hooks/use-admin-order-details";
 
 export default function OrderDetailsPage() {
     // hooks first, before any conditional rendering
@@ -55,16 +58,15 @@ export default function OrderDetailsPage() {
                         </Link>
                     </div>
                 ) : isError || !order ? (
-                    <div className="flex flex-col items-start gap-3 text-destructive">
-                        <p>
-                            {error
+                    <ErrorState
+                        message={
+                            error
                                 ? errorMessage(error)
-                                : "Couldn't load this order."}
-                        </p>
-                        <Button variant="outline" onClick={() => refetch()}>
-                            Try again
-                        </Button>
-                    </div>
+                                : "Couldn't load this order."
+                        }
+                        onRetry={() => refetch()}
+                        className="p-0"
+                    />
                 ) : (
                     <>
                         <OrderHero order={order} onAction={setTarget} />
@@ -85,6 +87,7 @@ export default function OrderDetailsPage() {
                         </div>
 
                         <OrderStatusDialog
+                            key={target}
                             order={order}
                             target={target}
                             onClose={() => setTarget(null)}

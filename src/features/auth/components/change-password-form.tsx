@@ -1,19 +1,21 @@
 "use client";
 
-import { authApi } from "@/features/auth/api";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm, type SubmitHandler } from "react-hook-form";
+import { toast } from "sonner";
+import { useChangePassword } from "@/features/auth/hooks/use-change-password";
 import {
     changePasswordSchema,
     type ChangePasswordInput,
-} from "@/features/auth/schemas";
+} from "@/features/auth/schema";
+import { FormAlert } from "@/shared/components/form-alert";
 import { Button } from "@/shared/components/ui/button";
 import { Field, FieldError, FieldLabel } from "@/shared/components/ui/field";
 import { Input } from "@/shared/components/ui/input";
 import { errorMessage } from "@/shared/lib/api";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm, type SubmitHandler } from "react-hook-form";
-import { toast } from "sonner";
 
-export function ChangePasswordForm() {
+export default function ChangePasswordForm() {
+    const changePassword = useChangePassword();
     const {
         register,
         handleSubmit,
@@ -31,10 +33,10 @@ export function ChangePasswordForm() {
 
     const onSubmit: SubmitHandler<ChangePasswordInput> = async (values) => {
         try {
-            await authApi.changePassword(
-                values.currentPassword,
-                values.newPassword,
-            );
+            await changePassword.mutateAsync({
+                currentPassword: values.currentPassword,
+                newPassword: values.newPassword,
+            });
             reset();
             toast.success("Password changed");
         } catch (error) {
@@ -49,12 +51,12 @@ export function ChangePasswordForm() {
             noValidate
         >
             {errors.root && (
-                <p
-                    role="alert"
+                <FormAlert
+                    as="p"
                     className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive"
                 >
                     {errors.root.message}
-                </p>
+                </FormAlert>
             )}
 
             <Field>

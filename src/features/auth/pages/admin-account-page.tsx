@@ -1,7 +1,7 @@
-import { ChangePasswordForm } from "@/features/auth/components/change-password-form";
+import ChangePasswordForm from "@/features/auth/components/change-password-form";
 import { getCurrentAdmin } from "@/features/auth/session";
-import AdminPageHeader from "@/layouts/admin/admin-page-header";
-import BackButton from "@/shared/components/back-button";
+import { AdminPageHeader } from "@/features/admin";
+import { BackButton } from "@/shared/components/back-button";
 import {
     Card,
     CardContent,

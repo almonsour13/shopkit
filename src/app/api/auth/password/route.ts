@@ -1,30 +1,34 @@
-import { requireAdmin } from "@/features/auth/session";
-import { changePasswordSchema } from "@/features/auth/schemas";
-import { prisma } from "@/shared/lib/prisma";
 import bcrypt from "bcryptjs";
-import { NextResponse } from "next/server";
+import { changePasswordSchema } from "@/features/auth/schema";
+import {
+    createAuthSession,
+    requireAdmin,
+    setAuthSessionCookie,
+} from "@/features/auth/session";
+import { json } from "@/shared/lib/http";
+import { prisma } from "@/shared/lib/prisma";
 
 export async function POST(request: Request) {
     const admin = await requireAdmin();
     if (!admin) {
-        return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+        return json({ message: "Unauthorized" }, { status: 401 });
     }
 
     let body: unknown;
     try {
         body = await request.json();
     } catch {
-        return NextResponse.json(
-            { error: "Invalid JSON body" },
+        return json(
+            { message: "Invalid JSON body" },
             { status: 400 },
         );
     }
 
     const parsed = changePasswordSchema.safeParse(body);
     if (!parsed.success) {
-        return NextResponse.json(
+        return json(
             {
-                error: "Check your password fields",
+                message: "Check your password fields",
                 fieldErrors: parsed.error.flatten().fieldErrors,
             },
             { status: 400 },
@@ -41,24 +45,26 @@ export async function POST(request: Request) {
             !user ||
             !(await bcrypt.compare(parsed.data.currentPassword, user.password))
         ) {
-            return NextResponse.json(
-                { error: "Current password is incorrect" },
+            return json(
+                { message: "Current password is incorrect" },
                 { status: 401 },
             );
         }
 
-        await prisma.user.update({
+        const updatedUser = await prisma.user.update({
             where: { id: admin.id },
             data: {
                 password: await bcrypt.hash(parsed.data.newPassword, 12),
             },
+            select: { updatedAt: true },
         });
 
-        return NextResponse.json({ success: true });
+        const token = await createAuthSession(admin.id, updatedUser.updatedAt);
+        return setAuthSessionCookie(json({ success: true }), token);
     } catch (error) {
         console.error("POST /api/auth/password:", error);
-        return NextResponse.json(
-            { error: "Unable to change your password" },
+        return json(
+            { message: "Unable to change your password" },
             { status: 500 },
         );
     }

@@ -1,6 +1,7 @@
 import { requireAdmin } from "@/features/auth/session";
+import { json } from "@/shared/lib/http";
 import { prisma } from "@/shared/lib/prisma";
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest } from "next/server";
 import { z } from "zod";
 
 interface RouteContext {
@@ -18,7 +19,7 @@ const NO_STORE = { "Cache-Control": "private, no-store" };
 export async function PATCH(request: NextRequest, { params }: RouteContext) {
     const admin = await requireAdmin();
     if (!admin) {
-        return NextResponse.json(
+        return json(
             { error: "Unauthorized" },
             { status: 401, headers: NO_STORE },
         );
@@ -29,7 +30,7 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
     try {
         body = await request.json();
     } catch {
-        return NextResponse.json(
+        return json(
             { error: "Invalid JSON body" },
             { status: 400, headers: NO_STORE },
         );
@@ -37,7 +38,7 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
 
     const parsed = stockSchema.safeParse(body);
     if (!parsed.success) {
-        return NextResponse.json(
+        return json(
             { error: "Enter a positive whole number" },
             { status: 400, headers: NO_STORE },
         );
@@ -54,35 +55,49 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
         });
 
         if (!product) {
-            return NextResponse.json(
+            return json(
                 { error: "Product not found" },
                 { status: 404, headers: NO_STORE },
             );
         }
 
         const updated = await prisma.$transaction(async (transaction) => {
-            const nextStock = product.stocks + parsed.data.amount;
-            await transaction.product.update({
-                where: { id: product.id },
-                data: { stocks: nextStock },
+            const result = await transaction.product.updateMany({
+                where: { id: product.id, deletedAt: null },
+                data: { stocks: { increment: parsed.data.amount } },
             });
+            if (result.count !== 1) return null;
+
+            const current = await transaction.product.findUnique({
+                where: { id: product.id },
+                select: { stocks: true },
+            });
+            if (!current) return null;
+
             await transaction.stockMovement.create({
                 data: {
                     productId: product.id,
                     type: "RESTOCK",
                     delta: parsed.data.amount,
-                    stockAfter: nextStock,
+                    stockAfter: current.stocks,
                     note: "Manual stock adjustment",
                     createdById: admin.id,
                 },
             });
-            return { stocks: nextStock };
+            return { stocks: current.stocks };
         });
 
-        return NextResponse.json(updated, { headers: NO_STORE });
+        if (!updated) {
+            return json(
+                { error: "Product not found" },
+                { status: 404, headers: NO_STORE },
+            );
+        }
+
+        return json(updated, { headers: NO_STORE });
     } catch (error) {
         console.error("[PATCH /api/admin/products/[id]/stock]", error);
-        return NextResponse.json(
+        return json(
             { error: "Failed to add stock" },
             { status: 500, headers: NO_STORE },
         );

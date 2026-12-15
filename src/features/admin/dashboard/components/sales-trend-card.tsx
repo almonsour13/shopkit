@@ -7,12 +7,13 @@ import {
     type ChartConfig,
 } from "@/shared/components/ui/chart";
 import { Tabs, TabsList, TabsTrigger } from "@/shared/components/ui/tabs";
+import { MoneyText } from "@/shared/components/money-text";
 import { formatMoney } from "@/shared/lib/format";
 import { cn } from "@/shared/lib/utils";
 import { useMemo, useState } from "react";
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
-import { useSalesTrend, type SalesRange } from "../hooks/use-sales-trend";
-import DashboardCard from "./dashboard-card";
+import { useSalesTrend, type SalesRange } from "@/features/admin/dashboard/hooks/use-sales-trend";
+import DashboardCard from "@/features/admin/dashboard/components/dashboard-card";
 
 const RANGES: SalesRange[] = [7, 30, 90];
 
@@ -89,10 +90,10 @@ export default function SalesTrendCard() {
                             Revenue · last {data.days} days
                         </p>
                         <p className="text-3xl font-semibold tabular-nums tracking-tight">
-                            {formatMoney(data.revenue)}
+                            <MoneyText value={data.revenue} />
                         </p>
                         <p className="text-sm text-muted-foreground tabular-nums">
-                            {formatMoney(stats.perDay)} / day
+                            <><MoneyText value={stats.perDay} /> / day</>
                         </p>
                     </div>
 
@@ -110,7 +111,7 @@ export default function SalesTrendCard() {
                                 Average order
                             </dt>
                             <dd className="text-lg font-semibold tabular-nums">
-                                {formatMoney(stats.average)}
+                                <MoneyText value={stats.average} />
                             </dd>
                         </div>
                         <div>
@@ -118,7 +119,7 @@ export default function SalesTrendCard() {
                                 Best day
                             </dt>
                             <dd className="text-lg font-semibold tabular-nums">
-                                {formatMoney(stats.best.revenue)}
+                                <MoneyText value={stats.best.revenue} />
                                 <span className="ml-1.5 text-xs font-normal text-muted-foreground">
                                     {label(stats.best.date)}
                                 </span>

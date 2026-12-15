@@ -1,9 +1,9 @@
 "use client";
 
-import { cn } from "cn";
+import { cn } from "@/shared/lib/utils";
 import { TextAlignJustify } from "lucide-react";
 import { useEffect, type ReactNode } from "react";
-import { useAdminSidebar } from "./admin-sidebar-provider";
+import { useAdminSidebar } from "@/features/admin/components/admin-sidebar-provider";
 
 type AdminPageHeaderProps = {
     title?: string;
@@ -28,7 +28,7 @@ export default function AdminPageHeader({
     return (
         <div
             className={cn(
-                "staicky top-0 z-10 h-16 w-full px-4 flex items-center border-ba gap-2 bg-sidebar",
+                "sticky top-0 z-10 h-16 w-full px-4 flex items-center border-b gap-2 bg-sidebar",
                 className,
             )}
         >

@@ -1,8 +1,8 @@
 import { api, errorMessage } from "@/shared/lib/api";
 import type { AdminProduct } from "@/shared/types/product";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { productKeys } from "../query-keys";
-import type { ProductFormValues } from "../schema";
+import { productKeys } from "@/features/admin/product/query-keys";
+import type { ProductFormValues } from "@/features/admin/product/schema";
 
 const MAX_IMAGES = 8;
 

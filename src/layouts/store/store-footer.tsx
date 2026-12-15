@@ -1,6 +1,7 @@
-import ContentContainer from "@/shared/components/content-container";
-import Logo from "@/shared/components/logo";
+import { ContentContainer } from "@/shared/components/content-container";
+import { Logo } from "@/shared/components/logo";
 import { buttonVariants } from "@/shared/components/ui/button";
+import { FacebookIcon } from "@/shared/components/facebook-icon";
 import { APP_CONFIG } from "@/shared/lib/app-config";
 import { MESSENGER_URL } from "@/shared/lib/messenger";
 import { STORE_INFO } from "@/shared/lib/store-info";
@@ -15,19 +16,6 @@ const LINK =
 
 const HEADING =
     "text-xs font-semibold uppercase tracking-wider text-primary-foreground/60";
-
-export function FacebookIcon({ className }: { className?: string }) {
-    return (
-        <svg
-            viewBox="0 0 24 24"
-            fill="currentColor"
-            className={className}
-            aria-hidden
-        >
-            <path d="M22 12a10 10 0 1 0-11.56 9.88v-6.99H7.9V12h2.54V9.8c0-2.5 1.49-3.89 3.78-3.89 1.09 0 2.24.2 2.24.2v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56V12h2.78l-.44 2.89h-2.34v6.99A10 10 0 0 0 22 12z" />
-        </svg>
-    );
-}
 
 async function CopyrightYear() {
     await io();
@@ -50,8 +38,7 @@ export default function StoreFooter() {
                         {APP_CONFIG.name}
                     </Link>
                     <p className="text-sm leading-relaxed text-primary-foreground/75">
-                        Quality fishing gear. Build your order, then message us
-                        on Messenger to confirm payment and delivery.
+                        {STORE_INFO.description}
                     </p>
                     {MESSENGER_URL && (
                         <a
@@ -100,16 +87,20 @@ export default function StoreFooter() {
                 {/* Follow */}
                 <div className="flex flex-col gap-3">
                     <h2 className={HEADING}>Follow us</h2>
-                    <a
-                        href={facebookUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className={cn(LINK, "w-fit")}
-                    >
-                        <FacebookIcon className="size-4" />
-                        Facebook page
-                        <span className="sr-only">(opens in a new tab)</span>
-                    </a>
+                    {facebookUrl && (
+                        <a
+                            href={facebookUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className={cn(LINK, "w-fit")}
+                        >
+                            <FacebookIcon className="size-4" />
+                            Facebook page
+                            <span className="sr-only">
+                                (opens in a new tab)
+                            </span>
+                        </a>
+                    )}
                 </div>
 
                 {/* Visit */}
@@ -122,20 +113,28 @@ export default function StoreFooter() {
                         />
                         <span>
                             {address.line1}
-                            <br />
-                            {address.line2}
+                            {address.line2 && (
+                                <>
+                                    <br />
+                                    {address.line2}
+                                </>
+                            )}
                         </span>
                     </address>
-                    <a
-                        href={mapUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className={cn(LINK, "w-fit")}
-                    >
-                        Get directions
-                        <ExternalLink className="size-3.5" aria-hidden />
-                        <span className="sr-only">(opens in a new tab)</span>
-                    </a>
+                    {mapUrl && (
+                        <a
+                            href={mapUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className={cn(LINK, "w-fit")}
+                        >
+                            Get directions
+                            <ExternalLink className="size-3.5" aria-hidden />
+                            <span className="sr-only">
+                                (opens in a new tab)
+                            </span>
+                        </a>
+                    )}
                 </div>
             </ContentContainer>
 

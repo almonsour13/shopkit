@@ -1,4 +1,4 @@
-import type { Category } from "./category";
+import type { Category } from "@/shared/types/category";
 
 export const PRODUCT_STATUSES = ["ACTIVE", "DRAFT", "ARCHIVED"] as const;
 export type ProductStatus = (typeof PRODUCT_STATUSES)[number];

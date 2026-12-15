@@ -1,6 +1,6 @@
 "use client";
 
-import { useCategories } from "@/features/catalog/hooks/use-categories";
+import { useCategories } from "@/features/catalog";
 import { Button } from "@/shared/components/ui/button";
 import {
     Dialog,
@@ -27,19 +27,21 @@ import { useForm, useWatch, type SubmitHandler } from "react-hook-form";
 import {
     useCreateCategory,
     type CreatedCategory,
-} from "../hooks/use-create-category";
-import { categoryFormSchema, type CategoryFormValues } from "../schema";
+} from "@/features/admin/category/hooks/use-create-category";
+import { categoryFormSchema, type CategoryFormValues } from "@/features/admin/category/schema";
 
 type TriggerProps = { onClick?: (e: React.MouseEvent) => void };
+
+type AddCategoryDialogProps = {
+    /** called with the new category, for example to select its tab */
+    onCreated?: (category: CreatedCategory) => void;
+    trigger?: ReactElement<TriggerProps>;
+};
 
 export default function AddCategoryDialog({
     onCreated,
     trigger,
-}: {
-    /** called with the new category, for example to select its tab */
-    onCreated?: (category: CreatedCategory) => void;
-    trigger?: ReactElement<TriggerProps>;
-}) {
+}: AddCategoryDialogProps) {
     const [open, setOpen] = useState(false);
     const create = useCreateCategory();
     const { data: categories } = useCategories();

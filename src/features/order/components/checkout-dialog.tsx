@@ -12,7 +12,7 @@ import {
 } from "@/shared/components/ui/dialog";
 import { Textarea } from "@/shared/components/ui/textarea";
 import { api } from "@/shared/lib/api";
-import { formatMoney } from "@/shared/lib/format";
+import { MoneyText } from "@/shared/components/money-text";
 import {
     MESSENGER_URL,
     buildOrderMessage,
@@ -37,7 +37,6 @@ function errorText(error: unknown) {
     if (isAxiosError(error)) {
         if (!error.response) return "Cannot reach the server";
         const data = error.response.data;
-        if (typeof data?.error === "string") return data.error;
         if (typeof data?.message === "string") return data.message;
         return `Request failed (${error.response.status})`;
     }
@@ -53,7 +52,11 @@ async function copyText(text: string) {
     }
 }
 
-export function CheckoutDialog({ disabled }: { disabled?: boolean }) {
+type CheckoutDialogProps = {
+    disabled?: boolean;
+};
+
+export default function CheckoutDialog({ disabled }: CheckoutDialogProps) {
     const setQuantity = useOrderStore((s) => s.setQuantity);
 
     const [open, setOpen] = useState(false);
@@ -197,7 +200,7 @@ export function CheckoutDialog({ disabled }: { disabled?: boolean }) {
                             </p>
                         </div>
                         <p className="text-3xl font-semibold tabular-nums tracking-tight">
-                            {formatMoney(summary.total)}
+                            <MoneyText value={summary.total} />
                         </p>
                     </div>
 

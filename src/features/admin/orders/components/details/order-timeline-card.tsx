@@ -5,24 +5,25 @@ import {
     CardHeader,
     CardTitle,
 } from "@/shared/components/ui/card";
-import { fmt } from "@/shared/lib/format";
+import { DateText } from "@/shared/components/date-text";
+import type { ReactNode } from "react";
 import { cn } from "@/shared/lib/utils";
-import { ORDER_STATUS_LABELS } from "../../constants";
-import type { AdminOrderDetails } from "../../hooks/use-admin-order-details";
+import { ORDER_STATUS_LABELS } from "@/features/admin/orders/constants";
+import type { AdminOrderDetails } from "@/features/admin/orders/hooks/use-admin-order-details";
 
-type Step = { title: string; detail?: string | null; dot: string };
+type Step = { title: string; detail?: ReactNode; dot: string };
 
 function buildTimeline(order: AdminOrderDetails): Step[] {
     const steps: Step[] = [
         {
             title: "Order placed",
-            detail: fmt(order.createdAt),
+            detail: <DateText value={order.createdAt} />,
             dot: "bg-primary",
         },
     ];
 
     const reviewer = order.reviewedBy ? ` by ${order.reviewedBy.name}` : "";
-    const reviewedAt = order.reviewedAt ? fmt(order.reviewedAt) : null;
+    const reviewedAt = order.reviewedAt ? <DateText value={order.reviewedAt} /> : null;
 
     switch (order.status) {
         case "PENDING":
@@ -31,7 +32,7 @@ function buildTimeline(order: AdminOrderDetails): Step[] {
         case "CANCELLED":
             steps.push({
                 title: "Cancelled before approval",
-                detail: fmt(order.updatedAt),
+                    detail: <DateText value={order.updatedAt} />,
                 dot: "bg-muted-foreground",
             });
             break;
@@ -52,7 +53,7 @@ function buildTimeline(order: AdminOrderDetails): Step[] {
             if (order.status === "COMPLETED") {
                 steps.push({
                     title: ORDER_STATUS_LABELS.COMPLETED,
-                    detail: fmt(order.updatedAt),
+                detail: <DateText value={order.updatedAt} />,
                     dot: "bg-emerald-500",
                 });
             }

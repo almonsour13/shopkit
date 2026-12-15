@@ -1,10 +1,10 @@
 "use client";
 
-import { useCategories } from "@/features/catalog/hooks/use-categories";
-import ContentContainer from "@/shared/components/content-container";
+import { useCategories } from "@/features/catalog";
+import { ContentContainer } from "@/shared/components/content-container";
 import { ProductImage } from "@/shared/components/product-image";
-import ScrollAreaEdgeFade from "@/shared/components/scroll-area-edge-fade";
-import Section from "@/shared/components/section";
+import { ScrollAreaEdgeFade } from "@/shared/components/scroll-area-edge-fade";
+import { Section } from "@/shared/components/section";
 import { cn } from "@/shared/lib/utils";
 import Link from "next/link";
 

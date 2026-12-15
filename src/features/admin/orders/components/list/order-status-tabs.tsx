@@ -1,12 +1,12 @@
 "use client";
 
-import ScrollAreaEdgeFade from "@/shared/components/scroll-area-edge-fade";
+import { ScrollAreaEdgeFade } from "@/shared/components/scroll-area-edge-fade";
 import { Button, buttonVariants } from "@/shared/components/ui/button";
 import { Skeleton } from "@/shared/components/ui/skeleton";
 import { cn } from "@/shared/lib/utils";
-import { ORDER_STATUS_LABELS, ORDER_STATUSES } from "../../constants";
-import { useAdminOrderSummary } from "../../hooks/use-admin-order-summary";
-import type { OrderStatusFilter } from "../../hooks/use-admin-orders";
+import { ORDER_STATUS_LABELS, ORDER_STATUSES } from "@/features/admin/orders/constants";
+import { useAdminOrderSummary } from "@/features/admin/orders/hooks/use-admin-order-summary";
+import type { OrderStatusFilter } from "@/features/admin/orders/hooks/use-admin-orders";
 
 const TABS: { key: OrderStatusFilter; label: string }[] = [
     { key: "ALL", label: "All orders" },

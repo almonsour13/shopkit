@@ -9,14 +9,14 @@ import {
     DropdownMenuTrigger,
 } from "@/shared/components/ui/dropdown-menu";
 import { TableCell, TableRow } from "@/shared/components/ui/table";
-import { formatMoney } from "@/shared/lib/format";
+import { MoneyText } from "@/shared/components/money-text";
 import { AdminProduct } from "@/shared/types";
-import { cn } from "cn";
+import { cn } from "@/shared/lib/utils";
 import { Edit, Ellipsis, Eye, PackagePlus, Star } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
-import { STATUS_LABELS, STATUS_STYLES } from "../../constants";
-import AddStockDialog from "../add-stock-dialog";
+import { STATUS_LABELS, STATUS_STYLES } from "@/features/admin/product/constants";
+import AddStockDialog from "@/features/admin/product/components/add-stock-dialog";
 
 type ProductRowProps = {
     product: AdminProduct;
@@ -61,11 +61,11 @@ export default function ProductRow({ product }: ProductRowProps) {
             </TableCell>
 
             <TableCell className="font-medium tabular-nums">
-                {formatMoney(product.price)}
+                <MoneyText value={product.price} />
             </TableCell>
 
             <TableCell className="tabular-nums text-muted-foreground">
-                {formatMoney(product.costPrice)}
+                <MoneyText value={product.costPrice} />
             </TableCell>
 
             <TableCell

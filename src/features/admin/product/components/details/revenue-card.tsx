@@ -1,6 +1,6 @@
 "use client";
 
-import { Button } from "@/shared/components/ui/button";
+import { ErrorState } from "@/shared/components/error-state";
 import {
     Card,
     CardContent,
@@ -8,9 +8,10 @@ import {
     CardTitle,
 } from "@/shared/components/ui/card";
 import { errorMessage } from "@/shared/lib/api";
-import { formatMoney } from "@/shared/lib/format";
+import { MoneyText } from "@/shared/components/money-text";
+import type { ReactNode } from "react";
 import { cn } from "@/shared/lib/utils";
-import { useProductRevenue } from "../../hooks/use-product-revenue";
+import { useProductRevenue } from "@/features/admin/product/hooks/use-product-revenue";
 
 function Stat({
     label,
@@ -18,7 +19,7 @@ function Stat({
     negative,
 }: {
     label: string;
-    value: string;
+    value: ReactNode;
     negative?: boolean;
 }) {
     return (
@@ -56,18 +57,12 @@ export default function RevenueCard() {
                         <span className="sr-only">Loading revenue...</span>
                     </div>
                 ) : isError ? (
-                    <div className="flex flex-col items-start gap-2">
-                        <p className="text-sm text-destructive">
-                            {errorMessage(error)}
-                        </p>
-                        <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => refetch()}
-                        >
-                            Try again
-                        </Button>
-                    </div>
+                    <ErrorState
+                        message={errorMessage(error)}
+                        onRetry={() => refetch()}
+                        retrySize="sm"
+                        className="gap-2 p-0 text-sm"
+                    />
                 ) : data.allTime.orders === 0 ? (
                     <p className="text-sm text-muted-foreground">
                         No approved orders for this product yet.
@@ -81,11 +76,11 @@ export default function RevenueCard() {
                             <dl className="grid grid-cols-3 gap-2">
                                 <Stat
                                     label="Revenue"
-                                    value={formatMoney(data.recent.revenue)}
+                                    value={<MoneyText value={data.recent.revenue} />}
                                 />
                                 <Stat
                                     label="Profit"
-                                    value={formatMoney(data.recent.profit)}
+                                    value={<MoneyText value={data.recent.profit} />}
                                     negative={data.recent.profit < 0}
                                 />
                                 <Stat
@@ -102,11 +97,11 @@ export default function RevenueCard() {
                             <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                                 <Stat
                                     label="Revenue"
-                                    value={formatMoney(data.allTime.revenue)}
+                                    value={<MoneyText value={data.allTime.revenue} />}
                                 />
                                 <Stat
                                     label="Profit"
-                                    value={formatMoney(data.allTime.profit)}
+                                    value={<MoneyText value={data.allTime.profit} />}
                                     negative={data.allTime.profit < 0}
                                 />
                                 <Stat

@@ -1,11 +1,12 @@
 "use client";
 
-import CategoryTabs from "@/features/admin/product/components/list/category-tabs";
-import { ProductTile } from "@/features/catalog/components/product-tile";
+import CategoryTabs from "@/features/catalog/components/category-tabs";
+import ProductTile from "@/features/catalog/components/product-tile";
 import { useCategories } from "@/features/catalog/hooks/use-categories";
 import { useProducts } from "@/features/catalog/hooks/use-products";
-import ContentContainer from "@/shared/components/content-container";
-import SearchInput from "@/shared/components/search-input";
+import { ContentContainer } from "@/shared/components/content-container";
+import { ProductGrid } from "@/shared/components/product-grid";
+import { SearchInput } from "@/shared/components/search-input";
 import { Button } from "@/shared/components/ui/button";
 import { cn } from "@/shared/lib/utils";
 import {
@@ -22,7 +23,7 @@ const SKELETON_COUNT = 10;
 
 function ProductGridSkeleton() {
     return (
-        <div className={GRID} aria-busy="true">
+        <ProductGrid className={GRID} ariaBusy>
             {Array.from({ length: SKELETON_COUNT }, (_, i) => (
                 <div key={i} aria-hidden className="flex flex-col gap-3">
                     <div className="aspect-square animate-pulse rounded-lg bg-muted" />
@@ -35,7 +36,7 @@ function ProductGridSkeleton() {
                 </div>
             ))}
             <span className="sr-only">Loading products...</span>
-        </div>
+        </ProductGrid>
     );
 }
 
@@ -191,8 +192,8 @@ function ProductsPage() {
                         )}
                     </StatusPanel>
                 ) : (
-                    <div
-                        aria-busy={isFetching}
+                    <ProductGrid
+                        ariaBusy={isFetching}
                         className={cn(
                             GRID,
                             "transition-opacity",
@@ -202,7 +203,7 @@ function ProductsPage() {
                         {data.map((product) => (
                             <ProductTile key={product.id} product={product} />
                         ))}
-                    </div>
+                    </ProductGrid>
                 )}
 
                 {/* pagination */}

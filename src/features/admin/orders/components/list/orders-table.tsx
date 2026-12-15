@@ -8,8 +8,8 @@ import {
     TableRow,
 } from "@/shared/components/ui/table";
 import { cn } from "@/shared/lib/utils";
-import type { AdminOrder } from "../../hooks/use-admin-orders";
-import OrderRow from "./order-row";
+import type { AdminOrder } from "@/features/admin/orders/hooks/use-admin-orders";
+import OrderRow from "@/features/admin/orders/components/list/order-row";
 
 export default function OrdersTable({
     orders,

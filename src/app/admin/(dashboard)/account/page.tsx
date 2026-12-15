@@ -1,9 +1,11 @@
 import AccountPasswordCard from "@/features/admin/account/components/account-password-card";
 import AccountProfileCard from "@/features/admin/account/components/account-profile-card";
 import { getCurrentAdmin } from "@/features/auth/session";
-import AdminPage from "@/layouts/admin/admin-page";
-import AdminPageContent from "@/layouts/admin/admin-page-content";
-import AdminPageHeader from "@/layouts/admin/admin-page-header";
+import {
+    AdminPage,
+    AdminPageContent,
+    AdminPageHeader,
+} from "@/features/admin";
 import { redirect } from "next/navigation";
 
 export default async function AdminAccountPage() {

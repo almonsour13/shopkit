@@ -1,6 +1,6 @@
 import type { Prisma } from "@/generated/prisma/client";
+import { json } from "@/shared/lib/http";
 import { prisma } from "@/shared/lib/prisma";
-import { NextResponse } from "next/server";
 
 // Only these fields ever leave the server on the public categories list.
 const publicSelect = {
@@ -31,7 +31,7 @@ export async function GET() {
             productCount: _count.products,
         }));
 
-        return NextResponse.json(
+        return json(
             { items },
             {
                 headers: {
@@ -44,9 +44,6 @@ export async function GET() {
     } catch (error) {
         console.error("GET /api/categories:", error);
 
-        return NextResponse.json(
-            { error: "Failed to load categories" },
-            { status: 500 },
-        );
+        return json({ error: "Failed to load categories" }, 500);
     }
 }

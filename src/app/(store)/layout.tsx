@@ -1,4 +1,4 @@
-import { AuthenticatedStoreBanner } from "@/features/auth/components/authenticated-store-banner";
+import { AuthenticatedStoreBanner } from "@/features/auth";
 import StoreFooter from "@/layouts/store/store-footer";
 import StoreHeader from "@/layouts/store/store-header";
 

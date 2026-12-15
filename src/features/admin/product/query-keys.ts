@@ -34,6 +34,8 @@ export const productKeys = {
     detail: (id: string) => [...productKeys.all, "detail", id] as const,
     featured: (limit: number) =>
         [...productKeys.all, "featured", limit] as const,
+    stockMovements: (id: string) =>
+        [...productKeys.all, id, "stock-movements"] as const,
 
     admin: () => [...productKeys.all, "admin"] as const,
     adminLists: () => [...productKeys.admin(), "list"] as const,
@@ -41,7 +43,3 @@ export const productKeys = {
         [...productKeys.adminLists(), filters] as const,
 };
 
-export const categoryKeys = {
-    all: ["categories"] as const,
-    list: () => [...categoryKeys.all, "list"] as const,
-};

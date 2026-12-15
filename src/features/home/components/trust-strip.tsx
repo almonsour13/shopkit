@@ -1,4 +1,5 @@
-import ContentContainer from "@/shared/components/content-container";
+import { ContentContainer } from "@/shared/components/content-container";
+import { STORE_INFO } from "@/shared/lib/store-info";
 import {
     MessageCircle,
     PackageCheck,
@@ -12,7 +13,7 @@ const POINTS: { icon: LucideIcon; title: string; text: string }[] = [
     {
         icon: Store,
         title: "Local shop",
-        text: "Visit us in Lupon and see the gear in person.",
+        text: `Visit us at ${STORE_INFO.address.line1} and see the gear in person.`,
     },
     {
         icon: PackageCheck,

@@ -4,15 +4,15 @@ import {
     ORDER_STATUS_BAR,
     ORDER_STATUS_LABELS,
     ORDER_STATUSES,
-} from "@/features/admin/orders/constants";
+} from "@/features/admin/orders";
 import { cn } from "@/shared/lib/utils";
-import { useOrdersByStatus } from "../hooks/use-orders-by-status";
-import DashboardCard from "./dashboard-card";
+import { useAdminDashboard } from "@/features/admin/dashboard/hooks/use-admin-dashboard";
+import DashboardCard from "@/features/admin/dashboard/components/dashboard-card";
 
 export default function OrdersByStatusCard() {
-    const query = useOrdersByStatus();
-    const total = query.data?.total ?? 0;
-    const counts = query.data?.counts;
+    const query = useAdminDashboard();
+    const total = query.data?.metrics.orders ?? 0;
+    const counts = query.data?.ordersByStatus;
 
     return (
         <DashboardCard

@@ -1,16 +1,18 @@
 "use client";
 
-import AdminPage from "@/layouts/admin/admin-page";
-import AdminPageContent from "@/layouts/admin/admin-page-content";
-import AdminPageHeader from "@/layouts/admin/admin-page-header";
-import SearchInput from "@/shared/components/search-input";
-import TableSkeleton from "@/shared/components/table-skeleton";
-import { Button } from "@/shared/components/ui/button";
+import {
+    AdminPage,
+    AdminPageContent,
+    AdminPageHeader,
+} from "@/features/admin";
+import { SearchInput } from "@/shared/components/search-input";
+import { TableSkeleton } from "@/shared/components/table-skeleton";
+import { ErrorState } from "@/shared/components/error-state";
 import { errorMessage } from "@/shared/lib/api";
-import OrderStatusTabs from "../components/list/order-status-tabs";
-import OrdersEmptyState from "../components/list/orders-empty-state";
-import OrdersTable from "../components/list/orders-table";
-import { useAdminOrders } from "../hooks/use-admin-orders";
+import OrderStatusTabs from "@/features/admin/orders/components/list/order-status-tabs";
+import OrdersEmptyState from "@/features/admin/orders/components/list/orders-empty-state";
+import OrdersTable from "@/features/admin/orders/components/list/orders-table";
+import { useAdminOrders } from "@/features/admin/orders/hooks/use-admin-orders";
 
 export default function OrdersPage() {
     const {
@@ -44,14 +46,12 @@ export default function OrdersPage() {
                 </div>
 
                 {isPending ? (
-                    <TableSkeleton />
+                    <TableSkeleton label="Loading orders..." />
                 ) : isError ? (
-                    <div className="flex flex-col items-start gap-3 p-6 text-destructive">
-                        <p>{errorMessage(error)}</p>
-                        <Button variant="outline" onClick={() => refetch()}>
-                            Try again
-                        </Button>
-                    </div>
+                    <ErrorState
+                        message={errorMessage(error)}
+                        onRetry={() => refetch()}
+                    />
                 ) : data && data.length > 0 ? (
                     <OrdersTable
                         orders={data}

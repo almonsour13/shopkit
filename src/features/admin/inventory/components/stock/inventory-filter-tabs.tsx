@@ -1,12 +1,12 @@
 "use client";
 
-import ScrollAreaEdgeFade from "@/shared/components/scroll-area-edge-fade";
+import { ScrollAreaEdgeFade } from "@/shared/components/scroll-area-edge-fade";
 import { Button, buttonVariants } from "@/shared/components/ui/button";
 import { Skeleton } from "@/shared/components/ui/skeleton";
 import { cn } from "@/shared/lib/utils";
-import { STOCK_STATE_STYLES, SUMMARY_CARDS } from "../../constants";
-import { useAdminInventorySummary } from "../../hooks/use-admin-inventor-summary";
-import type { InventoryFilter } from "../../hooks/use-admin-inventory";
+import { SUMMARY_CARDS } from "@/features/admin/inventory/constants";
+import { useAdminInventorySummary } from "@/features/admin/inventory/hooks/use-admin-inventory-summary";
+import type { InventoryFilter } from "@/features/admin/inventory/types";
 
 // one skeleton per tab, with varied widths so it looks natural
 const SKELETON_WIDTHS = ["w-28", "w-32", "w-24", "w-28"];
@@ -40,30 +40,14 @@ export default function InventoryFilterTabs({
                       const active = value === card.key;
                       const count =
                           summary?.[card.key === "all" ? "total" : card.key];
-                      const style = card.state
-                          ? STOCK_STATE_STYLES[card.state]
-                          : null;
-
                       return (
                           <Button
                               key={card.key}
                               variant={active ? "default" : "outline"}
                               aria-pressed={active}
                               onClick={() => onChange(card.key)}
-                              className={cn(
-                                  "shrink-0",
-                                  //   style && !active && style.border,
-                              )}
+                              className={cn("shrink-0")}
                           >
-                              {/* {style && (
-                                  <span
-                                      className={cn(
-                                          "size-2 rounded-full",
-                                          style.bgColor,
-                                      )}
-                                      aria-hidden
-                                  />
-                              )} */}
                               {card.label}
                               <span className="tabular-nums opacity-70">
                                   {count ?? "–"}

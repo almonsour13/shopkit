@@ -19,8 +19,11 @@ function getSessionKey() {
     return new TextEncoder().encode(secret);
 }
 
-export async function createAuthSession(userId: string) {
-    return new SignJWT({ role: "ADMIN" })
+export async function createAuthSession(userId: string, authVersion: Date) {
+    return new SignJWT({
+        role: "ADMIN",
+        authVersion: authVersion.toISOString(),
+    })
         .setProtectedHeader({ alg: "HS256" })
         .setSubject(userId)
         .setIssuedAt()
@@ -61,22 +64,43 @@ export async function getCurrentAdmin() {
 
     const key = getSessionKey();
     let subject: string;
+    let authVersion: string;
     try {
         const { payload } = await jwtVerify(token, key, {
             algorithms: ["HS256"],
         });
-        if (payload.role !== "ADMIN" || typeof payload.sub !== "string") {
+        if (
+            payload.role !== "ADMIN" ||
+            typeof payload.sub !== "string" ||
+            typeof payload.authVersion !== "string"
+        ) {
             return null;
         }
         subject = payload.sub;
+        authVersion = payload.authVersion;
     } catch {
         return null;
     }
 
-    return prisma.user.findFirst({
+    const admin = await prisma.user.findFirst({
         where: { id: subject, username: adminUsername },
-        select: { id: true, name: true, username: true, createdAt: true },
+        select: {
+            id: true,
+            name: true,
+            username: true,
+            createdAt: true,
+            updatedAt: true,
+        },
     });
+
+    if (!admin || admin.updatedAt.toISOString() !== authVersion) return null;
+
+    return {
+        id: admin.id,
+        name: admin.name,
+        username: admin.username,
+        createdAt: admin.createdAt,
+    };
 }
 
 export async function requireAdmin() {

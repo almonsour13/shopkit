@@ -1,9 +1,9 @@
 "use client";
 
-import { OrderSheet } from "@/features/order/components/order-sheet";
+import OrderSheet from "@/features/order/components/order-sheet";
 import { useOrderSummary } from "@/features/order/hooks/use-order-summary";
-import ContentContainer from "@/shared/components/content-container";
-import Logo from "@/shared/components/logo";
+import { ContentContainer } from "@/shared/components/content-container";
+import { Logo } from "@/shared/components/logo";
 import { APP_CONFIG } from "@/shared/lib/app-config";
 import { cn } from "@/shared/lib/utils";
 import { Home, Menu, Package, ShoppingCart, X } from "lucide-react";
