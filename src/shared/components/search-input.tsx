@@ -5,11 +5,15 @@ import { Search } from "lucide-react";
 type SearchInputProps = {
     search: string;
     onSearchChange: (value: string) => void;
+    label?: string;
+    placeholder?: string;
 };
 
 export function SearchInput({
     search,
     onSearchChange,
+    label = "Search products",
+    placeholder = "Search products...",
 }: SearchInputProps) {
     return (
         // Zero vertical padding keeps the 40px search control aligned; the input resets its own padding, border, and ring to sit cleanly inside the Card.
@@ -20,9 +24,9 @@ export function SearchInput({
             />
             <Input
                 type="search"
-                aria-label="Search products"
+                aria-label={label}
                 className="border-none bg-transparent p-0 shadow-none outline-none ring-0 focus-visible:ring-0"
-                placeholder="Search products..."
+                placeholder={placeholder}
                 value={search}
                 onChange={(event) => onSearchChange(event.target.value)}
             />

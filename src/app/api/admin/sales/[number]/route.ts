@@ -1,0 +1,111 @@
+import { requireAdmin } from "@/features/auth/session";
+import { json } from "@/server/infrastructure/http";
+import { prisma } from "@/server/infrastructure/prisma";
+
+export async function GET(
+    _request: Request,
+    { params }: { params: Promise<{ number: string }> },
+) {
+    const admin = await requireAdmin();
+    if (!admin) return json({ message: "Unauthorized" }, 401);
+
+    const number = Number((await params).number);
+    if (!Number.isInteger(number) || number < 1 || number > 2_147_483_647) {
+        return json({ message: "Sale not found" }, 404);
+    }
+
+    try {
+        const sale = await prisma.order.findFirst({
+            where: { number, source: "WALK_IN" },
+            select: {
+                id: true,
+                number: true,
+                status: true,
+                total: true,
+                createdAt: true,
+                updatedAt: true,
+                customerName: true,
+                customerContact: true,
+                note: true,
+                reviewedAt: true,
+                reviewedBy: { select: { name: true } },
+                items: {
+                    orderBy: { productName: "asc" },
+                    select: {
+                        id: true,
+                        productName: true,
+                        productSku: true,
+                        unitPrice: true,
+                        quantity: true,
+                        lineTotal: true,
+                        product: {
+                            select: {
+                                slug: true,
+                                deletedAt: true,
+                                stocks: true,
+                                images: {
+                                    orderBy: { position: "asc" },
+                                    take: 1,
+                                    select: { url: true },
+                                },
+                            },
+                        },
+                    },
+                },
+                stockMovements: {
+                    where: {
+                        OR: [
+                            { type: "RETURN" },
+                            { type: "ADJUSTMENT", note: `Voided sale #${number}` },
+                        ],
+                    },
+                    orderBy: { createdAt: "desc" },
+                    take: 1,
+                    select: {
+                        type: true,
+                        createdAt: true,
+                        createdBy: { select: { name: true } },
+                    },
+                },
+            },
+        });
+
+        if (!sale) return json({ message: "Sale not found" }, 404);
+
+        const { stockMovements, total, items, ...details } = sale;
+        return json({
+            ...details,
+            total: Number(total),
+            saleState:
+                sale.status === "CANCELLED"
+                    ? "VOIDED"
+                    : stockMovements.some((movement) => movement.type === "RETURN")
+                      ? "RETURNED"
+                      : "COMPLETED",
+            auditEvent: stockMovements[0]
+                ? {
+                      action: stockMovements[0].type === "RETURN" ? "RETURN" : "VOID",
+                      createdAt: stockMovements[0].createdAt,
+                      createdBy: stockMovements[0].createdBy?.name ?? null,
+                  }
+                : null,
+            itemCount: items.length,
+            items: items.map(({ product, unitPrice, lineTotal, ...item }) => ({
+                ...item,
+                unitPrice: Number(unitPrice),
+                lineTotal: Number(lineTotal),
+                product:
+                    product && !product.deletedAt
+                        ? {
+                              slug: product.slug,
+                              stocks: product.stocks,
+                              imageUrl: product.images[0]?.url ?? null,
+                          }
+                        : null,
+            })),
+        });
+    } catch (error) {
+        console.error("[GET /api/admin/sales/:number]", error);
+        return json({ message: "Failed to load sale" }, 500);
+    }
+}
