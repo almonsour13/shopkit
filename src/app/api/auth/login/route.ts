@@ -1,4 +1,4 @@
-import { loginSchema } from "@/features/auth/schemas";
+import { loginSchema } from "@/features/auth/schema";
 import {
     createAuthSession,
     setAuthSessionCookie,

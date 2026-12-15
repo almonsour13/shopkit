@@ -1,4 +1,4 @@
-import { createOrderSchema } from "@/features/order/schemas";
+import { createOrderSchema } from "@/features/order/schema";
 import { Prisma } from "@/generated/prisma/client";
 import { json } from "@/shared/lib/http";
 import { prisma } from "@/shared/lib/prisma";

@@ -1,5 +1,5 @@
 import { requireAdmin } from "@/features/auth/session";
-import { changePasswordSchema } from "@/features/auth/schemas";
+import { changePasswordSchema } from "@/features/auth/schema";
 import { json } from "@/shared/lib/http";
 import { prisma } from "@/shared/lib/prisma";
 import bcrypt from "bcryptjs";

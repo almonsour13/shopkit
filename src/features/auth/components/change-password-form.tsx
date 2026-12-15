@@ -4,7 +4,7 @@ import { authApi } from "@/features/auth/api";
 import {
     changePasswordSchema,
     type ChangePasswordInput,
-} from "@/features/auth/schemas";
+} from "@/features/auth/schema";
 import { Button } from "@/shared/components/ui/button";
 import { Field, FieldError, FieldLabel } from "@/shared/components/ui/field";
 import { Input } from "@/shared/components/ui/input";
