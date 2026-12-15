@@ -1,18 +1,8 @@
 import type { Prisma } from "@/generated/prisma/client";
+import { findStoreProducts } from "@/features/catalog/server";
 import { buildMeta, parsePagination } from "@/shared/lib/pagination";
 import { json } from "@/shared/lib/http";
-import { prisma } from "@/shared/lib/prisma";
 import { NextRequest } from "next/server";
-
-const publicSelect = {
-    id: true,
-    slug: true,
-    name: true,
-    price: true,
-    stocks: true,
-    images: { select: { url: true }, orderBy: { position: "asc" }, take: 1 },
-    category: { select: { id: true, name: true, slug: true, imageUrl: true } },
-} satisfies Prisma.ProductSelect;
 
 export async function GET(request: NextRequest) {
     const sp = request.nextUrl.searchParams;
@@ -61,16 +51,7 @@ export async function GET(request: NextRequest) {
     };
 
     try {
-        const [rows, total] = await prisma.$transaction([
-            prisma.product.findMany({
-                where,
-                select: publicSelect,
-                orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-                skip,
-                take: limit,
-            }),
-            prisma.product.count({ where }),
-        ]);
+        const [rows, total] = await findStoreProducts(where, skip, limit);
 
         const items = rows.map((p) => ({ ...p, price: p.price.toNumber() }));
 

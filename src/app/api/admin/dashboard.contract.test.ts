@@ -17,6 +17,7 @@ const { authMock, prismaMock } = vi.hoisted(() => ({
 
 vi.mock("@/features/auth/session", () => authMock);
 vi.mock("@/shared/lib/prisma", () => ({ prisma: prismaMock }));
+vi.mock("server-only", () => ({}));
 
 import { GET as getDashboard } from "@/app/api/admin/dashboard/route";
 import { GET as getDashboardMetrics } from "@/app/api/admin/dashboard/metrics/route";

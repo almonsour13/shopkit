@@ -1,6 +1,7 @@
 import { requireAdmin } from "@/features/auth/session";
 import { json } from "@/shared/lib/http";
 import { prisma } from "@/shared/lib/prisma";
+import { firstProductImage } from "@/shared/lib/prisma/selects";
 
 const DAYS = 30;
 
@@ -37,7 +38,7 @@ export async function GET() {
                 name: true,
                 stocks: true,
                 lowStockAt: true,
-                images: { orderBy: { position: "asc" }, take: 1 },
+                images: firstProductImage,
             },
         });
         const byId = new Map(products.map((p) => [p.id, p]));

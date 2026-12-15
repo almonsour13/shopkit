@@ -1,6 +1,5 @@
-import type { Prisma } from "@/generated/prisma/client";
+import { findStoreProductByIdOrSlug } from "@/features/catalog/server";
 import { json } from "@/shared/lib/http";
-import { prisma } from "@/shared/lib/prisma";
 import { NextRequest } from "next/server";
 
 interface RouteContext {
@@ -9,34 +8,12 @@ interface RouteContext {
     }>;
 }
 
-// Only these fields ever leave the server on the public storefront. Never add
-// costPrice, sku, status, deletedAt or createdById here.
-const publicSelect = {
-    id: true,
-    slug: true,
-    name: true,
-    description: true,
-    price: true,
-    stocks: true,
-    lowStockAt: true,
-    featured: true,
-    images: { select: { url: true }, orderBy: { position: "asc" } },
-    category: { select: { id: true, name: true, slug: true, imageUrl: true } },
-} satisfies Prisma.ProductSelect;
-
 // public product details
 export async function GET(_request: NextRequest, { params }: RouteContext) {
     try {
         const { id } = await params;
 
-        const product = await prisma.product.findFirst({
-            where: {
-                status: "ACTIVE",
-                deletedAt: null,
-                OR: [{ id }, { slug: id }],
-            },
-            select: publicSelect,
-        });
+        const product = await findStoreProductByIdOrSlug(id);
 
         if (!product) {
             return json({ message: "Product not found" }, 404);

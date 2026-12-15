@@ -8,6 +8,10 @@ import type { Prisma } from "@/generated/prisma/client";
 import { json } from "@/shared/lib/http";
 import { buildMeta, parsePagination } from "@/shared/lib/pagination";
 import { prisma } from "@/shared/lib/prisma";
+import {
+    categorySummarySelect,
+    firstProductImage,
+} from "@/shared/lib/prisma/selects";
 import { NextRequest } from "next/server";
 
 const STATUSES = ["ACTIVE", "DRAFT", "ARCHIVED"] as const;
@@ -72,15 +76,8 @@ export async function GET(request: NextRequest) {
             prisma.product.findMany({
                 where,
                 include: {
-                    category: {
-                        select: {
-                            id: true,
-                            name: true,
-                            slug: true,
-                            imageUrl: true,
-                        },
-                    },
-                    images: { orderBy: { position: "asc" }, take: 1 },
+                    category: { select: categorySummarySelect },
+                    images: firstProductImage,
                     createdBy: {
                         select: {
                             id: true,
