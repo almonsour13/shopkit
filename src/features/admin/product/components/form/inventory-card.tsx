@@ -59,7 +59,7 @@ export default function InventoryCard({ isEdit }: { isEdit: boolean }) {
                     <Input
                         id="stocks"
                         inputMode="numeric"
-                        className="h-11 text-base font-semibold tabular-nums"
+                        className="h-12 text-base font-semibold tabular-nums"
                         placeholder="0"
                         aria-invalid={Boolean(errors.stocks)}
                         {...register("stocks")}
@@ -73,7 +73,7 @@ export default function InventoryCard({ isEdit }: { isEdit: boolean }) {
                     <Input
                         id="lowStockAt"
                         inputMode="numeric"
-                        className="h-11 text-base tabular-nums"
+                        className="h-12 text-base tabular-nums"
                         placeholder="5"
                         aria-invalid={Boolean(errors.lowStockAt)}
                         {...register("lowStockAt")}

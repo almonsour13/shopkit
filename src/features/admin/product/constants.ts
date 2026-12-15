@@ -7,7 +7,7 @@ export const STATUS_LABELS: Record<ProductStatus, string> = {
 };
 
 export const STATUS_STYLES: Record<ProductStatus, string> = {
-    ACTIVE: "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400",
-    DRAFT: "border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-400",
+    ACTIVE: "border-primary/40 bg-primary/10 text-primary",
+    DRAFT: "border-secondary/40 bg-secondary/40 text-secondary-foreground",
     ARCHIVED: "border-transparent bg-muted text-muted-foreground",
 };

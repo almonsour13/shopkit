@@ -138,10 +138,9 @@ export default function ProductImageUpload({
                 )}
             >
                 {tiles.length === 0 ? (
-                    <div className="flex min-h-56 flex-col items-center justify-center gap-2 p-6 text-center">
+                    <div className="flex min-h-64 flex-col items-center justify-center gap-2 p-6 text-center">
                         <ImagePlus
-                            size={28}
-                            className="text-muted-foreground"
+                            className="size-7 text-muted-foreground"
                             aria-hidden
                         />
                         <p className="text-sm text-muted-foreground">
@@ -174,12 +173,12 @@ export default function ProductImageUpload({
                                 />
                                 <div className="absolute bottom-1 left-1 flex gap-1">
                                     {i === 0 && (
-                                        <span className="rounded bg-primary px-1.5 py-0.5 text-xs font-medium text-primary-foreground">
+                                        <span className="rounded-md bg-primary px-2 py-1 text-xs font-medium text-primary-foreground">
                                             Cover
                                         </span>
                                     )}
                                     {tile.isNew && (
-                                        <span className="rounded bg-background/90 px-1.5 py-0.5 text-xs">
+                                        <span className="rounded-md bg-background/90 px-2 py-1 text-xs">
                                             New
                                         </span>
                                     )}
@@ -250,7 +249,7 @@ function RemoveButton({
             aria-label={label}
             className="absolute right-1 top-1 rounded-full bg-background/90 p-1 shadow hover:bg-background disabled:opacity-50"
         >
-            <X size={14} aria-hidden />
+            <X className="size-4" aria-hidden />
         </button>
     );
 }

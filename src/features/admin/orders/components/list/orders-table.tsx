@@ -1,4 +1,4 @@
-import { Button } from "@/shared/components/ui/button";
+import { TablePagination } from "@/shared/components/table-pagination";
 import { Card } from "@/shared/components/ui/card";
 import {
     Table,
@@ -33,6 +33,7 @@ export default function OrdersTable({
                 isFetching && "opacity-60",
             )}
         >
+            {/* Reset Card padding so the table aligns with the card border. */}
             <Card className="overflow-hidden p-0">
                 <Table>
                     <TableHeader>
@@ -54,30 +55,14 @@ export default function OrdersTable({
                 </Table>
             </Card>
 
-            <div className="flex items-center justify-between gap-2">
-                <span className="text-sm text-muted-foreground">
-                    Page {page} of {totalPages}
-                    {total !== undefined && ` · ${total} orders`}
-                </span>
-                <div className="flex gap-2">
-                    <Button
-                        variant="outline"
-                        size="xl"
-                        disabled={page <= 1 || isFetching}
-                        onClick={() => onPageChange(page - 1)}
-                    >
-                        Prev
-                    </Button>
-                    <Button
-                        variant="outline"
-                        size="xl"
-                        disabled={page >= totalPages || isFetching}
-                        onClick={() => onPageChange(page + 1)}
-                    >
-                        Next
-                    </Button>
-                </div>
-            </div>
+            <TablePagination
+                page={page}
+                totalPages={totalPages}
+                isFetching={isFetching}
+                onPageChange={onPageChange}
+                total={total}
+                itemLabel="orders"
+            />
         </div>
     );
 }

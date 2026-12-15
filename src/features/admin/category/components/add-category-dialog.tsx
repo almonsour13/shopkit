@@ -126,7 +126,7 @@ export default function AddCategoryDialog({
                             void handleSubmit(onSubmit)(e);
                         }}
                         noValidate
-                        className="space-y-5"
+                        className="flex flex-col gap-5"
                     >
                         <DialogHeader>
                             <DialogTitle>Add category</DialogTitle>
@@ -144,7 +144,7 @@ export default function AddCategoryDialog({
                                 id="category-name"
                                 autoComplete="off"
                                 autoFocus
-                                className="h-11 text-base font-medium"
+                                className="h-12 text-base font-medium"
                                 placeholder="e.g. Fishing Rods"
                                 aria-invalid={Boolean(errors.name) || duplicate}
                                 {...register("name")}
@@ -160,7 +160,7 @@ export default function AddCategoryDialog({
 
                         <div
                             className={cn(
-                                "space-y-1 rounded-lg border bg-muted/40 p-3 transition-opacity",
+                                "flex flex-col gap-1 rounded-lg border bg-muted/40 p-3 transition-opacity",
                                 !slug && "opacity-60",
                             )}
                             aria-live="polite"

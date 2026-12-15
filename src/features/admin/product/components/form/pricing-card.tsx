@@ -13,6 +13,7 @@ import { cn } from "@/shared/lib/utils";
 import { useFormContext, useWatch } from "react-hook-form";
 import type { ProductFormInput } from "@/features/admin/product/schema";
 import FormCard from "@/features/admin/product/components/form/form-card";
+import { ProfitBreakdownBar } from "@/features/admin/product/components/profit-breakdown-bar";
 
 export default function PricingCard() {
     const {
@@ -54,7 +55,7 @@ export default function PricingCard() {
                     <Input
                         id="price"
                         inputMode="decimal"
-                        className="h-11 text-base font-semibold tabular-nums"
+                        className="h-12 text-base font-semibold tabular-nums"
                         placeholder="0.00"
                         aria-invalid={Boolean(errors.price)}
                         {...register("price")}
@@ -72,7 +73,7 @@ export default function PricingCard() {
                     <Input
                         id="costPrice"
                         inputMode="decimal"
-                        className="h-11 text-base tabular-nums"
+                        className="h-12 text-base tabular-nums"
                         placeholder="0.00"
                         aria-invalid={Boolean(errors.costPrice)}
                         {...register("costPrice")}
@@ -89,13 +90,13 @@ export default function PricingCard() {
 
             <div
                 className={cn(
-                    "space-y-3 rounded-lg border bg-muted/40 p-4 transition-opacity",
+                    "flex flex-col gap-3 rounded-lg border bg-muted/40 p-4 transition-opacity",
                     !showMargin && "opacity-60",
                 )}
                 aria-live="polite"
             >
                 <div className="flex items-end justify-between gap-4">
-                    <div className="space-y-1">
+                    <div className="flex flex-col gap-1">
                         <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
                             Profit per unit
                         </p>
@@ -108,7 +109,7 @@ export default function PricingCard() {
                             {showMargin ? <MoneyText value={profit} /> : "—"}
                         </p>
                     </div>
-                    <div className="space-y-1 text-right">
+                    <div className="flex flex-col gap-1 text-right">
                         <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
                             Margin
                         </p>
@@ -118,7 +119,7 @@ export default function PricingCard() {
                                 showMargin &&
                                     (losing
                                         ? "text-destructive"
-                                        : "text-emerald-600 dark:text-emerald-500"),
+                                        : "text-primary"),
                             )}
                         >
                             {showMargin ? `${margin.toFixed(1)}%` : "—"}
@@ -126,23 +127,11 @@ export default function PricingCard() {
                     </div>
                 </div>
 
-                <div
-                    className="flex h-1.5 overflow-hidden rounded-full bg-muted"
-                    aria-hidden
-                >
-                    <div
-                        className={cn(
-                            "h-full transition-[width]",
-                            losing
-                                ? "bg-destructive"
-                                : "bg-muted-foreground/40",
-                        )}
-                        style={{ width: `${costShare}%` }}
-                    />
-                    {showMargin && !losing && (
-                        <div className="h-full flex-1 bg-emerald-500" />
-                    )}
-                </div>
+                <ProfitBreakdownBar
+                    costShare={costShare}
+                    losing={losing}
+                    showProfit={showMargin}
+                />
             </div>
         </FormCard>
     );

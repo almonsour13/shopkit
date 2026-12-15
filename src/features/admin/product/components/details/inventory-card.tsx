@@ -11,6 +11,7 @@ import {
     CardHeader,
     CardTitle,
 } from "@/shared/components/ui/card";
+import { StockBar } from "@/shared/components/stock-bar";
 import { cn } from "@/shared/lib/utils";
 import { PackagePlus } from "lucide-react";
 
@@ -35,11 +36,6 @@ export default function InventoryCard({
               ? "Low stock"
               : "In stock";
 
-    // the bar is full at 3x the low-stock threshold
-    const scale = Math.max(lowStockAt * 3, 1);
-    const percent = Math.min(100, Math.round((stocks / scale) * 100));
-    const thresholdAt = Math.min(100, (lowStockAt / scale) * 100);
-
     return (
         <Card>
             <CardHeader className="border-b">
@@ -56,15 +52,15 @@ export default function InventoryCard({
                     </Button>
                 </CardAction>
             </CardHeader>
-            <CardContent className="space-y-4">
+            <CardContent className="flex flex-col gap-4">
                 <div className="flex items-end justify-between gap-4">
-                    <div className="space-y-1">
+                    <div className="flex flex-col gap-1">
                         <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
                             On hand
                         </p>
                         <p className="text-4xl font-semibold tabular-nums tracking-tight">
                             {stocks}
-                            <span className="ml-1.5 text-sm font-normal text-muted-foreground">
+                            <span className="ml-2 text-sm font-normal text-muted-foreground">
                                 {stocks === 1 ? "unit" : "units"}
                             </span>
                         </p>
@@ -74,32 +70,13 @@ export default function InventoryCard({
                     </p>
                 </div>
 
-                <div className="space-y-1.5">
-                    <div className="relative">
-                        <div
-                            className="h-2 overflow-hidden rounded-full bg-muted"
-                            role="progressbar"
-                            aria-label="Stock level"
-                            aria-valuemin={0}
-                            aria-valuemax={100}
-                            aria-valuenow={percent}
-                        >
-                            <div
-                                className={cn(
-                                    "h-full rounded-full transition-[width]",
-                                    style.bgColor,
-                                )}
-                                style={{ width: `${percent}%` }}
-                            />
-                        </div>
-                        {lowStockAt > 0 && (
-                            <span
-                                className="absolute -top-1 h-4 w-px bg-foreground/40"
-                                style={{ left: `${thresholdAt}%` }}
-                                aria-hidden
-                            />
-                        )}
-                    </div>
+                <div className="flex flex-col gap-2">
+                    <StockBar
+                        stocks={stocks}
+                        lowStockAt={lowStockAt}
+                        label="Stock level"
+                        showThreshold
+                    />
                     <p className="text-xs text-muted-foreground">
                         Low-stock alert at {lowStockAt} units
                     </p>

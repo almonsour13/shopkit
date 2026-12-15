@@ -1,11 +1,7 @@
 "use client";
 
-import {
-    getStockState,
-    STOCK_STATE_STYLES,
-} from "@/shared/lib/stock-state";
 import { AddStockDialog } from "@/features/admin/product";
-import { ProgressBar } from "@/shared/components/progress-bar";
+import { StockBar } from "@/shared/components/stock-bar";
 import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
 import { cn } from "@/shared/lib/utils";
@@ -17,26 +13,6 @@ import {
     type AttentionItem,
 } from "@/features/admin/dashboard/hooks/use-inventory-attention";
 import DashboardCard from "@/features/admin/dashboard/components/dashboard-card";
-
-function StockBar({
-    stocks,
-    lowStockAt,
-    label,
-}: Pick<AttentionItem, "stocks" | "lowStockAt"> & { label: string }) {
-    const style = STOCK_STATE_STYLES[getStockState(stocks, lowStockAt)];
-    const percent = Math.min(
-        100,
-        Math.round((stocks / Math.max(lowStockAt * 3, 1)) * 100),
-    );
-
-    return (
-        <ProgressBar
-            value={percent}
-            label={`Stock level for ${label}`}
-            indicatorClassName={style.bgColor}
-        />
-    );
-}
 
 export default function InventoryAttentionCard() {
     const query = useInventoryAttention();
@@ -127,7 +103,7 @@ export default function InventoryAttentionCard() {
                                         <StockBar
                                             stocks={p.stocks}
                                             lowStockAt={p.lowStockAt}
-                                            label={p.name}
+                                            label={`Stock level for ${p.name}`}
                                         />
                                     </div>
                                     <Button

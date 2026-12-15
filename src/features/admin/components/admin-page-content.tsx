@@ -15,8 +15,8 @@ export default function AdminPageContent({
     children,
     ...props
 }: AdminPageContentProps) {
+    // Keep the right desktop edge square against the sidebar.
     return (
-        // className styles the panel itself; contentClassName styles the inside.
         <ScrollAreaPrimitive.Root
             className={cn(
                 "relative min-h-0 flex-1 overflow-hidden rounded-t-xl border bg-background md:rounded-tl-xl md:rounded-tr-none",

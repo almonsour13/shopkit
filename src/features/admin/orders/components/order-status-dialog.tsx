@@ -56,7 +56,7 @@ export default function OrderStatusDialog({ order, target, onClose }: Props) {
         >
             <DialogContent className="gap-5 sm:max-w-md">
                 <DialogHeader>
-                    <DialogTitle className="text-xl tracking-tight">
+                    <DialogTitle className="text-lg tracking-tight">
                         {action.title}
                     </DialogTitle>
                     <DialogDescription>
@@ -68,7 +68,7 @@ export default function OrderStatusDialog({ order, target, onClose }: Props) {
                 </DialogHeader>
 
                 {target === "APPROVED" && (
-                    <div className="space-y-2">
+                    <div className="flex flex-col gap-2">
                         <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
                             Stock after approval
                         </p>
@@ -81,7 +81,7 @@ export default function OrderStatusDialog({ order, target, onClose }: Props) {
                                     <li
                                         key={i.id}
                                         className={cn(
-                                            "flex items-center justify-between gap-3 px-3 py-2.5",
+                                            "flex items-center justify-between gap-3 px-3 py-3",
                                             short && "bg-destructive/5",
                                         )}
                                     >
@@ -96,7 +96,7 @@ export default function OrderStatusDialog({ order, target, onClose }: Props) {
                                         {i.product ? (
                                             <span
                                                 className={cn(
-                                                    "flex shrink-0 items-center gap-1.5 tabular-nums",
+                                                    "flex shrink-0 items-center gap-2 tabular-nums",
                                                     short
                                                         ? "font-semibold text-destructive"
                                                         : "text-muted-foreground",
@@ -132,13 +132,13 @@ export default function OrderStatusDialog({ order, target, onClose }: Props) {
                 {(blocked || error) && (
                     <div
                         role="alert"
-                        className="flex items-start gap-2.5 rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive"
+                        className="flex items-start gap-3 rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive"
                     >
                         <AlertCircle
                             className="mt-0.5 size-4 shrink-0"
                             aria-hidden
                         />
-                        <div className="space-y-1 font-medium">
+                        <div className="flex flex-col gap-1 font-medium">
                             {blocked && (
                                 <p>
                                     Not enough stock for{" "}

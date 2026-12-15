@@ -104,7 +104,7 @@ export default function AddStockDialog({
                 <form
                     onSubmit={handleSubmit(onSubmit)}
                     noValidate
-                    className="space-y-5"
+                    className="flex flex-col gap-5"
                 >
                     <DialogHeader>
                         <DialogTitle>Add stock</DialogTitle>
@@ -114,7 +114,7 @@ export default function AddStockDialog({
                     </DialogHeader>
 
                     <div className="flex items-center justify-between gap-3 rounded-lg border bg-muted/40 p-4">
-                        <div className="space-y-1">
+                        <div className="flex flex-col gap-1">
                             <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
                                 Current
                             </p>
@@ -145,7 +145,7 @@ export default function AddStockDialog({
                             aria-hidden
                         />
 
-                        <div className="space-y-1 text-right">
+                        <div className="flex flex-col gap-1 text-right">
                             <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
                                 New
                             </p>
@@ -158,7 +158,7 @@ export default function AddStockDialog({
                                 {newStock ?? "—"}
                             </p>
                             {isValidQuantity && (
-                                <p className="text-xs font-medium tabular-nums text-emerald-600 dark:text-emerald-500">
+                                <p className="text-xs font-medium tabular-nums text-primary">
                                     +{quantity}
                                 </p>
                             )}

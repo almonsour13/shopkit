@@ -21,9 +21,6 @@ import type { AdminOrderDetails } from "@/features/admin/orders/hooks/use-admin-
 
 type Item = AdminOrderDetails["items"][number];
 
-const head =
-    "text-xs font-medium uppercase tracking-wide text-muted-foreground";
-
 function ItemRow({ item, showStock }: { item: Item; showStock: boolean }) {
     const short =
         showStock && item.product && item.product.stocks < item.quantity;
@@ -37,7 +34,7 @@ function ItemRow({ item, showStock }: { item: Item; showStock: boolean }) {
                         className="size-12 shrink-0 rounded-md"
                         iconClassName="size-4"
                     />
-                    <div className="flex min-w-0 flex-col gap-0.5">
+                    <div className="flex min-w-0 flex-col gap-1">
                         {item.product ? (
                             <Link
                                 href={`/admin/products/${item.product.slug}`}
@@ -83,6 +80,7 @@ export default function OrderItemsCard({
     items: Item[];
     showStock: boolean;
 }) {
+    // Reset Card gap and padding for a flush edge-to-edge table.
     return (
         <Card className="min-w-0 flex-2 gap-0 overflow-hidden p-0">
             <CardHeader className="border-b px-4 py-3">
@@ -93,20 +91,15 @@ export default function OrderItemsCard({
                     </span>
                 </CardTitle>
             </CardHeader>
+            {/* Reset CardContent padding to keep the table flush to the card. */}
             <CardContent className="overflow-x-auto p-0">
                 <Table>
                     <TableHeader className="bg-muted/50">
                         <TableRow className="hover:bg-transparent">
-                            <TableHead className={head}>Product</TableHead>
-                            <TableHead className={`${head} text-right`}>
-                                Price
-                            </TableHead>
-                            <TableHead className={`${head} text-right`}>
-                                Qty
-                            </TableHead>
-                            <TableHead className={`${head} text-right`}>
-                                Total
-                            </TableHead>
+                            <TableHead>Product</TableHead>
+                            <TableHead className="text-right">Price</TableHead>
+                            <TableHead className="text-right">Qty</TableHead>
+                            <TableHead className="text-right">Total</TableHead>
                         </TableRow>
                     </TableHeader>
                     <TableBody>

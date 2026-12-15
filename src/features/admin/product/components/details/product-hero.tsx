@@ -7,8 +7,8 @@ import { STATUS_LABELS, STATUS_STYLES } from "@/features/admin/product/constants
 
 export default function ProductHero({ product }: { product: AdminProduct }) {
     return (
-        <div className="space-y-3">
-            <div className="space-y-1.5">
+        <div className="flex flex-col gap-3">
+            <div className="flex flex-col gap-2">
                 {product.category?.name && (
                     <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
                         {product.category.name}

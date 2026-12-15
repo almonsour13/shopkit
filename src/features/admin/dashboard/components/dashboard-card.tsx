@@ -68,6 +68,7 @@ export default function DashboardCard({
                         <span className="sr-only">Loading {title}...</span>
                     </div>
                 ) : query.isError ? (
+                    // Reset standalone ErrorState padding inside CardContent.
                     <ErrorState
                         message={errorMessage(query.error)}
                         onRetry={() => query.refetch()}

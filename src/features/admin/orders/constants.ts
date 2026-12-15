@@ -17,9 +17,9 @@ export const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
 };
 
 export const ORDER_STATUS_STYLES: Record<OrderStatus, string> = {
-    PENDING: "bg-amber-500/15 text-amber-700 dark:text-amber-400",
-    APPROVED: "bg-sky-500/15 text-sky-700 dark:text-sky-400",
-    COMPLETED: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400",
+    PENDING: "bg-secondary/40 text-secondary-foreground",
+    APPROVED: "bg-primary/10 text-primary",
+    COMPLETED: "bg-primary/15 text-primary",
     REJECTED: "bg-destructive/15 text-destructive",
     CANCELLED: "bg-muted text-muted-foreground",
 };
@@ -76,9 +76,9 @@ export const ORDER_ACTIONS: Partial<
     },
 };
 export const ORDER_STATUS_BAR: Record<OrderStatus, string> = {
-    PENDING: "bg-amber-500",
-    APPROVED: "bg-sky-500",
-    COMPLETED: "bg-emerald-500",
+    PENDING: "bg-secondary",
+    APPROVED: "bg-primary/70",
+    COMPLETED: "bg-primary",
     REJECTED: "bg-destructive",
     CANCELLED: "bg-muted-foreground/40",
 };

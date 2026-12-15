@@ -2,6 +2,7 @@
 "use client";
 
 import { ErrorState } from "@/shared/components/error-state";
+import { IconBadge } from "@/shared/components/icon-badge";
 import {
     Card,
     CardContent,
@@ -24,9 +25,10 @@ export default function StockHistoryCard() {
                 <CardTitle>Stock History</CardTitle>
             </CardHeader>
             <CardContent>
+                {/* Reset standalone ErrorState padding inside CardContent. */}
                 {isPending ? (
                     <div
-                        className="space-y-3"
+                        className="flex flex-col gap-3"
                         aria-busy="true"
                         aria-live="polite"
                     >
@@ -60,21 +62,15 @@ export default function StockHistoryCard() {
                             return (
                                 <li
                                     key={m.id}
-                                    className="flex items-start gap-3 py-3 first:pt-0 last:pb-0"
+                                    className="flex items-start gap-3 py-3"
                                 >
-                                    <span
-                                        className={cn(
-                                            "flex size-8 shrink-0 items-center justify-center rounded-full",
-                                            added
-                                                ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-500"
-                                                : "bg-destructive/10 text-destructive",
-                                        )}
-                                        aria-hidden
-                                    >
-                                        <Icon className="size-4" />
-                                    </span>
+                                    <IconBadge
+                                        icon={Icon}
+                                        size="sm"
+                                        tone={added ? "soft" : "destructive"}
+                                    />
 
-                                    <div className="min-w-0 flex-1 space-y-0.5">
+                                    <div className="flex min-w-0 flex-1 flex-col gap-1">
                                         <p className="font-medium">
                                             {STOCK_MOVEMENT_LABELS[m.type]}
                                         </p>
@@ -89,12 +85,12 @@ export default function StockHistoryCard() {
                                         </p>
                                     </div>
 
-                                    <div className="shrink-0 space-y-0.5 text-right tabular-nums">
+                                    <div className="flex shrink-0 flex-col gap-1 text-right tabular-nums">
                                         <p
                                             className={cn(
                                                 "text-base font-semibold",
                                                 added
-                                                    ? "text-emerald-600 dark:text-emerald-500"
+                                                    ? "text-primary"
                                                     : "text-destructive",
                                             )}
                                         >

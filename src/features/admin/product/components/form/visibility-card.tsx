@@ -92,12 +92,12 @@ export default function VisibilityCard() {
                                 className={cn(
                                     "mt-0.5 size-4 shrink-0",
                                     field.value
-                                        ? "fill-current text-amber-500"
+                                        ? "fill-current text-secondary-foreground"
                                         : "text-muted-foreground",
                                 )}
                                 aria-hidden
                             />
-                            <div className="space-y-0.5">
+                            <div className="flex flex-col gap-1">
                                 <FieldLabel htmlFor="featured">
                                     Featured
                                 </FieldLabel>

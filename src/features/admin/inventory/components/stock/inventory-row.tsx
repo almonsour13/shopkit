@@ -1,5 +1,6 @@
 // inventory-row.tsx
 import { ProductImage } from "@/shared/components/product-image";
+import { StockBar } from "@/shared/components/stock-bar";
 import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
 import { TableCell, TableRow } from "@/shared/components/ui/table";
@@ -15,17 +16,13 @@ import type { InventoryItem } from "@/features/admin/inventory/types";
 function StockLevel({
     stocks,
     lowStockAt,
-}: Pick<InventoryItem, "stocks" | "lowStockAt">) {
+    productName,
+}: Pick<InventoryItem, "stocks" | "lowStockAt"> & { productName: string }) {
     const state = getStockState(stocks, lowStockAt);
     const style = STOCK_STATE_STYLES[state];
 
-    // the bar is full at 3x the threshold; the tick marks the threshold itself
-    const scale = Math.max(lowStockAt * 3, 1);
-    const percent = Math.min(100, Math.round((stocks / scale) * 100));
-    const thresholdAt = Math.min(100, (lowStockAt / scale) * 100);
-
     return (
-        <div className="flex min-w-36 flex-col gap-1.5">
+        <div className="flex min-w-36 flex-col gap-2">
             <div className="flex items-baseline gap-2">
                 <span
                     className={cn(
@@ -41,31 +38,12 @@ function StockLevel({
                     </span>
                 )}
             </div>
-            <div className="relative">
-                <div
-                    className="h-1.5 overflow-hidden rounded-full bg-muted"
-                    role="progressbar"
-                    aria-label="Stock level"
-                    aria-valuemin={0}
-                    aria-valuemax={100}
-                    aria-valuenow={percent}
-                >
-                    <div
-                        className={cn(
-                            "h-full rounded-full transition-[width]",
-                            style.bgColor,
-                        )}
-                        style={{ width: `${percent}%` }}
-                    />
-                </div>
-                {lowStockAt > 0 && (
-                    <span
-                        className="absolute -top-0.5 h-2.5 w-px bg-foreground/40"
-                        style={{ left: `${thresholdAt}%` }}
-                        aria-hidden
-                    />
-                )}
-            </div>
+            <StockBar
+                stocks={stocks}
+                lowStockAt={lowStockAt}
+                label={`Stock level for ${productName}`}
+                showThreshold
+            />
         </div>
     );
 }
@@ -83,10 +61,10 @@ export default function InventoryRow({ product }: { product: InventoryItem }) {
                 <div className="flex items-center gap-3">
                     <ProductImage
                         src={product.images?.[0]?.url}
-                        className="size-11 shrink-0 rounded-md"
+                        className="size-10 shrink-0 rounded-md"
                         iconClassName="size-4"
                     />
-                    <div className="flex min-w-0 flex-col gap-0.5">
+                    <div className="flex min-w-0 flex-col gap-1">
                         <Link
                             href={`/admin/products/${product.slug}`}
                             className="truncate font-medium hover:underline"
@@ -111,6 +89,7 @@ export default function InventoryRow({ product }: { product: InventoryItem }) {
                 <StockLevel
                     stocks={product.stocks}
                     lowStockAt={product.lowStockAt}
+                    productName={product.name}
                 />
             </TableCell>
             <TableCell className="tabular-nums">
@@ -118,7 +97,7 @@ export default function InventoryRow({ product }: { product: InventoryItem }) {
                     Alert at {product.lowStockAt}
                 </span>
                 {need > 0 && (
-                    <span className="block text-xs font-medium text-amber-600 dark:text-amber-500">
+                    <span className="block text-xs font-medium text-secondary-foreground">
                         Add {need}+ to clear
                     </span>
                 )}

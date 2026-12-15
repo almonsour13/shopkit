@@ -46,6 +46,7 @@ export default function RevenueCard() {
                 <CardTitle>Revenue</CardTitle>
             </CardHeader>
             <CardContent>
+                {/* Reset standalone ErrorState padding inside CardContent. */}
                 {isPending ? (
                     <div className="grid grid-cols-2 gap-2" aria-busy="true">
                         {Array.from({ length: 4 }, (_, i) => (
@@ -68,12 +69,15 @@ export default function RevenueCard() {
                         No approved orders for this product yet.
                     </p>
                 ) : (
-                    <div className="space-y-5">
-                        <section aria-label={`Last ${data.days} days`}>
-                            <h3 className="mb-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                    <div className="flex flex-col gap-5">
+                        <section
+                            aria-label={`Last ${data.days} days`}
+                            className="flex flex-col gap-2"
+                        >
+                            <h3 className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
                                 Last {data.days} days
                             </h3>
-                            <dl className="grid grid-cols-3 gap-2">
+                            <dl className="grid grid-cols-2 gap-2 sm:grid-cols-3">
                                 <Stat
                                     label="Revenue"
                                     value={<MoneyText value={data.recent.revenue} />}
@@ -90,8 +94,8 @@ export default function RevenueCard() {
                             </dl>
                         </section>
 
-                        <section aria-label="All time">
-                            <h3 className="mb-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                        <section aria-label="All time" className="flex flex-col gap-2">
+                            <h3 className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
                                 All time
                             </h3>
                             <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4">

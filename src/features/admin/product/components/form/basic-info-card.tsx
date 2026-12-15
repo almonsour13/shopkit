@@ -68,7 +68,7 @@ export default function BasicInfoCard({
                 <Input
                     id="name"
                     autoComplete="off"
-                    className="h-11 text-base font-medium"
+                    className="h-12 text-base font-medium"
                     placeholder="e.g. Tidal Spinning Rod AB123"
                     aria-invalid={Boolean(errors.name)}
                     {...register("name")}
@@ -79,13 +79,13 @@ export default function BasicInfoCard({
             <Field>
                 <FieldLabel htmlFor="description">
                     Description
-                    <span className="ml-1.5 text-xs font-normal text-muted-foreground">
+                    <span className="ml-2 text-xs font-normal text-muted-foreground">
                         Optional
                     </span>
                 </FieldLabel>
                 <Textarea
                     id="description"
-                    className="min-h-28 resize-none py-2 shadow-none"
+                    className="min-h-32 resize-none py-2 shadow-none"
                     placeholder="Key features, materials, size, what's included..."
                     aria-invalid={Boolean(errors.description)}
                     {...register("description")}
@@ -112,7 +112,7 @@ export default function BasicInfoCard({
                                 <SelectTrigger
                                     id="categoryId"
                                     ref={field.ref}
-                                    className="h-11 w-full"
+                                    className="h-12 w-full"
                                     onBlur={field.onBlur}
                                     aria-invalid={Boolean(errors.categoryId)}
                                 >
