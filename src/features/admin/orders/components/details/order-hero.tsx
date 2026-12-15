@@ -1,7 +1,7 @@
 // order-hero.tsx
 import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
-import { dateFormat } from "@/shared/lib/format";
+import { DateText } from "@/shared/components/date-text";
 import { cn } from "@/shared/lib/utils";
 import {
     ORDER_ACTIONS,
@@ -34,7 +34,7 @@ export default function OrderHero({
                     Order #{order.number}
                 </h2>
                 <p className="text-sm text-muted-foreground">
-                    Placed {dateFormat.format(new Date(order.createdAt))}
+                    Placed <DateText value={order.createdAt} />
                 </p>
             </div>
 

@@ -5,7 +5,7 @@ import {
     CardHeader,
     CardTitle,
 } from "@/shared/components/ui/card";
-import { formatMoney } from "@/shared/lib/format";
+import { MoneyText } from "@/shared/components/money-text";
 
 export default function OrderSummaryCard({
     products,
@@ -27,7 +27,7 @@ export default function OrderSummaryCard({
                         Total
                     </p>
                     <p className="text-3xl font-semibold tabular-nums tracking-tight">
-                        {formatMoney(total)}
+                        <MoneyText value={total} />
                     </p>
                 </div>
 

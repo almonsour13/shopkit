@@ -1,7 +1,7 @@
 "use client";
 
 import type { StockState } from "@/shared/types/stock-state";
-import { Button } from "@/shared/components/ui/button";
+import { ErrorState } from "@/shared/components/error-state";
 import {
     Card,
     CardDescription,
@@ -10,7 +10,8 @@ import {
 } from "@/shared/components/ui/card";
 import { Skeleton } from "@/shared/components/ui/skeleton";
 import { errorMessage } from "@/shared/lib/api";
-import { formatMoney } from "@/shared/lib/format";
+import { MoneyText } from "@/shared/components/money-text";
+import type { ReactNode } from "react";
 import { cn } from "@/shared/lib/utils";
 import {
     AlertTriangle,
@@ -58,12 +59,12 @@ export default function MetricsGrid() {
 
     if (isError) {
         return (
-            <div className="flex flex-col items-start gap-2 rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-destructive">
-                <p className="text-sm">{errorMessage(error)}</p>
-                <Button variant="outline" size="sm" onClick={() => refetch()}>
-                    Try again
-                </Button>
-            </div>
+            <ErrorState
+                message={errorMessage(error)}
+                onRetry={() => refetch()}
+                retrySize="sm"
+                className="gap-2 rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm"
+            />
         );
     }
 
@@ -72,7 +73,7 @@ export default function MetricsGrid() {
 
     const metrics: {
         label: string;
-        value: string | number;
+        value: ReactNode;
         detail: string;
         icon: typeof Package;
         href?: string;
@@ -80,7 +81,7 @@ export default function MetricsGrid() {
     }[] = [
         {
             label: "Revenue",
-            value: formatMoney(data.revenue),
+            value: <MoneyText value={data.revenue} />,
             detail: "Approved and completed",
             icon: Banknote,
         },

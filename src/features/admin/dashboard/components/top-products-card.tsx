@@ -5,7 +5,7 @@ import {
     STOCK_STATE_STYLES,
 } from "@/shared/lib/stock-state";
 import { ProductImage } from "@/shared/components/product-image";
-import { formatMoney } from "@/shared/lib/format";
+import { MoneyText } from "@/shared/components/money-text";
 import { cn } from "@/shared/lib/utils";
 import Link from "next/link";
 import { useMemo } from "react";
@@ -43,7 +43,7 @@ export default function TopProductsCard() {
                                 Top {data.items.length} revenue
                             </p>
                             <p className="text-3xl font-semibold tabular-nums tracking-tight">
-                                {formatMoney(totals.revenue)}
+                                <MoneyText value={totals.revenue} />
                             </p>
                         </div>
                         <p className="text-sm text-muted-foreground tabular-nums">
@@ -90,7 +90,7 @@ export default function TopProductsCard() {
                                                 {p.name}
                                             </Link>
                                             <span className="shrink-0 text-sm font-semibold tabular-nums">
-                                                {formatMoney(p.revenue)}
+                                                <MoneyText value={p.revenue} />
                                             </span>
                                         </div>
 

@@ -9,7 +9,7 @@ import {
     DropdownMenuTrigger,
 } from "@/shared/components/ui/dropdown-menu";
 import { TableCell, TableRow } from "@/shared/components/ui/table";
-import { formatMoney } from "@/shared/lib/format";
+import { MoneyText } from "@/shared/components/money-text";
 import { AdminProduct } from "@/shared/types";
 import { cn } from "@/shared/lib/utils";
 import { Edit, Ellipsis, Eye, PackagePlus, Star } from "lucide-react";
@@ -61,11 +61,11 @@ export default function ProductRow({ product }: ProductRowProps) {
             </TableCell>
 
             <TableCell className="font-medium tabular-nums">
-                {formatMoney(product.price)}
+                <MoneyText value={product.price} />
             </TableCell>
 
             <TableCell className="tabular-nums text-muted-foreground">
-                {formatMoney(product.costPrice)}
+                <MoneyText value={product.costPrice} />
             </TableCell>
 
             <TableCell

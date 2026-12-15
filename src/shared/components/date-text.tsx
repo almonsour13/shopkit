@@ -7,12 +7,21 @@ type DateTextProps = {
     className?: string;
 };
 
-export function DateText({ value, variant = "medium", className }: DateTextProps) {
+export function DateText({
+    value,
+    variant = "medium",
+    className,
+}: DateTextProps) {
     const date = value instanceof Date ? value : new Date(value);
     const formatted =
         variant === "long"
             ? longDateFormat.format(date)
             : dateFormat.format(date);
+    const dateTime = Number.isNaN(date.getTime()) ? undefined : date.toISOString();
 
-    return <time className={cn(className)} dateTime={date.toISOString()}>{formatted}</time>;
+    return (
+        <time className={cn(className)} dateTime={dateTime}>
+            {formatted}
+        </time>
+    );
 }

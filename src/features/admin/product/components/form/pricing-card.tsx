@@ -8,7 +8,7 @@ import {
     FieldLabel,
 } from "@/shared/components/ui/field";
 import { Input } from "@/shared/components/ui/input";
-import { formatMoney } from "@/shared/lib/format";
+import { MoneyText } from "@/shared/components/money-text";
 import { cn } from "@/shared/lib/utils";
 import { useFormContext, useWatch } from "react-hook-form";
 import type { ProductFormInput } from "../../schema";
@@ -105,7 +105,7 @@ export default function PricingCard() {
                                 losing && "text-destructive",
                             )}
                         >
-                            {showMargin ? formatMoney(profit) : "—"}
+                            {showMargin ? <MoneyText value={profit} /> : "—"}
                         </p>
                     </div>
                     <div className="space-y-1 text-right">

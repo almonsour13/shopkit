@@ -12,7 +12,7 @@ import {
 } from "@/shared/components/ui/dialog";
 import { Textarea } from "@/shared/components/ui/textarea";
 import { api } from "@/shared/lib/api";
-import { formatMoney } from "@/shared/lib/format";
+import { MoneyText } from "@/shared/components/money-text";
 import {
     MESSENGER_URL,
     buildOrderMessage,
@@ -196,7 +196,7 @@ export function CheckoutDialog({ disabled }: { disabled?: boolean }) {
                             </p>
                         </div>
                         <p className="text-3xl font-semibold tabular-nums tracking-tight">
-                            {formatMoney(summary.total)}
+                            <MoneyText value={summary.total} />
                         </p>
                     </div>
 

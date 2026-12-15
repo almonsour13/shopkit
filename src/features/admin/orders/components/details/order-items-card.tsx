@@ -14,7 +14,7 @@ import {
     TableHeader,
     TableRow,
 } from "@/shared/components/ui/table";
-import { formatMoney } from "@/shared/lib/format";
+import { MoneyText } from "@/shared/components/money-text";
 import { TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import type { AdminOrderDetails } from "../../hooks/use-admin-order-details";
@@ -64,13 +64,13 @@ function ItemRow({ item, showStock }: { item: Item; showStock: boolean }) {
                 </div>
             </TableCell>
             <TableCell className="text-right tabular-nums text-muted-foreground">
-                {formatMoney(item.unitPrice)}
+                <MoneyText value={item.unitPrice} />
             </TableCell>
             <TableCell className="text-right tabular-nums">
                 × {item.quantity}
             </TableCell>
             <TableCell className="text-right text-base font-semibold tabular-nums">
-                {formatMoney(item.lineTotal)}
+                <MoneyText value={item.lineTotal} />
             </TableCell>
         </TableRow>
     );

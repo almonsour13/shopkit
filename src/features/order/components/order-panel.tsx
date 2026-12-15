@@ -10,7 +10,7 @@ import {
     ButtonGroupText,
 } from "@/shared/components/ui/button-group";
 import { Card } from "@/shared/components/ui/card";
-import { formatMoney } from "@/shared/lib/format";
+import { MoneyText } from "@/shared/components/money-text";
 import { imageSrc } from "@/shared/lib/image";
 import { cn } from "@/shared/lib/utils";
 import { ImageIcon, Minus, Plus, ShoppingCart, Trash2 } from "lucide-react";
@@ -97,7 +97,7 @@ export default function OrderPanel({ className, onNavigate }: OrderPanelProps) {
                                                 {product.name}
                                             </Link>
                                             <p className="text-sm tabular-nums text-muted-foreground">
-                                                {formatMoney(price)} each
+                                                <MoneyText value={price} /> each
                                             </p>
                                         </div>
                                         <Button
@@ -158,7 +158,7 @@ export default function OrderPanel({ className, onNavigate }: OrderPanelProps) {
                                                 </Button>
                                             </ButtonGroup>
                                             <span className="text-lg font-semibold tabular-nums">
-                                                {formatMoney(price * quantity)}
+                                                <MoneyText value={price * quantity} />
                                             </span>
                                         </div>
                                         {atMax && (
@@ -199,7 +199,7 @@ export default function OrderPanel({ className, onNavigate }: OrderPanelProps) {
                             </p>
                         </div>
                         <p className="text-3xl font-semibold tabular-nums tracking-tight">
-                            {formatMoney(total)}
+                            <MoneyText value={total} />
                         </p>
                     </div>
                     <CheckoutDialog disabled={empty} />

@@ -1,7 +1,7 @@
 // account-profile-card.tsx
 import { Badge } from "@/shared/components/ui/badge";
 import { Card, CardContent, CardHeader } from "@/shared/components/ui/card";
-import { longDateFormat } from "@/shared/lib/format";
+import { DateText } from "@/shared/components/date-text";
 import { ShieldCheck } from "lucide-react";
 
 const initials = (name: string) =>
@@ -31,7 +31,7 @@ export default function AccountProfileCard({
             ? [
                   {
                       label: "Member since",
-                      value: longDateFormat.format(new Date(createdAt)),
+                      value: <DateText value={createdAt} variant="long" />,
                   },
               ]
             : []),

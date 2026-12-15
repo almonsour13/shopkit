@@ -2,6 +2,7 @@
 
 import { useOrderStore, useOrderSummary } from "@/features/order";
 import { ProductImage } from "@/shared/components/product-image";
+import { MoneyText } from "@/shared/components/money-text";
 import { Button } from "@/shared/components/ui/button";
 import { formatMoney } from "@/shared/lib/format";
 import { imageSrc } from "@/shared/lib/image";
@@ -82,7 +83,7 @@ export function ProductTile({ product }: { product: StoreProduct }) {
                         {product.name}
                     </h2>
                     <p className="mt-auto pt-1 text-lg font-semibold tabular-nums tracking-tight">
-                        {formatMoney(price)}
+                        <MoneyText value={price} />
                     </p>
                 </div>
             </Link>

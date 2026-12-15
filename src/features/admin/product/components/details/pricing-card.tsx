@@ -5,7 +5,7 @@ import {
     CardHeader,
     CardTitle,
 } from "@/shared/components/ui/card";
-import { formatMoney } from "@/shared/lib/format";
+import { MoneyText } from "@/shared/components/money-text";
 import { cn } from "@/shared/lib/utils";
 
 export default function PricingCard({
@@ -38,7 +38,7 @@ export default function PricingCard({
                             Selling price
                         </p>
                         <p className="text-3xl font-semibold tabular-nums tracking-tight">
-                            {formatMoney(price)}
+                            <MoneyText value={price} />
                         </p>
                     </div>
                     <div className="text-right">
@@ -89,7 +89,7 @@ export default function PricingCard({
                             Cost price
                         </dt>
                         <dd className="text-lg font-semibold tabular-nums">
-                            {formatMoney(costPrice)}
+                            <MoneyText value={costPrice} />
                         </dd>
                     </div>
                     <div>
@@ -102,7 +102,7 @@ export default function PricingCard({
                                 losing && "text-destructive",
                             )}
                         >
-                            {formatMoney(profit)}
+                            <MoneyText value={profit} />
                         </dd>
                     </div>
                 </dl>

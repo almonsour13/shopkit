@@ -1,7 +1,7 @@
 "use client";
 
 import { STOCK_MOVEMENT_LABELS } from "@/shared/lib/stock-movement";
-import { dateFormat } from "@/shared/lib/format";
+import { DateText } from "@/shared/components/date-text";
 import { cn } from "@/shared/lib/utils";
 import { ArrowDownRight, ArrowUpRight } from "lucide-react";
 import Link from "next/link";
@@ -50,7 +50,7 @@ export default function RecentStockActivityCard() {
                                 <p className="truncate text-xs text-muted-foreground">
                                     {STOCK_MOVEMENT_LABELS[m.type]} ·{" "}
                                     {m.createdBy?.name ?? "Unknown"} ·{" "}
-                                    {dateFormat.format(new Date(m.createdAt))}
+                                    <DateText value={m.createdAt} />
                                 </p>
                             </div>
 

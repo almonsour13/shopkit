@@ -1,4 +1,4 @@
-import { Button } from "@/shared/components/ui/button";
+import { ErrorState } from "@/shared/components/error-state";
 import {
     Card,
     CardAction,
@@ -68,18 +68,12 @@ export default function DashboardCard({
                         <span className="sr-only">Loading {title}...</span>
                     </div>
                 ) : query.isError ? (
-                    <div className="flex flex-col items-start gap-2">
-                        <p className="text-sm text-destructive">
-                            {errorMessage(query.error)}
-                        </p>
-                        <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => query.refetch()}
-                        >
-                            Try again
-                        </Button>
-                    </div>
+                    <ErrorState
+                        message={errorMessage(query.error)}
+                        onRetry={() => query.refetch()}
+                        retrySize="sm"
+                        className="gap-2 p-0 text-sm"
+                    />
                 ) : empty ? (
                     <div className="text-sm text-muted-foreground">{empty}</div>
                 ) : (
