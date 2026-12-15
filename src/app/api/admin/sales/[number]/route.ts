@@ -16,11 +16,12 @@ export async function GET(
 
     try {
         const sale = await prisma.order.findFirst({
-            where: { number, source: "WALK_IN" },
+            where: { number, status: "COMPLETED" },
             select: {
                 id: true,
                 number: true,
                 status: true,
+                source: true,
                 total: true,
                 createdAt: true,
                 updatedAt: true,

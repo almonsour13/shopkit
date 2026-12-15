@@ -15,7 +15,7 @@ export default function SalesEmptyState({ hasFilters, onClear }: SalesEmptyState
             <p>
                 {hasFilters
                     ? "Try a different search."
-                    : "Completed point-of-sale transactions will appear here."}
+                    : "Completed online and walk-in orders will appear here."}
             </p>
             {hasFilters && (
                 <Button variant="outline" onClick={onClear}>

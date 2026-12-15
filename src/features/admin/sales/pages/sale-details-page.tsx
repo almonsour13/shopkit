@@ -7,6 +7,7 @@ import { BackButton } from "@/shared/components/back-button";
 import { buttonVariants } from "@/shared/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/components/ui/card";
 import { DateText } from "@/shared/components/date-text";
+import { ORDER_SOURCE_LABELS } from "@/features/admin/orders/constants";
 import { ErrorState } from "@/shared/components/error-state";
 import { errorMessage } from "@/shared/lib/api";
 import OrderDetailsSkeleton from "@/features/admin/orders/components/details/order-details-skeleton";
@@ -65,6 +66,10 @@ export default function SaleDetailsPage() {
                                                     <dd className="text-right font-medium">{sale.customerContact}</dd>
                                                 </div>
                                             )}
+                                            <div className="flex items-baseline justify-between gap-4 py-3">
+                                                <dt className="text-muted-foreground">Source</dt>
+                                                <dd className="font-medium">{ORDER_SOURCE_LABELS[sale.source]}</dd>
+                                            </div>
                                             <div className="flex items-baseline justify-between gap-4 py-3">
                                                 <dt className="text-muted-foreground">Status</dt>
                                                 <dd className="font-medium">{SALE_STATE_LABELS[sale.saleState]}</dd>

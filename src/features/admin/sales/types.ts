@@ -1,4 +1,5 @@
 import type { OrderStatus } from "@/features/admin/orders/constants";
+import type { OrderSource } from "@/shared/types/order";
 
 export type SaleState = "COMPLETED" | "RETURNED" | "VOIDED";
 
@@ -6,6 +7,7 @@ export type AdminSale = {
     id: string;
     number: number;
     status: OrderStatus;
+    source: OrderSource;
     saleState: SaleState;
     total: number;
     itemCount: number;

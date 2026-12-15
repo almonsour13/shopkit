@@ -15,7 +15,7 @@ type SaleHeroProps = {
 };
 
 export default function SaleHero({ sale, onAction }: SaleHeroProps) {
-    const canReverse = sale.saleState === "COMPLETED";
+    const canReverse = sale.saleState === "COMPLETED" && sale.source === "WALK_IN";
     return (
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
             <div className="flex flex-col items-start gap-2">

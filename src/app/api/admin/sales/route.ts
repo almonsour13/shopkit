@@ -19,7 +19,7 @@ export async function GET(request: NextRequest) {
     const validNumber =
         Number.isInteger(number) && number > 0 && number <= 2_147_483_647;
     const where: Prisma.OrderWhereInput = {
-        source: "WALK_IN",
+        status: "COMPLETED",
         ...(search && {
             OR: [
                 ...(validNumber ? [{ number }] : []),
@@ -54,6 +54,7 @@ export async function GET(request: NextRequest) {
                     id: true,
                     number: true,
                     status: true,
+                    source: true,
                     total: true,
                     createdAt: true,
                     customerName: true,

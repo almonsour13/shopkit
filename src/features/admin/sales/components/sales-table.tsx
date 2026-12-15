@@ -14,6 +14,7 @@ import {
 import { buttonVariants } from "@/shared/components/ui/button";
 import { cn } from "@/shared/lib/utils";
 import type { AdminSale, SaleState } from "@/features/admin/sales/types";
+import { ORDER_SOURCE_LABELS } from "@/features/admin/orders/constants";
 import Link from "next/link";
 
 const SALE_STATE_LABELS: Record<SaleState, string> = {
@@ -45,6 +46,7 @@ export default function SalesTable({
                         <TableRow>
                             <TableHead>Sale</TableHead>
                             <TableHead>Date</TableHead>
+                            <TableHead>Source</TableHead>
                             <TableHead>Customer</TableHead>
                             <TableHead>Items</TableHead>
                             <TableHead>Total</TableHead>
@@ -63,7 +65,8 @@ export default function SalesTable({
                                 <TableCell className="text-muted-foreground">
                                     <DateText value={sale.createdAt} />
                                 </TableCell>
-                                <TableCell>{sale.customerName || "Walk-in customer"}</TableCell>
+                                <TableCell>{ORDER_SOURCE_LABELS[sale.source]}</TableCell>
+                                <TableCell>{sale.customerName || (sale.source === "WALK_IN" ? "Walk-in customer" : "Online customer")}</TableCell>
                                 <TableCell className="tabular-nums text-muted-foreground">
                                     {sale.itemCount} {sale.itemCount === 1 ? "item" : "items"}
                                 </TableCell>
