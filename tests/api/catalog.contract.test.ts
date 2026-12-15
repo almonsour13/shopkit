@@ -9,7 +9,7 @@ const { prismaMock } = vi.hoisted(() => ({
     },
 }));
 
-vi.mock("@/shared/lib/prisma", () => ({ prisma: prismaMock }));
+vi.mock("@/server/infrastructure/prisma", () => ({ prisma: prismaMock }));
 vi.mock("server-only", () => ({}));
 
 import { GET as getCategories } from "@/app/api/categories/route";

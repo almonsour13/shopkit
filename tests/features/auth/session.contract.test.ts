@@ -15,7 +15,7 @@ vi.mock("next/headers", () => ({
                 : undefined,
     })),
 }));
-vi.mock("@/shared/lib/prisma", () => ({ prisma: prismaMock }));
+vi.mock("@/server/infrastructure/prisma", () => ({ prisma: prismaMock }));
 
 import { createAuthSession, getCurrentAdmin } from "@/features/auth/session";
 

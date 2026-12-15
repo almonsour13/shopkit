@@ -1,7 +1,7 @@
 import { requireAdmin } from "@/features/auth/session";
-import { json } from "@/shared/lib/http";
-import { prisma } from "@/shared/lib/prisma";
-import { firstProductImage } from "@/shared/lib/prisma/selects";
+import { json } from "@/server/infrastructure/http";
+import { prisma } from "@/server/infrastructure/prisma";
+import { firstProductImage } from "@/server/infrastructure/prisma/selects";
 
 const DAYS = 30;
 

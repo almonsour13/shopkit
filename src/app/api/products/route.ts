@@ -1,7 +1,7 @@
 import type { Prisma } from "@/generated/prisma/client";
 import { findStoreProducts } from "@/features/catalog/server";
 import { buildMeta, parsePagination } from "@/shared/lib/pagination";
-import { json } from "@/shared/lib/http";
+import { json } from "@/server/infrastructure/http";
 import { NextRequest } from "next/server";
 
 export async function GET(request: NextRequest) {

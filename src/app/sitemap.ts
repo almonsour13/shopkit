@@ -1,5 +1,5 @@
-import { prisma } from "@/shared/lib/prisma";
-import { SITE_URL } from "@/shared/lib/site-url";
+import { prisma } from "@/server/infrastructure/prisma";
+import { SITE_URL } from "@/config/site-url";
 import type { MetadataRoute } from "next";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {

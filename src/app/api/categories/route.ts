@@ -1,6 +1,6 @@
 import type { Prisma } from "@/generated/prisma/client";
-import { json } from "@/shared/lib/http";
-import { prisma } from "@/shared/lib/prisma";
+import { json } from "@/server/infrastructure/http";
+import { prisma } from "@/server/infrastructure/prisma";
 
 // Only these fields ever leave the server on the public categories list.
 const publicSelect = {

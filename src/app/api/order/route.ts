@@ -1,7 +1,7 @@
 import { createOrderSchema } from "@/features/order/schema";
 import { Prisma } from "@/generated/prisma/client";
-import { json } from "@/shared/lib/http";
-import { prisma } from "@/shared/lib/prisma";
+import { json } from "@/server/infrastructure/http";
+import { prisma } from "@/server/infrastructure/prisma";
 
 class OrderStockConflict extends Error {}
 

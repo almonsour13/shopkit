@@ -1,4 +1,4 @@
-import { APP_CONFIG } from "@/shared/lib/app-config";
+import { APP_CONFIG } from "@/config/app-config";
 import { cn } from "@/shared/lib/utils";
 import Image from "next/image";
 

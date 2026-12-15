@@ -1,5 +1,5 @@
 import { findStoreProductByIdOrSlug } from "@/features/catalog/server";
-import { json } from "@/shared/lib/http";
+import { json } from "@/server/infrastructure/http";
 import { NextRequest } from "next/server";
 
 interface RouteContext {

@@ -1,6 +1,6 @@
 import { ContentContainer } from "@/shared/components/content-container";
 import { buttonVariants } from "@/shared/components/ui/button";
-import { APP_CONFIG } from "@/shared/lib/app-config";
+import { APP_CONFIG } from "@/config/app-config";
 import { MESSENGER_URL } from "@/shared/lib/messenger";
 import { cn } from "@/shared/lib/utils";
 import { ArrowRight, MessageCircle } from "lucide-react";

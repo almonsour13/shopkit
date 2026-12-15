@@ -1,6 +1,6 @@
 import { requireAdmin } from "@/features/auth/session";
-import { json } from "@/shared/lib/http";
-import { prisma } from "@/shared/lib/prisma";
+import { json } from "@/server/infrastructure/http";
+import { prisma } from "@/server/infrastructure/prisma";
 
 const DEFAULT_LIMIT = 20;
 const MAX_LIMIT = 100;

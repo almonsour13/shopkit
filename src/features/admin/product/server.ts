@@ -1,7 +1,7 @@
 import "server-only";
 
 import type { Prisma } from "@/generated/prisma/client";
-import { prisma } from "@/shared/lib/prisma";
+import { prisma } from "@/server/infrastructure/prisma";
 import { slugify, uniqueSlug } from "@/shared/lib/utils";
 import { PRODUCT_STATUSES, type AdminProduct } from "@/shared/types";
 import { randomUUID } from "node:crypto";

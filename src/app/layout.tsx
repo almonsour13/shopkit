@@ -1,5 +1,5 @@
 import { Providers } from "@/app/providers";
-import { APP_CONFIG } from "@/shared/lib/app-config";
+import { APP_CONFIG } from "@/config/app-config";
 import type { Metadata } from "next";
 import "@/app/style.css";
 

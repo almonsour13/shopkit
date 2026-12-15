@@ -16,7 +16,7 @@ const { authMock, prismaMock, productServerMock } = vi.hoisted(() => ({
 }));
 
 vi.mock("@/features/auth/session", () => authMock);
-vi.mock("@/shared/lib/prisma", () => ({ prisma: prismaMock }));
+vi.mock("@/server/infrastructure/prisma", () => ({ prisma: prismaMock }));
 vi.mock("@/features/admin/product/server", () => productServerMock);
 vi.mock("server-only", () => ({}));
 

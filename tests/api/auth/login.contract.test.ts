@@ -19,7 +19,7 @@ vi.mock("server-only", () => ({}));
 vi.mock("bcryptjs", () => ({ default: bcryptMock }));
 vi.mock("@/features/auth/login-rate-limit", () => limitMock);
 vi.mock("@/features/auth/session", () => authMock);
-vi.mock("@/shared/lib/prisma", () => ({ prisma: prismaMock }));
+vi.mock("@/server/infrastructure/prisma", () => ({ prisma: prismaMock }));
 
 import { POST } from "@/app/api/auth/login/route";
 

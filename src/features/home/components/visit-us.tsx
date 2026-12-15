@@ -6,7 +6,7 @@ import { Section } from "@/shared/components/section";
 import { buttonVariants } from "@/shared/components/ui/button";
 import { Card } from "@/shared/components/ui/card";
 import { MESSENGER_URL } from "@/shared/lib/messenger";
-import { DAY_NAMES, STORE_INFO } from "@/shared/lib/store-info";
+import { DAY_NAMES, STORE_INFO } from "@/config/store-info";
 import { cn } from "@/shared/lib/utils";
 import { Clock, MapPin, MessageCircle, Phone } from "lucide-react";
 import { useSyncExternalStore } from "react";

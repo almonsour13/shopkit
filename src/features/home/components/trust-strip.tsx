@@ -1,5 +1,5 @@
 import { ContentContainer } from "@/shared/components/content-container";
-import { STORE_INFO } from "@/shared/lib/store-info";
+import { STORE_INFO } from "@/config/store-info";
 import {
     MessageCircle,
     PackageCheck,

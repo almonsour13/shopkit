@@ -4,7 +4,7 @@ import {
     updateAdminProduct,
 } from "@/features/admin/product/server";
 import { requireAdmin } from "@/features/auth/session";
-import { json } from "@/shared/lib/http";
+import { json } from "@/server/infrastructure/http";
 import { NextRequest } from "next/server";
 
 interface RouteContext {

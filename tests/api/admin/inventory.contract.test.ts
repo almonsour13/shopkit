@@ -18,7 +18,7 @@ const { authMock, prismaMock } = vi.hoisted(() => ({
 }));
 
 vi.mock("@/features/auth/session", () => authMock);
-vi.mock("@/shared/lib/prisma", () => ({ prisma: prismaMock }));
+vi.mock("@/server/infrastructure/prisma", () => ({ prisma: prismaMock }));
 
 import { GET as getInventory } from "@/app/api/admin/inventory/route";
 import { GET as getInventorySummary } from "@/app/api/admin/inventory/summary/route";

@@ -1,4 +1,4 @@
-import { json } from "@/shared/lib/http";
+import { json } from "@/server/infrastructure/http";
 
 export async function GET() {
     return json({

@@ -1,6 +1,6 @@
 import "server-only";
 
-import { prisma } from "@/shared/lib/prisma";
+import { prisma } from "@/server/infrastructure/prisma";
 import { jwtVerify, SignJWT } from "jose";
 import { io } from "next/cache";
 import { cookies } from "next/headers";

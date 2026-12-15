@@ -2,8 +2,8 @@ import { ORDER_STATUSES } from "@/features/admin/orders/constants";
 import { requireAdmin } from "@/features/auth/session";
 import type { Prisma } from "@/generated/prisma/client";
 import { buildMeta, parsePagination } from "@/shared/lib/pagination";
-import { json } from "@/shared/lib/http";
-import { prisma } from "@/shared/lib/prisma";
+import { json } from "@/server/infrastructure/http";
+import { prisma } from "@/server/infrastructure/prisma";
 import { NextRequest } from "next/server";
 
 export async function GET(request: NextRequest) {

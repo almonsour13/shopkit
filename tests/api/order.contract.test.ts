@@ -9,7 +9,7 @@ const { prismaMock } = vi.hoisted(() => ({
     },
 }));
 
-vi.mock("@/shared/lib/prisma", () => ({ prisma: prismaMock }));
+vi.mock("@/server/infrastructure/prisma", () => ({ prisma: prismaMock }));
 
 import { POST as createOrder } from "@/app/api/order/route";
 

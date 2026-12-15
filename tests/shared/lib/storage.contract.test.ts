@@ -7,7 +7,7 @@ const { putMock } = vi.hoisted(() => ({
 vi.mock("@vercel/blob", () => ({ put: putMock }));
 vi.mock("server-only", () => ({}));
 
-import { MAX_IMAGE_BYTES, saveImage } from "@/shared/lib/storage";
+import { MAX_IMAGE_BYTES, saveImage } from "@/server/infrastructure/storage";
 
 beforeEach(() => {
     vi.clearAllMocks();

@@ -5,13 +5,13 @@ import {
 } from "@/features/admin/product/server";
 import { requireAdmin } from "@/features/auth/session";
 import type { Prisma } from "@/generated/prisma/client";
-import { json } from "@/shared/lib/http";
+import { json } from "@/server/infrastructure/http";
 import { buildMeta, parsePagination } from "@/shared/lib/pagination";
-import { prisma } from "@/shared/lib/prisma";
+import { prisma } from "@/server/infrastructure/prisma";
 import {
     categorySummarySelect,
     firstProductImage,
-} from "@/shared/lib/prisma/selects";
+} from "@/server/infrastructure/prisma/selects";
 import { NextRequest } from "next/server";
 
 const STATUSES = ["ACTIVE", "DRAFT", "ARCHIVED"] as const;

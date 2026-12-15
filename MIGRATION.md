@@ -81,3 +81,15 @@ API response payloads and inventory transaction behavior were not changed. The s
 - `src/features/auth/session.contract.test.ts` -> `tests/features/auth/session.contract.test.ts`
 - `src/shared/lib/storage.contract.test.ts` -> `tests/shared/lib/storage.contract.test.ts`
 - Updated Vitest discovery to run contract tests from `tests/`.
+
+## Step 14: Separate server infrastructure and application config
+
+- `src/shared/lib/prisma.ts` -> `src/server/infrastructure/prisma.ts`
+- `src/shared/lib/prisma/selects.ts` -> `src/server/infrastructure/prisma/selects.ts`
+- `src/shared/lib/storage.ts` -> `src/server/infrastructure/storage.ts`
+- `src/shared/lib/http.ts` -> `src/server/infrastructure/http.ts`
+- `src/shared/lib/app-config.ts` -> `src/config/app-config.ts`
+- `src/shared/lib/store-info.ts` -> `src/config/store-info.ts`
+- `src/shared/lib/site-url.ts` -> `src/config/site-url.ts`
+- Updated application and test imports to the new paths; kept the HTTP helper in the server infrastructure namespace and marked the site URL config as server-only.
+- Corrected `.env.example` to document that image uploads require a Vercel Blob token in every environment.

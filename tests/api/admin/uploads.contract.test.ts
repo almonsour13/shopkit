@@ -9,7 +9,7 @@ const { requireAdminMock, saveImageMock, signatureMock } = vi.hoisted(() => ({
 vi.mock("@/features/auth/session", () => ({
     requireAdmin: requireAdminMock,
 }));
-vi.mock("@/shared/lib/storage", () => ({
+vi.mock("@/server/infrastructure/storage", () => ({
     ACCEPTED_IMAGE_TYPES: ["image/jpeg", "image/png", "image/webp"],
     MAX_IMAGE_BYTES: 4 * 1024 * 1024,
     matchesImageSignature: signatureMock,

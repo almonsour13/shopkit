@@ -4,8 +4,8 @@ import {
     MAX_IMAGE_BYTES,
     matchesImageSignature,
     saveImage,
-} from "@/shared/lib/storage";
-import { json } from "@/shared/lib/http";
+} from "@/server/infrastructure/storage";
+import { json } from "@/server/infrastructure/http";
 
 const NO_STORE = { "Cache-Control": "private, no-store" };
 
