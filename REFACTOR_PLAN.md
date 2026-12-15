@@ -4,7 +4,7 @@
 
 Phase 1 only. No source files, configuration, routes, dependencies, or migration files were changed. The source inventory contains 265 tracked paths (about 18,996 lines). The existing `MIGRATION.md` documents eight prior migration steps; the current tree already reflects those moves, so they are recorded below as completed history, not proposed work to repeat.
 
-The audit used the complete `src/` path inventory, whole-tree searches for imports, exports, query keys, API access/error shapes, constants, and dynamic imports, plus direct reads of representative route handlers, query factories, shared utilities, UI patterns, and affected feature files. This was not a line-by-line read of all 265 files; that remains unverified and should be completed before implementation, with each touched file read immediately before editing. Do not change behavior, API response payloads, copy, or visible UI in this refactor except for the separately identified header-class typo; ask before any API response-shape change.
+The complete tracked source audit is now line-by-line: all 265 tracked files under `src/` (18,996 lines), including route handlers, tests, feature components, shared utilities, and layouts. The 15 untracked/generated Prisma files present in the working tree were excluded from the audit and remain out of refactor scope. Whole-tree searches were also used to cross-check imports, exports, query keys, API access/error shapes, constants, and dynamic imports. Do not change behavior, API response payloads, copy, or visible UI in this refactor except for separately approved bug fixes; ask before any API response-shape or database-behavior change. Read every touched file immediately before editing.
 
 ## 1. Naming and export inconsistencies
 
@@ -165,6 +165,8 @@ The script intentionally excludes already-applied moves above. It does not modif
 | `src/app` route segments | App Router includes route groups, static routes, and dynamic `[id]` / `[number]` segments. | No route files or folders are in the move map. URL impact: none planned. Do not move anything under `src/app` without a route-by-route URL impact review. |
 | API response shapes | Product create/update handlers return `{ error, fieldErrors }` for some failures; other handlers return `{ message }`. The Axios client reads `data.message`, so product validation errors can fall back to a generic message. | This is a confirmed inconsistency/bug. Standardizing to `{ message, fieldErrors? }` changes an API contract and existing contract tests; stop and get explicit approval before changing response payloads. |
 | API validation/query order | Product POST routes authenticate, parse JSON, validate, then mutate; other handlers use different local parsing/query code. Several route handlers contain query mapping. | Preserve auth → parse/validate → query → map → respond. Move only shared logic without changing status, body, ordering, or side effects; cover with contract tests. |
+| Order creation transaction | `src/app/api/order/route.ts` returns `null` from its transaction callback when a conditional stock decrement affects zero rows, after creating the order and possibly processing earlier lines. Returning normally commits the transaction, so a concurrent stock change can leave an order and partial stock movements despite a 409 response. | Treat this as a correctness/data-integrity bug, separate from structural refactoring. Roll back the transaction on any failed line, then return the existing conflict contract outside it; add a concurrent/rollback regression test. Obtain approval before changing database behavior. |
+| Manual restock transaction | `src/app/api/admin/products/[id]/stock/route.ts` reads stock before opening the transaction, computes an absolute replacement, then writes it inside the transaction. A concurrent stock change can be overwritten and the recorded `stockAfter` can be stale. | Separate bug fix: use an atomic increment and derive the movement’s resulting balance in a concurrency-safe transaction; add a regression test and request approval before changing database behavior. |
 | Prisma selects/mappers | Repeated image/category selections exist; endpoint projections are not all identical. | Extract only structurally identical selections; do not add/remove response fields. Keep Decimal conversion on the server. Do not touch migrations or `src/generated`. |
 | `next.config.ts` | Existing config enables Cache Components, partial prefetching, and a Turbopack CSS loader; no alias or route configuration is present. | No config change is proposed. If later needed, consult installed Next 16.5 docs in `node_modules/next/dist/docs/` first. |
 | `tsconfig.json` paths | `@/*` maps to `./src/*`. | Keep this alias stable; import rewrites must resolve through it. No `paths` edit proposed. |
@@ -186,11 +188,14 @@ The script intentionally excludes already-applied moves above. It does not modif
 
 - `src/features/admin/components/admin-page-header.tsx` contains class tokens `staicky` and `border-ba`; these appear to be typos for `sticky` and `border-b`, so the intended sticky/border styling may not apply. Treat this as a narrowly scoped bug fix and report it separately from the refactor.
 - Product API errors use `error` while the client expects `message`; see the explicit response-shape approval gate above.
+- `src/app/api/order/route.ts` can commit an order and partial stock decrements when a conditional decrement fails because the transaction callback returns `null` rather than throwing. See the transaction-integrity row above; approval is required before a database-behavior fix.
+- `src/app/api/admin/products/[id]/stock/route.ts` reads stock outside its transaction and later writes an absolute count, so concurrent inventory changes can be lost and the stock movement can record a stale balance. See the restock row above; approval is required before a database-behavior fix.
 - `features/home/constants.ts` contains unused stale `SHOP` placeholder data and a duplicate day-name constant; remove only after reference confirmation.
 
 ## Phase 1 verification
 
-- No application source/config was changed.
-- The existing working tree was clean at the start of the audit.
-- Typecheck and lint were not run because this phase only creates the plan document; run them at the baseline before Phase 2.
-- Wait for explicit approval before applying this plan.
+- Completed a line-by-line review of all 265 tracked `src/` files (18,996 lines); the 15 ignored/generated Prisma client files were excluded and not edited.
+- No application source/config was changed. Only this audit plan was updated.
+- The working tree was clean before the plan update; the current branch remains `v0/restructure-category-tabs`.
+- Typecheck and lint were not run because this phase only updates the audit plan; run them at the baseline before Phase 2.
+- Wait for explicit approval before applying the structural plan or either database-behavior bug fix.
