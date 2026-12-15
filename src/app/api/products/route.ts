@@ -33,6 +33,7 @@ export async function GET(request: NextRequest) {
             : {}),
 
         ...(featured ? { featured: true } : {}),
+        ...(sp.get("inStock") === "true" ? { stocks: { gt: 0 } } : {}),
 
         ...(search
             ? {

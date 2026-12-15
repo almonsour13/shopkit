@@ -8,6 +8,11 @@ export const ORDER_STATUSES = [
 
 export type OrderStatus = (typeof ORDER_STATUSES)[number];
 
+export const ORDER_SOURCE_LABELS = {
+    ONLINE: "Online",
+    WALK_IN: "Walk-in",
+} as const;
+
 export const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
     PENDING: "Pending",
     APPROVED: "Approved",

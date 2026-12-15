@@ -108,6 +108,12 @@ API response payloads and inventory transaction behavior were not changed. The s
 - Kept product detail loading, error, not-found, breadcrumb, and descriptive content in the page component.
 - No runtime behavior, rendered markup, API contracts, routes, or database behavior changed.
 
+## Walk-in POS order source
+
+- Added `OrderSource` (`ONLINE`, `WALK_IN`) and `Order.source @default(ONLINE)` to `prisma/schema.prisma`; `OrderItem.unitCost` already existed and is populated for walk-in items.
+- Migration note: do not edit an existing migration by hand. Generate and review a new migration from this schema change using `pnpm exec prisma migrate dev --name add_order_source` in a development database. The migration must add the `OrderSource` enum and non-null `Order.source` column with `ONLINE` as its default so existing rows remain classified as online. Deploy the reviewed migration with the repository's normal migration release process.
+- Added the URL `/admin/orders/new` and the `POST /api/admin/orders` method. Both are additions; existing route URLs and GET behavior remain unchanged.
+
 ### Audit findings
 
 - Application imports under `src/` use `@/` aliases; no bare `cn` imports or shared-to-feature/layout dependencies were found.

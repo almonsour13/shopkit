@@ -96,6 +96,22 @@ describe("public catalog API response contracts", () => {
             expect(body.items[0]).not.toHaveProperty("costPrice");
         });
 
+        it("filters the POS catalog to active products with stock", async () => {
+            prismaMock.$transaction.mockResolvedValue([[], 0]);
+
+            const response = await getProducts(request("/api/products?inStock=true"));
+
+            expect(response.status).toBe(200);
+            expect(prismaMock.product.findMany).toHaveBeenCalledWith(
+                expect.objectContaining({
+                    where: expect.objectContaining({
+                        status: "ACTIVE",
+                        stocks: { gt: 0 },
+                    }),
+                }),
+            );
+        });
+
         it("returns the standard message error envelope on failure", async () => {
             prismaMock.$transaction.mockRejectedValue(new Error("db unavailable"));
 
