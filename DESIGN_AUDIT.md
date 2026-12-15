@@ -1,6 +1,6 @@
 # Design system audit
 
-**Status:** Audit only. No files under `src/` were changed. Waiting for approval before token or component work.
+**Status:** Design-system migration in progress. The scale tokens are committed; this pass is normalizing shared layout and UI primitives before feature-by-feature migration.
 
 ## Scope and method
 
@@ -99,6 +99,23 @@ Max-width total: 23 uses, 9 distinct values. Notable outlier use includes the di
 - The same stylesheet's wiggle keyframes use `translateX(±1px)`; this is motion geometry, not layout spacing.
 - No raw CSS declarations for `font-size`, margin, padding, `border-radius`, height, or `max-width` were found in `src/` beyond the listed custom properties.
 
-## Approval checkpoint
+## Approved migration policy
 
-Please review this inventory and approve the outlier policy before I add tokens or migrate components. In particular, the next stage needs a decision on the `space-y-*` versus shadcn `gap-*` conflict, and whether structural viewport/fill dimensions should be tracked as explicit exceptions while the fixed component sizes are normalized.
+- Keep typography, spacing, radii, and fixed control dimensions within the accepted token scales. Default typography weights are 400, 500, and 600; 700 is reserved for the storefront hero.
+- Use `flex flex-col gap-*` for vertical stacks. The project shadcn rule takes precedence over the earlier `space-y-*` suggestion.
+- Keep zero/reset utilities only when they cancel a shared component default or preserve a joined/flush layout. Document each retained use by component and remove redundant resets.
+- Preserve semantic layout constraints such as fluid widths, aspect ratios, viewport minimum heights, and responsive positioning when they are required for behavior. Record intentional structural exceptions separately from spacing or sizing outliers.
+- Replace arbitrary utility dimensions with the nearest approved scale value unless that would break the component contract; document any necessary exception.
+
+## Reset exceptions
+
+This list is maintained during migration and will be reconciled against the final source scan:
+
+- `Card` conditionals use `pb-0` when a footer follows and `pt-0` before a full-bleed image to cancel the root card inset.
+- Full-bleed card content uses `p-0` or `gap-0` only when clearing `Card`/`CardContent` defaults for edge-to-edge tables, images, or detail panels.
+- Search controls use `py-0` on the shared `Card` shell and `p-0` on the nested `Input` to fit the control into the compact shell.
+- `button-group` edge-corner resets remove the interior rounding between adjacent controls.
+- The `tabs` line variant uses `rounded-none` to cancel the segmented-list radius.
+- Section-level zero padding is retained only where a section intentionally extends its child content to the container edge.
+
+Redundant resets on components without a matching default are removed rather than listed as exceptions. The exception list will name concrete files and class roles in the final audit.

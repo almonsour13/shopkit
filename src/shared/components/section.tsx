@@ -10,7 +10,7 @@ export const Section = forwardRef<HTMLElement, SectionProps>(function Section(
     return (
         <section
             ref={ref}
-            className={cn("px-2 pt-16 md:pt-24", className)}
+            className={cn("px-4 pt-16 md:pt-24", className)}
             {...props}
         >
             {children}
