@@ -65,3 +65,19 @@ API response payloads and inventory transaction behavior were not changed. The s
 - Added the shared `src/shared/components/form-alert.tsx` used by the login and password forms, and extracted the login password control to keep the form within the component size limit.
 - Standardized login, password, and session error responses from `{ error }` to `{ message }`, preserving status codes, success payloads, validation order, and route URLs.
 - No files were renamed or moved in this phase.
+
+## Step 13: Separate contract tests from application source
+
+- `src/app/api/admin/admin.contract.test.ts` -> `tests/api/admin/admin.contract.test.ts`
+- `src/app/api/admin/categories.contract.test.ts` -> `tests/api/admin/categories.contract.test.ts`
+- `src/app/api/admin/dashboard.contract.test.ts` -> `tests/api/admin/dashboard.contract.test.ts`
+- `src/app/api/admin/inventory.contract.test.ts` -> `tests/api/admin/inventory.contract.test.ts`
+- `src/app/api/admin/uploads.contract.test.ts` -> `tests/api/admin/uploads.contract.test.ts`
+- `src/app/api/auth/login.contract.test.ts` -> `tests/api/auth/login.contract.test.ts`
+- `src/app/api/auth/password.contract.test.ts` -> `tests/api/auth/password.contract.test.ts`
+- `src/app/api/catalog.contract.test.ts` -> `tests/api/catalog.contract.test.ts`
+- `src/app/api/order.contract.test.ts` -> `tests/api/order.contract.test.ts`
+- `src/features/auth/login-rate-limit.contract.test.ts` -> `tests/features/auth/login-rate-limit.contract.test.ts`
+- `src/features/auth/session.contract.test.ts` -> `tests/features/auth/session.contract.test.ts`
+- `src/shared/lib/storage.contract.test.ts` -> `tests/shared/lib/storage.contract.test.ts`
+- Updated Vitest discovery to run contract tests from `tests/`.

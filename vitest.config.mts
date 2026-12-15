@@ -9,7 +9,7 @@ export default defineConfig({
     },
     test: {
         environment: "node",
-        include: ["src/**/*.contract.test.ts"],
+        include: ["tests/**/*.contract.test.ts"],
         clearMocks: true,
         restoreMocks: true,
     },
