@@ -35,6 +35,7 @@ export function ProductImage({
     const showImage = Boolean(src) && failedSrc !== src;
 
     return (
+        // The image fills the Card edge-to-edge, so its default vertical padding is intentionally removed.
         <Card
             className={cn(
                 "relative flex aspect-square items-center justify-center overflow-hidden rounded-md bg-muted p-0",

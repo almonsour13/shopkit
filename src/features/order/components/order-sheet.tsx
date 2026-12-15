@@ -81,6 +81,7 @@ export default function OrderSheet({ trigger, triggerClassName }: OrderSheetProp
                     </>
                 )}
             </SheetTrigger>
+            {/* Sheet content is a full-bleed panel; the nested OrderPanel also stays square inside it. */}
             <SheetContent
                 side={isDesktop ? "right" : "bottom"}
                 className={cn(

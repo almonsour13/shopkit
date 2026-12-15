@@ -29,6 +29,7 @@ export default function OrderPanel({ className, onNavigate }: OrderPanelProps) {
     const empty = lines.length === 0;
 
     return (
+        // The panel's list and footer provide their own spacing; suppress Card's default gap and padding.
         <Card className={cn("h-full min-h-0 gap-0 p-0", className)}>
             {!empty && (
                 <div className="flex shrink-0 items-center justify-between border-b px-4 py-2">

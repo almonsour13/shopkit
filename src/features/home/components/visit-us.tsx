@@ -74,6 +74,7 @@ export default function VisitUs() {
                     description="Drop by to see the gear in person."
                 />
 
+                {/* Remove Card spacing so the information and map meet the outer frame cleanly. */}
                 <Card
                     className={cn(
                         "grid gap-0 overflow-hidden p-0",

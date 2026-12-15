@@ -31,6 +31,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     return (
         <html
             lang="en"
+            suppressHydrationWarning
             className={`${barlow.variable} ${geistMono.variable} h-full bg-background antialiased`}
         >
             <body className="min-h-full flex flex-col font-sans">

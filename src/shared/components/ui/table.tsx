@@ -80,6 +80,7 @@ function TableHeadLabel({
     );
 }
 
+// Checkbox cells intentionally remove trailing padding so the control aligns with the row edge.
 function TableHead({ className, ...props }: React.ComponentProps<"th">) {
     return (
         <th

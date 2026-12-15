@@ -114,6 +114,7 @@ function ProductView({ product }: { product: Product }) {
         <div className="flex flex-col gap-8 md:flex-row md:items-start md:gap-12">
             {/* gallery */}
             <div className="flex min-w-0 flex-1 flex-col gap-3 md:sticky md:top-4">
+                {/* The gallery image and overlays fill the frame, so Card spacing and its default ring are intentionally suppressed. */}
                 <Card className="relative aspect-square gap-0 overflow-hidden p-0 ring-0">
                     {mainImage ? (
                         // eslint-disable-next-line @next/next/no-img-element
