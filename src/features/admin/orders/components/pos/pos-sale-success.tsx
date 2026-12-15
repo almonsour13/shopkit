@@ -1,7 +1,13 @@
-import { buttonVariants } from "@/shared/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/shared/components/ui/card";
+import { Button } from "@/shared/components/ui/button";
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+} from "@/shared/components/ui/dialog";
 import { MoneyText } from "@/shared/components/money-text";
-import { cn } from "@/shared/lib/utils";
 import { CheckCircle2, Plus } from "lucide-react";
 import Link from "next/link";
 
@@ -13,27 +19,36 @@ type PosSaleSuccessProps = {
 
 export default function PosSaleSuccess({ number, total, onNewSale }: PosSaleSuccessProps) {
     return (
-        <Card className="mx-auto w-full max-w-xl">
-            <CardHeader className="items-center text-center">
-                <CheckCircle2 className="size-12 text-primary" aria-hidden />
-                <CardTitle className="text-2xl">Sale completed</CardTitle>
-                <p className="text-muted-foreground">Order #{number} has been recorded.</p>
-            </CardHeader>
-            <CardContent className="flex flex-col gap-6">
-                <div className="flex items-center justify-between border-y py-4">
+        <Dialog
+            open
+            onOpenChange={(open) => {
+                if (!open) onNewSale();
+            }}
+        >
+            <DialogContent className="sm:max-w-md">
+                <div className="flex flex-col items-center gap-4 py-2 text-center">
+                    <div className="flex size-14 items-center justify-center rounded-full bg-primary/10 text-primary">
+                        <CheckCircle2 className="size-7" aria-hidden />
+                    </div>
+                    <DialogHeader className="items-center text-center">
+                        <DialogTitle className="text-2xl">Sale completed</DialogTitle>
+                        <DialogDescription>Order #{number} has been recorded.</DialogDescription>
+                    </DialogHeader>
+                </div>
+                <div className="flex items-center justify-between rounded-lg bg-muted/50 px-4 py-3">
                     <span className="font-medium">Total</span>
-                    <span className="text-2xl font-semibold tabular-nums"><MoneyText value={total} /></span>
+                    <span className="text-xl font-semibold tabular-nums"><MoneyText value={total} /></span>
                 </div>
-                <div className="flex flex-col gap-3 sm:flex-row">
-                    <button type="button" onClick={onNewSale} className={cn(buttonVariants(), "flex-1")}>
-                        <Plus aria-hidden />
+                <DialogFooter>
+                    <Button className="flex-1" onClick={onNewSale}>
+                        <Plus data-icon="inline-start" />
                         New sale
-                    </button>
-                    <Link href={`/admin/orders/${number}`} className={cn(buttonVariants({ variant: "outline" }), "flex-1")}>
+                    </Button>
+                    <Button className="flex-1" variant="outline" render={<Link href={`/admin/orders/${number}`} />}>
                         View order
-                    </Link>
-                </div>
-            </CardContent>
-        </Card>
+                    </Button>
+                </DialogFooter>
+            </DialogContent>
+        </Dialog>
     );
 }
