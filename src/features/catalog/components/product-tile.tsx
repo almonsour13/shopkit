@@ -7,12 +7,11 @@ import { Button } from "@/shared/components/ui/button";
 import { formatMoney } from "@/shared/lib/format";
 import { imageSrc } from "@/shared/lib/image";
 import { cn } from "@/shared/lib/utils";
+import { LOW_STOCK_THRESHOLD } from "@/features/catalog/constants";
 import { Product } from "@/shared/types";
 import { Check, Plus } from "lucide-react";
 import Link from "next/link";
 import { toast } from "sonner";
-
-const LOW_STOCK = 5;
 
 export type StoreProduct = Product;
 
@@ -30,7 +29,7 @@ export default function ProductTile({ product }: ProductTileProps) {
         lines.find((l) => l.product.id === product.id)?.quantity ?? 0;
     const soldOut = product.stocks <= 0;
     const atMax = !soldOut && inOrder >= product.stocks;
-    const lowStock = !soldOut && product.stocks <= LOW_STOCK;
+    const lowStock = !soldOut && product.stocks <= LOW_STOCK_THRESHOLD;
 
     const handleAdd = () => {
         addToOrder(product);

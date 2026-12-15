@@ -1,35 +1,15 @@
 "use client";
 
-import { useOrderStore, useOrderSummary } from "@/features/order";
+import ProductPurchasePanel from "@/features/catalog/components/product-purchase-panel";
+import ProductGallery from "@/features/catalog/components/product-gallery";
+import { useProductDetails } from "@/features/catalog/hooks/use-product-details";
 import { ContentContainer } from "@/shared/components/content-container";
 import { PageHeader } from "@/shared/components/page-header";
 import { StatusPanel } from "@/shared/components/status-panel";
-import { MoneyText } from "@/shared/components/money-text";
 import { Button, buttonVariants } from "@/shared/components/ui/button";
-import {
-    ButtonGroup,
-    ButtonGroupText,
-} from "@/shared/components/ui/button-group";
-import { Card } from "@/shared/components/ui/card";
-import { imageSrc } from "@/shared/lib/image";
-import { cn } from "@/shared/lib/utils";
 import { Product } from "@/shared/types";
-import {
-    AlertCircle,
-    Check,
-    ChevronRight,
-    ImageIcon,
-    Minus,
-    PackageSearch,
-    Plus,
-    ShoppingCart,
-} from "lucide-react";
+import { AlertCircle, ChevronRight, PackageSearch } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
-import { toast } from "sonner";
-import { useProductDetails } from "@/features/catalog/hooks/use-product-details";
-
-const LOW_STOCK = 5;
 
 function ProductSkeleton() {
     return (
@@ -63,122 +43,11 @@ type ProductViewProps = {
 };
 
 function ProductView({ product }: ProductViewProps) {
-    const addToOrder = useOrderStore((s) => s.add);
-    const { lines } = useOrderSummary();
-
-    const [activeImage, setActiveImage] = useState(0);
-    const [qty, setQty] = useState(1);
-
-    const price = Number(product.price);
-    const images = (product.images ?? [])
-        .map((img) => imageSrc(img))
-        .filter((src): src is string => Boolean(src));
-    const mainImage = images[activeImage] ?? images[0] ?? null;
-
-    const inOrder =
-        lines.find((l) => l.product.id === product.id)?.quantity ?? 0;
     const soldOut = product.stocks <= 0;
-    const remaining = Math.max(0, product.stocks - inOrder);
-    const maxedOut = !soldOut && remaining === 0;
-    const lowStock = !soldOut && product.stocks <= LOW_STOCK;
-    const safeQty = Math.min(Math.max(1, qty), Math.max(1, remaining));
-
-    const stock = soldOut
-        ? {
-              label: "Out of stock",
-              dot: "bg-destructive",
-              text: "text-destructive",
-              pill: "bg-destructive/10",
-          }
-        : lowStock
-          ? {
-                label: `Only ${product.stocks} left`,
-                dot: "bg-secondary",
-                text: "text-secondary-foreground",
-                pill: "bg-secondary/40",
-            }
-          : {
-                label: "In stock",
-                dot: "bg-primary",
-                text: "text-primary",
-                pill: "bg-primary/10",
-            };
-
-    const handleAdd = () => {
-        addToOrder(product, safeQty);
-
-        toast.success(`${product.name} added to your order`, {
-            id: `order-add-${product.id}`,
-            description: `${inOrder + safeQty} in your order`,
-        });
-        setQty(1);
-    };
 
     return (
         <div className="flex flex-col gap-8 md:flex-row md:items-start md:gap-12">
-            {/* gallery */}
-            <div className="flex min-w-0 flex-1 flex-col gap-3 md:sticky md:top-4">
-                {/* The gallery image and overlays fill the frame, so Card spacing and its default ring are intentionally suppressed. */}
-                <Card className="relative aspect-square gap-0 overflow-hidden p-0 ring-0">
-                    {mainImage ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img
-                            src={mainImage}
-                            alt={product.name}
-                            className={cn(
-                                "h-full w-full object-cover",
-                                soldOut && "opacity-50",
-                            )}
-                        />
-                    ) : (
-                        <div className="flex h-full w-full items-center justify-center bg-muted">
-                            <ImageIcon
-                                className="size-12 text-muted-foreground"
-                                aria-hidden
-                            />
-                        </div>
-                    )}
-                    {soldOut && (
-                        <span className="absolute left-3 top-3 rounded-md bg-destructive/10 px-3 py-1 text-xs font-semibold text-destructive">
-                            Sold out
-                        </span>
-                    )}
-                    {images.length > 1 && (
-                        <span className="absolute bottom-3 right-3 rounded-full bg-background/90 px-3 py-1 text-xs font-medium tabular-nums shadow">
-                            {activeImage + 1} / {images.length}
-                        </span>
-                    )}
-                </Card>
-
-                {images.length > 1 && (
-                    <div className="flex gap-2 overflow-x-auto pb-1">
-                        {images.map((src, i) => (
-                            <button
-                                key={`${src}-${i}`}
-                                type="button"
-                                onClick={() => setActiveImage(i)}
-                                aria-label={`Show image ${i + 1}`}
-                                aria-pressed={i === activeImage}
-                                className={cn(
-                                    "size-16 shrink-0 overflow-hidden rounded-md border-2 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                                    i === activeImage
-                                        ? "border-primary"
-                                        : "border-transparent opacity-60 hover:opacity-100",
-                                )}
-                            >
-                                {/* eslint-disable-next-line @next/next/no-img-element */}
-                                <img
-                                    src={src}
-                                    alt=""
-                                    className="h-full w-full object-cover"
-                                />
-                            </button>
-                        ))}
-                    </div>
-                )}
-            </div>
-
-            {/* details */}
+            <ProductGallery product={product} soldOut={soldOut} />
             <div className="flex min-w-0 flex-1 flex-col gap-6">
                 <PageHeader
                     title={product.name}
@@ -193,26 +62,6 @@ function ProductView({ product }: ProductViewProps) {
                         ) : undefined
                     }
                 />
-
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-                    <p className="text-4xl font-semibold tabular-nums tracking-tight">
-                        <MoneyText value={price} />
-                    </p>
-                    <span
-                        className={cn(
-                            "inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-medium",
-                            stock.text,
-                            stock.pill,
-                        )}
-                    >
-                        <span
-                            className={cn("size-2 rounded-full", stock.dot)}
-                            aria-hidden
-                        />
-                        {stock.label}
-                    </span>
-                </div>
-
                 {product.description && (
                     <div className="flex flex-col gap-2">
                         <h2 className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
@@ -223,82 +72,7 @@ function ProductView({ product }: ProductViewProps) {
                         </p>
                     </div>
                 )}
-
-                {/* purchase panel */}
-                <div className="flex flex-col gap-4 rounded-xl border bg-muted/30 p-4 sm:p-5">
-                    {!soldOut && !maxedOut && (
-                        <div className="flex flex-wrap items-center justify-between gap-3">
-                            <div>
-                                <p className="text-sm font-medium">Quantity</p>
-                                <p className="text-xs text-muted-foreground">
-                                    {inOrder > 0
-                                        ? `${inOrder} already in your order`
-                                        : `${remaining} available`}
-                                </p>
-                            </div>
-                            <ButtonGroup>
-                                <Button
-                                    size="icon-xl"
-                                    variant="outline"
-                                    aria-label="Decrease quantity"
-                                    disabled={safeQty <= 1}
-                                    onClick={() => setQty(safeQty - 1)}
-                                >
-                                    <Minus size={16} aria-hidden />
-                                </Button>
-                                <ButtonGroupText
-                                    className="min-w-12 justify-center px-4 text-base font-semibold tabular-nums"
-                                    aria-live="polite"
-                                >
-                                    {safeQty}
-                                </ButtonGroupText>
-                                <Button
-                                    size="icon-xl"
-                                    variant="outline"
-                                    aria-label="Increase quantity"
-                                    disabled={safeQty >= remaining}
-                                    onClick={() => setQty(safeQty + 1)}
-                                >
-                                    <Plus size={16} aria-hidden />
-                                </Button>
-                            </ButtonGroup>
-                        </div>
-                    )}
-
-                    {maxedOut && (
-                        <p className="text-sm text-muted-foreground">
-                            You already have all {product.stocks} available in
-                            your order.
-                        </p>
-                    )}
-
-                    <Button
-                        type="button"
-                        size="2xl"
-                        className="w-full"
-                        disabled={soldOut || maxedOut}
-                        onClick={handleAdd}
-                    >
-                        {soldOut ? (
-                            "Sold out"
-                        ) : maxedOut ? (
-                            <>
-                                <Check className="size-4" aria-hidden />
-                                Maximum in your order
-                            </>
-                        ) : (
-                            <>
-                                <ShoppingCart className="size-4" aria-hidden />
-                                Add to order · <MoneyText value={price * safeQty} />
-                            </>
-                        )}
-                    </Button>
-
-                    <p className="text-center text-xs text-muted-foreground">
-                        No online payment. Confirm payment and delivery with us
-                        on Messenger.
-                    </p>
-                </div>
+                <ProductPurchasePanel product={product} />
             </div>
         </div>
     );
