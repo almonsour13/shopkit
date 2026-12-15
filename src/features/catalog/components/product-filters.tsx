@@ -9,6 +9,7 @@ import {
     DropdownMenuRadioItem,
     DropdownMenuTrigger,
 } from "@/shared/components/ui/dropdown-menu";
+import { COMMON_COPY } from "@/shared/lib/copy";
 import { cn } from "@/shared/lib/utils";
 import { ChevronDown, X } from "lucide-react";
 
@@ -87,7 +88,7 @@ export default function ProductFilters({
                         onClick={onReset}
                     >
                         <X className="size-4" aria-hidden />
-                        Clear filters
+                        {COMMON_COPY.clearFilters}
                     </Button>
                 )}
             </div>

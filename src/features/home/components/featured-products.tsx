@@ -8,6 +8,7 @@ import { Section } from "@/shared/components/section";
 import { SectionHeading } from "@/shared/components/section-heading";
 import { TILE_GRID } from "@/features/home/constants";
 import { Button } from "@/shared/components/ui/button";
+import { COMMON_COPY } from "@/shared/lib/copy";
 import { AlertCircle, ArrowRight } from "lucide-react";
 import Link from "next/link";
 
@@ -76,7 +77,7 @@ export default function FeaturedProducts() {
                         className="py-12"
                     >
                         <Button variant="outline" onClick={() => refetch()}>
-                            Try again
+                            {COMMON_COPY.tryAgain}
                         </Button>
                     </StatusPanel>
                 ) : (

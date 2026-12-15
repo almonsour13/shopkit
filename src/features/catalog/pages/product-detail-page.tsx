@@ -8,6 +8,7 @@ import { ContentContainer } from "@/shared/components/content-container";
 import { PageHeader } from "@/shared/components/page-header";
 import { StatusPanel } from "@/shared/components/status-panel";
 import { Button, buttonVariants } from "@/shared/components/ui/button";
+import { COMMON_COPY } from "@/shared/lib/copy";
 import { Product } from "@/shared/types";
 import { AlertCircle, ChevronRight, PackageSearch } from "lucide-react";
 import Link from "next/link";
@@ -117,7 +118,7 @@ export default function ProductDetailPage() {
                         description="Check your connection and try again."
                     >
                         <Button variant="outline" onClick={() => refetch()}>
-                            Try again
+                            {COMMON_COPY.tryAgain}
                         </Button>
                     </StatusPanel>
                 ) : (

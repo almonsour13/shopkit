@@ -1,6 +1,7 @@
 import { EmptyState } from "@/shared/components/empty-state";
 import { Button } from "@/shared/components/ui/button";
 import NewProductLink from "@/features/admin/product/components/list/new-product-link";
+import { COMMON_COPY } from "@/shared/lib/copy";
 
 type ProductsEmptyStateProps = {
     search: string;
@@ -18,7 +19,7 @@ export default function ProductsEmptyState({
             action={
                 hasFilters ? (
                     <Button variant="outline" onClick={onClear}>
-                        Clear filters
+                        {COMMON_COPY.clearFilters}
                     </Button>
                 ) : (
                     <NewProductLink />
@@ -30,7 +31,7 @@ export default function ProductsEmptyState({
                     ? search
                         ? `No products match "${search}"`
                         : "No products match your filters"
-                    : "No products yet"}
+                    : COMMON_COPY.noProductsYet}
             </p>
         </EmptyState>
     );

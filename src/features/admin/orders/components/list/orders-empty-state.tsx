@@ -1,5 +1,6 @@
 import { EmptyState } from "@/shared/components/empty-state";
 import { Button } from "@/shared/components/ui/button";
+import { COMMON_COPY } from "@/shared/lib/copy";
 
 type OrdersEmptyStateProps = {
     search: string;
@@ -17,7 +18,7 @@ export default function OrdersEmptyState({
             action={
                 hasFilters ? (
                     <Button variant="outline" onClick={onClear}>
-                        Clear filters
+                        {COMMON_COPY.clearFilters}
                     </Button>
                 ) : null
             }
@@ -27,7 +28,7 @@ export default function OrdersEmptyState({
                     ? search
                         ? `No orders match "${search}"`
                         : "No orders match your filters"
-                    : "No orders yet"}
+                    : COMMON_COPY.noOrdersYet}
             </p>
         </EmptyState>
     );

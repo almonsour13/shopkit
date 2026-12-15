@@ -10,6 +10,7 @@ import { StatusPanel } from "@/shared/components/status-panel";
 import { ProductGrid } from "@/shared/components/product-grid";
 import { SearchInput } from "@/shared/components/search-input";
 import { Button } from "@/shared/components/ui/button";
+import { COMMON_COPY } from "@/shared/lib/copy";
 import { cn } from "@/shared/lib/utils";
 import {
     ChevronLeft,
@@ -37,7 +38,7 @@ function ProductGridSkeleton() {
                     <div className="h-12 animate-pulse rounded-md bg-muted" />
                 </div>
             ))}
-            <span className="sr-only">Loading products...</span>
+            <span className="sr-only">{COMMON_COPY.loadingProducts}</span>
         </ProductGrid>
     );
 }
@@ -117,7 +118,7 @@ function ProductsPage() {
                                 onClick={resetFilters}
                             >
                                 <X className="size-4" aria-hidden />
-                                Clear filters
+                                {COMMON_COPY.clearFilters}
                             </Button>
                         )}
                     </div>
@@ -134,7 +135,7 @@ function ProductsPage() {
                         description="Check your connection and try again."
                     >
                         <Button variant="outline" onClick={() => refetch()}>
-                            Try again
+                            {COMMON_COPY.tryAgain}
                         </Button>
                     </StatusPanel>
                 ) : !data || data.length === 0 ? (
@@ -145,7 +146,7 @@ function ProductsPage() {
                     >
                         {hasFilters && (
                             <Button variant="outline" onClick={resetFilters}>
-                                Clear filters
+                                {COMMON_COPY.clearFilters}
                             </Button>
                         )}
                     </StatusPanel>

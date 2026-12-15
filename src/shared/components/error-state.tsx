@@ -1,4 +1,5 @@
 import { Button } from "@/shared/components/ui/button";
+import { COMMON_COPY } from "@/shared/lib/copy";
 import { cn } from "@/shared/lib/utils";
 
 type ErrorStateProps = {
@@ -12,7 +13,7 @@ type ErrorStateProps = {
 export function ErrorState({
     message,
     onRetry,
-    retryLabel = "Try again",
+    retryLabel = COMMON_COPY.tryAgain,
     retrySize = "default",
     className,
 }: ErrorStateProps) {
