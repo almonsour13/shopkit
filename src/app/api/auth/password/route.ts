@@ -1,13 +1,13 @@
-import { requireAdmin } from "@/features/auth/session";
+import bcrypt from "bcryptjs";
 import { changePasswordSchema } from "@/features/auth/schema";
+import { requireAdmin } from "@/features/auth/session";
 import { json } from "@/shared/lib/http";
 import { prisma } from "@/shared/lib/prisma";
-import bcrypt from "bcryptjs";
 
 export async function POST(request: Request) {
     const admin = await requireAdmin();
     if (!admin) {
-        return json({ error: "Unauthorized" }, { status: 401 });
+        return json({ message: "Unauthorized" }, { status: 401 });
     }
 
     let body: unknown;
@@ -15,7 +15,7 @@ export async function POST(request: Request) {
         body = await request.json();
     } catch {
         return json(
-            { error: "Invalid JSON body" },
+            { message: "Invalid JSON body" },
             { status: 400 },
         );
     }
@@ -24,7 +24,7 @@ export async function POST(request: Request) {
     if (!parsed.success) {
         return json(
             {
-                error: "Check your password fields",
+                message: "Check your password fields",
                 fieldErrors: parsed.error.flatten().fieldErrors,
             },
             { status: 400 },
@@ -42,7 +42,7 @@ export async function POST(request: Request) {
             !(await bcrypt.compare(parsed.data.currentPassword, user.password))
         ) {
             return json(
-                { error: "Current password is incorrect" },
+                { message: "Current password is incorrect" },
                 { status: 401 },
             );
         }
@@ -58,7 +58,7 @@ export async function POST(request: Request) {
     } catch (error) {
         console.error("POST /api/auth/password:", error);
         return json(
-            { error: "Unable to change your password" },
+            { message: "Unable to change your password" },
             { status: 500 },
         );
     }

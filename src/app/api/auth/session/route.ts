@@ -1,5 +1,5 @@
-import { getCurrentAdmin } from "@/features/auth/session";
 import { io } from "next/cache";
+import { getCurrentAdmin } from "@/features/auth/session";
 import { json } from "@/shared/lib/http";
 
 export async function GET() {
@@ -11,7 +11,7 @@ export async function GET() {
     } catch (error) {
         console.error("GET /api/auth/session:", error);
         return json(
-            { error: "Unable to load the current session." },
+            { message: "Unable to load the current session." },
             { status: 500 },
         );
     }

@@ -1,127 +1,92 @@
-// features/auth/components/auth-provider.tsx
 "use client";
 
-import { authApi } from "@/features/auth/api";
+import { useRouter } from "next/navigation";
+import {
+    createContext,
+    useCallback,
+    useContext,
+    useMemo,
+    useState,
+    type PropsWithChildren,
+} from "react";
+import { AUTH_PATHS } from "@/features/auth/constants";
+import { useAuthSession } from "@/features/auth/hooks/use-auth-session";
+import { useLogin } from "@/features/auth/hooks/use-login";
+import { useLogout } from "@/features/auth/hooks/use-logout";
 import type {
     AuthStatus,
     AuthUser,
     LoginCredentials,
 } from "@/features/auth/types";
 import { errorMessage } from "@/shared/lib/api";
-import { useQueryClient } from "@tanstack/react-query";
-import { useRouter } from "next/navigation";
-import {
-    createContext,
-    useCallback,
-    useContext,
-    useEffect,
-    useMemo,
-    useRef,
-    useState,
-    type PropsWithChildren,
-} from "react";
 
-// re-exported so existing imports keep working
-export type { AuthStatus, AuthUser, LoginCredentials };
-
-const LOGIN_PATH = "/login";
-
-interface AuthContextValue {
+type AuthContextValue = {
     user: AuthUser | null;
     status: AuthStatus;
     error: string | null;
     isAuthenticated: boolean;
     login: (credentials: LoginCredentials) => Promise<void>;
     logout: () => Promise<void>;
-    /** re-checks the session without flashing the loading state */
     refresh: () => Promise<void>;
-}
+};
+
+type AuthProviderProps = PropsWithChildren;
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
-export default function AuthProvider({ children }: PropsWithChildren) {
+export default function AuthProvider({ children }: AuthProviderProps) {
     const router = useRouter();
-    const queryClient = useQueryClient();
-    const [user, setUser] = useState<AuthUser | null>(null);
-    const [status, setStatus] = useState<AuthStatus>("loading");
-    const [error, setError] = useState<string | null>(null);
+    const sessionQuery = useAuthSession();
+    const loginMutation = useLogin();
+    const logoutMutation = useLogout();
+    const refetchSession = sessionQuery.refetch;
+    const submitLogin = loginMutation.mutateAsync;
+    const submitLogout = logoutMutation.mutateAsync;
+    const [actionError, setActionError] = useState<string | null>(null);
 
-    // lets login/logout invalidate a session check that is still in flight,
-    // so a slow response can't overwrite newer state
-    const requestId = useRef(0);
+    const user = sessionQuery.data ?? null;
+    const status: AuthStatus = sessionQuery.isPending
+        ? "loading"
+        : sessionQuery.isError
+          ? "error"
+          : user
+            ? "authenticated"
+            : "unauthenticated";
+    const error = actionError ??
+        (sessionQuery.isError ? errorMessage(sessionQuery.error) : null);
 
-    const load = useCallback(async (silent: boolean) => {
-        const id = ++requestId.current;
-        if (!silent) setStatus("loading");
-        setError(null);
+    const refresh = useCallback(async () => {
+        setActionError(null);
+        await refetchSession();
+    }, [refetchSession]);
 
-        try {
-            const currentUser = await authApi.me();
-            if (id !== requestId.current) return;
-            setUser(currentUser);
-            setStatus(currentUser ? "authenticated" : "unauthenticated");
-        } catch (reason) {
-            if (id !== requestId.current) return;
-            setUser(null);
-            setStatus("error");
-            setError(errorMessage(reason));
-        }
-    }, []);
+    const login = useCallback(
+        async (credentials: LoginCredentials) => {
+            setActionError(null);
 
-    const refresh = useCallback(() => load(true), [load]);
-
-    const login = useCallback(async (credentials: LoginCredentials) => {
-        requestId.current++;
-        setError(null);
-
-        try {
-            const { user: authenticatedUser } = await authApi.login(
-                credentials.username,
-                credentials.password,
-            );
-            setUser(authenticatedUser);
-            setStatus("authenticated");
-        } catch (reason) {
-            // the form shows this error; global status stays as it was
-            setError(errorMessage(reason));
-            throw reason;
-        }
-    }, []);
+            try {
+                await submitLogin(credentials);
+            } catch (reason) {
+                setActionError(errorMessage(reason));
+                throw reason;
+            }
+        },
+        [submitLogin],
+    );
 
     const logout = useCallback(async () => {
-        requestId.current++;
-        setError(null);
+        setActionError(null);
 
         try {
-            await authApi.logout();
+            await submitLogout();
         } catch (reason) {
-            setError(errorMessage(reason));
+            setActionError(errorMessage(reason));
             throw reason;
         }
 
-        // stop in-flight requests and drop cached admin data, so the next
-        // person to sign in on this tab never sees it
-        await queryClient.cancelQueries();
-        queryClient.clear();
-
-        setUser(null);
-        setStatus("unauthenticated");
-
-        // leave the admin area, then re-run server components with the
-        // cleared cookie
-        router.replace(LOGIN_PATH);
+        router.replace(AUTH_PATHS.login);
         router.refresh();
-    }, [queryClient, router]);
-
-    useEffect(() => {
-        // The async session check intentionally updates React state after its request resolves.
-        // eslint-disable-next-line react-hooks/set-state-in-effect
-        void load(false);
-        const requestIdRef = requestId;
-        return () => {
-            requestIdRef.current++;
-        };
-    }, [load]);
+    }, [submitLogout, router]);
 
     const value = useMemo<AuthContextValue>(
         () => ({

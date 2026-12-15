@@ -1,11 +1,11 @@
 import { Suspense } from "react";
-import LoginForm from "@/features/auth/components/login-form";
-import { getCurrentAdmin } from "@/features/auth/session";
 import { redirect } from "next/navigation";
+import { AUTH_PATHS, LoginForm } from "@/features/auth";
+import { getCurrentAdmin } from "@/features/auth/session";
 
 async function LoginContent() {
     const admin = await getCurrentAdmin();
-    if (admin) redirect("/admin");
+    if (admin) redirect(AUTH_PATHS.admin);
 
     return <LoginForm />;
 }

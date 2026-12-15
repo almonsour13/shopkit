@@ -57,3 +57,11 @@
 - Added `src/features/catalog/server.ts` and moved public catalog query/data access out of route handlers while preserving route URLs, response bodies, status codes, ordering, and Decimal mapping.
 
 API response payloads and inventory transaction behavior were not changed. The separately documented product error-envelope mismatch and inventory concurrency findings remain deferred pending their explicit approval gates.
+
+## Step 12: Migrate the auth feature
+
+- Added `src/features/auth/constants.ts`, `src/features/auth/query-keys.ts`, and auth hooks for session reads, login, logout, and password changes.
+- Routed auth API access through feature hooks and exported auth UI through `src/features/auth/index.ts`.
+- Added the shared `src/shared/components/form-alert.tsx` used by the login and password forms, and extracted the login password control to keep the form within the component size limit.
+- Standardized login, password, and session error responses from `{ error }` to `{ message }`, preserving status codes, success payloads, validation order, and route URLs.
+- No files were renamed or moved in this phase.

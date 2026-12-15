@@ -1,6 +1,6 @@
 // features/auth/api.ts
-import { api } from "@/shared/lib/api";
 import type { AuthUser } from "@/features/auth/types";
+import { api } from "@/shared/lib/api";
 
 export interface LoginResponse {
     user: AuthUser;

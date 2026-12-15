@@ -1,3 +1,4 @@
+import bcrypt from "bcryptjs";
 import { loginSchema } from "@/features/auth/schema";
 import {
     createAuthSession,
@@ -5,7 +6,6 @@ import {
 } from "@/features/auth/session";
 import { json } from "@/shared/lib/http";
 import { prisma } from "@/shared/lib/prisma";
-import bcrypt from "bcryptjs";
 
 export async function POST(request: Request) {
     let body: unknown;
@@ -13,7 +13,7 @@ export async function POST(request: Request) {
         body = await request.json();
     } catch {
         return json(
-            { error: "Invalid JSON body." },
+            { message: "Invalid JSON body." },
             { status: 400 },
         );
     }
@@ -22,7 +22,7 @@ export async function POST(request: Request) {
     if (!parsed.success) {
         return json(
             {
-                error: "Enter a username and password.",
+                message: "Enter a username and password.",
                 fieldErrors: parsed.error.flatten().fieldErrors,
             },
             { status: 400 },
@@ -35,7 +35,7 @@ export async function POST(request: Request) {
             "POST /api/auth/login: ADMIN_USERNAME is not configured.",
         );
         return json(
-            { error: "Sign-in is not configured." },
+            { message: "Sign-in is not configured." },
             { status: 500 },
         );
     }
@@ -57,7 +57,7 @@ export async function POST(request: Request) {
             !(await bcrypt.compare(parsed.data.password, user.password))
         ) {
             return json(
-                { error: "Invalid username or password." },
+                { message: "Invalid username or password." },
                 { status: 401 },
             );
         }
@@ -70,7 +70,7 @@ export async function POST(request: Request) {
     } catch (error) {
         console.error("POST /api/auth/login:", error);
         return json(
-            { error: "Unable to sign in right now." },
+            { message: "Unable to sign in right now." },
             { status: 500 },
         );
     }
