@@ -257,6 +257,65 @@ describe("admin inventory API response contracts", () => {
             });
         });
 
+        it("preserves both increments and movement balances for concurrent restocks", async () => {
+            let stocks = 4;
+            let transactionTail = Promise.resolve();
+            const movements: number[] = [];
+            prismaMock.product.findFirst.mockResolvedValue({
+                id: "product-1",
+                stocks: 4,
+            });
+            prismaMock.$transaction.mockImplementation(async (callback) => {
+                const previous = transactionTail;
+                let release!: () => void;
+                transactionTail = new Promise((resolve) => {
+                    release = resolve;
+                });
+                await previous;
+
+                const transaction = {
+                    product: {
+                        updateMany: vi.fn(async ({ data }) => {
+                            stocks += data.stocks.increment;
+                            return { count: 1 };
+                        }),
+                        findUnique: vi.fn(async () => ({ stocks })),
+                    },
+                    stockMovement: {
+                        create: vi.fn(async ({ data }) => {
+                            movements.push(data.stockAfter);
+                        }),
+                    },
+                };
+
+                try {
+                    return await callback(transaction);
+                } finally {
+                    release();
+                }
+            });
+
+            const restock = () =>
+                addProductStock(
+                    request("/api/admin/products/product-1/stock", {
+                        method: "PATCH",
+                        headers: { "content-type": "application/json" },
+                        body: JSON.stringify({ amount: 3 }),
+                    }),
+                    { params: Promise.resolve({ id: "product-1" }) },
+                );
+
+            const responses = await Promise.all([restock(), restock()]);
+            const balances = await Promise.all(
+                responses.map(async (response) => (await response.json()).stocks),
+            );
+
+            expect(responses.map((response) => response.status)).toEqual([200, 200]);
+            expect(balances).toEqual([7, 10]);
+            expect(stocks).toBe(10);
+            expect(movements).toEqual([7, 10]);
+        });
+
         it("returns 404 when the product does not exist", async () => {
             prismaMock.product.findFirst.mockResolvedValue(null);
 
