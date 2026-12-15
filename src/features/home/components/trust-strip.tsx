@@ -1,4 +1,5 @@
 import { ContentContainer } from "@/shared/components/content-container";
+import { IconBadge } from "@/shared/components/icon-badge";
 import { STORE_INFO } from "@/config/store-info";
 import {
     MessageCircle,
@@ -42,12 +43,7 @@ export default function TrustStrip() {
                 <ul className="grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-2 lg:grid-cols-4">
                     {POINTS.map(({ icon: Icon, title, text }) => (
                         <li key={title} className="flex items-start gap-3">
-                            <span
-                                className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary"
-                                aria-hidden
-                            >
-                                <Icon className="size-5" />
-                            </span>
+                            <IconBadge icon={Icon} />
                             <div className="min-w-0">
                                 <p className="text-sm font-semibold">{title}</p>
                                 <p className="text-sm text-muted-foreground">

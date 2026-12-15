@@ -35,7 +35,7 @@ export default function StoreHeader() {
     }, [menuOpen]);
 
     return (
-        <header className="sticky top-0 z-40 h-16 w-full border-b bg-background/85 px-4 backdrop-blur supports-[backdrop-filter]:bg-background/85 md:h-20">
+        <header className="sticky top-0 z-40 h-16 w-full border-b bg-background/85 backdrop-blur supports-[backdrop-filter]:bg-background/85 md:h-20">
             <ContentContainer className="relative grid h-full grid-cols-[1fr_auto_1fr] items-center gap-4 md:flex md:justify-between">
                 {/* left: menu button (mobile) / brand (desktop) */}
                 <div className="flex items-center">
@@ -55,7 +55,7 @@ export default function StoreHeader() {
                     </button>
                     <Link
                         href="/"
-                        className="hidden items-center gap-2.5 rounded-md text-xl font-semibold tracking-tight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:flex"
+                        className="hidden items-center gap-2 rounded-md text-lg font-semibold tracking-tight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:flex"
                     >
                         <Logo className="w-12" />
                         <span>{APP_CONFIG.name}</span>
@@ -72,9 +72,9 @@ export default function StoreHeader() {
                 </Link>
 
                 {/* right: nav + cart */}
-                <div className="flex items-center justify-end gap-6">
+                <div className="flex h-full items-center justify-end gap-6">
                     <nav
-                        className="hidden items-center gap-1 md:flex"
+                        className="hidden h-full items-center gap-1 md:flex"
                         aria-label="Main"
                     >
                         {STORE_NAV_ITEMS.map((link) => {
@@ -85,7 +85,7 @@ export default function StoreHeader() {
                                     href={link.href}
                                     aria-current={active ? "page" : undefined}
                                     className={cn(
-                                        "relative rounded-md px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                                        "relative flex h-full items-center rounded-md border-b-2 border-transparent px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                                         active
                                             ? "text-primary"
                                             : "text-muted-foreground hover:text-foreground",
@@ -94,7 +94,7 @@ export default function StoreHeader() {
                                     {link.label}
                                     {active && (
                                         <span
-                                            className="absolute inset-x-3 -bottom-[17px] h-0.5 rounded-full bg-primary md:-bottom-[25px]"
+                                            className="absolute inset-x-3 bottom-0 h-px rounded-full bg-primary"
                                             aria-hidden
                                         />
                                     )}
@@ -115,7 +115,7 @@ export default function StoreHeader() {
                                 {itemCount > 0 && (
                                     <span
                                         aria-hidden
-                                        className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-[11px] font-semibold tabular-nums text-primary-foreground motion-safe:animate-wiggle"
+                                        className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-xs font-semibold tabular-nums text-primary-foreground motion-safe:animate-wiggle"
                                     >
                                         {itemCount > 99 ? "99+" : itemCount}
                                     </span>
@@ -133,15 +133,15 @@ export default function StoreHeader() {
                         type="button"
                         aria-label="Close menu"
                         tabIndex={-1}
-                        className="fixed inset-x-0 bottom-0 top-16 z-30 bg-black/20 md:hidden"
+                        className="fixed inset-x-0 bottom-0 top-16 z-30 bg-foreground/20 md:hidden"
                         onClick={() => setMenuOpen(false)}
                     />
                     <nav
                         id="mobile-menu"
                         aria-label="Main"
-                        className="absolute inset-x-0 top-full z-40 border-b bg-background p-2 shadow-lg md:hidden"
+                        className="absolute inset-x-0 top-full z-40 border-b bg-background shadow-lg md:hidden"
                     >
-                        <ul className="mx-auto flex max-w-7xl flex-col gap-1">
+                        <ul className="mx-auto flex w-full max-w-7xl flex-col gap-1 px-4 py-2">
                             {STORE_NAV_ITEMS.map(
                                 ({ href, label, icon: Icon }) => {
                                     const active = isActive(href);

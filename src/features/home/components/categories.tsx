@@ -5,6 +5,7 @@ import { ContentContainer } from "@/shared/components/content-container";
 import { ProductImage } from "@/shared/components/product-image";
 import { ScrollAreaEdgeFade } from "@/shared/components/scroll-area-edge-fade";
 import { Section } from "@/shared/components/section";
+import { SectionHeading } from "@/shared/components/section-heading";
 import { cn } from "@/shared/lib/utils";
 import Link from "next/link";
 
@@ -16,14 +17,10 @@ export default function Categories() {
     if (!isPending && (!categories || categories.length === 0)) return null;
 
     return (
-        <Section id="categories" className="flex flex-col gap-6 px-0">
-            <div className="px-4">
-                <ContentContainer>
-                    <h2 className="text-2xl font-semibold tracking-tight">
-                        Shop by category
-                    </h2>
-                </ContentContainer>
-            </div>
+        <Section id="categories" className="flex flex-col gap-6">
+            <ContentContainer>
+                <SectionHeading title="Shop by category" />
+            </ContentContainer>
             <ContentContainer>
                 <ScrollAreaEdgeFade contentClassName="gap-2">
                     {isPending
@@ -31,7 +28,7 @@ export default function Categories() {
                               <div
                                   key={i}
                                   aria-hidden
-                                  className="h-18 w-52 shrink-0 animate-pulse rounded-xl bg-muted first:ml-4 md:first:ml-0"
+                                  className="h-20 w-52 shrink-0 animate-pulse rounded-xl bg-muted first:ml-4 md:first:ml-0"
                               />
                           ))
                         : categories?.map((c) => (
@@ -47,7 +44,7 @@ export default function Categories() {
                               >
                                   <ProductImage
                                       src={c.imageUrl ?? undefined}
-                                      className="size-14 shrink-0 rounded"
+                                      className="size-14 shrink-0 rounded-md"
                                       iconClassName="size-5"
                                   />
                                   <div className="flex flex-col">

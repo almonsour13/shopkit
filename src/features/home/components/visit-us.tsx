@@ -2,7 +2,9 @@
 
 import { FacebookIcon } from "@/shared/components/facebook-icon";
 import { ContentContainer } from "@/shared/components/content-container";
+import { IconBadge } from "@/shared/components/icon-badge";
 import { Section } from "@/shared/components/section";
+import { SectionHeading } from "@/shared/components/section-heading";
 import { buttonVariants } from "@/shared/components/ui/button";
 import { Card } from "@/shared/components/ui/card";
 import { MESSENGER_URL } from "@/shared/lib/messenger";
@@ -65,16 +67,12 @@ export default function VisitUs() {
         minutes < toMinutes(today.close);
 
     return (
-        <Section id="visit-us-title" aria-labelledby="visit-us-title">
-            <ContentContainer className="space-y-8">
-                <div className="space-y-1.5">
-                    <h2 className="text-2xl font-semibold tracking-tight">
-                        Visit us
-                    </h2>
-                    <p className="text-sm text-muted-foreground">
-                        Drop by to see the gear in person.
-                    </p>
-                </div>
+        <Section id="visit-us" aria-labelledby="visit-us-title">
+            <ContentContainer className="flex flex-col gap-8">
+                <SectionHeading
+                    title={<span id="visit-us-title">Visit us</span>}
+                    description="Drop by to see the gear in person."
+                />
 
                 <Card
                     className={cn(
@@ -85,12 +83,10 @@ export default function VisitUs() {
                     {/* info */}
                     <div className="flex flex-col gap-8 p-6 md:p-8">
                         {/* address */}
-                        <div className="space-y-4">
+                        <div className="flex flex-col gap-4">
                             <div className="flex items-start gap-3">
-                                <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
-                                    <MapPin className="size-5" aria-hidden />
-                                </span>
-                                <address className="space-y-0.5 not-italic">
+                                <IconBadge icon={MapPin} />
+                                <address className="flex flex-col gap-1 not-italic">
                                     <p className="text-lg font-semibold leading-tight">
                                         {STORE_INFO.name}
                                     </p>
@@ -170,7 +166,7 @@ export default function VisitUs() {
                         </div>
 
                         {/* hours */}
-                        <div className="space-y-3 border-t pt-6">
+                        <div className="flex flex-col gap-3 border-t pt-6">
                             <div className="flex items-center justify-between gap-3">
                                 <h3 className="flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">
                                     <Clock className="size-4" aria-hidden />
@@ -179,18 +175,18 @@ export default function VisitUs() {
                                 {minuteOfWeek !== null && (
                                     <span
                                         className={cn(
-                                            "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium",
+                                            "inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-medium",
                                             isOpen
-                                                ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-500"
+                                                ? "bg-primary/10 text-primary"
                                                 : "bg-muted text-muted-foreground",
                                         )}
                                         aria-live="polite"
                                     >
                                         <span
                                             className={cn(
-                                                "size-1.5 rounded-full",
+                                                "size-2 rounded-full",
                                                 isOpen
-                                                    ? "bg-emerald-500"
+                                                    ? "bg-primary"
                                                     : "bg-muted-foreground/50",
                                             )}
                                             aria-hidden
@@ -210,7 +206,7 @@ export default function VisitUs() {
                                                 isToday ? "date" : undefined
                                             }
                                             className={cn(
-                                                "-mx-2 flex justify-between gap-4 rounded-md px-2 py-1.5",
+                                                "-mx-2 flex justify-between gap-4 rounded-md px-2 py-1",
                                                 isToday &&
                                                     "bg-muted font-semibold",
                                             )}

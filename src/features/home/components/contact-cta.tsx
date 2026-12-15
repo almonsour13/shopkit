@@ -1,6 +1,8 @@
 // contact-cta.tsx
 import { ContentContainer } from "@/shared/components/content-container";
+import { IconBadge } from "@/shared/components/icon-badge";
 import { Section } from "@/shared/components/section";
+import { SectionHeading } from "@/shared/components/section-heading";
 import { buttonVariants } from "@/shared/components/ui/button";
 import { MESSENGER_URL } from "@/shared/lib/messenger";
 import { MessageCircle } from "lucide-react";
@@ -12,18 +14,14 @@ export default function ContactCta() {
         <Section className="py-16 md:py-24">
             <ContentContainer>
                 <div className="flex flex-col items-center gap-6 rounded-2xl border bg-muted/40 px-6 py-12 text-center md:py-16">
-                    <span className="flex size-14 items-center justify-center rounded-full bg-primary text-primary-foreground">
-                        <MessageCircle className="size-6" aria-hidden />
-                    </span>
-                    <div className="space-y-2">
-                        <h2 className="text-balance text-3xl font-semibold tracking-tight">
-                            Have a question?
-                        </h2>
-                        <p className="mx-auto max-w-md text-pretty text-muted-foreground">
-                            Not sure which gear fits? Message us and we&apos;ll
-                            help you choose.
-                        </p>
-                    </div>
+                    <IconBadge icon={MessageCircle} size="lg" tone="solid" />
+                    <SectionHeading
+                        title="Have a question?"
+                        description="Not sure which gear fits? Message us and we&apos;ll help you choose."
+                        align="center"
+                        titleClassName="text-3xl"
+                        descriptionClassName="mx-auto max-w-md"
+                    />
                     <a
                         href={MESSENGER_URL}
                         target="_blank"

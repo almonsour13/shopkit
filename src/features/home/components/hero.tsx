@@ -13,9 +13,9 @@ export default function Hero() {
     return (
         <section
             aria-labelledby="hero-title"
-            className="border-b bg-primary px-4 text-primary-foreground"
+            className="border-b bg-primary text-primary-foreground"
         >
-            <ContentContainer className="grid items-center gap-10 py-14 md:py-20 lg:grid-cols-2 lg:gap-16 lg:py-24">
+            <ContentContainer className="grid items-center gap-8 py-12 md:py-16 lg:grid-cols-2 lg:gap-16 lg:py-24">
                 <div className="flex flex-col gap-8">
                     <div className="flex flex-col gap-4">
                         <p className="text-sm font-medium uppercase tracking-widest text-secondary">
@@ -23,7 +23,7 @@ export default function Hero() {
                         </p>
                         <h1
                             id="hero-title"
-                            className="text-balance text-5xl font-bold leading-[1.05] tracking-tight md:text-6xl"
+                            className="text-balance text-3xl font-bold leading-none tracking-tight md:text-4xl"
                         >
                             Gear up for your next catch.
                         </h1>
