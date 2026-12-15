@@ -51,8 +51,12 @@ does not belong to one feature goes in `src/shared`.
 2. Edit `.env`. Set `DATABASE_URL` to your PostgreSQL connection string,
    choose `ADMIN_USERNAME` and `ADMIN_PASSWORD` (at least 8 characters), and
    replace `AUTH_SESSION_SECRET` with a unique random value of at least 32
-   characters. Keep `.env` private; it is ignored by Git. `SITE_URL` and
-   `NEXT_PUBLIC_MESSENGER_PAGE` are optional for local development.
+   characters. Set the `NEXT_PUBLIC_STORE_*` values for the shop using the
+   examples in `.env.example`; `NEXT_PUBLIC_STORE_HOURS` is a JSON array ordered
+   Sunday through Saturday, with `null` for closed days. These public values are
+   exposed to visitors, so never put secrets in them. Keep `.env` private; it is
+   ignored by Git. `SITE_URL` and `NEXT_PUBLIC_MESSENGER_PAGE` are optional for
+   local development.
 
 3. Generate the Prisma Client and apply the local development migrations:
 
@@ -87,3 +91,6 @@ The auth context is available to client components through `useAuth`. Set
 `SITE_URL` to the canonical site origin in production so the robots file and
 sitemap use the correct public URLs. Vercel deployments use `VERCEL_URL` when
 `SITE_URL` is not set; local development defaults to `http://localhost:3000`.
+For each shop deployment, set its `NEXT_PUBLIC_STORE_*` values in the Vercel
+project environment before building. These public values are inlined at build
+time, so reusing the codebase requires no shop-specific source edits.

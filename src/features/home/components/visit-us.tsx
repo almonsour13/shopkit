@@ -48,6 +48,7 @@ const getServerShopClock = () => null;
 const ACTION = cn(buttonVariants({ size: "lg", variant: "outline" }));
 
 export default function VisitUs() {
+    const { mapUrl, mapEmbedUrl } = STORE_INFO;
     const minuteOfWeek = useSyncExternalStore(
         subscribeToShopClock,
         shopNow,
@@ -75,7 +76,12 @@ export default function VisitUs() {
                     </p>
                 </div>
 
-                <Card className="grid gap-0 overflow-hidden p-0 lg:grid-cols-2">
+                <Card
+                    className={cn(
+                        "grid gap-0 overflow-hidden p-0",
+                        mapEmbedUrl && "lg:grid-cols-2",
+                    )}
+                >
                     {/* info */}
                     <div className="flex flex-col gap-8 p-6 md:p-8">
                         {/* address */}
@@ -91,25 +97,32 @@ export default function VisitUs() {
                                     <p className="text-sm text-muted-foreground">
                                         {STORE_INFO.address.line1}
                                     </p>
-                                    <p className="text-sm text-muted-foreground">
-                                        {STORE_INFO.address.line2}
-                                    </p>
+                                    {STORE_INFO.address.line2 && (
+                                        <p className="text-sm text-muted-foreground">
+                                            {STORE_INFO.address.line2}
+                                        </p>
+                                    )}
                                 </address>
                             </div>
 
                             <div className="flex flex-wrap gap-2">
-                                <a
-                                    href={STORE_INFO.mapUrl}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className={buttonVariants({ size: "lg" })}
-                                >
-                                    <MapPin className="size-4" aria-hidden />
-                                    Get directions
-                                    <span className="sr-only">
-                                        (opens in a new tab)
-                                    </span>
-                                </a>
+                                {mapUrl && (
+                                    <a
+                                        href={mapUrl}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className={buttonVariants({ size: "lg" })}
+                                    >
+                                        <MapPin
+                                            className="size-4"
+                                            aria-hidden
+                                        />
+                                        Get directions
+                                        <span className="sr-only">
+                                            (opens in a new tab)
+                                        </span>
+                                    </a>
+                                )}
                                 {MESSENGER_URL && (
                                     <a
                                         href={MESSENGER_URL}
@@ -127,21 +140,23 @@ export default function VisitUs() {
                                         </span>
                                     </a>
                                 )}
-                                <a
-                                    href={STORE_INFO.facebookUrl}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className={ACTION}
-                                >
-                                    <FacebookIcon
-                                        className="size-4"
-                                        aria-hidden
-                                    />
-                                    Facebook
-                                    <span className="sr-only">
-                                        (opens in a new tab)
-                                    </span>
-                                </a>
+                                {STORE_INFO.facebookUrl && (
+                                    <a
+                                        href={STORE_INFO.facebookUrl}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className={ACTION}
+                                    >
+                                        <FacebookIcon
+                                            className="size-4"
+                                            aria-hidden
+                                        />
+                                        Facebook
+                                        <span className="sr-only">
+                                            (opens in a new tab)
+                                        </span>
+                                    </a>
+                                )}
                                 {STORE_INFO.phone && (
                                     <a
                                         href={`tel:${STORE_INFO.phone.replace(/\s/g, "")}`}
@@ -227,16 +242,17 @@ export default function VisitUs() {
                         </div>
                     </div>
 
-                    {/* map */}
-                    <div className="min-h-80 border-t lg:border-l lg:border-t-0">
-                        <iframe
-                            title={`Map showing ${STORE_INFO.name}`}
-                            src={STORE_INFO.mapEmbedUrl}
-                            className="h-full min-h-80 w-full border-0"
-                            loading="lazy"
-                            referrerPolicy="no-referrer-when-downgrade"
-                        />
-                    </div>
+                    {mapEmbedUrl && (
+                        <div className="min-h-80 border-t lg:border-l lg:border-t-0">
+                            <iframe
+                                title={`Map showing ${STORE_INFO.name}`}
+                                src={mapEmbedUrl}
+                                className="h-full min-h-80 w-full border-0"
+                                loading="lazy"
+                                referrerPolicy="no-referrer-when-downgrade"
+                            />
+                        </div>
+                    )}
                 </Card>
             </ContentContainer>
         </Section>

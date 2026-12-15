@@ -38,8 +38,7 @@ export default function StoreFooter() {
                         {APP_CONFIG.name}
                     </Link>
                     <p className="text-sm leading-relaxed text-primary-foreground/75">
-                        Quality fishing gear. Build your order, then message us
-                        on Messenger to confirm payment and delivery.
+                        {STORE_INFO.description}
                     </p>
                     {MESSENGER_URL && (
                         <a
@@ -88,16 +87,20 @@ export default function StoreFooter() {
                 {/* Follow */}
                 <div className="flex flex-col gap-3">
                     <h2 className={HEADING}>Follow us</h2>
-                    <a
-                        href={facebookUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className={cn(LINK, "w-fit")}
-                    >
-                        <FacebookIcon className="size-4" />
-                        Facebook page
-                        <span className="sr-only">(opens in a new tab)</span>
-                    </a>
+                    {facebookUrl && (
+                        <a
+                            href={facebookUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className={cn(LINK, "w-fit")}
+                        >
+                            <FacebookIcon className="size-4" />
+                            Facebook page
+                            <span className="sr-only">
+                                (opens in a new tab)
+                            </span>
+                        </a>
+                    )}
                 </div>
 
                 {/* Visit */}
@@ -110,20 +113,28 @@ export default function StoreFooter() {
                         />
                         <span>
                             {address.line1}
-                            <br />
-                            {address.line2}
+                            {address.line2 && (
+                                <>
+                                    <br />
+                                    {address.line2}
+                                </>
+                            )}
                         </span>
                     </address>
-                    <a
-                        href={mapUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className={cn(LINK, "w-fit")}
-                    >
-                        Get directions
-                        <ExternalLink className="size-3.5" aria-hidden />
-                        <span className="sr-only">(opens in a new tab)</span>
-                    </a>
+                    {mapUrl && (
+                        <a
+                            href={mapUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className={cn(LINK, "w-fit")}
+                        >
+                            Get directions
+                            <ExternalLink className="size-3.5" aria-hidden />
+                            <span className="sr-only">
+                                (opens in a new tab)
+                            </span>
+                        </a>
+                    )}
                 </div>
             </ContentContainer>
 
