@@ -2,6 +2,8 @@
 
 import { useOrderStore, useOrderSummary } from "@/features/order";
 import { ContentContainer } from "@/shared/components/content-container";
+import { PageHeader } from "@/shared/components/page-header";
+import { StatusPanel } from "@/shared/components/status-panel";
 import { MoneyText } from "@/shared/components/money-text";
 import { Button, buttonVariants } from "@/shared/components/ui/button";
 import {
@@ -32,7 +34,7 @@ const LOW_STOCK = 5;
 function ProductSkeleton() {
     return (
         <div className="flex flex-col gap-8 md:flex-row md:gap-12" aria-hidden>
-            <div className="min-w-0 flex-1 space-y-3">
+            <div className="flex min-w-0 flex-1 flex-col gap-3">
                 <div className="aspect-square animate-pulse rounded-xl bg-muted" />
                 <div className="flex gap-2">
                     {Array.from({ length: 4 }, (_, i) => (
@@ -44,39 +46,14 @@ function ProductSkeleton() {
                 </div>
             </div>
             <div className="flex min-w-0 flex-1 flex-col gap-5">
-                <div className="space-y-2">
-                    <div className="h-4 w-24 animate-pulse rounded bg-muted" />
-                    <div className="h-9 w-3/4 animate-pulse rounded bg-muted" />
+                <div className="flex flex-col gap-2">
+                    <div className="h-4 w-24 animate-pulse rounded-md bg-muted" />
+                    <div className="h-8 w-3/4 animate-pulse rounded-md bg-muted" />
                 </div>
-                <div className="h-10 w-40 animate-pulse rounded bg-muted" />
-                <div className="h-24 w-full animate-pulse rounded bg-muted" />
-                <div className="h-44 w-full animate-pulse rounded-xl bg-muted" />
+                <div className="h-10 w-40 animate-pulse rounded-md bg-muted" />
+                <div className="h-24 w-full animate-pulse rounded-md bg-muted" />
+                <div className="h-40 w-full animate-pulse rounded-xl bg-muted" />
             </div>
-        </div>
-    );
-}
-
-function StatusMessage({
-    icon: Icon,
-    title,
-    description,
-    children,
-}: {
-    icon: typeof PackageSearch;
-    title: string;
-    description: string;
-    children: React.ReactNode;
-}) {
-    return (
-        <div className="flex flex-col items-center gap-4 py-16 text-center">
-            <span className="flex size-14 items-center justify-center rounded-full bg-muted text-muted-foreground">
-                <Icon className="size-6" aria-hidden />
-            </span>
-            <div className="space-y-1">
-                <p className="text-lg font-semibold">{title}</p>
-                <p className="text-sm text-muted-foreground">{description}</p>
-            </div>
-            {children}
         </div>
     );
 }
@@ -112,15 +89,15 @@ function ProductView({ product }: { product: Product }) {
         : lowStock
           ? {
                 label: `Only ${product.stocks} left`,
-                dot: "bg-amber-500",
-                text: "text-amber-600 dark:text-amber-500",
-                pill: "bg-amber-500/10",
+                dot: "bg-secondary",
+                text: "text-secondary-foreground",
+                pill: "bg-secondary/40",
             }
           : {
                 label: "In stock",
-                dot: "bg-emerald-500",
-                text: "text-emerald-600 dark:text-emerald-500",
-                pill: "bg-emerald-500/10",
+                dot: "bg-primary",
+                text: "text-primary",
+                pill: "bg-primary/10",
             };
 
     const handleAdd = () => {
@@ -136,7 +113,7 @@ function ProductView({ product }: { product: Product }) {
     return (
         <div className="flex flex-col gap-8 md:flex-row md:items-start md:gap-12">
             {/* gallery */}
-            <div className="min-w-0 flex-1 space-y-3 md:sticky md:top-4">
+            <div className="flex min-w-0 flex-1 flex-col gap-3 md:sticky md:top-4">
                 <Card className="relative aspect-square gap-0 overflow-hidden p-0 ring-0">
                     {mainImage ? (
                         // eslint-disable-next-line @next/next/no-img-element
@@ -144,7 +121,7 @@ function ProductView({ product }: { product: Product }) {
                             src={mainImage}
                             alt={product.name}
                             className={cn(
-                                "h-full w-full rounded-none object-cover",
+                                "h-full w-full object-cover",
                                 soldOut && "opacity-50",
                             )}
                         />
@@ -157,12 +134,12 @@ function ProductView({ product }: { product: Product }) {
                         </div>
                     )}
                     {soldOut && (
-                        <span className="absolute left-3 top-3 rounded-md bg-destructive px-2.5 py-1 text-xs font-semibold text-white">
+                        <span className="absolute left-3 top-3 rounded-md bg-destructive/10 px-3 py-1 text-xs font-semibold text-destructive">
                             Sold out
                         </span>
                     )}
                     {images.length > 1 && (
-                        <span className="absolute bottom-3 right-3 rounded-full bg-background/90 px-2.5 py-1 text-xs font-medium tabular-nums shadow">
+                        <span className="absolute bottom-3 right-3 rounded-full bg-background/90 px-3 py-1 text-xs font-medium tabular-nums shadow">
                             {activeImage + 1} / {images.length}
                         </span>
                     )}
@@ -198,19 +175,19 @@ function ProductView({ product }: { product: Product }) {
 
             {/* details */}
             <div className="flex min-w-0 flex-1 flex-col gap-6">
-                <div className="space-y-2">
-                    {product.category && (
-                        <Link
-                            href={`/products?category=${product.category.slug}`}
-                            className="text-xs font-medium uppercase tracking-wide text-muted-foreground hover:text-foreground hover:underline"
-                        >
-                            {product.category.name}
-                        </Link>
-                    )}
-                    <h1 className="text-balance text-3xl font-semibold tracking-tight md:text-4xl">
-                        {product.name}
-                    </h1>
-                </div>
+                <PageHeader
+                    title={product.name}
+                    eyebrow={
+                        product.category ? (
+                            <Link
+                                href={`/products?category=${product.category.slug}`}
+                                className="hover:text-foreground hover:underline"
+                            >
+                                {product.category.name}
+                            </Link>
+                        ) : undefined
+                    }
+                />
 
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
                     <p className="text-4xl font-semibold tabular-nums tracking-tight">
@@ -218,13 +195,13 @@ function ProductView({ product }: { product: Product }) {
                     </p>
                     <span
                         className={cn(
-                            "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium",
+                            "inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-medium",
                             stock.text,
                             stock.pill,
                         )}
                     >
                         <span
-                            className={cn("size-1.5 rounded-full", stock.dot)}
+                            className={cn("size-2 rounded-full", stock.dot)}
                             aria-hidden
                         />
                         {stock.label}
@@ -232,7 +209,7 @@ function ProductView({ product }: { product: Product }) {
                 </div>
 
                 {product.description && (
-                    <div className="space-y-2">
+                    <div className="flex flex-col gap-2">
                         <h2 className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
                             About this product
                         </h2>
@@ -327,8 +304,7 @@ export default function ProductDetailPage() {
         useProductDetails();
 
     return (
-        <div className="px-4">
-            <ContentContainer className="space-y-6 py-8 pb-16">
+        <ContentContainer className="flex flex-col gap-6 py-8 pb-16">
                 <nav
                     aria-label="Breadcrumb"
                     className="flex flex-wrap items-center gap-1 text-sm text-muted-foreground"
@@ -366,8 +342,9 @@ export default function ProductDetailPage() {
                 {isPending ? (
                     <ProductSkeleton />
                 ) : isNotFound ? (
-                    <StatusMessage
+                    <StatusPanel
                         icon={PackageSearch}
+                        variant="plain"
                         title="Product not found"
                         description="It may have been removed or is no longer available."
                     >
@@ -377,21 +354,22 @@ export default function ProductDetailPage() {
                         >
                             Browse products
                         </Link>
-                    </StatusMessage>
+                    </StatusPanel>
                 ) : isError || !data ? (
-                    <StatusMessage
+                    <StatusPanel
                         icon={AlertCircle}
+                        tone="destructive"
+                        variant="plain"
                         title="We couldn't load this product"
                         description="Check your connection and try again."
                     >
                         <Button variant="outline" onClick={() => refetch()}>
                             Try again
                         </Button>
-                    </StatusMessage>
+                    </StatusPanel>
                 ) : (
                     <ProductView key={data.id} product={data} />
                 )}
             </ContentContainer>
-        </div>
     );
 }

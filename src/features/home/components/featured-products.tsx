@@ -2,7 +2,7 @@
 
 import { ProductTile, useFeaturedProducts } from "@/features/catalog";
 import { ContentContainer } from "@/shared/components/content-container";
-import { IconBadge } from "@/shared/components/icon-badge";
+import { StatusPanel } from "@/shared/components/status-panel";
 import { ProductGrid } from "@/shared/components/product-grid";
 import { Section } from "@/shared/components/section";
 import { SectionHeading } from "@/shared/components/section-heading";
@@ -68,23 +68,17 @@ export default function FeaturedProducts() {
                         </span>
                     </ProductGrid>
                 ) : isError ? (
-                    <div
-                        role="alert"
-                        className="flex flex-col items-center gap-4 rounded-xl border border-dashed px-6 py-12 text-center"
+                    <StatusPanel
+                        icon={AlertCircle}
+                        tone="destructive"
+                        title="We couldn't load featured products"
+                        description="Check your connection and try again."
+                        className="py-12"
                     >
-                        <IconBadge icon={AlertCircle} size="lg" tone="muted" />
-                        <div className="flex flex-col gap-1">
-                            <p className="font-medium">
-                                We couldn&apos;t load featured products
-                            </p>
-                            <p className="text-sm text-muted-foreground">
-                                Check your connection and try again.
-                            </p>
-                        </div>
                         <Button variant="outline" onClick={() => refetch()}>
                             Try again
                         </Button>
-                    </div>
+                    </StatusPanel>
                 ) : (
                     <ProductGrid className={TILE_GRID}>
                         {featured?.map((product) => (

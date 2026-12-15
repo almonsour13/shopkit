@@ -35,7 +35,7 @@ export default function ProductFilters({
     return (
         <div className="flex flex-col gap-2 md:flex-row md:items-center">
             <SearchInput search={search} onSearchChange={onSearchChange} />
-            <div className="flaex items-center gap-2 hidden">
+            <div className="flex items-center gap-2 hidden">
                 <DropdownMenu>
                     <DropdownMenuTrigger
                         aria-label={`Category: ${selected?.name ?? "All categories"}`}

@@ -178,9 +178,9 @@ export default function CheckoutDialog({ disabled }: CheckoutDialogProps) {
             </Button>
 
             <Dialog open={open} onOpenChange={setOpen}>
-                <DialogContent className="w-full gap-5 md:max-w-xl">
+                <DialogContent className="gap-4 md:max-w-xl">
                     <DialogHeader>
-                        <DialogTitle className="text-xl tracking-tight">
+                        <DialogTitle className="text-lg tracking-tight">
                             Review your order
                         </DialogTitle>
                         <DialogDescription>
@@ -204,7 +204,7 @@ export default function CheckoutDialog({ disabled }: CheckoutDialogProps) {
                         </p>
                     </div>
 
-                    <div className="space-y-2">
+                    <div className="flex flex-col gap-2">
                         <div className="flex items-center justify-between gap-2">
                             <label
                                 htmlFor="order-message"
@@ -216,12 +216,12 @@ export default function CheckoutDialog({ disabled }: CheckoutDialogProps) {
                                 type="button"
                                 variant="ghost"
                                 size="sm"
-                                className="h-7 px-2"
+                                className="h-8 px-2"
                                 onClick={copyOnly}
                             >
                                 {copied ? (
                                     <Check
-                                        className="size-4 text-emerald-600"
+                                        className="size-4 text-primary"
                                         aria-hidden
                                     />
                                 ) : (

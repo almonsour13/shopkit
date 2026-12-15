@@ -60,18 +60,18 @@ export default function ProductTile({ product }: ProductTileProps) {
                         src={src}
                     />
                     {soldOut && (
-                        <span className="absolute left-2 top-2 rounded-md bg-destructive px-2 py-0.5 text-xs font-semibold text-white">
+                        <span className="absolute left-2 top-2 rounded-md bg-destructive/10 px-2 py-1 text-xs font-semibold text-destructive">
                             Sold out
                         </span>
                     )}
                     {lowStock && (
-                        <span className="absolute left-2 top-2 rounded-md bg-amber-500 px-2 py-0.5 text-xs font-semibold text-white">
+                        <span className="absolute left-2 top-2 rounded-md bg-secondary px-2 py-1 text-xs font-semibold text-secondary-foreground">
                             Only {product.stocks} left
                         </span>
                     )}
                     {inOrder > 0 && (
-                        <span className="absolute right-2 top-2 inline-flex items-center gap-1 rounded-full bg-background/95 px-2 py-0.5 text-xs font-medium tabular-nums shadow">
-                            <Check className="size-3" aria-hidden />
+                        <span className="absolute right-2 top-2 inline-flex items-center gap-1 rounded-full bg-background/95 px-2 py-1 text-xs font-medium tabular-nums shadow">
+                            <Check className="size-4" aria-hidden />
                             {inOrder} in order
                         </span>
                     )}

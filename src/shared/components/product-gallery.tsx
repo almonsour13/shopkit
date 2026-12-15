@@ -37,7 +37,7 @@ export function ProductGallery({
     };
 
     return (
-        <div className={cn("space-y-3", className)}>
+        <div className={cn("flex flex-col gap-3", className)}>
             {/* main image: the focal point */}
             <ProductImage
                 src={images[index]}
@@ -48,7 +48,7 @@ export function ProductGallery({
                 iconClassName="size-12"
             >
                 {soldOut && (
-                    <span className="absolute left-3 top-3 rounded bg-destructive px-2 py-1 text-xs font-medium text-white">
+                    <span className="absolute left-3 top-3 rounded-md bg-destructive/10 px-2 py-1 text-xs font-medium text-destructive">
                         Sold out
                     </span>
                 )}
@@ -70,7 +70,7 @@ export function ProductGallery({
                                 aria-label={`Show image ${i + 1} of ${count}`}
                                 aria-pressed={isActive}
                                 className={cn(
-                                    "size-16 shrink-0 overflow-hidden rounded border-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                                    "size-16 shrink-0 overflow-hidden rounded-md border-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                                     i === active
                                         ? "border-primary"
                                         : "border-transparent opacity-70 hover:opacity-100",

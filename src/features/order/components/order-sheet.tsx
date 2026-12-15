@@ -35,7 +35,7 @@ function CountBadge({
         <span
             aria-hidden
             className={cn(
-                "inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-[11px] font-semibold leading-none text-primary-foreground tabular-nums",
+                "inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-2 text-xs font-semibold leading-none text-primary-foreground tabular-nums",
                 className,
             )}
         >
@@ -84,7 +84,7 @@ export default function OrderSheet({ trigger, triggerClassName }: OrderSheetProp
             <SheetContent
                 side={isDesktop ? "right" : "bottom"}
                 className={cn(
-                    "gap-0 p-0",
+                    "gap-0",
                     "data-[side=right]:w-full data-[side=right]:sm:max-w-md",
                     "data-[side=bottom]:h-[90dvh] data-[side=bottom]:rounded-t-2xl",
                 )}
@@ -95,9 +95,9 @@ export default function OrderSheet({ trigger, triggerClassName }: OrderSheetProp
                         aria-hidden
                     />
                 )}
-                <SheetHeader className="gap-1 border-b p-4 pr-14">
+                <SheetHeader className="gap-1 border-b p-4 pr-16">
                     <div className="flex items-center gap-2">
-                        <SheetTitle className="text-xl font-semibold tracking-tight">
+                        <SheetTitle className="text-lg font-semibold tracking-tight">
                             Your order
                         </SheetTitle>
                         <CountBadge count={itemCount} className="static" />
@@ -110,7 +110,7 @@ export default function OrderSheet({ trigger, triggerClassName }: OrderSheetProp
                 </SheetHeader>
                 <div className="flex min-h-0 flex-1 flex-col pb-[env(safe-area-inset-bottom)]">
                     <OrderPanel
-                        className="rounded-none border-0 p-0 shadow-none ring-0"
+                        className="rounded-none border-0 p-0"
                         onNavigate={() => setOrderOpen(false)}
                     />
                 </div>
