@@ -18,7 +18,7 @@ export async function GET(_request: NextRequest, { params }: RouteContext) {
     const admin = await requireAdmin();
     if (!admin) {
         return json(
-            { error: "Unauthorized" },
+            { message: "Unauthorized" },
             { status: 401, headers: NO_STORE },
         );
     }
@@ -29,7 +29,7 @@ export async function GET(_request: NextRequest, { params }: RouteContext) {
 
         if (!product) {
             return json(
-                { error: "Product not found" },
+                { message: "Product not found" },
                 { status: 404 },
             );
         }
@@ -39,7 +39,7 @@ export async function GET(_request: NextRequest, { params }: RouteContext) {
         console.error("GET /api/products/[id]:", error);
 
         return json(
-            { error: "Failed to load product" },
+            { message: "Failed to load product" },
             { status: 500 },
         );
     }
@@ -49,7 +49,7 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
     const admin = await requireAdmin();
     if (!admin) {
         return json(
-            { error: "Unauthorized" },
+            { message: "Unauthorized" },
             { status: 401, headers: NO_STORE },
         );
     }
@@ -59,7 +59,7 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
         body = await request.json();
     } catch {
         return json(
-            { error: "Invalid JSON body" },
+            { message: "Invalid JSON body" },
             { status: 400, headers: NO_STORE },
         );
     }
@@ -68,7 +68,7 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
     if (!parsed.success) {
         return json(
             {
-                error: "Invalid product data",
+                message: "Invalid product data",
                 fieldErrors: parsed.error.flatten().fieldErrors,
             },
             { status: 400, headers: NO_STORE },
@@ -81,7 +81,7 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
 
         if (!product) {
             return json(
-                { error: "Product not found" },
+                { message: "Product not found" },
                 { status: 404, headers: NO_STORE },
             );
         }
@@ -91,7 +91,7 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
         console.error("PATCH /api/admin/products/[id]:", error);
         return json(
             {
-                error:
+                message:
                     error instanceof Error
                         ? error.message
                         : "Failed to update product",

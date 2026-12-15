@@ -44,7 +44,7 @@ describe("POST /api/admin/uploads", () => {
         );
 
         expect(response.status).toBe(401);
-        await expect(response.json()).resolves.toEqual({ error: "Unauthorized" });
+        await expect(response.json()).resolves.toEqual({ message: "Unauthorized" });
         expect(saveImageMock).not.toHaveBeenCalled();
     });
 
@@ -84,7 +84,7 @@ describe("POST /api/admin/uploads", () => {
 
         expect(response.status).toBe(400);
         await expect(response.json()).resolves.toEqual({
-            error: "The selected file is not a valid image",
+            message: "The selected file is not a valid image",
         });
         expect(saveImageMock).not.toHaveBeenCalled();
     });

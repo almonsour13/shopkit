@@ -53,9 +53,8 @@ describe("admin dashboard API response contracts", () => {
         const response = await handler();
 
         expect(response.status).toBe(401);
-        const errorKey = _name === "dashboard" ? "error" : "message";
         await expect(response.json()).resolves.toEqual({
-            [errorKey]: "Unauthorized",
+            message: "Unauthorized",
         });
     });
 
