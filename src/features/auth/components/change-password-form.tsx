@@ -13,7 +13,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, type SubmitHandler } from "react-hook-form";
 import { toast } from "sonner";
 
-export function ChangePasswordForm() {
+export default function ChangePasswordForm() {
     const {
         register,
         handleSubmit,

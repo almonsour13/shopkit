@@ -6,5 +6,5 @@ export {
     ORDER_STATUS_STYLES,
     ORDER_TRANSITIONS,
     type OrderStatus,
-} from "./constants";
-export { orderKeys } from "./query-keys";
+} from "@/features/admin/orders/constants";
+export { orderKeys } from "@/features/admin/orders/query-keys";

@@ -1,5 +1,5 @@
-import ContentContainer from "@/shared/components/content-container";
-import Section from "@/shared/components/section";
+import { ContentContainer } from "@/shared/components/content-container";
+import { Section } from "@/shared/components/section";
 import { Card, CardContent } from "@/shared/components/ui/card";
 import {
     MessageCircle,

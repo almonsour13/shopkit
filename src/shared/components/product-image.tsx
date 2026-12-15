@@ -3,7 +3,7 @@
 import { cn } from "@/shared/lib/utils";
 import { ImageIcon } from "lucide-react";
 import { useState } from "react";
-import { Card } from "./ui/card";
+import { Card } from "@/shared/components/ui/card";
 
 type ProductImageProps = {
     src?: string | null;

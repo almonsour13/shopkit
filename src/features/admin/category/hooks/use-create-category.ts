@@ -2,7 +2,7 @@ import { categoryKeys } from "@/shared/lib/query-keys/category-keys";
 import { productKeys } from "@/features/admin/product";
 import { api } from "@/shared/lib/api";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import type { CategoryFormValues } from "../schema";
+import type { CategoryFormValues } from "@/features/admin/category/schema";
 
 export type CreatedCategory = { id: string; name: string; slug: string };
 

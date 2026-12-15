@@ -1,7 +1,7 @@
-import ContentContainer from "@/shared/components/content-container";
-import Logo from "@/shared/components/logo";
+import { ContentContainer } from "@/shared/components/content-container";
+import { Logo } from "@/shared/components/logo";
 import { buttonVariants } from "@/shared/components/ui/button";
-import FacebookIcon from "@/shared/components/facebook-icon";
+import { FacebookIcon } from "@/shared/components/facebook-icon";
 import { APP_CONFIG } from "@/shared/lib/app-config";
 import { MESSENGER_URL } from "@/shared/lib/messenger";
 import { STORE_INFO } from "@/shared/lib/store-info";

@@ -15,8 +15,8 @@ import { cn } from "@/shared/lib/utils";
 import { Edit, Ellipsis, Eye, PackagePlus, Star } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
-import { STATUS_LABELS, STATUS_STYLES } from "../../constants";
-import AddStockDialog from "../add-stock-dialog";
+import { STATUS_LABELS, STATUS_STYLES } from "@/features/admin/product/constants";
+import AddStockDialog from "@/features/admin/product/components/add-stock-dialog";
 
 type ProductRowProps = {
     product: AdminProduct;

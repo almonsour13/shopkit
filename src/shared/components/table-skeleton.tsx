@@ -7,7 +7,7 @@ type TableSkeletonProps = {
     className?: string;
 };
 
-export default function TableSkeleton({
+export function TableSkeleton({
     label,
     rowCount = 8,
     className,

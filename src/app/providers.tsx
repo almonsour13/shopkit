@@ -1,6 +1,6 @@
 "use client";
 
-import { AuthProvider } from "@/features/auth/components/auth-provider";
+import AuthProvider from "@/features/auth/components/auth-provider";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "sonner";
 import { ThemeProvider } from "@/shared/components/theme-provider";

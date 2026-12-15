@@ -11,8 +11,8 @@ import { Input } from "@/shared/components/ui/input";
 import { MoneyText } from "@/shared/components/money-text";
 import { cn } from "@/shared/lib/utils";
 import { useFormContext, useWatch } from "react-hook-form";
-import type { ProductFormInput } from "../../schema";
-import FormCard from "./form-card";
+import type { ProductFormInput } from "@/features/admin/product/schema";
+import FormCard from "@/features/admin/product/components/form/form-card";
 
 export default function PricingCard() {
     const {

@@ -1,7 +1,7 @@
 // order-panel.tsx
 "use client";
 
-import { CheckoutDialog } from "@/features/order/components/checkout-dialog";
+import CheckoutDialog from "@/features/order/components/checkout-dialog";
 import { useOrderSummary } from "@/features/order/hooks/use-order-summary";
 import { useOrderStore } from "@/features/order/store/order-store";
 import { Button } from "@/shared/components/ui/button";

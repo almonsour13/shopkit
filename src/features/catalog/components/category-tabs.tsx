@@ -1,7 +1,7 @@
 "use client";
 
 import { useCategories } from "@/features/catalog/hooks/use-categories";
-import ScrollAreaEdgeFade from "@/shared/components/scroll-area-edge-fade";
+import { ScrollAreaEdgeFade } from "@/shared/components/scroll-area-edge-fade";
 import { Button, buttonVariants } from "@/shared/components/ui/button";
 import { Skeleton } from "@/shared/components/ui/skeleton";
 import { cn } from "@/shared/lib/utils";

@@ -6,8 +6,8 @@ import {
     ORDER_STATUSES,
 } from "@/features/admin/orders";
 import { cn } from "@/shared/lib/utils";
-import { useAdminDashboard } from "../hooks/use-admin-dashboard";
-import DashboardCard from "./dashboard-card";
+import { useAdminDashboard } from "@/features/admin/dashboard/hooks/use-admin-dashboard";
+import DashboardCard from "@/features/admin/dashboard/components/dashboard-card";
 
 export default function OrdersByStatusCard() {
     const query = useAdminDashboard();

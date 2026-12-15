@@ -14,8 +14,8 @@ import { useMemo, useState } from "react";
 import {
     useInventoryAttention,
     type AttentionItem,
-} from "../hooks/use-inventory-attention";
-import DashboardCard from "./dashboard-card";
+} from "@/features/admin/dashboard/hooks/use-inventory-attention";
+import DashboardCard from "@/features/admin/dashboard/components/dashboard-card";
 
 function StockBar({
     stocks,

@@ -7,10 +7,10 @@ import { cn } from "@/shared/lib/utils";
 import { PackagePlus } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
-import AddStockDialog from "../../../product/components/add-stock-dialog";
-import { STATUS_LABELS, STATUS_STYLES } from "../../../product/constants";
-import { getStockState, STOCK_STATE_STYLES } from "../../constants";
-import type { InventoryItem } from "../../types";
+import AddStockDialog from "@/features/admin/product/components/add-stock-dialog";
+import { STATUS_LABELS, STATUS_STYLES } from "@/features/admin/product/constants";
+import { getStockState, STOCK_STATE_STYLES } from "@/features/admin/inventory/constants";
+import type { InventoryItem } from "@/features/admin/inventory/types";
 
 function StockLevel({
     stocks,

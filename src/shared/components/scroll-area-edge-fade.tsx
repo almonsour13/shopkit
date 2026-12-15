@@ -36,7 +36,7 @@ const STYLES = {
     },
 } as const;
 
-export default function ScrollAreaEdgeFade({
+export function ScrollAreaEdgeFade({
     children,
     orientation = "horizontal",
     wrapperClassName,

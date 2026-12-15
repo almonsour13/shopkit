@@ -6,29 +6,29 @@ import {
     AdminPageContent,
     AdminPageHeader,
 } from "@/features/admin";
-import BackButton from "@/shared/components/back-button";
+import { BackButton } from "@/shared/components/back-button";
 import { errorMessage } from "@/shared/lib/api";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { AlertCircle } from "lucide-react";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { FormProvider, useForm, type SubmitHandler } from "react-hook-form";
-import BasicInfoSection from "../components/form/basic-info-card";
-import FormFooter from "../components/form/form-footer";
-import FormLoadError from "../components/form/form-load-error";
-import FormSkeleton from "../components/form/form-skeleton";
-import InventorySection from "../components/form/inventory-card";
-import PricingSection from "../components/form/pricing-card";
-import ProductImagesField from "../components/form/product-images-field";
-import VisibilitySection from "../components/form/visibility-card";
-import { useAdminProductDetails } from "../hooks/use-admin-product-details";
-import { useAdminProductMutation } from "../hooks/use-admin-product-mutation";
+import BasicInfoSection from "@/features/admin/product/components/form/basic-info-card";
+import FormFooter from "@/features/admin/product/components/form/form-footer";
+import FormLoadError from "@/features/admin/product/components/form/form-load-error";
+import FormSkeleton from "@/features/admin/product/components/form/form-skeleton";
+import InventorySection from "@/features/admin/product/components/form/inventory-card";
+import PricingSection from "@/features/admin/product/components/form/pricing-card";
+import ProductImagesField from "@/features/admin/product/components/form/product-images-field";
+import VisibilitySection from "@/features/admin/product/components/form/visibility-card";
+import { useAdminProductDetails } from "@/features/admin/product/hooks/use-admin-product-details";
+import { useAdminProductMutation } from "@/features/admin/product/hooks/use-admin-product-mutation";
 import {
     productFormSchema,
     toFormValues,
     type ProductFormInput,
     type ProductFormValues,
-} from "../schema";
+} from "@/features/admin/product/schema";
 
 const DEFAULT_VALUES: ProductFormInput = {
     name: "",

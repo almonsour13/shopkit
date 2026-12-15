@@ -1,8 +1,8 @@
 "use client";
 
-import FacebookIcon from "@/shared/components/facebook-icon";
-import ContentContainer from "@/shared/components/content-container";
-import Section from "@/shared/components/section";
+import { FacebookIcon } from "@/shared/components/facebook-icon";
+import { ContentContainer } from "@/shared/components/content-container";
+import { Section } from "@/shared/components/section";
 import { buttonVariants } from "@/shared/components/ui/button";
 import { Card } from "@/shared/components/ui/card";
 import { MESSENGER_URL } from "@/shared/lib/messenger";

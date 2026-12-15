@@ -3,7 +3,11 @@ import { cn } from "@/shared/lib/utils";
 import { Plus } from "lucide-react";
 import Link from "next/link";
 
-export default function NewProductLink({ className }: { className?: string }) {
+type NewProductLinkProps = {
+    className?: string;
+};
+
+export default function NewProductLink({ className }: NewProductLinkProps) {
     return (
         <Link
             href="/admin/products/new"

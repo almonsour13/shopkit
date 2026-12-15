@@ -2,8 +2,8 @@
 
 import { useAuth } from "@/features/auth/components/auth-provider";
 import { ADMIN_NAV_ITEMS } from "@/shared/lib/admin-navigation";
-import ContentContainer from "@/shared/components/content-container";
-import ScrollAreaEdgeFade from "@/shared/components/scroll-area-edge-fade";
+import { ContentContainer } from "@/shared/components/content-container";
+import { ScrollAreaEdgeFade } from "@/shared/components/scroll-area-edge-fade";
 import { Button } from "@/shared/components/ui/button";
 import { cn } from "@/shared/lib/utils";
 import { Loader2, LogOut, ShieldCheck } from "lucide-react";
@@ -12,7 +12,7 @@ import { usePathname } from "next/navigation";
 import { useTransition } from "react";
 import { toast } from "sonner";
 
-export function AuthenticatedStoreBanner() {
+export default function AuthenticatedStoreBanner() {
     const { user, logout } = useAuth();
     const pathname = usePathname();
     const [isLoggingOut, startTransition] = useTransition();

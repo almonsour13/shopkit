@@ -5,16 +5,16 @@ import {
     AdminPageContent,
     AdminPageHeader,
 } from "@/features/admin";
-import SearchInput from "@/shared/components/search-input";
-import TableSkeleton from "@/shared/components/table-skeleton";
+import { SearchInput } from "@/shared/components/search-input";
+import { TableSkeleton } from "@/shared/components/table-skeleton";
 import { ErrorState } from "@/shared/components/error-state";
 import { errorMessage } from "@/shared/lib/api";
 import { CategoryTabs } from "@/features/catalog";
-import NewProductLink from "../components/list/new-product-link";
-import ProductsEmptyState from "../components/list/products-empty-state";
-import ProductsTable from "../components/list/products-table";
-import StatusFilter from "../components/list/status-filter";
-import { useAdminProducts } from "../hooks/use-admin-products";
+import NewProductLink from "@/features/admin/product/components/list/new-product-link";
+import ProductsEmptyState from "@/features/admin/product/components/list/products-empty-state";
+import ProductsTable from "@/features/admin/product/components/list/products-table";
+import StatusFilter from "@/features/admin/product/components/list/status-filter";
+import { useAdminProducts } from "@/features/admin/product/hooks/use-admin-products";
 
 export default function AdminProductsPage() {
     const {

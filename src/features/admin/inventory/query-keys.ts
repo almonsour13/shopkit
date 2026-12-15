@@ -1,5 +1,5 @@
-import type { InventoryFilter } from "./types";
-import type { MovementTypeFilter } from "./hooks/use-admin-stock-movements";
+import type { InventoryFilter } from "@/features/admin/inventory/types";
+import type { MovementTypeFilter } from "@/features/admin/inventory/hooks/use-admin-stock-movements";
 
 export type InventoryListFilters = {
     filter: InventoryFilter;

@@ -5,7 +5,7 @@ type FacebookIconProps = {
 };
 
 // Usage: <FacebookIcon className="size-4" />
-export default function FacebookIcon({
+export function FacebookIcon({
     className,
 }: FacebookIconProps) {
     return (

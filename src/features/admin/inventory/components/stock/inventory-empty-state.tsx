@@ -1,6 +1,6 @@
 import { EmptyState } from "@/shared/components/empty-state";
 import { Button } from "@/shared/components/ui/button";
-import type { InventoryFilter } from "../../types";
+import type { InventoryFilter } from "@/features/admin/inventory/types";
 
 const EMPTY_TEXT: Record<InventoryFilter, string> = {
     attention: "No products need stock attention.",

@@ -1,5 +1,5 @@
-export { default as AddCategoryDialog } from "./components/add-category-dialog";
+export { default as AddCategoryDialog } from "@/features/admin/category/components/add-category-dialog";
 export {
     useAdminCategories,
     type AdminCategory,
-} from "./hooks/use-admin-categories";
+} from "@/features/admin/category/hooks/use-admin-categories";

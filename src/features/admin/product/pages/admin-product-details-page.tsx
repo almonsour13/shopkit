@@ -5,21 +5,21 @@ import {
     AdminPageContent,
     AdminPageHeader,
 } from "@/features/admin";
-import BackButton from "@/shared/components/back-button";
+import { BackButton } from "@/shared/components/back-button";
 import { ProductGallery } from "@/shared/components/product-gallery";
 import { buttonVariants } from "@/shared/components/ui/button";
 import { ErrorState } from "@/shared/components/error-state";
 import { Pencil } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
-import AddStockDialog from "../components/add-stock-dialog";
-import DetailsCard from "../components/details/details-card";
-import InventoryCard from "../components/details/inventory-card";
-import PricingCard from "../components/details/pricing-card";
-import ProductHero from "../components/details/product-hero";
-import RevenueCard from "../components/details/revenue-card";
-import StockHistoryCard from "../components/details/stock-history-card";
-import { useAdminProductDetails } from "../hooks/use-admin-product-details";
+import AddStockDialog from "@/features/admin/product/components/add-stock-dialog";
+import DetailsCard from "@/features/admin/product/components/details/details-card";
+import InventoryCard from "@/features/admin/product/components/details/inventory-card";
+import PricingCard from "@/features/admin/product/components/details/pricing-card";
+import ProductHero from "@/features/admin/product/components/details/product-hero";
+import RevenueCard from "@/features/admin/product/components/details/revenue-card";
+import StockHistoryCard from "@/features/admin/product/components/details/stock-history-card";
+import { useAdminProductDetails } from "@/features/admin/product/hooks/use-admin-product-details";
 
 export default function AdminProductDetailsPage() {
     const [stockOpen, setStockOpen] = useState(false);

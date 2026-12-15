@@ -1,13 +1,13 @@
 "use client";
 
-import SearchInput from "@/shared/components/search-input";
-import TableSkeleton from "@/shared/components/table-skeleton";
+import { SearchInput } from "@/shared/components/search-input";
+import { TableSkeleton } from "@/shared/components/table-skeleton";
 import { ErrorState } from "@/shared/components/error-state";
 import { errorMessage } from "@/shared/lib/api";
-import InventoryEmptyState from "../components/stock/inventory-empty-state";
-import InventoryFilterTabs from "../components/stock/inventory-filter-tabs";
-import InventoryTable from "../components/stock/inventory-table";
-import { useAdminInventory } from "../hooks/use-admin-inventory";
+import InventoryEmptyState from "@/features/admin/inventory/components/stock/inventory-empty-state";
+import InventoryFilterTabs from "@/features/admin/inventory/components/stock/inventory-filter-tabs";
+import InventoryTable from "@/features/admin/inventory/components/stock/inventory-table";
+import { useAdminInventory } from "@/features/admin/inventory/hooks/use-admin-inventory";
 
 export default function AdminInventoryPage() {
     const {

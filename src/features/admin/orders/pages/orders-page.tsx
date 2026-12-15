@@ -5,14 +5,14 @@ import {
     AdminPageContent,
     AdminPageHeader,
 } from "@/features/admin";
-import SearchInput from "@/shared/components/search-input";
-import TableSkeleton from "@/shared/components/table-skeleton";
+import { SearchInput } from "@/shared/components/search-input";
+import { TableSkeleton } from "@/shared/components/table-skeleton";
 import { ErrorState } from "@/shared/components/error-state";
 import { errorMessage } from "@/shared/lib/api";
-import OrderStatusTabs from "../components/list/order-status-tabs";
-import OrdersEmptyState from "../components/list/orders-empty-state";
-import OrdersTable from "../components/list/orders-table";
-import { useAdminOrders } from "../hooks/use-admin-orders";
+import OrderStatusTabs from "@/features/admin/orders/components/list/order-status-tabs";
+import OrdersEmptyState from "@/features/admin/orders/components/list/orders-empty-state";
+import OrdersTable from "@/features/admin/orders/components/list/orders-table";
+import { useAdminOrders } from "@/features/admin/orders/hooks/use-admin-orders";
 
 export default function OrdersPage() {
     const {

@@ -5,9 +5,14 @@ import { DateText } from "@/shared/components/date-text";
 import { MoneyText } from "@/shared/components/money-text";
 import { cn } from "@/shared/lib/utils";
 import Link from "next/link";
-import { ORDER_STATUS_LABELS, ORDER_STATUS_STYLES } from "../../constants";
-import { AdminOrder } from "../../hooks/use-admin-orders";
-export default function OrderRow({ order }: { order: AdminOrder }) {
+import { ORDER_STATUS_LABELS, ORDER_STATUS_STYLES } from "@/features/admin/orders/constants";
+import type { AdminOrder } from "@/features/admin/orders/hooks/use-admin-orders";
+
+type OrderRowProps = {
+    order: AdminOrder;
+};
+
+export default function OrderRow({ order }: OrderRowProps) {
     return (
         <TableRow>
             <TableCell>

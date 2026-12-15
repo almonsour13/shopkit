@@ -21,7 +21,7 @@ import {
     ShoppingBag,
 } from "lucide-react";
 import Link from "next/link";
-import { useDashboardMetrics } from "../hooks/use-dashboard-metrics";
+import { useDashboardMetrics } from "@/features/admin/dashboard/hooks/use-dashboard-metrics";
 
 const GRID = "grid gap-2 md:gap-4 grid-cols-2 lg:grid-cols-4";
 

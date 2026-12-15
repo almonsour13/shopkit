@@ -11,7 +11,7 @@ import { errorMessage } from "@/shared/lib/api";
 import { MoneyText } from "@/shared/components/money-text";
 import type { ReactNode } from "react";
 import { cn } from "@/shared/lib/utils";
-import { useProductRevenue } from "../../hooks/use-product-revenue";
+import { useProductRevenue } from "@/features/admin/product/hooks/use-product-revenue";
 
 function Stat({
     label,

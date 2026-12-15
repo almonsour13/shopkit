@@ -1,7 +1,7 @@
 "use client";
 
 import { useOrderStore, useOrderSummary } from "@/features/order";
-import ContentContainer from "@/shared/components/content-container";
+import { ContentContainer } from "@/shared/components/content-container";
 import { MoneyText } from "@/shared/components/money-text";
 import { Button, buttonVariants } from "@/shared/components/ui/button";
 import {
@@ -25,7 +25,7 @@ import {
 import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
-import { useProductDetails } from "../hooks/use-product-details";
+import { useProductDetails } from "@/features/catalog/hooks/use-product-details";
 
 const LOW_STOCK = 5;
 

@@ -27,12 +27,12 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowRight } from "lucide-react";
 import { useEffect } from "react";
 import { useForm, useWatch, type SubmitHandler } from "react-hook-form";
-import { useAddStock } from "../hooks/use-add-stock";
+import { useAddStock } from "@/features/admin/product/hooks/use-add-stock";
 import {
     addStockSchema,
     type AddStockInput,
     type AddStockValues,
-} from "../stock-schema";
+} from "@/features/admin/product/stock-schema";
 
 const QUICK_ADD = [5, 10, 25, 50];
 

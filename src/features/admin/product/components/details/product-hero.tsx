@@ -3,7 +3,7 @@ import { Badge } from "@/shared/components/ui/badge";
 import { cn } from "@/shared/lib/utils";
 import type { AdminProduct } from "@/shared/types";
 import { Star } from "lucide-react";
-import { STATUS_LABELS, STATUS_STYLES } from "../../constants";
+import { STATUS_LABELS, STATUS_STYLES } from "@/features/admin/product/constants";
 
 export default function ProductHero({ product }: { product: AdminProduct }) {
     return (

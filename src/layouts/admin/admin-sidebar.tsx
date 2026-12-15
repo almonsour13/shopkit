@@ -10,7 +10,7 @@ import {
     type AdminNavItem,
 } from "@/shared/lib/admin-navigation";
 import { useAuth } from "@/features/auth";
-import Logo from "@/shared/components/logo";
+import { Logo } from "@/shared/components/logo";
 import { Button, buttonVariants } from "@/shared/components/ui/button";
 import { APP_CONFIG } from "@/shared/lib/app-config";
 import { cn } from "@/shared/lib/utils";

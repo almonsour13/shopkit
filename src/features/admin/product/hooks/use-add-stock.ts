@@ -1,6 +1,6 @@
 import { api } from "@/shared/lib/api";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { productKeys } from "../query-keys";
+import { productKeys } from "@/features/admin/product/query-keys";
 
 export const useAddStock = () => {
     const queryClient = useQueryClient();

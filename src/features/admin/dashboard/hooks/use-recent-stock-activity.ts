@@ -1,7 +1,7 @@
 import type { StockMovementType } from "@/shared/types/stock-movement";
 import { api } from "@/shared/lib/api";
 import { useQuery } from "@tanstack/react-query";
-import { dashboardKeys } from "../query-keys";
+import { dashboardKeys } from "@/features/admin/dashboard/query-keys";
 
 export type RecentMovement = {
     id: string;

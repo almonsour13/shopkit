@@ -13,7 +13,7 @@ import { DateText } from "@/shared/components/date-text";
 import { STOCK_MOVEMENT_LABELS } from "@/shared/lib/stock-movement";
 import { cn } from "@/shared/lib/utils";
 import { ArrowDownRight, ArrowUpRight } from "lucide-react";
-import { useStockMovements } from "../../hooks/use-stock-movements";
+import { useStockMovements } from "@/features/admin/product/hooks/use-stock-movements";
 
 export default function StockHistoryCard() {
     const { data, isPending, isError, error, refetch } = useStockMovements();

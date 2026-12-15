@@ -1,6 +1,6 @@
 // contact-cta.tsx
-import ContentContainer from "@/shared/components/content-container";
-import Section from "@/shared/components/section";
+import { ContentContainer } from "@/shared/components/content-container";
+import { Section } from "@/shared/components/section";
 import { buttonVariants } from "@/shared/components/ui/button";
 import { MESSENGER_URL } from "@/shared/lib/messenger";
 import { MessageCircle } from "lucide-react";

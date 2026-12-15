@@ -1,6 +1,6 @@
 import { EmptyState } from "@/shared/components/empty-state";
 import { Button } from "@/shared/components/ui/button";
-import NewProductLink from "./new-product-link";
+import NewProductLink from "@/features/admin/product/components/list/new-product-link";
 
 type ProductsEmptyStateProps = {
     search: string;

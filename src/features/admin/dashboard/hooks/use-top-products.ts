@@ -1,7 +1,7 @@
 import { api } from "@/shared/lib/api";
 import { ProductImage } from "@/shared/types";
 import { useQuery } from "@tanstack/react-query";
-import { dashboardKeys } from "../query-keys";
+import { dashboardKeys } from "@/features/admin/dashboard/query-keys";
 
 export type TopProducts = {
     days: number;

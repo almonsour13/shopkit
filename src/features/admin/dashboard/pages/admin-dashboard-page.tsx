@@ -5,12 +5,12 @@ import {
     AdminPageContent,
     AdminPageHeader,
 } from "@/features/admin";
-import InventoryAttentionCard from "../components/inventory-attention-card";
-import MetricsGrid from "../components/metrics-grid";
-import RecentOrdersCard from "../components/recent-orders-card";
-import RecentStockActivityCard from "../components/recent-stock-activity-card";
-import SalesTrendCard from "../components/sales-trend-card";
-import TopProductsCard from "../components/top-products-card";
+import InventoryAttentionCard from "@/features/admin/dashboard/components/inventory-attention-card";
+import MetricsGrid from "@/features/admin/dashboard/components/metrics-grid";
+import RecentOrdersCard from "@/features/admin/dashboard/components/recent-orders-card";
+import RecentStockActivityCard from "@/features/admin/dashboard/components/recent-stock-activity-card";
+import SalesTrendCard from "@/features/admin/dashboard/components/sales-trend-card";
+import TopProductsCard from "@/features/admin/dashboard/components/top-products-card";
 
 export default function AdminDashboardPage() {
     return (

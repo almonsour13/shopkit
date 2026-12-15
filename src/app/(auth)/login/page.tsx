@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { LoginForm } from "@/features/auth/components/login-form";
+import LoginForm from "@/features/auth/components/login-form";
 import { getCurrentAdmin } from "@/features/auth/session";
 import { redirect } from "next/navigation";
 

@@ -7,7 +7,7 @@ import { AdminProduct } from "@/shared/types";
 import type { Paginated } from "@/shared/types";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useCallback, useEffect, useState } from "react";
-import { productKeys, type AdminProductStatus } from "../query-keys";
+import { productKeys, type AdminProductStatus } from "@/features/admin/product/query-keys";
 
 const PAGE_SIZE = 20;
 

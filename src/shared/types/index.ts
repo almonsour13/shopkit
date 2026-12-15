@@ -1,7 +1,7 @@
-export * from "./category";
-export * from "./order";
-export * from "./pagination";
-export * from "./product";
-export * from "./stock-movement";
-export * from "./stock-state";
+export * from "@/shared/types/category";
+export * from "@/shared/types/order";
+export * from "@/shared/types/pagination";
+export * from "@/shared/types/product";
+export * from "@/shared/types/stock-movement";
+export * from "@/shared/types/stock-state";
 

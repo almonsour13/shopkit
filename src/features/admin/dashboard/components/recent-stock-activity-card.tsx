@@ -5,8 +5,8 @@ import { DateText } from "@/shared/components/date-text";
 import { cn } from "@/shared/lib/utils";
 import { ArrowDownRight, ArrowUpRight } from "lucide-react";
 import Link from "next/link";
-import { useRecentStockActivity } from "../hooks/use-recent-stock-activity";
-import DashboardCard from "./dashboard-card";
+import { useRecentStockActivity } from "@/features/admin/dashboard/hooks/use-recent-stock-activity";
+import DashboardCard from "@/features/admin/dashboard/components/dashboard-card";
 
 export default function RecentStockActivityCard() {
     const query = useRecentStockActivity();

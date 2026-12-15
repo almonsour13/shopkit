@@ -5,7 +5,7 @@ type ContentContainerProps = {
     className?: string;
 };
 
-export default function ContentContainer({
+export function ContentContainer({
     children,
     className,
 }: ContentContainerProps) {

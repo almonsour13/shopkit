@@ -1,6 +1,6 @@
 "use client";
 
-import SearchInput from "@/shared/components/search-input";
+import { SearchInput } from "@/shared/components/search-input";
 import { Button, buttonVariants } from "@/shared/components/ui/button";
 import {
     DropdownMenu,
@@ -12,7 +12,7 @@ import {
 import { cn } from "@/shared/lib/utils";
 import { ChevronDown, X } from "lucide-react";
 
-type ProductFiltersProps = {
+export type ProductFiltersProps = {
     search: string;
     onSearchChange: (value: string) => void;
     category: string;
@@ -21,7 +21,7 @@ type ProductFiltersProps = {
     onReset: () => void;
 };
 
-export function ProductFilters({
+export default function ProductFilters({
     search,
     onSearchChange,
     category,

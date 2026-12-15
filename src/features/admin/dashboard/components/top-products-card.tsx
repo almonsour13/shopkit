@@ -9,8 +9,8 @@ import { MoneyText } from "@/shared/components/money-text";
 import { cn } from "@/shared/lib/utils";
 import Link from "next/link";
 import { useMemo } from "react";
-import { useTopProducts } from "../hooks/use-top-products";
-import DashboardCard from "./dashboard-card";
+import { useTopProducts } from "@/features/admin/dashboard/hooks/use-top-products";
+import DashboardCard from "@/features/admin/dashboard/components/dashboard-card";
 
 export default function TopProductsCard() {
     const query = useTopProducts();

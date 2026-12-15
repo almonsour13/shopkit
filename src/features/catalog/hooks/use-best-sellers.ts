@@ -1,5 +1,5 @@
 import { api } from "@/shared/lib/api";
-import { productKeys } from "../query-keys";
+import { productKeys } from "@/features/catalog/query-keys";
 import type { Product } from "@/shared/types";
 import { useQuery } from "@tanstack/react-query";
 

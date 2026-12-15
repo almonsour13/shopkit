@@ -1,7 +1,7 @@
-export { useAuth } from "./components/auth-provider";
+export { useAuth } from "@/features/auth/components/auth-provider";
 export type {
     AuthStatus,
     AuthUser,
     LoginCredentials,
-} from "./components/auth-provider";
-export { ChangePasswordForm } from "./components/change-password-form";
+} from "@/features/auth/components/auth-provider";
+export { default as ChangePasswordForm } from "@/features/auth/components/change-password-form";

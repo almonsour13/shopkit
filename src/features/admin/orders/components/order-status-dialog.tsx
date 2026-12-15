@@ -13,9 +13,9 @@ import { errorMessage } from "@/shared/lib/api";
 import { cn } from "@/shared/lib/utils";
 import { AlertCircle, ArrowRight, Loader2 } from "lucide-react";
 import { useState } from "react";
-import { ORDER_ACTIONS, type OrderStatus } from "../constants";
-import type { AdminOrderDetails } from "../hooks/use-admin-order-details";
-import { useUpdateOrderStatus } from "../hooks/use-update-order-status";
+import { ORDER_ACTIONS, type OrderStatus } from "@/features/admin/orders/constants";
+import type { AdminOrderDetails } from "@/features/admin/orders/hooks/use-admin-order-details";
+import { useUpdateOrderStatus } from "@/features/admin/orders/hooks/use-update-order-status";
 
 type Props = {
     order: AdminOrderDetails;

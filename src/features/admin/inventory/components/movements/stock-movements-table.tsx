@@ -17,8 +17,8 @@ import {
     ChevronRight,
 } from "lucide-react";
 import Link from "next/link";
-import { STOCK_MOVEMENT_LABELS } from "../../constants";
-import type { StockMovementItem } from "../../hooks/use-admin-stock-movements";
+import { STOCK_MOVEMENT_LABELS } from "@/features/admin/inventory/constants";
+import type { StockMovementItem } from "@/features/admin/inventory/hooks/use-admin-stock-movements";
 
 const head =
     "text-xs font-medium uppercase tracking-wide text-muted-foreground";

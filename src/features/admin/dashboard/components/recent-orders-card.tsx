@@ -9,8 +9,8 @@ import { DateText } from "@/shared/components/date-text";
 import { MoneyText } from "@/shared/components/money-text";
 import { cn } from "@/shared/lib/utils";
 import Link from "next/link";
-import { useRecentOrders } from "../hooks/use-recent-orders";
-import DashboardCard from "./dashboard-card";
+import { useRecentOrders } from "@/features/admin/dashboard/hooks/use-recent-orders";
+import DashboardCard from "@/features/admin/dashboard/components/dashboard-card";
 
 export default function RecentOrdersCard() {
     const query = useRecentOrders();

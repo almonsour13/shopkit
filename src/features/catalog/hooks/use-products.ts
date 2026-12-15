@@ -6,7 +6,7 @@ import { api } from "@/shared/lib/api";
 import type { Paginated, Product } from "@/shared/types";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useCallback, useEffect, useState } from "react";
-import { productKeys } from "../query-keys";
+import { productKeys } from "@/features/catalog/query-keys";
 
 const PAGE_SIZE = 12;
 

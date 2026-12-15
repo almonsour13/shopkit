@@ -8,8 +8,8 @@ import {
 import { DateText } from "@/shared/components/date-text";
 import type { ReactNode } from "react";
 import { cn } from "@/shared/lib/utils";
-import { ORDER_STATUS_LABELS } from "../../constants";
-import type { AdminOrderDetails } from "../../hooks/use-admin-order-details";
+import { ORDER_STATUS_LABELS } from "@/features/admin/orders/constants";
+import type { AdminOrderDetails } from "@/features/admin/orders/hooks/use-admin-order-details";
 
 type Step = { title: string; detail?: ReactNode; dot: string };
 

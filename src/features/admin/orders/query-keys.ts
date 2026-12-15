@@ -1,4 +1,4 @@
-import type { OrderStatus } from "./constants";
+import type { OrderStatus } from "@/features/admin/orders/constants";
 
 export type AdminOrderFilters = {
     search: string;

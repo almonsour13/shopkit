@@ -1,13 +1,13 @@
 "use client";
 
-import SearchInput from "@/shared/components/search-input";
-import TableSkeleton from "@/shared/components/table-skeleton";
+import { SearchInput } from "@/shared/components/search-input";
+import { TableSkeleton } from "@/shared/components/table-skeleton";
 import { ErrorState } from "@/shared/components/error-state";
 import { Button } from "@/shared/components/ui/button";
 import { errorMessage } from "@/shared/lib/api";
-import StockMovementTypeTabs from "../components/movements/stock-movement-type-tabs";
-import StockMovementsTable from "../components/movements/stock-movements-table";
-import { useAdminStockMovements } from "../hooks/use-admin-stock-movements";
+import StockMovementTypeTabs from "@/features/admin/inventory/components/movements/stock-movement-type-tabs";
+import StockMovementsTable from "@/features/admin/inventory/components/movements/stock-movements-table";
+import { useAdminStockMovements } from "@/features/admin/inventory/hooks/use-admin-stock-movements";
 
 export default function AdminStockMovementsPage() {
     const {

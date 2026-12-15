@@ -6,8 +6,8 @@ import { api } from "@/shared/lib/api";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useCallback, useEffect, useState } from "react";
 import type { StockMovementType } from "@/shared/types/stock-movement";
-import { STOCK_MOVEMENT_TYPES } from "../constants";
-import { inventoryKeys } from "../query-keys";
+import { STOCK_MOVEMENT_TYPES } from "@/features/admin/inventory/constants";
+import { inventoryKeys } from "@/features/admin/inventory/query-keys";
 
 export type { StockMovementType };
 export type MovementTypeFilter = StockMovementType | "ALL";

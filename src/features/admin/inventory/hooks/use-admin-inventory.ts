@@ -5,12 +5,12 @@ import { useUpdateSearchParams } from "@/shared/hooks/use-update-search-params";
 import { api } from "@/shared/lib/api";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useCallback, useEffect, useState } from "react";
-import { inventoryKeys } from "../query-keys";
+import { inventoryKeys } from "@/features/admin/inventory/query-keys";
 import {
     INVENTORY_FILTERS,
     type InventoryFilter,
     type InventoryItem,
-} from "../types";
+} from "@/features/admin/inventory/types";
 
 type InventoryResponse = {
     data: InventoryItem[];

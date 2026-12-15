@@ -4,7 +4,7 @@ import { api } from "@/shared/lib/api";
 import type { Paginated } from "@/shared/types";
 import { Product } from "@/shared/types";
 import { useQuery } from "@tanstack/react-query";
-import { productKeys } from "../query-keys";
+import { productKeys } from "@/features/catalog/query-keys";
 
 export const useFeaturedProducts = (limit = 5) =>
     useQuery({

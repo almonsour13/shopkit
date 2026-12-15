@@ -1,9 +1,9 @@
 "use client";
 
 import { ProductTile, useFeaturedProducts } from "@/features/catalog";
-import ContentContainer from "@/shared/components/content-container";
+import { ContentContainer } from "@/shared/components/content-container";
 import { ProductGrid } from "@/shared/components/product-grid";
-import Section from "@/shared/components/section";
+import { Section } from "@/shared/components/section";
 import { TILE_GRID } from "@/features/home/constants";
 import { Button } from "@/shared/components/ui/button";
 import { AlertCircle, ArrowRight } from "lucide-react";

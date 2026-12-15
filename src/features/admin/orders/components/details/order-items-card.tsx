@@ -17,7 +17,7 @@ import {
 import { MoneyText } from "@/shared/components/money-text";
 import { TriangleAlert } from "lucide-react";
 import Link from "next/link";
-import type { AdminOrderDetails } from "../../hooks/use-admin-order-details";
+import type { AdminOrderDetails } from "@/features/admin/orders/hooks/use-admin-order-details";
 
 type Item = AdminOrderDetails["items"][number];
 

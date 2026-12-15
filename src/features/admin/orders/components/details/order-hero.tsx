@@ -9,8 +9,8 @@ import {
     ORDER_STATUS_STYLES,
     ORDER_TRANSITIONS,
     type OrderStatus,
-} from "../../constants";
-import type { AdminOrderDetails } from "../../hooks/use-admin-order-details";
+} from "@/features/admin/orders/constants";
+import type { AdminOrderDetails } from "@/features/admin/orders/hooks/use-admin-order-details";
 
 const PRIMARY: OrderStatus[] = ["APPROVED", "COMPLETED"];
 const NEGATIVE: OrderStatus[] = ["REJECTED", "CANCELLED"];

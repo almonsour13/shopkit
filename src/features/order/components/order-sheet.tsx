@@ -44,7 +44,7 @@ function CountBadge({
     );
 }
 
-export function OrderSheet({ trigger, triggerClassName }: OrderSheetProps) {
+export default function OrderSheet({ trigger, triggerClassName }: OrderSheetProps) {
     const [orderOpen, setOrderOpen] = useState(false);
     const isDesktop = useMediaQuery("(min-width: 1024px)");
     const { itemCount } = useOrderSummary();

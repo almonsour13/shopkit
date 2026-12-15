@@ -52,7 +52,11 @@ async function copyText(text: string) {
     }
 }
 
-export function CheckoutDialog({ disabled }: { disabled?: boolean }) {
+type CheckoutDialogProps = {
+    disabled?: boolean;
+};
+
+export default function CheckoutDialog({ disabled }: CheckoutDialogProps) {
     const setQuantity = useOrderStore((s) => s.setQuantity);
 
     const [open, setOpen] = useState(false);

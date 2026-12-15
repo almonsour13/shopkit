@@ -1,5 +1,5 @@
 import { api } from "@/shared/lib/api";
-import { inventoryKeys } from "../query-keys";
+import { inventoryKeys } from "@/features/admin/inventory/query-keys";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 
 export type AdminInventorySummary = {

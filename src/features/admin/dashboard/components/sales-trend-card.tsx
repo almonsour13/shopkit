@@ -12,8 +12,8 @@ import { formatMoney } from "@/shared/lib/format";
 import { cn } from "@/shared/lib/utils";
 import { useMemo, useState } from "react";
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
-import { useSalesTrend, type SalesRange } from "../hooks/use-sales-trend";
-import DashboardCard from "./dashboard-card";
+import { useSalesTrend, type SalesRange } from "@/features/admin/dashboard/hooks/use-sales-trend";
+import DashboardCard from "@/features/admin/dashboard/components/dashboard-card";
 
 const RANGES: SalesRange[] = [7, 30, 90];
 

@@ -16,7 +16,11 @@ const LOW_STOCK = 5;
 
 export type StoreProduct = Product;
 
-export function ProductTile({ product }: { product: StoreProduct }) {
+export type ProductTileProps = {
+    product: StoreProduct;
+};
+
+export default function ProductTile({ product }: ProductTileProps) {
     const addToOrder = useOrderStore((s) => s.add);
     const { lines } = useOrderSummary();
 

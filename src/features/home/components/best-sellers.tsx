@@ -1,9 +1,9 @@
 "use client";
 
 import { ProductTile, useBestSellers } from "@/features/catalog";
-import ContentContainer from "@/shared/components/content-container";
+import { ContentContainer } from "@/shared/components/content-container";
 import { ProductGrid } from "@/shared/components/product-grid";
-import Section from "@/shared/components/section";
+import { Section } from "@/shared/components/section";
 import { TILE_GRID } from "@/features/home/constants";
 import { cn } from "@/shared/lib/utils";
 import { ArrowRight, Flame } from "lucide-react";

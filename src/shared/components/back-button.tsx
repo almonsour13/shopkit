@@ -7,7 +7,7 @@ interface BackButtonProps {
     fallbackUrl?: string;
 }
 
-export default function BackButton({ fallbackUrl = "/" }: BackButtonProps) {
+export function BackButton({ fallbackUrl = "/" }: BackButtonProps) {
     const router = useRouter();
 
     const handleBack = () => {

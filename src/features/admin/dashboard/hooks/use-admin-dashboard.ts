@@ -1,5 +1,5 @@
 import { api } from "@/shared/lib/api";
-import { dashboardKeys } from "../query-keys";
+import { dashboardKeys } from "@/features/admin/dashboard/query-keys";
 import { useQuery } from "@tanstack/react-query";
 
 export type OrderStatus =

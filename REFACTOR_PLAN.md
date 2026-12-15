@@ -2,9 +2,9 @@
 
 ## Status and scope
 
-Phase 1 only. No source files, configuration, routes, dependencies, or migration files were changed. The source inventory contains 265 tracked paths (about 18,996 lines). The existing `MIGRATION.md` documents eight prior migration steps; the current tree already reflects those moves, so they are recorded below as completed history, not proposed work to repeat.
+Approved structural implementation completed on `v0/restructure-category-tabs`. The source inventory was 265 tracked paths (about 18,996 lines); the 15 untracked/generated Prisma files remain out of scope. `MIGRATION.md` now records the previous eight completed migrations plus this refactor.
 
-The complete tracked source audit is now line-by-line: all 265 tracked files under `src/` (18,996 lines), including route handlers, tests, feature components, shared utilities, and layouts. The 15 untracked/generated Prisma files present in the working tree were excluded from the audit and remain out of refactor scope. Whole-tree searches were also used to cross-check imports, exports, query keys, API access/error shapes, constants, and dynamic imports. Do not change behavior, API response payloads, copy, or visible UI in this refactor except for separately approved bug fixes; ask before any API response-shape or database-behavior change. Read every touched file immediately before editing.
+The refactor standardizes feature filenames and component exports, converts application imports under `src/` to `@/` aliases, removes the unused `DetailsSection`, consolidates shared UI primitives and query-key ownership, fixes the admin-navigation boundary, and moves public catalog data access into a server-only feature module with shared typed Prisma selections. URLs, API response bodies/statuses, visible copy, ordering, and database transaction behavior remain unchanged. Product API envelope discrepancies and inventory concurrency concerns remain separately gated findings, not part of this structural change.
 
 ## 1. Naming and export inconsistencies
 

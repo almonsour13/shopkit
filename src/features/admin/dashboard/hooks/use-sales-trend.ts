@@ -1,6 +1,6 @@
 import { api } from "@/shared/lib/api";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { dashboardKeys } from "../query-keys";
+import { dashboardKeys } from "@/features/admin/dashboard/query-keys";
 
 export type SalesRange = 7 | 30 | 90;
 

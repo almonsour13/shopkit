@@ -39,7 +39,7 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
-export function AuthProvider({ children }: PropsWithChildren) {
+export default function AuthProvider({ children }: PropsWithChildren) {
     const router = useRouter();
     const queryClient = useQueryClient();
     const [user, setUser] = useState<AuthUser | null>(null);

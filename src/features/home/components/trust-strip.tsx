@@ -1,4 +1,4 @@
-import ContentContainer from "@/shared/components/content-container";
+import { ContentContainer } from "@/shared/components/content-container";
 import {
     MessageCircle,
     PackageCheck,

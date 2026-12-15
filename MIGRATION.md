@@ -34,3 +34,26 @@
 ## Step 8: Move application provider composition out of shared
 
 - `src/shared/components/providers.tsx` -> `src/app/providers.tsx`
+
+## Step 9: Normalize feature filenames and component exports
+
+- `src/features/admin/inventory/hooks/use-admin-inventor-summary.ts` -> `use-admin-inventory-summary.ts`
+- `src/features/auth/schemas.ts` -> `src/features/auth/schema.ts`
+- `src/features/order/schemas.ts` -> `src/features/order/schema.ts`
+- Standardized shared UI component exports as named exports and feature components as defaults, retaining named barrel surfaces.
+- Converted application-relative imports under `src/` to the configured `@/` alias.
+
+## Step 10: Add shared UI and data primitives
+
+- Added shared `EmptyState`, `ErrorState`, `MoneyText`, `DateText`, and `ProductGrid` components; extended `TableSkeleton` with accessible labels and optional layout props.
+- Replaced the `cn` package bridge with the project-owned `clsx` + `tailwind-merge` utility.
+- Centralized category query-key roots, admin category keys, inventory feature types, and shared stock type exports.
+- Removed the unused `DetailsSection` component after confirming it had no consumers.
+
+## Step 11: Correct shared boundaries and server data ownership
+
+- `src/features/admin/navigation.ts` -> `src/shared/lib/admin-navigation.ts`; storefront auth UI no longer imports admin feature code.
+- Added typed shared Prisma projections in `src/shared/lib/prisma/selects.ts`.
+- Added `src/features/catalog/server.ts` and moved public catalog query/data access out of route handlers while preserving route URLs, response bodies, status codes, ordering, and Decimal mapping.
+
+API response payloads and inventory transaction behavior were not changed. The separately documented product error-envelope mismatch and inventory concurrency findings remain deferred pending their explicit approval gates.

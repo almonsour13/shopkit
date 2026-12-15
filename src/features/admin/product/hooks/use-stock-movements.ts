@@ -1,5 +1,5 @@
 import { api } from "@/shared/lib/api";
-import { productKeys } from "../query-keys";
+import { productKeys } from "@/features/admin/product/query-keys";
 import type { StockMovementType } from "@/shared/types/stock-movement";
 import { useQuery } from "@tanstack/react-query";
 import { useParams } from "next/navigation";

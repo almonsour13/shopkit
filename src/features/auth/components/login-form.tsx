@@ -2,7 +2,7 @@
 "use client";
 
 import { useAuth } from "@/features/auth/components/auth-provider";
-import Logo from "@/shared/components/logo";
+import { Logo } from "@/shared/components/logo";
 import { Button } from "@/shared/components/ui/button";
 import { Card } from "@/shared/components/ui/card";
 import { Input } from "@/shared/components/ui/input";
@@ -13,7 +13,7 @@ import { AlertCircle, Eye, EyeOff, Loader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 
-export function LoginForm() {
+export default function LoginForm() {
     const router = useRouter();
     const { login, status } = useAuth();
     const [username, setUsername] = useState("admin");

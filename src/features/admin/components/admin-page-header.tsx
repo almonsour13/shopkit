@@ -3,7 +3,7 @@
 import { cn } from "@/shared/lib/utils";
 import { TextAlignJustify } from "lucide-react";
 import { useEffect, type ReactNode } from "react";
-import { useAdminSidebar } from "./admin-sidebar-provider";
+import { useAdminSidebar } from "@/features/admin/components/admin-sidebar-provider";
 
 type AdminPageHeaderProps = {
     title?: string;
