@@ -5,7 +5,7 @@ import { DateText } from "@/shared/components/date-text";
 import { MoneyText } from "@/shared/components/money-text";
 import { cn } from "@/shared/lib/utils";
 import Link from "next/link";
-import { ORDER_STATUS_LABELS, ORDER_STATUS_STYLES } from "@/features/admin/orders/constants";
+import { ORDER_SOURCE_LABELS, ORDER_STATUS_LABELS, ORDER_STATUS_STYLES } from "@/features/admin/orders/constants";
 import type { AdminOrder } from "@/features/admin/orders/hooks/use-admin-orders";
 
 type OrderRowProps = {
@@ -16,12 +16,15 @@ export default function OrderRow({ order }: OrderRowProps) {
     return (
         <TableRow>
             <TableCell>
-                <Link
-                    href={`/admin/orders/${order.number}`}
-                    className="font-medium hover:underline"
-                >
-                    Order #{order.number}
-                </Link>
+                <div className="flex flex-col items-start gap-1">
+                    <Link
+                        href={`/admin/orders/${order.number}`}
+                        className="font-medium hover:underline"
+                    >
+                        Order #{order.number}
+                    </Link>
+                    <Badge variant="outline">{ORDER_SOURCE_LABELS[order.source]}</Badge>
+                </div>
             </TableCell>
             <TableCell className="text-muted-foreground">
                 <DateText value={order.createdAt} />

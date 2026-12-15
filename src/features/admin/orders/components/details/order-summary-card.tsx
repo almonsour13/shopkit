@@ -21,8 +21,8 @@ export default function OrderSummaryCard({
             <CardHeader className="border-b">
                 <CardTitle>Summary</CardTitle>
             </CardHeader>
-            <CardContent className="space-y-4">
-                <div className="space-y-1">
+            <CardContent className="flex flex-col gap-4">
+                <div className="flex flex-col gap-1">
                     <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
                         Total
                     </p>
@@ -32,11 +32,11 @@ export default function OrderSummaryCard({
                 </div>
 
                 <dl className="divide-y border-t text-sm">
-                    <div className="flex items-baseline justify-between gap-4 py-2.5">
+                    <div className="flex items-baseline justify-between gap-4 py-3">
                         <dt className="text-muted-foreground">Products</dt>
                         <dd className="font-medium tabular-nums">{products}</dd>
                     </div>
-                    <div className="flex items-baseline justify-between gap-4 py-2.5 pb-0">
+                    <div className="flex items-baseline justify-between gap-4 py-3">
                         <dt className="text-muted-foreground">Units</dt>
                         <dd className="font-medium tabular-nums">{units}</dd>
                     </div>

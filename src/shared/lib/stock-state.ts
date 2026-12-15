@@ -17,9 +17,9 @@ export const STOCK_STATE_STYLES: Record<
     },
     low: {
         label: "Low",
-        text: "text-amber-600 dark:text-amber-500",
-        bgColor: "bg-amber-500",
-        border: "border-amber-500/40",
+        text: "text-secondary-foreground",
+        bgColor: "bg-secondary",
+        border: "border-secondary/40",
     },
     ok: {
         label: null,

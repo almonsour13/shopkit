@@ -9,7 +9,7 @@ const { requireAdminMock, saveImageMock, signatureMock } = vi.hoisted(() => ({
 vi.mock("@/features/auth/session", () => ({
     requireAdmin: requireAdminMock,
 }));
-vi.mock("@/shared/lib/storage", () => ({
+vi.mock("@/server/infrastructure/storage", () => ({
     ACCEPTED_IMAGE_TYPES: ["image/jpeg", "image/png", "image/webp"],
     MAX_IMAGE_BYTES: 4 * 1024 * 1024,
     matchesImageSignature: signatureMock,
@@ -44,7 +44,7 @@ describe("POST /api/admin/uploads", () => {
         );
 
         expect(response.status).toBe(401);
-        await expect(response.json()).resolves.toEqual({ error: "Unauthorized" });
+        await expect(response.json()).resolves.toEqual({ message: "Unauthorized" });
         expect(saveImageMock).not.toHaveBeenCalled();
     });
 
@@ -84,7 +84,7 @@ describe("POST /api/admin/uploads", () => {
 
         expect(response.status).toBe(400);
         await expect(response.json()).resolves.toEqual({
-            error: "The selected file is not a valid image",
+            message: "The selected file is not a valid image",
         });
         expect(saveImageMock).not.toHaveBeenCalled();
     });

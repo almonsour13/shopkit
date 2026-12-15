@@ -64,6 +64,7 @@ export default function AccountProfileCard({
                 </p>
                 <dl className="divide-y text-sm">
                     {rows.map((row) => (
+                        // Keep the final row flush with CardContent's own bottom padding.
                         <div
                             key={row.label}
                             className="flex items-baseline justify-between gap-4 py-2.5 last:pb-0"

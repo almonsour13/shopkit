@@ -27,7 +27,7 @@ function buildTimeline(order: AdminOrderDetails): Step[] {
 
     switch (order.status) {
         case "PENDING":
-            steps.push({ title: "Awaiting review", dot: "bg-amber-500" });
+            steps.push({ title: "Awaiting review", dot: "bg-secondary" });
             break;
         case "CANCELLED":
             steps.push({
@@ -54,7 +54,7 @@ function buildTimeline(order: AdminOrderDetails): Step[] {
                 steps.push({
                     title: ORDER_STATUS_LABELS.COMPLETED,
                 detail: <DateText value={order.updatedAt} />,
-                    dot: "bg-emerald-500",
+                    dot: "bg-primary",
                 });
             }
             break;
@@ -89,7 +89,7 @@ export default function OrderTimelineCard({
                             >
                                 {!last && (
                                     <span
-                                        className="absolute left-[5px] top-4 -bottom-0 w-px bg-border"
+                                        className="absolute left-1.5 top-4 bottom-0 w-px bg-border"
                                         aria-hidden
                                     />
                                 )}
@@ -100,7 +100,7 @@ export default function OrderTimelineCard({
                                     )}
                                     aria-hidden
                                 />
-                                <div className="space-y-0.5">
+                                <div className="flex flex-col gap-1">
                                     <p
                                         className={cn(
                                             last

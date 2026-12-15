@@ -4,8 +4,8 @@ import {
 } from "@/features/admin/orders/constants";
 import { requireAdmin } from "@/features/auth/session";
 import { Prisma } from "@/generated/prisma/client"; // adjust to your generator output
-import { json } from "@/shared/lib/http";
-import { prisma } from "@/shared/lib/prisma";
+import { json } from "@/server/infrastructure/http";
+import { prisma } from "@/server/infrastructure/prisma";
 import { z } from "zod";
 
 class HttpError extends Error {

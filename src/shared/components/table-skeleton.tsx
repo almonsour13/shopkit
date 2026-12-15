@@ -14,7 +14,7 @@ export function TableSkeleton({
 }: TableSkeletonProps) {
     return (
         <Skeleton
-            className={cn("flex-1 gap-0 overflow-hidden p-0", className)}
+            className={cn("flex-1 overflow-hidden", className)}
             aria-busy="true"
             aria-live="polite"
         >

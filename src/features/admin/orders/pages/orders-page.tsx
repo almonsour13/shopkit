@@ -6,6 +6,9 @@ import {
     AdminPageHeader,
 } from "@/features/admin";
 import { SearchInput } from "@/shared/components/search-input";
+import { buttonVariants } from "@/shared/components/ui/button";
+import { cn } from "@/shared/lib/utils";
+import Link from "next/link";
 import { TableSkeleton } from "@/shared/components/table-skeleton";
 import { ErrorState } from "@/shared/components/error-state";
 import { errorMessage } from "@/shared/lib/api";
@@ -37,6 +40,12 @@ export default function OrdersPage() {
         <AdminPage>
             <AdminPageHeader title="Orders">
                 <h1>Orders</h1>
+                <Link
+                    href="/admin/orders/new"
+                    className={cn(buttonVariants({ size: "sm" }), "ml-auto shrink-0")}
+                >
+                    New order
+                </Link>
             </AdminPageHeader>
 
             <AdminPageContent>

@@ -1,3 +1,5 @@
+import "server-only";
+
 const configuredUrl = process.env.SITE_URL;
 const deploymentHost = process.env.VERCEL_URL;
 

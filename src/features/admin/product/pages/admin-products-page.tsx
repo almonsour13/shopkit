@@ -9,6 +9,7 @@ import { SearchInput } from "@/shared/components/search-input";
 import { TableSkeleton } from "@/shared/components/table-skeleton";
 import { ErrorState } from "@/shared/components/error-state";
 import { errorMessage } from "@/shared/lib/api";
+import { COMMON_COPY } from "@/shared/lib/copy";
 import { CategoryTabs } from "@/features/catalog";
 import NewProductLink from "@/features/admin/product/components/list/new-product-link";
 import ProductsEmptyState from "@/features/admin/product/components/list/products-empty-state";
@@ -67,7 +68,7 @@ export default function AdminProductsPage() {
                 </div>
 
                 {isPending ? (
-                    <TableSkeleton label="Loading products..." />
+                    <TableSkeleton label={COMMON_COPY.loadingProducts} />
                 ) : isError ? (
                     <ErrorState
                         message={errorMessage(error)}

@@ -8,6 +8,7 @@ import { errorMessage } from "@/shared/lib/api";
 import StockMovementTypeTabs from "@/features/admin/inventory/components/movements/stock-movement-type-tabs";
 import StockMovementsTable from "@/features/admin/inventory/components/movements/stock-movements-table";
 import { useAdminStockMovements } from "@/features/admin/inventory/hooks/use-admin-stock-movements";
+import { COMMON_COPY } from "@/shared/lib/copy";
 
 export default function AdminStockMovementsPage() {
     const {
@@ -67,7 +68,7 @@ export default function AdminStockMovementsPage() {
                     </p>
                     {hasFilters && (
                         <Button variant="outline" onClick={reset}>
-                            Clear filters
+                            {COMMON_COPY.clearFilters}
                         </Button>
                     )}
                 </div>

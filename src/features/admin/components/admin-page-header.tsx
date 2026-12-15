@@ -1,8 +1,9 @@
 "use client";
 
+import { useEffect, type ReactNode } from "react";
+import { Button } from "@/shared/components/ui/button";
 import { cn } from "@/shared/lib/utils";
 import { TextAlignJustify } from "lucide-react";
-import { useEffect, type ReactNode } from "react";
 import { useAdminSidebar } from "@/features/admin/components/admin-sidebar-provider";
 
 type AdminPageHeaderProps = {
@@ -18,7 +19,8 @@ export default function AdminPageHeader({
     className,
     hideMenu = false,
 }: AdminPageHeaderProps) {
-    const { openSidebar } = useAdminSidebar();
+    const { openSidebar, isOpen } = useAdminSidebar();
+
     useEffect(() => {
         if (title) {
             document.title = title;
@@ -26,23 +28,31 @@ export default function AdminPageHeader({
     }, [title]);
 
     return (
-        <div
+        <header
             className={cn(
-                "sticky top-0 z-10 h-16 w-full px-4 flex items-center border-b gap-2 bg-sidebar",
+                "sticky top-0 z-10 h-16 w-full border-b bg-sidebar",
                 className,
             )}
         >
-            {!hideMenu && (
-                <button
-                    type="button"
-                    className="cursor-pointer block md:hidden"
-                    onClick={openSidebar}
-                    aria-label="Open admin menu"
-                >
-                    <TextAlignJustify size={24} />
-                </button>
-            )}
-            {children}
-        </div>
+            <div className="mx-auto flex h-full w-full max-w-7xl items-center gap-3 px-4">
+                {!hideMenu && (
+                    <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        className="shrink-0 md:hidden"
+                        onClick={openSidebar}
+                        aria-label="Open admin menu"
+                        aria-expanded={isOpen}
+                        aria-controls="admin-sidebar"
+                    >
+                        <TextAlignJustify className="size-6" aria-hidden />
+                    </Button>
+                )}
+                <div className="flex min-w-0 flex-1 items-center gap-3 [&_h1]:min-w-0 [&_h1]:truncate [&_h1]:text-balance [&_h1]:text-lg [&_h1]:font-semibold [&_h1]:tracking-tight md:[&_h1]:text-2xl">
+                    {children}
+                </div>
+            </div>
+        </header>
     );
 }

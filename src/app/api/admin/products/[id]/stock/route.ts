@@ -1,6 +1,6 @@
 import { requireAdmin } from "@/features/auth/session";
-import { json } from "@/shared/lib/http";
-import { prisma } from "@/shared/lib/prisma";
+import { json } from "@/server/infrastructure/http";
+import { prisma } from "@/server/infrastructure/prisma";
 import { NextRequest } from "next/server";
 import { z } from "zod";
 
@@ -20,7 +20,7 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
     const admin = await requireAdmin();
     if (!admin) {
         return json(
-            { error: "Unauthorized" },
+            { message: "Unauthorized" },
             { status: 401, headers: NO_STORE },
         );
     }
@@ -31,7 +31,7 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
         body = await request.json();
     } catch {
         return json(
-            { error: "Invalid JSON body" },
+            { message: "Invalid JSON body" },
             { status: 400, headers: NO_STORE },
         );
     }
@@ -39,7 +39,7 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
     const parsed = stockSchema.safeParse(body);
     if (!parsed.success) {
         return json(
-            { error: "Enter a positive whole number" },
+            { message: "Enter a positive whole number" },
             { status: 400, headers: NO_STORE },
         );
     }
@@ -56,7 +56,7 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
 
         if (!product) {
             return json(
-                { error: "Product not found" },
+                { message: "Product not found" },
                 { status: 404, headers: NO_STORE },
             );
         }
@@ -89,7 +89,7 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
 
         if (!updated) {
             return json(
-                { error: "Product not found" },
+                { message: "Product not found" },
                 { status: 404, headers: NO_STORE },
             );
         }
@@ -98,7 +98,7 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
     } catch (error) {
         console.error("[PATCH /api/admin/products/[id]/stock]", error);
         return json(
-            { error: "Failed to add stock" },
+            { message: "Failed to add stock" },
             { status: 500, headers: NO_STORE },
         );
     }

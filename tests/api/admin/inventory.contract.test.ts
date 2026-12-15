@@ -18,7 +18,7 @@ const { authMock, prismaMock } = vi.hoisted(() => ({
 }));
 
 vi.mock("@/features/auth/session", () => authMock);
-vi.mock("@/shared/lib/prisma", () => ({ prisma: prismaMock }));
+vi.mock("@/server/infrastructure/prisma", () => ({ prisma: prismaMock }));
 
 import { GET as getInventory } from "@/app/api/admin/inventory/route";
 import { GET as getInventorySummary } from "@/app/api/admin/inventory/summary/route";
@@ -44,7 +44,7 @@ describe("admin inventory API response contracts", () => {
 
             expect(response.status).toBe(401);
             expect(response.headers.get("cache-control")).toBe("private, no-store");
-            await expect(response.json()).resolves.toEqual({ error: "Unauthorized" });
+            await expect(response.json()).resolves.toEqual({ message: "Unauthorized" });
         });
 
         it("returns filtered inventory, pagination metadata, and stock summary", async () => {
@@ -106,7 +106,7 @@ describe("admin inventory API response contracts", () => {
             const response = await getInventorySummary();
 
             expect(response.status).toBe(401);
-            await expect(response.json()).resolves.toEqual({ error: "Unauthorized" });
+            await expect(response.json()).resolves.toEqual({ message: "Unauthorized" });
         });
 
         it("returns an error envelope when aggregation fails", async () => {
@@ -116,7 +116,7 @@ describe("admin inventory API response contracts", () => {
 
             expect(response.status).toBe(500);
             await expect(response.json()).resolves.toEqual({
-                error: "Something went wrong",
+                message: "Something went wrong",
             });
         });
     });
@@ -211,7 +211,7 @@ describe("admin inventory API response contracts", () => {
 
             expect(response.status).toBe(400);
             await expect(response.json()).resolves.toEqual({
-                error: "Enter a positive whole number",
+                message: "Enter a positive whole number",
             });
         });
 
@@ -329,7 +329,7 @@ describe("admin inventory API response contracts", () => {
             );
 
             expect(response.status).toBe(404);
-            await expect(response.json()).resolves.toEqual({ error: "Product not found" });
+            await expect(response.json()).resolves.toEqual({ message: "Product not found" });
         });
     });
 });

@@ -16,7 +16,7 @@ const { authMock, prismaMock, productServerMock } = vi.hoisted(() => ({
 }));
 
 vi.mock("@/features/auth/session", () => authMock);
-vi.mock("@/shared/lib/prisma", () => ({ prisma: prismaMock }));
+vi.mock("@/server/infrastructure/prisma", () => ({ prisma: prismaMock }));
 vi.mock("@/features/admin/product/server", () => productServerMock);
 vi.mock("server-only", () => ({}));
 
@@ -45,7 +45,7 @@ describe("admin API response contracts", () => {
 
             expect(response.status).toBe(401);
             expect(response.headers.get("cache-control")).toBe("private, no-store");
-            await expect(response.json()).resolves.toEqual({ error: "Unauthorized" });
+            await expect(response.json()).resolves.toEqual({ message: "Unauthorized"});
         });
 
         it("returns a paginated items envelope for authorized admins", async () => {
@@ -77,7 +77,7 @@ describe("admin API response contracts", () => {
             expect(response.status).toBe(500);
             expect(response.headers.get("cache-control")).toBe("private, no-store");
             await expect(response.json()).resolves.toEqual({
-                error: "Failed to load products",
+                message: "Failed to load products",
             });
         });
 
@@ -99,7 +99,7 @@ describe("admin API response contracts", () => {
             expect(response.status).toBe(400);
             expect(response.headers.get("cache-control")).toBe("private, no-store");
             await expect(response.json()).resolves.toEqual({
-                error: "Invalid product data",
+                message: "Invalid product data",
                 fieldErrors,
             });
         });
@@ -148,6 +148,7 @@ describe("admin API response contracts", () => {
                         id: "order-1",
                         number: 1042,
                         status: "PENDING",
+                        source: "ONLINE",
                         total: "84.50",
                         createdAt: "2026-12-15T12:00:00.000Z",
                         reviewedAt: null,
@@ -169,6 +170,7 @@ describe("admin API response contracts", () => {
                         id: "order-1",
                         number: 1042,
                         status: "PENDING",
+                        source: "ONLINE",
                         total: 84.5,
                         createdAt: "2026-12-15T12:00:00.000Z",
                         reviewedAt: null,

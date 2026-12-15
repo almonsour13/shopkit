@@ -1,4 +1,4 @@
-import { APP_CONFIG } from "@/shared/lib/app-config";
+import { APP_CONFIG } from "@/config/app-config";
 import { formatMoney } from "@/shared/lib/format";
 
 const page = process.env.NEXT_PUBLIC_MESSENGER_PAGE;

@@ -16,7 +16,7 @@ const { authMock, bcryptMock, prismaMock } = vi.hoisted(() => ({
 vi.mock("server-only", () => ({}));
 vi.mock("bcryptjs", () => ({ default: bcryptMock }));
 vi.mock("@/features/auth/session", () => authMock);
-vi.mock("@/shared/lib/prisma", () => ({ prisma: prismaMock }));
+vi.mock("@/server/infrastructure/prisma", () => ({ prisma: prismaMock }));
 
 import { POST } from "@/app/api/auth/password/route";
 

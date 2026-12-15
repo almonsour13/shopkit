@@ -3,6 +3,7 @@ import { PrismaPg } from "@prisma/adapter-pg";
 import bcrypt from "bcryptjs";
 import "dotenv/config";
 import {
+    OrderSource,
     OrderStatus,
     Prisma,
     PrismaClient,
@@ -883,6 +884,7 @@ async function seedOrders(adminId: string) {
         await prisma.$transaction(async (tx) => {
             const order = await tx.order.create({
                 data: {
+                    source: OrderSource.ONLINE,
                     status,
                     total: lines.reduce((sum, l) => sum + l.data.lineTotal, 0),
                     customerName: faker.person.fullName(),

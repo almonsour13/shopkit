@@ -7,6 +7,7 @@ import {
 } from "@/shared/components/ui/card";
 import { MoneyText } from "@/shared/components/money-text";
 import { cn } from "@/shared/lib/utils";
+import { ProfitBreakdownBar } from "@/features/admin/product/components/profit-breakdown-bar";
 
 export default function PricingCard({
     price: rawPrice,
@@ -31,9 +32,9 @@ export default function PricingCard({
             <CardHeader className="border-b">
                 <CardTitle>Pricing</CardTitle>
             </CardHeader>
-            <CardContent className="space-y-5">
+            <CardContent className="flex flex-col gap-5">
                 <div className="flex flex-wrap items-end justify-between gap-3">
-                    <div className="space-y-1">
+                    <div className="flex flex-col gap-1">
                         <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
                             Selling price
                         </p>
@@ -50,7 +51,7 @@ export default function PricingCard({
                                 "text-2xl font-semibold tabular-nums",
                                 losing
                                     ? "text-destructive"
-                                    : "text-emerald-600 dark:text-emerald-500",
+                                    : "text-primary",
                             )}
                         >
                             {margin.toFixed(1)}%
@@ -58,25 +59,12 @@ export default function PricingCard({
                     </div>
                 </div>
 
-                <div className="space-y-1.5">
-                    <div
-                        className="flex h-2 overflow-hidden rounded-full bg-muted"
-                        role="img"
-                        aria-label={`Cost is ${costShare.toFixed(0)}% of the selling price`}
-                    >
-                        <div
-                            className={cn(
-                                "h-full transition-[width]",
-                                losing
-                                    ? "bg-destructive"
-                                    : "bg-muted-foreground/40",
-                            )}
-                            style={{ width: `${costShare}%` }}
-                        />
-                        {!losing && (
-                            <div className="h-full flex-1 bg-emerald-500" />
-                        )}
-                    </div>
+                <div className="flex flex-col gap-2">
+                    <ProfitBreakdownBar
+                        costShare={costShare}
+                        losing={losing}
+                        ariaLabel={`Cost is ${costShare.toFixed(0)}% of the selling price`}
+                    />
                     <div className="flex justify-between text-xs text-muted-foreground">
                         <span>Cost</span>
                         <span>Profit</span>

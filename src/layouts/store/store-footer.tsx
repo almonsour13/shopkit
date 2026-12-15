@@ -2,9 +2,9 @@ import { ContentContainer } from "@/shared/components/content-container";
 import { Logo } from "@/shared/components/logo";
 import { buttonVariants } from "@/shared/components/ui/button";
 import { FacebookIcon } from "@/shared/components/facebook-icon";
-import { APP_CONFIG } from "@/shared/lib/app-config";
+import { APP_CONFIG } from "@/config/app-config";
 import { MESSENGER_URL } from "@/shared/lib/messenger";
-import { STORE_INFO } from "@/shared/lib/store-info";
+import { STORE_INFO } from "@/config/store-info";
 import { cn } from "@/shared/lib/utils";
 import { ExternalLink, MapPin, MessageCircle } from "lucide-react";
 import { io } from "next/cache";
@@ -12,10 +12,10 @@ import Link from "next/link";
 import { Suspense } from "react";
 
 const LINK =
-    "inline-flex min-h-8 items-center gap-2 rounded-sm text-sm text-primary-foreground/80 transition-colors hover:text-primary-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground/60";
+    "inline-flex min-h-8 items-center gap-2 rounded-md text-sm text-primary-foreground/80 transition-colors hover:text-primary-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground/60";
 
 const HEADING =
-    "text-xs font-semibold uppercase tracking-wider text-primary-foreground/60";
+    "text-xs font-semibold uppercase tracking-wide text-primary-foreground/60";
 
 async function CopyrightYear() {
     await io();
@@ -26,13 +26,13 @@ export default function StoreFooter() {
     const { address, facebookUrl, mapUrl } = STORE_INFO;
 
     return (
-        <footer className="bg-primary px-4 text-primary-foreground">
-            <ContentContainer className="grid gap-10 py-14 lg:grid-cols-[1.4fr_1fr_1fr_1fr] lg:gap-12">
+        <footer className="bg-primary text-primary-foreground">
+            <ContentContainer className="grid gap-8 py-12 lg:grid-cols-[1.4fr_1fr_1fr_1fr] lg:gap-12">
                 {/* Brand */}
-                <div className="flex max-w-sm flex-col gap-4">
+                <div className="flex max-w-prose flex-col gap-4">
                     <Link
                         href="/"
-                        className="inline-flex w-fit items-center gap-3 rounded-sm text-2xl font-bold tracking-tight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground/60"
+                        className="inline-flex w-fit items-center gap-3 rounded-md text-2xl font-semibold tracking-tight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground/60"
                     >
                         <Logo className="w-12" aria-hidden />
                         {APP_CONFIG.name}
@@ -129,7 +129,7 @@ export default function StoreFooter() {
                             className={cn(LINK, "w-fit")}
                         >
                             Get directions
-                            <ExternalLink className="size-3.5" aria-hidden />
+                            <ExternalLink className="size-4" aria-hidden />
                             <span className="sr-only">
                                 (opens in a new tab)
                             </span>

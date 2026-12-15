@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { COMMON_COPY } from "@/shared/lib/copy";
 
 export default function AdminError({
     error,
@@ -24,7 +25,7 @@ export default function AdminError({
                 onClick={retry}
                 className="rounded-md bg-primary px-4 py-2 text-primary-foreground hover:bg-primary/90"
             >
-                Try again
+                {COMMON_COPY.tryAgain}
             </button>
         </main>
     );

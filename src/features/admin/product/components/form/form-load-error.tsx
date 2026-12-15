@@ -1,4 +1,5 @@
 import { Button } from "@/shared/components/ui/button";
+import { COMMON_COPY } from "@/shared/lib/copy";
 
 export default function FormLoadError({
     notFound,
@@ -16,7 +17,7 @@ export default function FormLoadError({
             </p>
             {!notFound && (
                 <Button variant="outline" onClick={onRetry}>
-                    Try again
+                    {COMMON_COPY.tryAgain}
                 </Button>
             )}
         </div>

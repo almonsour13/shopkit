@@ -4,6 +4,7 @@ import { ProductTile, useBestSellers } from "@/features/catalog";
 import { ContentContainer } from "@/shared/components/content-container";
 import { ProductGrid } from "@/shared/components/product-grid";
 import { Section } from "@/shared/components/section";
+import { SectionHeading } from "@/shared/components/section-heading";
 import { TILE_GRID } from "@/features/home/constants";
 import { cn } from "@/shared/lib/utils";
 import { ArrowRight, Flame } from "lucide-react";
@@ -19,32 +20,24 @@ export default function BestSellers() {
 
     return (
         <Section id="best-sellers">
-            <ContentContainer className="space-y-6">
-                <div className="flex items-end justify-between gap-6">
-                    <div className="space-y-1">
-                        <h2 className="flex items-center gap-2 text-2xl font-semibold tracking-tight">
-                            <Flame
-                                className="size-6 text-amber-500"
+            <ContentContainer className="flex flex-col gap-6">
+                <SectionHeading
+                    title="Best sellers"
+                    description="What our customers ordered most in the last 3 months."
+                    icon={<Flame className="size-6 text-secondary" aria-hidden />}
+                    action={
+                        <Link
+                            href="/products"
+                            className="group inline-flex shrink-0 items-center gap-1 rounded-md text-sm font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        >
+                            View all
+                            <ArrowRight
+                                className="size-4 transition-transform group-hover:translate-x-0.5"
                                 aria-hidden
                             />
-                            Best sellers
-                        </h2>
-                        <p className="text-sm text-muted-foreground">
-                            What our customers ordered most in the last 3
-                            months.
-                        </p>
-                    </div>
-                    <Link
-                        href="/products"
-                        className="group inline-flex shrink-0 items-center gap-1 rounded-md text-sm font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                    >
-                        View all
-                        <ArrowRight
-                            className="size-4 transition-transform group-hover:translate-x-0.5"
-                            aria-hidden
-                        />
-                    </Link>
-                </div>
+                        </Link>
+                    }
+                />
 
                 {isPending ? (
                     <ProductGrid className={TILE_GRID} ariaBusy>
@@ -58,10 +51,10 @@ export default function BestSellers() {
                                 )}
                             >
                                 <div className="aspect-square animate-pulse rounded-lg bg-muted" />
-                                <div className="space-y-2">
-                                    <div className="h-3 w-1/3 animate-pulse rounded bg-muted" />
-                                    <div className="h-4 w-4/5 animate-pulse rounded bg-muted" />
-                                    <div className="h-5 w-1/4 animate-pulse rounded bg-muted" />
+                                <div className="flex flex-col gap-2">
+                                    <div className="h-4 w-1/3 animate-pulse rounded-md bg-muted" />
+                                    <div className="h-4 w-4/5 animate-pulse rounded-md bg-muted" />
+                                    <div className="h-6 w-1/4 animate-pulse rounded-md bg-muted" />
                                 </div>
                                 <div className="h-12 animate-pulse rounded-md bg-muted" />
                             </div>
@@ -81,9 +74,9 @@ export default function BestSellers() {
                             >
                                 <span
                                     className={cn(
-                                        "absolute hidden -left-1 -top-2 z-10 flexa size-8 items-center justify-center rounded-full border-2 border-background text-sm font-bold tabular-nums shadow",
+                                        "absolute hidden -left-1 -top-2 z-10 flex size-8 items-center justify-center rounded-full border-2 border-background text-sm font-semibold tabular-nums shadow",
                                         i === 0
-                                            ? "bg-amber-500 text-white"
+                                            ? "bg-secondary text-secondary-foreground"
                                             : "bg-foreground text-background",
                                     )}
                                 >

@@ -1,5 +1,5 @@
 import { findStoreProductByIdOrSlug } from "@/features/catalog/server";
-import { json } from "@/shared/lib/http";
+import { json } from "@/server/infrastructure/http";
 import { NextRequest } from "next/server";
 
 interface RouteContext {
@@ -16,7 +16,7 @@ export async function GET(_request: NextRequest, { params }: RouteContext) {
         const product = await findStoreProductByIdOrSlug(id);
 
         if (!product) {
-            return json({ error: "Product not found" }, 404);
+            return json({ message: "Product not found" }, 404);
         }
 
         const { price, images, ...rest } = product;
@@ -29,6 +29,6 @@ export async function GET(_request: NextRequest, { params }: RouteContext) {
     } catch (error) {
         console.error("GET /api/products/[id]:", error);
 
-        return json({ error: "Failed to load product" }, 500);
+        return json({ message: "Failed to load product" }, 500);
     }
 }

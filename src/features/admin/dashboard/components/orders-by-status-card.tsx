@@ -8,6 +8,7 @@ import {
 import { cn } from "@/shared/lib/utils";
 import { useAdminDashboard } from "@/features/admin/dashboard/hooks/use-admin-dashboard";
 import DashboardCard from "@/features/admin/dashboard/components/dashboard-card";
+import { COMMON_COPY } from "@/shared/lib/copy";
 
 export default function OrdersByStatusCard() {
     const query = useAdminDashboard();
@@ -18,10 +19,10 @@ export default function OrdersByStatusCard() {
         <DashboardCard
             title="Orders by status"
             query={query}
-            empty={total === 0 && "No orders yet."}
+            empty={total === 0 && COMMON_COPY.noOrdersYet}
         >
-            <div className="space-y-4">
-                <div className="flex h-2.5 overflow-hidden rounded-full bg-muted">
+            <div className="flex flex-col gap-4">
+                <div className="flex h-2 overflow-hidden rounded-full bg-muted">
                     {ORDER_STATUSES.map((s) => {
                         const n = counts?.[s] ?? 0;
                         return n > 0 ? (

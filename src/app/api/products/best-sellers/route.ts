@@ -1,4 +1,4 @@
-import { json } from "@/shared/lib/http";
+import { json } from "@/server/infrastructure/http";
 import { findBestSellingProducts } from "@/features/catalog/server";
 
 const DAYS = 90;
@@ -23,6 +23,6 @@ export async function GET(req: Request) {
         );
     } catch (error) {
         console.error("GET /api/products/best-sellers:", error);
-        return json({ error: "Failed to load best sellers" }, 500);
+        return json({ message: "Failed to load best sellers" }, 500);
     }
 }

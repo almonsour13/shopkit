@@ -9,6 +9,7 @@ import {
     DropdownMenuRadioItem,
     DropdownMenuTrigger,
 } from "@/shared/components/ui/dropdown-menu";
+import { COMMON_COPY } from "@/shared/lib/copy";
 import { cn } from "@/shared/lib/utils";
 import { ChevronDown, X } from "lucide-react";
 
@@ -35,7 +36,7 @@ export default function ProductFilters({
     return (
         <div className="flex flex-col gap-2 md:flex-row md:items-center">
             <SearchInput search={search} onSearchChange={onSearchChange} />
-            <div className="flaex items-center gap-2 hidden">
+            <div className="flex items-center gap-2 hidden">
                 <DropdownMenu>
                     <DropdownMenuTrigger
                         aria-label={`Category: ${selected?.name ?? "All categories"}`}
@@ -87,7 +88,7 @@ export default function ProductFilters({
                         onClick={onReset}
                     >
                         <X className="size-4" aria-hidden />
-                        Clear filters
+                        {COMMON_COPY.clearFilters}
                     </Button>
                 )}
             </div>

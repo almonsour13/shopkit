@@ -12,7 +12,7 @@ import {
 import { useAuth } from "@/features/auth";
 import { Logo } from "@/shared/components/logo";
 import { Button, buttonVariants } from "@/shared/components/ui/button";
-import { APP_CONFIG } from "@/shared/lib/app-config";
+import { APP_CONFIG } from "@/config/app-config";
 import { cn } from "@/shared/lib/utils";
 import { useAdminSidebar } from "@/features/admin";
 
@@ -37,23 +37,24 @@ export default function AdminSidebar() {
                     onClick={closeSidebar}
                     aria-hidden="true"
                     data-state={isOpen ? "open" : "closed"}
-                    className="fixed inset-0 z-40 bg-black/10 transition-opacity duration-200 data-[state=closed]:pointer-events-none data-[state=closed]:opacity-0 md:hidden"
+                    className="fixed inset-0 z-40 bg-foreground/10 transition-opacity duration-200 data-[state=closed]:pointer-events-none data-[state=closed]:opacity-0 md:hidden"
                 />
             )}
             <aside
+                id="admin-sidebar"
                 className={cn(
-                    "fixed inset-y-0 left-0 z-50 h-svh w-72 shrink-0 border-qr bg-sidebar transition-transform duration-300 md:static md:translate-x-0",
+                    "fixed inset-y-0 left-0 z-50 h-svh w-72 shrink-0 border-r bg-sidebar transition-transform duration-300 md:static md:translate-x-0",
                     isOpen ? "translate-x-0" : "-translate-x-full",
                 )}
             >
                 <div className="flex h-full flex-col">
-                    <div className="flex h-16 shrink-0 items-center gap-2.5 border-b mx-2 px-2">
-                        <Logo className="w-9" />
+                    <div className="mx-2 flex h-16 shrink-0 items-center gap-2 border-b px-2">
+                        <Logo className="w-10" />
                         <div className="min-w-0 leading-tight">
                             <p className="truncate text-lg font-semibold tracking-tight">
                                 {APP_CONFIG.name}
                             </p>
-                            <p className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+                            <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
                                 Admin
                             </p>
                         </div>
@@ -95,7 +96,7 @@ export default function AdminSidebar() {
                         })}
                     </nav>
 
-                    <div className="space-y-2 border-t  mx-2 py-4 pt-2">
+                    <div className="mx-2 flex flex-col gap-2 border-t pb-4 pt-2">
                         <Link
                             href="/"
                             rel="noopener noreferrer"

@@ -5,13 +5,13 @@ import {
 } from "@/features/admin/product/server";
 import { requireAdmin } from "@/features/auth/session";
 import type { Prisma } from "@/generated/prisma/client";
-import { json } from "@/shared/lib/http";
+import { json } from "@/server/infrastructure/http";
 import { buildMeta, parsePagination } from "@/shared/lib/pagination";
-import { prisma } from "@/shared/lib/prisma";
+import { prisma } from "@/server/infrastructure/prisma";
 import {
     categorySummarySelect,
     firstProductImage,
-} from "@/shared/lib/prisma/selects";
+} from "@/server/infrastructure/prisma/selects";
 import { NextRequest } from "next/server";
 
 const STATUSES = ["ACTIVE", "DRAFT", "ARCHIVED"] as const;
@@ -22,7 +22,7 @@ export async function GET(request: NextRequest) {
     const admin = await requireAdmin();
     if (!admin) {
         return json(
-            { error: "Unauthorized" },
+            { message: "Unauthorized" },
             { status: 401, headers: NO_STORE },
         );
     }
@@ -103,7 +103,7 @@ export async function GET(request: NextRequest) {
     } catch (e) {
         console.error("[GET /api/admin/products]", e);
         return json(
-            { error: "Failed to load products" },
+            { message: "Failed to load products" },
             { status: 500, headers: NO_STORE },
         );
     }
@@ -113,7 +113,7 @@ export async function POST(request: NextRequest) {
     const admin = await requireAdmin();
     if (!admin) {
         return json(
-            { error: "Unauthorized" },
+            { message: "Unauthorized" },
             { status: 401, headers: NO_STORE },
         );
     }
@@ -123,7 +123,7 @@ export async function POST(request: NextRequest) {
         body = await request.json();
     } catch {
         return json(
-            { error: "Invalid JSON body" },
+            { message: "Invalid JSON body" },
             { status: 400, headers: NO_STORE },
         );
     }
@@ -132,7 +132,7 @@ export async function POST(request: NextRequest) {
     if (!parsed.success) {
         return json(
             {
-                error: "Invalid product data",
+                message: "Invalid product data",
                 fieldErrors: parsed.error.flatten().fieldErrors,
             },
             { status: 400, headers: NO_STORE },
@@ -149,7 +149,7 @@ export async function POST(request: NextRequest) {
         console.error("[POST /api/admin/products]", error);
         return json(
             {
-                error:
+                message:
                     error instanceof Error
                         ? error.message
                         : "Failed to create product",

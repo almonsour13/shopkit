@@ -1,12 +1,13 @@
 import { EmptyState } from "@/shared/components/empty-state";
 import { Button } from "@/shared/components/ui/button";
 import type { InventoryFilter } from "@/features/admin/inventory/types";
+import { COMMON_COPY } from "@/shared/lib/copy";
 
 const EMPTY_TEXT: Record<InventoryFilter, string> = {
     attention: "No products need stock attention.",
     out: "Nothing is out of stock.",
     low: "Nothing is running low.",
-    all: "No products yet.",
+    all: COMMON_COPY.noProductsYet,
 };
 
 type InventoryEmptyStateProps = {
@@ -28,7 +29,7 @@ export default function InventoryEmptyState({
             action={
                 hasFilters ? (
                     <Button variant="link" onClick={onClear}>
-                        Clear filters
+                        {COMMON_COPY.clearFilters}
                     </Button>
                 ) : null
             }

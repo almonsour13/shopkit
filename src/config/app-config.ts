@@ -1,5 +1,5 @@
 // app-config.ts
-import { STORE_INFO } from "@/shared/lib/store-info";
+import { STORE_INFO } from "@/config/store-info";
 
 export const APP_CONFIG = {
     name: STORE_INFO.name,

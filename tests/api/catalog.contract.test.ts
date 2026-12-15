@@ -9,7 +9,7 @@ const { prismaMock } = vi.hoisted(() => ({
     },
 }));
 
-vi.mock("@/shared/lib/prisma", () => ({ prisma: prismaMock }));
+vi.mock("@/server/infrastructure/prisma", () => ({ prisma: prismaMock }));
 vi.mock("server-only", () => ({}));
 
 import { GET as getCategories } from "@/app/api/categories/route";
@@ -61,7 +61,7 @@ describe("public catalog API response contracts", () => {
 
             expect(response.status).toBe(500);
             await expect(response.json()).resolves.toEqual({
-                error: "Failed to load categories",
+                message: "Failed to load categories",
             });
         });
     });
@@ -96,6 +96,22 @@ describe("public catalog API response contracts", () => {
             expect(body.items[0]).not.toHaveProperty("costPrice");
         });
 
+        it("filters the POS catalog to active products with stock", async () => {
+            prismaMock.$transaction.mockResolvedValue([[], 0]);
+
+            const response = await getProducts(request("/api/products?inStock=true"));
+
+            expect(response.status).toBe(200);
+            expect(prismaMock.product.findMany).toHaveBeenCalledWith(
+                expect.objectContaining({
+                    where: expect.objectContaining({
+                        status: "ACTIVE",
+                        stocks: { gt: 0 },
+                    }),
+                }),
+            );
+        });
+
         it("returns the standard message error envelope on failure", async () => {
             prismaMock.$transaction.mockRejectedValue(new Error("db unavailable"));
 
@@ -103,7 +119,7 @@ describe("public catalog API response contracts", () => {
 
             expect(response.status).toBe(500);
             await expect(response.json()).resolves.toEqual({
-                error: "Failed to load products",
+                message: "Failed to load products",
             });
         });
     });
@@ -151,7 +167,7 @@ describe("public catalog API response contracts", () => {
 
             expect(response.status).toBe(404);
             await expect(response.json()).resolves.toEqual({
-                error: "Product not found",
+                message: "Product not found",
             });
         });
 
@@ -164,7 +180,7 @@ describe("public catalog API response contracts", () => {
 
             expect(response.status).toBe(500);
             await expect(response.json()).resolves.toEqual({
-                error: "Failed to load product",
+                message: "Failed to load product",
             });
         });
     });

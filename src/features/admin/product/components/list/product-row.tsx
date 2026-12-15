@@ -36,8 +36,8 @@ export default function ProductRow({ product }: ProductRowProps) {
                         className="size-12 shrink-0 rounded-md"
                         iconClassName="size-5"
                     />
-                    <div className="flex min-w-0 flex-col">
-                        <div className="flex items-center gap-1.5">
+                    <div className="flex min-w-0 flex-col gap-1">
+                        <div className="flex items-center gap-2">
                             <Link
                                 href={detailsPath}
                                 className="truncate font-medium hover:underline"
@@ -46,7 +46,7 @@ export default function ProductRow({ product }: ProductRowProps) {
                             </Link>
                             {product.featured && (
                                 <Star
-                                    className="size-3.5 shrink-0 fill-current text-amber-500"
+                                    className="size-4 shrink-0 fill-current text-secondary-foreground"
                                     aria-label="Featured"
                                 />
                             )}

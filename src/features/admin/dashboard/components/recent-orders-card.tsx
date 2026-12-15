@@ -11,6 +11,7 @@ import { cn } from "@/shared/lib/utils";
 import Link from "next/link";
 import { useRecentOrders } from "@/features/admin/dashboard/hooks/use-recent-orders";
 import DashboardCard from "@/features/admin/dashboard/components/dashboard-card";
+import { COMMON_COPY } from "@/shared/lib/copy";
 
 export default function RecentOrdersCard() {
     const query = useRecentOrders();
@@ -21,15 +22,15 @@ export default function RecentOrdersCard() {
             title="Recent orders"
             action={{ href: "/admin/orders", label: "View all" }}
             query={query}
-            empty={orders.length === 0 && "No orders yet."}
+            empty={orders.length === 0 && COMMON_COPY.noOrdersYet}
         >
             <ul className="divide-y">
                 {orders.map((o) => (
                     <li
                         key={o.id}
-                        className="flex items-center justify-between gap-4 py-3 first:pt-0 last:pb-0"
+                        className="flex items-center justify-between gap-4 py-3"
                     >
-                        <div className="min-w-0 space-y-0.5">
+                        <div className="flex min-w-0 flex-col gap-1">
                             <Link
                                 href={`/admin/orders/${o.number}`}
                                 className="font-medium hover:underline"

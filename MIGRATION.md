@@ -81,3 +81,43 @@ API response payloads and inventory transaction behavior were not changed. The s
 - `src/features/auth/session.contract.test.ts` -> `tests/features/auth/session.contract.test.ts`
 - `src/shared/lib/storage.contract.test.ts` -> `tests/shared/lib/storage.contract.test.ts`
 - Updated Vitest discovery to run contract tests from `tests/`.
+
+## Step 14: Separate server infrastructure and application config
+
+- `src/shared/lib/prisma.ts` -> `src/server/infrastructure/prisma.ts`
+- `src/shared/lib/prisma/selects.ts` -> `src/server/infrastructure/prisma/selects.ts`
+- `src/shared/lib/storage.ts` -> `src/server/infrastructure/storage.ts`
+- `src/shared/lib/http.ts` -> `src/server/infrastructure/http.ts`
+- `src/shared/lib/app-config.ts` -> `src/config/app-config.ts`
+- `src/shared/lib/store-info.ts` -> `src/config/store-info.ts`
+- `src/shared/lib/site-url.ts` -> `src/config/site-url.ts`
+- Updated application and test imports to the new paths; kept the HTTP helper in the server infrastructure namespace and marked the site URL config as server-only.
+- Corrected `.env.example` to document that image uploads require a Vercel Blob token in every environment.
+
+## Step 15: Normalize remaining handwritten component props
+
+- Replaced inline anonymous prop object types with named `XProps` types in inventory movement/stock rows, inventory and product detail cards, catalog product view, order item rows, admin sidebar provider, app providers, and admin route layouts.
+- No runtime behavior, rendered markup, API contracts, routes, or database behavior changed.
+
+## Step 16: Split catalog product detail responsibilities
+
+- Extracted product image selection and gallery UI to `src/features/catalog/components/product-gallery.tsx`.
+- Extracted stock status presentation to `src/features/catalog/components/product-stock-status.tsx` and quantity selection/add-to-order UI to `src/features/catalog/components/product-purchase-panel.tsx`.
+- Moved the detail page loading state to `src/features/catalog/components/product-detail-skeleton.tsx`.
+- Centralized the catalog low-stock threshold in `src/features/catalog/constants.ts` for the product tile and purchase panel.
+- Kept product detail loading, error, not-found, breadcrumb, and descriptive content in the page component.
+- No runtime behavior, rendered markup, API contracts, routes, or database behavior changed.
+
+## Walk-in POS order source
+
+- Added `OrderSource` (`ONLINE`, `WALK_IN`) and `Order.source @default(ONLINE)` to `prisma/schema.prisma`; `OrderItem.unitCost` already existed and is populated for walk-in items.
+- Migration note: do not edit an existing migration by hand. Generate and review a new migration from this schema change using `pnpm exec prisma migrate dev --name add_order_source` in a development database. The migration must add the `OrderSource` enum and non-null `Order.source` column with `ONLINE` as its default so existing rows remain classified as online. Deploy the reviewed migration with the repository's normal migration release process.
+- Added the URL `/admin/orders/new` and the `POST /api/admin/orders` method. Both are additions; existing route URLs and GET behavior remain unchanged.
+
+### Audit findings
+
+- Application imports under `src/` use `@/` aliases; no bare `cn` imports or shared-to-feature/layout dependencies were found.
+- No inline query-key arrays or direct API calls from feature components were found.
+- Remaining inline prop typing is limited to the generated shadcn chart helper and uses Next.js route-layout `LayoutProps` in the framework entrypoint.
+- Handwritten feature components still exceed the project’s approximate 150-line guideline (notably catalog product detail, checkout, visit-us, product image upload/form field, stock dialog, order panel, dashboard sales trend, category dialog, and order status dialog). These need responsibility-based splits in subsequent feature-focused passes.
+- The product error-envelope mismatch and the order/restock transaction-concurrency findings remain gated; changing those API or database behaviors requires explicit approval.

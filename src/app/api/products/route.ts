@@ -1,7 +1,7 @@
 import type { Prisma } from "@/generated/prisma/client";
 import { findStoreProducts } from "@/features/catalog/server";
 import { buildMeta, parsePagination } from "@/shared/lib/pagination";
-import { json } from "@/shared/lib/http";
+import { json } from "@/server/infrastructure/http";
 import { NextRequest } from "next/server";
 
 export async function GET(request: NextRequest) {
@@ -33,6 +33,7 @@ export async function GET(request: NextRequest) {
             : {}),
 
         ...(featured ? { featured: true } : {}),
+        ...(sp.get("inStock") === "true" ? { stocks: { gt: 0 } } : {}),
 
         ...(search
             ? {
@@ -61,6 +62,6 @@ export async function GET(request: NextRequest) {
         });
     } catch (e) {
         console.error("[GET /api/products]", e);
-        return json({ error: "Failed to load products" }, 500);
+        return json({ message: "Failed to load products" }, 500);
     }
 }

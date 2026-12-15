@@ -9,7 +9,11 @@ import { DateText } from "@/shared/components/date-text";
 import type { ReactNode } from "react";
 import type { AdminProduct } from "@/shared/types";
 
-export default function DetailsCard({ product }: { product: AdminProduct }) {
+type DetailsCardProps = {
+    product: AdminProduct;
+};
+
+export default function DetailsCard({ product }: DetailsCardProps) {
     const rows: { label: string; value: ReactNode }[] = [
         { label: "Category", value: product.category?.name ?? "—" },
         { label: "Created by", value: product.createdBy?.name ?? "—" },
@@ -28,12 +32,12 @@ export default function DetailsCard({ product }: { product: AdminProduct }) {
             <CardHeader className="border-b">
                 <CardTitle>Details</CardTitle>
             </CardHeader>
-            <CardContent className="space-y-4">
-                <div className="space-y-1">
+            <CardContent className="flex flex-col gap-4">
+                <div className="flex flex-col gap-1">
                     <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
                         SKU
                     </p>
-                    <p className="w-fit break-all rounded-md bg-muted px-2.5 py-1 font-mono text-base font-semibold">
+                    <p className="w-fit break-all rounded-md bg-muted px-3 py-1 font-mono text-base font-semibold">
                         {product.sku}
                     </p>
                 </div>
@@ -42,7 +46,7 @@ export default function DetailsCard({ product }: { product: AdminProduct }) {
                     {rows.map((row) => (
                         <div
                             key={row.label}
-                            className="flex items-baseline justify-between gap-4 py-2.5 last:pb-0"
+                            className="flex items-baseline justify-between gap-4 py-3"
                         >
                             <dt className="shrink-0 text-muted-foreground">
                                 {row.label}

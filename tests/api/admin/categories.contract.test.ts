@@ -11,7 +11,7 @@ const { authMock, categoryMock } = vi.hoisted(() => ({
 }));
 
 vi.mock("@/features/auth/session", () => authMock);
-vi.mock("@/shared/lib/prisma", () => ({ prisma: { category: categoryMock } }));
+vi.mock("@/server/infrastructure/prisma", () => ({ prisma: { category: categoryMock } }));
 
 import {
     GET as getAdminCategories,

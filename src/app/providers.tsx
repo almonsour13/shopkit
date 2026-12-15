@@ -9,7 +9,11 @@ const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: false } },
 });
 
-export function Providers({ children }: { children: React.ReactNode }) {
+type ProvidersProps = {
+    children: React.ReactNode;
+};
+
+export function Providers({ children }: ProvidersProps) {
     return (
         <ThemeProvider
             attribute="class"

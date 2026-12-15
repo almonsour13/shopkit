@@ -1,10 +1,17 @@
 import { ORDER_STATUSES } from "@/features/admin/orders/constants";
+import { createWalkInOrderSchema } from "@/features/admin/orders/schema";
+import {
+    createWalkInOrder,
+    WalkInOrderStockConflict,
+} from "@/features/admin/orders/server";
 import { requireAdmin } from "@/features/auth/session";
 import type { Prisma } from "@/generated/prisma/client";
 import { buildMeta, parsePagination } from "@/shared/lib/pagination";
-import { json } from "@/shared/lib/http";
-import { prisma } from "@/shared/lib/prisma";
+import { json } from "@/server/infrastructure/http";
+import { prisma } from "@/server/infrastructure/prisma";
 import { NextRequest } from "next/server";
+
+const NO_STORE = { "Cache-Control": "private, no-store" };
 
 export async function GET(request: NextRequest) {
     const admin = await requireAdmin();
@@ -64,6 +71,7 @@ export async function GET(request: NextRequest) {
                     id: true,
                     number: true,
                     status: true,
+                    source: true,
                     total: true,
                     createdAt: true,
                     reviewedAt: true,
@@ -85,5 +93,38 @@ export async function GET(request: NextRequest) {
     } catch (e) {
         console.error("[GET /api/admin/orders]", e);
         return json({ message: "Failed to load orders" }, 500);
+    }
+}
+
+export async function POST(request: Request) {
+    const admin = await requireAdmin();
+    if (!admin) {
+        return json({ message: "Unauthorized" }, { status: 401, headers: NO_STORE });
+    }
+
+    let body: unknown;
+    try {
+        body = await request.json();
+    } catch {
+        return json({ message: "Invalid JSON body" }, { status: 400, headers: NO_STORE });
+    }
+
+    const parsed = createWalkInOrderSchema.safeParse(body);
+    if (!parsed.success) {
+        return json(
+            { message: "Invalid order data", fieldErrors: parsed.error.flatten().fieldErrors },
+            { status: 400, headers: NO_STORE },
+        );
+    }
+
+    try {
+        const order = await createWalkInOrder(parsed.data, admin.id);
+        return json(order, { status: 201, headers: NO_STORE });
+    } catch (error) {
+        if (error instanceof WalkInOrderStockConflict) {
+            return json({ message: error.message }, { status: 409, headers: NO_STORE });
+        }
+        console.error("[POST /api/admin/orders]", error);
+        return json({ message: "Unable to complete this sale. Please try again." }, { status: 500, headers: NO_STORE });
     }
 }

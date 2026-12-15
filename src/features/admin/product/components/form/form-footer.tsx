@@ -19,7 +19,7 @@ export default function FormFooter({
                 {hasChanges && (
                     <p className="flex items-center gap-2 text-sm font-medium">
                         <span
-                            className="size-2 shrink-0 rounded-full bg-amber-500"
+                            className="size-2 shrink-0 rounded-full bg-secondary"
                             aria-hidden
                         />
                         <span className="truncate">Unsaved changes</span>

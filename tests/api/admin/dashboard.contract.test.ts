@@ -16,7 +16,7 @@ const { authMock, prismaMock } = vi.hoisted(() => ({
 }));
 
 vi.mock("@/features/auth/session", () => authMock);
-vi.mock("@/shared/lib/prisma", () => ({ prisma: prismaMock }));
+vi.mock("@/server/infrastructure/prisma", () => ({ prisma: prismaMock }));
 vi.mock("server-only", () => ({}));
 
 import { GET as getDashboard } from "@/app/api/admin/dashboard/route";
@@ -53,9 +53,8 @@ describe("admin dashboard API response contracts", () => {
         const response = await handler();
 
         expect(response.status).toBe(401);
-        const errorKey = _name === "dashboard" ? "error" : "message";
         await expect(response.json()).resolves.toEqual({
-            [errorKey]: "Unauthorized",
+            message: "Unauthorized",
         });
     });
 

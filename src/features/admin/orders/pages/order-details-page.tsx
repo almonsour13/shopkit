@@ -43,6 +43,7 @@ export default function OrderDetailsPage() {
             </AdminPageHeader>
 
             <AdminPageContent>
+                {/* Reset standalone ErrorState padding inside AdminPageContent. */}
                 {isPending ? (
                     <OrderDetailsSkeleton />
                 ) : isNotFound ? (

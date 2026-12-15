@@ -1,5 +1,7 @@
 import { ContentContainer } from "@/shared/components/content-container";
+import { IconBadge } from "@/shared/components/icon-badge";
 import { Section } from "@/shared/components/section";
+import { SectionHeading } from "@/shared/components/section-heading";
 import { Card, CardContent } from "@/shared/components/ui/card";
 import {
     MessageCircle,
@@ -35,16 +37,12 @@ const STEPS: { icon: LucideIcon; title: string; text: string }[] = [
 
 export default function HowToOrder() {
     return (
-        <Section id="how-to-order-title" aria-labelledby="how-to-order-title">
-            <ContentContainer className="space-y-6">
-                <div className="space-y-1">
-                    <h2 className="text-2xl font-semibold tracking-tight">
-                        How to order
-                    </h2>
-                    <p className="text-sm text-muted-foreground">
-                        Four simple steps. No online payment needed.
-                    </p>
-                </div>
+        <Section id="how-to-order" aria-labelledby="how-to-order-title">
+            <ContentContainer className="flex flex-col gap-6">
+                <SectionHeading
+                    title={<span id="how-to-order-title">How to order</span>}
+                    description="Four simple steps. No online payment needed."
+                />
 
                 <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                     {STEPS.map(({ icon: Icon, title, text }, i) => (
@@ -52,20 +50,15 @@ export default function HowToOrder() {
                             <Card className="w-full">
                                 <CardContent className="flex flex-col gap-4">
                                     <div className="flex items-center justify-between">
+                                        <IconBadge icon={Icon} shape="rounded" />
                                         <span
-                                            className="flex size-11 items-center justify-center rounded-xl bg-primary/10 text-primary"
-                                            aria-hidden
-                                        >
-                                            <Icon className="size-5" />
-                                        </span>
-                                        <span
-                                            className="text-3xl font-bold tabular-nums text-muted-foreground/30"
+                                            className="text-3xl font-semibold tabular-nums text-muted-foreground/30"
                                             aria-hidden
                                         >
                                             {String(i + 1).padStart(2, "0")}
                                         </span>
                                     </div>
-                                    <div className="space-y-1">
+                                    <div className="flex flex-col gap-1">
                                         <h3 className="font-semibold">
                                             <span className="sr-only">
                                                 Step {i + 1}:{" "}

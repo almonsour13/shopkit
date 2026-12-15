@@ -9,7 +9,7 @@ export default function FormSkeleton() {
         >
             <Skeleton className="aspect-square flex-1" />
             <div className="flex flex-2 flex-col gap-4">
-                <Skeleton className="h-56 " />
+                <Skeleton className="h-64" />
                 <Skeleton className="h-40 " />
             </div>
             <span className="sr-only">Loading product...</span>

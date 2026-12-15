@@ -1,7 +1,7 @@
 import { createOrderSchema } from "@/features/order/schema";
 import { Prisma } from "@/generated/prisma/client";
-import { json } from "@/shared/lib/http";
-import { prisma } from "@/shared/lib/prisma";
+import { json } from "@/server/infrastructure/http";
+import { prisma } from "@/server/infrastructure/prisma";
 
 class OrderStockConflict extends Error {}
 
@@ -11,7 +11,7 @@ export async function POST(request: Request) {
         body = await request.json();
     } catch {
         return json(
-            { error: "Invalid JSON body." },
+            { message: "Invalid JSON body." },
             { status: 400 },
         );
     }
@@ -20,7 +20,7 @@ export async function POST(request: Request) {
     if (!parsed.success) {
         return json(
             {
-                error: "Invalid order data.",
+                message: "Invalid order data.",
                 fieldErrors: parsed.error.flatten().fieldErrors,
             },
             { status: 400 },
@@ -125,7 +125,7 @@ export async function POST(request: Request) {
         if (!order) {
             return json(
                 {
-                    error: "An item is unavailable or no longer has enough stock.",
+                    message: "An item is unavailable or no longer has enough stock.",
                 },
                 { status: 409 },
             );
@@ -149,18 +149,18 @@ export async function POST(request: Request) {
         if (error instanceof OrderStockConflict) {
             return json(
                 {
-                    error: "An item is unavailable or no longer has enough stock.",
+                    message: "An item is unavailable or no longer has enough stock.",
                 },
                 { status: 409 },
             );
         }
         if (error instanceof Prisma.PrismaClientKnownRequestError) {
-            console.error("POST /api/order database error:", error);
+            console.error("POST /api/order database message:", error);
         } else {
             console.error("POST /api/order:", error);
         }
         return json(
-            { error: "Unable to save the order. Please try again." },
+            { message: "Unable to save the order. Please try again." },
             { status: 500 },
         );
     }

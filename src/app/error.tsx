@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect } from "react";
+import { COMMON_COPY } from "@/shared/lib/copy";
 
 interface ErrorPageProps {
     error: Error & { digest?: string };
@@ -27,7 +28,7 @@ export default function ErrorPage({ error, retry }: ErrorPageProps) {
                     onClick={retry}
                     className="rounded-md bg-primary px-4 py-2 text-primary-foreground hover:bg-primary/90"
                 >
-                    Try again
+                    {COMMON_COPY.tryAgain}
                 </button>
                 <Link
                     href="/"

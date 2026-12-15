@@ -1,6 +1,6 @@
 import { io } from "next/cache";
 import { getCurrentAdmin } from "@/features/auth/session";
-import { json } from "@/shared/lib/http";
+import { json } from "@/server/infrastructure/http";
 
 export async function GET() {
     await io();

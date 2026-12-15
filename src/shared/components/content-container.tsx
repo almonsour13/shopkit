@@ -10,7 +10,7 @@ export function ContentContainer({
     className,
 }: ContentContainerProps) {
     return (
-        <div className={cn("container mx-auto w-full", className)}>
+        <div className={cn("mx-auto w-full max-w-7xl px-4", className)}>
             {children}
         </div>
     );

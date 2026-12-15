@@ -11,6 +11,7 @@ import {
 } from "@/shared/components/ui/button-group";
 import { Card } from "@/shared/components/ui/card";
 import { MoneyText } from "@/shared/components/money-text";
+import { StatusPanel } from "@/shared/components/status-panel";
 import { imageSrc } from "@/shared/lib/image";
 import { cn } from "@/shared/lib/utils";
 import { ImageIcon, Minus, Plus, ShoppingCart, Trash2 } from "lucide-react";
@@ -28,6 +29,7 @@ export default function OrderPanel({ className, onNavigate }: OrderPanelProps) {
     const empty = lines.length === 0;
 
     return (
+        // The panel's list and footer provide their own spacing; suppress Card's default gap and padding.
         <Card className={cn("h-full min-h-0 gap-0 p-0", className)}>
             {!empty && (
                 <div className="flex shrink-0 items-center justify-between border-b px-4 py-2">
@@ -83,7 +85,7 @@ export default function OrderPanel({ className, onNavigate }: OrderPanelProps) {
 
                                 <div className="flex min-w-0 flex-1 flex-col justify-between gap-2">
                                     <div className="flex items-start gap-2">
-                                        <div className="min-w-0 flex-1 space-y-0.5">
+                                        <div className="flex min-w-0 flex-1 flex-col gap-1">
                                             {product.category && (
                                                 <p className="truncate text-xs uppercase tracking-wide text-muted-foreground">
                                                     {product.category.name}
@@ -117,7 +119,7 @@ export default function OrderPanel({ className, onNavigate }: OrderPanelProps) {
                                         </Button>
                                     </div>
 
-                                    <div className="space-y-1">
+                                    <div className="flex flex-col gap-1">
                                         <div className="flex items-center justify-between gap-3">
                                             <ButtonGroup>
                                                 <Button
@@ -162,7 +164,7 @@ export default function OrderPanel({ className, onNavigate }: OrderPanelProps) {
                                             </span>
                                         </div>
                                         {atMax && (
-                                            <p className="text-xs text-amber-600 dark:text-amber-500">
+                                            <p className="text-xs text-secondary-foreground">
                                                 Max available in stock
                                             </p>
                                         )}
@@ -173,23 +175,19 @@ export default function OrderPanel({ className, onNavigate }: OrderPanelProps) {
                     })}
                 </ul>
             ) : (
-                <div className="flex min-h-56 flex-1 flex-col items-center justify-center gap-3 p-6 text-center">
-                    <span className="flex size-14 items-center justify-center rounded-full bg-muted text-muted-foreground">
-                        <ShoppingCart className="size-6" aria-hidden />
-                    </span>
-                    <div className="space-y-1">
-                        <p className="font-medium">Your order is empty</p>
-                        <p className="text-sm text-muted-foreground">
-                            Add a product to start the order.
-                        </p>
-                    </div>
-                </div>
+                <StatusPanel
+                    icon={ShoppingCart}
+                    title="Your order is empty"
+                    description="Add a product to start the order."
+                    variant="plain"
+                    className="min-h-64 flex-1 justify-center p-6"
+                />
             )}
 
             {!empty && (
                 <div className="flex shrink-0 flex-col gap-4 border-t bg-muted/30 p-4">
                     <div className="flex items-end justify-between gap-4">
-                        <div className="space-y-0.5">
+                        <div className="flex flex-col gap-1">
                             <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
                                 Total
                             </p>

@@ -4,8 +4,10 @@ export { default as ProductFilters } from "@/features/catalog/components/product
 export type { ProductFiltersProps } from "@/features/catalog/components/product-filters";
 export type {
     ProductTileProps,
+    ProductPickerTileProps,
     StoreProduct,
 } from "@/features/catalog/components/product-tile";
+export { ProductPickerTile } from "@/features/catalog/components/product-tile";
 export {
     useBestSellers,
     type BestSeller,

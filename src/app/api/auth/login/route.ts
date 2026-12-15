@@ -10,8 +10,8 @@ import {
     createAuthSession,
     setAuthSessionCookie,
 } from "@/features/auth/session";
-import { json } from "@/shared/lib/http";
-import { prisma } from "@/shared/lib/prisma";
+import { json } from "@/server/infrastructure/http";
+import { prisma } from "@/server/infrastructure/prisma";
 
 export async function POST(request: Request) {
     let body: unknown;

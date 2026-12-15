@@ -1,7 +1,7 @@
 import { requireAdmin } from "@/features/auth/session";
 import { Prisma } from "@/generated/prisma/client";
-import { json } from "@/shared/lib/http";
-import { prisma } from "@/shared/lib/prisma";
+import { json } from "@/server/infrastructure/http";
+import { prisma } from "@/server/infrastructure/prisma";
 import { z } from "zod";
 
 const querySchema = z.object({
@@ -16,7 +16,7 @@ export async function GET(req: Request) {
     const admin = await requireAdmin();
     if (!admin) {
         return json(
-            { error: "Unauthorized" },
+            { message: "Unauthorized" },
             { status: 401, headers: NO_STORE },
         );
     }

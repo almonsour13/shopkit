@@ -35,9 +35,9 @@ export default function DashboardCard({
     children: ReactNode;
 }) {
     return (
-        <Card className=" ">
+        <Card>
             <CardHeader className="border-b">
-                <CardTitle className="">{title}</CardTitle>
+                <CardTitle>{title}</CardTitle>
                 {(controls || action) && (
                     <CardAction className="flex items-center gap-3">
                         {controls}
@@ -52,10 +52,10 @@ export default function DashboardCard({
                     </CardAction>
                 )}
             </CardHeader>
-            <CardContent className="">
+            <CardContent>
                 {query.isPending ? (
                     <div
-                        className="space-y-3"
+                        className="flex flex-col gap-3"
                         aria-busy="true"
                         aria-live="polite"
                     >
@@ -68,6 +68,7 @@ export default function DashboardCard({
                         <span className="sr-only">Loading {title}...</span>
                     </div>
                 ) : query.isError ? (
+                    // Reset standalone ErrorState padding inside CardContent.
                     <ErrorState
                         message={errorMessage(query.error)}
                         onRetry={() => query.refetch()}

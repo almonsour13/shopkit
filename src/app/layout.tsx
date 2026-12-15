@@ -1,5 +1,5 @@
 import { Providers } from "@/app/providers";
-import { APP_CONFIG } from "@/shared/lib/app-config";
+import { APP_CONFIG } from "@/config/app-config";
 import type { Metadata } from "next";
 import "@/app/style.css";
 
@@ -31,9 +31,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     return (
         <html
             lang="en"
-            className={`${barlow.variable} ${geistMono.variable} h-full antialiased`}
+            suppressHydrationWarning
+            className={`${barlow.variable} ${geistMono.variable} h-full bg-background antialiased`}
         >
-            <body className="min-h-full flex flex-col">
+            <body className="min-h-full flex flex-col font-sans">
                 <Providers>{children}</Providers>
             </body>
         </html>

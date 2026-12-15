@@ -14,7 +14,10 @@ const PAGE_SIZE = 12;
 const URL_DEFAULTS = { page: 1, q: "", category: "" };
 const URL_KEYS = ["q", "category", "page"];
 
-export const useProducts = ({ limit = PAGE_SIZE } = {}) => {
+export const useProducts = ({
+    limit = PAGE_SIZE,
+    inStock = false,
+}: { limit?: number; inStock?: boolean } = {}) => {
     const { searchParams, updateParams, clearParams } = useUpdateSearchParams({
         defaults: URL_DEFAULTS,
     });
@@ -49,7 +52,7 @@ export const useProducts = ({ limit = PAGE_SIZE } = {}) => {
         clearParams(URL_KEYS);
     }, [clearParams, setSearch]);
 
-    const filters = { q: debouncedSearch, category, page, limit };
+    const filters = { q: debouncedSearch, category, page, limit, inStock };
 
     const query = useQuery({
         queryKey: productKeys.list(filters),
@@ -62,6 +65,7 @@ export const useProducts = ({ limit = PAGE_SIZE } = {}) => {
                         category: category || undefined,
                         page,
                         limit,
+                        ...(inStock ? { inStock: true } : {}),
                     },
                     signal,
                 },

@@ -1,6 +1,6 @@
 import { requireAdmin } from "@/features/auth/session";
-import { json } from "@/shared/lib/http";
-import { prisma } from "@/shared/lib/prisma";
+import { json } from "@/server/infrastructure/http";
+import { prisma } from "@/server/infrastructure/prisma";
 import { ORDER_STATUSES } from "@/shared/types";
 
 const NO_STORE = { "Cache-Control": "private, no-store" };
@@ -10,7 +10,7 @@ export async function GET() {
 
     if (!admin) {
         return json(
-            { error: "Unauthorized" },
+            { message: "Unauthorized" },
             { status: 401, headers: NO_STORE },
         );
     }
@@ -47,7 +47,7 @@ export async function GET() {
         console.error("[GET /admin/orders/summary]", error);
 
         return json(
-            { error: "Something went wrong" },
+            { message: "Something went wrong" },
             { status: 500, headers: NO_STORE },
         );
     }

@@ -7,6 +7,7 @@ import type { Paginated } from "@/shared/types";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useCallback, useEffect, useState } from "react";
 import { ORDER_STATUSES, type OrderStatus } from "@/features/admin/orders/constants";
+import type { OrderSource } from "@/shared/types/order";
 import { orderKeys } from "@/features/admin/orders/query-keys";
 
 const PAGE_SIZE = 20;
@@ -17,6 +18,7 @@ export type AdminOrder = {
     id: string;
     number: number;
     status: OrderStatus;
+    source: OrderSource;
     total: number;
     itemCount: number;
     createdAt: string;

@@ -1,10 +1,10 @@
 import type { Prisma } from "@/generated/prisma/client";
-import { prisma } from "@/shared/lib/prisma";
+import { prisma } from "@/server/infrastructure/prisma";
 import {
     categorySummarySelect,
     firstProductImage,
     firstProductImageUrl,
-} from "@/shared/lib/prisma/selects";
+} from "@/server/infrastructure/prisma/selects";
 import "server-only";
 
 const publicListSelect = {
