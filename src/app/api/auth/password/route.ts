@@ -1,6 +1,10 @@
 import bcrypt from "bcryptjs";
 import { changePasswordSchema } from "@/features/auth/schema";
-import { requireAdmin } from "@/features/auth/session";
+import {
+    createAuthSession,
+    requireAdmin,
+    setAuthSessionCookie,
+} from "@/features/auth/session";
 import { json } from "@/shared/lib/http";
 import { prisma } from "@/shared/lib/prisma";
 
@@ -47,14 +51,16 @@ export async function POST(request: Request) {
             );
         }
 
-        await prisma.user.update({
+        const updatedUser = await prisma.user.update({
             where: { id: admin.id },
             data: {
                 password: await bcrypt.hash(parsed.data.newPassword, 12),
             },
+            select: { updatedAt: true },
         });
 
-        return json({ success: true });
+        const token = await createAuthSession(admin.id, updatedUser.updatedAt);
+        return setAuthSessionCookie(json({ success: true }), token);
     } catch (error) {
         console.error("POST /api/auth/password:", error);
         return json(
