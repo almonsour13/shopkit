@@ -58,7 +58,11 @@ function ProductSkeleton() {
     );
 }
 
-function ProductView({ product }: { product: Product }) {
+type ProductViewProps = {
+    product: Product;
+};
+
+function ProductView({ product }: ProductViewProps) {
     const addToOrder = useOrderStore((s) => s.add);
     const { lines } = useOrderSummary();
 

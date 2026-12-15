@@ -6,7 +6,11 @@ import {
 } from "@/features/admin";
 import type { ReactNode } from "react";
 
-export default function Layout({ children }: { children: ReactNode }) {
+type InventoryLayoutProps = {
+    children: ReactNode;
+};
+
+export default function Layout({ children }: InventoryLayoutProps) {
     return (
         <AdminPage>
             <AdminPageHeader title="Inventory">

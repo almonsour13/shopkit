@@ -9,7 +9,11 @@ import { DateText } from "@/shared/components/date-text";
 import type { ReactNode } from "react";
 import type { AdminProduct } from "@/shared/types";
 
-export default function DetailsCard({ product }: { product: AdminProduct }) {
+type DetailsCardProps = {
+    product: AdminProduct;
+};
+
+export default function DetailsCard({ product }: DetailsCardProps) {
     const rows: { label: string; value: ReactNode }[] = [
         { label: "Category", value: product.category?.name ?? "—" },
         { label: "Created by", value: product.createdBy?.name ?? "—" },

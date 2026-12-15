@@ -4,7 +4,11 @@ import { AdminSidebarProvider } from "@/features/admin";
 import { redirect } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 
-async function ProtectedDashboard({ children }: { children: ReactNode }) {
+type ProtectedDashboardProps = {
+    children: ReactNode;
+};
+
+async function ProtectedDashboard({ children }: ProtectedDashboardProps) {
     const admin = await getCurrentAdmin();
 
     if (!admin) redirect("/login");

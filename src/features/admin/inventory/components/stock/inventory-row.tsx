@@ -13,11 +13,11 @@ import { STATUS_LABELS, STATUS_STYLES } from "@/features/admin/product/constants
 import { getStockState, STOCK_STATE_STYLES } from "@/features/admin/inventory/constants";
 import type { InventoryItem } from "@/features/admin/inventory/types";
 
-function StockLevel({
-    stocks,
-    lowStockAt,
-    productName,
-}: Pick<InventoryItem, "stocks" | "lowStockAt"> & { productName: string }) {
+type StockLevelProps = Pick<InventoryItem, "stocks" | "lowStockAt"> & {
+    productName: string;
+};
+
+function StockLevel({ stocks, lowStockAt, productName }: StockLevelProps) {
     const state = getStockState(stocks, lowStockAt);
     const style = STOCK_STATE_STYLES[state];
 
@@ -48,7 +48,11 @@ function StockLevel({
     );
 }
 
-export default function InventoryRow({ product }: { product: InventoryItem }) {
+type InventoryRowProps = {
+    product: InventoryItem;
+};
+
+export default function InventoryRow({ product }: InventoryRowProps) {
     const [stockOpen, setStockOpen] = useState(false);
 
     const state = getStockState(product.stocks, product.lowStockAt);

@@ -21,7 +21,12 @@ import type { AdminOrderDetails } from "@/features/admin/orders/hooks/use-admin-
 
 type Item = AdminOrderDetails["items"][number];
 
-function ItemRow({ item, showStock }: { item: Item; showStock: boolean }) {
+type ItemRowProps = {
+    item: Item;
+    showStock: boolean;
+};
+
+function ItemRow({ item, showStock }: ItemRowProps) {
     const short =
         showStock && item.product && item.product.stocks < item.quantity;
 

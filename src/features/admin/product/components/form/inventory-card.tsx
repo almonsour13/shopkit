@@ -17,7 +17,11 @@ import { useFormContext, useWatch } from "react-hook-form";
 import type { ProductFormInput } from "@/features/admin/product/schema";
 import FormCard from "@/features/admin/product/components/form/form-card";
 
-export default function InventoryCard({ isEdit }: { isEdit: boolean }) {
+type InventoryCardProps = {
+    isEdit: boolean;
+};
+
+export default function InventoryCard({ isEdit }: InventoryCardProps) {
     const {
         register,
         control,

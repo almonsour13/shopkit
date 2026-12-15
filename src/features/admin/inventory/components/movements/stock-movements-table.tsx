@@ -20,7 +20,11 @@ import Link from "next/link";
 import { STOCK_MOVEMENT_LABELS } from "@/features/admin/inventory/constants";
 import type { StockMovementItem } from "@/features/admin/inventory/hooks/use-admin-stock-movements";
 
-function MovementRow({ m }: { m: StockMovementItem }) {
+type MovementRowProps = {
+    m: StockMovementItem;
+};
+
+function MovementRow({ m }: MovementRowProps) {
     const added = m.delta >= 0;
     const Icon = added ? ArrowUpRight : ArrowDownRight;
 

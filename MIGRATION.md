@@ -93,3 +93,16 @@ API response payloads and inventory transaction behavior were not changed. The s
 - `src/shared/lib/site-url.ts` -> `src/config/site-url.ts`
 - Updated application and test imports to the new paths; kept the HTTP helper in the server infrastructure namespace and marked the site URL config as server-only.
 - Corrected `.env.example` to document that image uploads require a Vercel Blob token in every environment.
+
+## Step 15: Normalize remaining handwritten component props
+
+- Replaced inline anonymous prop object types with named `XProps` types in inventory movement/stock rows, inventory and product detail cards, catalog product view, order item rows, admin sidebar provider, app providers, and admin route layouts.
+- No runtime behavior, rendered markup, API contracts, routes, or database behavior changed.
+
+### Audit findings
+
+- Application imports under `src/` use `@/` aliases; no bare `cn` imports or shared-to-feature/layout dependencies were found.
+- No inline query-key arrays or direct API calls from feature components were found.
+- Remaining inline prop typing is limited to the generated shadcn chart helper and uses Next.js route-layout `LayoutProps` in the framework entrypoint.
+- Handwritten feature components still exceed the project’s approximate 150-line guideline (notably catalog product detail, checkout, visit-us, product image upload/form field, stock dialog, order panel, dashboard sales trend, category dialog, and order status dialog). These need responsibility-based splits in subsequent feature-focused passes.
+- The product error-envelope mismatch and the order/restock transaction-concurrency findings remain gated; changing those API or database behaviors requires explicit approval.

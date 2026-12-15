@@ -18,7 +18,11 @@ const AdminSidebarContext = createContext<AdminSidebarContextValue | null>(
     null,
 );
 
-export function AdminSidebarProvider({ children }: { children: ReactNode }) {
+type AdminSidebarProviderProps = {
+    children: ReactNode;
+};
+
+export function AdminSidebarProvider({ children }: AdminSidebarProviderProps) {
     const [isOpen, setIsOpen] = useState(false);
 
     const openSidebar = useCallback(() => setIsOpen(true), []);

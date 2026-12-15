@@ -5,7 +5,11 @@ import type { AdminProduct } from "@/shared/types";
 import { Star } from "lucide-react";
 import { STATUS_LABELS, STATUS_STYLES } from "@/features/admin/product/constants";
 
-export default function ProductHero({ product }: { product: AdminProduct }) {
+type ProductHeroProps = {
+    product: AdminProduct;
+};
+
+export default function ProductHero({ product }: ProductHeroProps) {
     return (
         <div className="flex flex-col gap-3">
             <div className="flex flex-col gap-2">
