@@ -1,7 +1,5 @@
 import { put } from "@vercel/blob";
 import { randomUUID } from "node:crypto";
-import { mkdir, writeFile } from "node:fs/promises";
-import path from "node:path";
 import "server-only";
 
 const EXTENSIONS: Record<string, string> = {
@@ -34,32 +32,22 @@ export function matchesImageSignature(bytes: Uint8Array, type: string) {
     }
 }
 
-/** Local disk (dev only). Replace with Cloudinary / S3 / Vercel Blob for production. */
 export async function saveImage(bytes: Uint8Array, type: string) {
+    if (!process.env.BLOB_READ_WRITE_TOKEN) {
+        throw new Error("BLOB_READ_WRITE_TOKEN is not configured.");
+    }
+
     const now = new Date();
     const folder = `${now.getFullYear()}/${String(now.getMonth() + 1).padStart(2, "0")}`;
     const name = `${randomUUID()}.${EXTENSIONS[type]}`;
-
     const storageKey = `${folder}/${name}`;
 
-    if (process.env.NODE_ENV === "production") {
-        if (!process.env.BLOB_READ_WRITE_TOKEN) {
-            throw new Error("BLOB_READ_WRITE_TOKEN is not configured.");
-        }
+    const blob = await put(`uploads/${storageKey}`, Buffer.from(bytes), {
+        access: "public",
+        contentType: type,
+        addRandomSuffix: false,
+        allowOverwrite: false,
+    });
 
-        const blob = await put(`uploads/${storageKey}`, Buffer.from(bytes), {
-            access: "public",
-            contentType: type,
-            addRandomSuffix: false,
-            allowOverwrite: false,
-        });
-
-        return { url: blob.url, storageKey: blob.pathname };
-    }
-
-    const dir = path.join(process.cwd(), "public", "uploads", folder);
-    await mkdir(dir, { recursive: true });
-    await writeFile(path.join(dir, name), bytes);
-
-    return { url: `/uploads/${storageKey}`, storageKey };
+    return { url: blob.url, storageKey: blob.pathname };
 }
