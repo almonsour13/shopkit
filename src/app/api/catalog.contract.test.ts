@@ -61,7 +61,7 @@ describe("public catalog API response contracts", () => {
 
             expect(response.status).toBe(500);
             await expect(response.json()).resolves.toEqual({
-                message: "Failed to load categories",
+                error: "Failed to load categories",
             });
         });
     });
@@ -103,7 +103,7 @@ describe("public catalog API response contracts", () => {
 
             expect(response.status).toBe(500);
             await expect(response.json()).resolves.toEqual({
-                message: "Failed to load products",
+                error: "Failed to load products",
             });
         });
     });
@@ -151,7 +151,7 @@ describe("public catalog API response contracts", () => {
 
             expect(response.status).toBe(404);
             await expect(response.json()).resolves.toEqual({
-                message: "Product not found",
+                error: "Product not found",
             });
         });
 
@@ -164,7 +164,7 @@ describe("public catalog API response contracts", () => {
 
             expect(response.status).toBe(500);
             await expect(response.json()).resolves.toEqual({
-                message: "Failed to load product",
+                error: "Failed to load product",
             });
         });
     });

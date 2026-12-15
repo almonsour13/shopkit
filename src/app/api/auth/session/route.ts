@@ -11,7 +11,7 @@ export async function GET() {
     } catch (error) {
         console.error("GET /api/auth/session:", error);
         return json(
-            { message: "Unable to load the current session." },
+            { error: "Unable to load the current session." },
             { status: 500 },
         );
     }

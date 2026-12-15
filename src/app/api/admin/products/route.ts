@@ -22,7 +22,7 @@ export async function GET(request: NextRequest) {
     const admin = await requireAdmin();
     if (!admin) {
         return json(
-            { message: "Unauthorized" },
+            { error: "Unauthorized" },
             { status: 401, headers: NO_STORE },
         );
     }
@@ -103,7 +103,7 @@ export async function GET(request: NextRequest) {
     } catch (e) {
         console.error("[GET /api/admin/products]", e);
         return json(
-            { message: "Failed to load products" },
+            { error: "Failed to load products" },
             { status: 500, headers: NO_STORE },
         );
     }
@@ -113,7 +113,7 @@ export async function POST(request: NextRequest) {
     const admin = await requireAdmin();
     if (!admin) {
         return json(
-            { message: "Unauthorized" },
+            { error: "Unauthorized" },
             { status: 401, headers: NO_STORE },
         );
     }
@@ -123,7 +123,7 @@ export async function POST(request: NextRequest) {
         body = await request.json();
     } catch {
         return json(
-            { message: "Invalid JSON body" },
+            { error: "Invalid JSON body" },
             { status: 400, headers: NO_STORE },
         );
     }

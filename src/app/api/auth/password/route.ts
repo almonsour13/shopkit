@@ -7,7 +7,7 @@ import bcrypt from "bcryptjs";
 export async function POST(request: Request) {
     const admin = await requireAdmin();
     if (!admin) {
-        return json({ message: "Unauthorized" }, { status: 401 });
+        return json({ error: "Unauthorized" }, { status: 401 });
     }
 
     let body: unknown;
@@ -15,7 +15,7 @@ export async function POST(request: Request) {
         body = await request.json();
     } catch {
         return json(
-            { message: "Invalid JSON body" },
+            { error: "Invalid JSON body" },
             { status: 400 },
         );
     }
@@ -42,7 +42,7 @@ export async function POST(request: Request) {
             !(await bcrypt.compare(parsed.data.currentPassword, user.password))
         ) {
             return json(
-                { message: "Current password is incorrect" },
+                { error: "Current password is incorrect" },
                 { status: 401 },
             );
         }
@@ -58,7 +58,7 @@ export async function POST(request: Request) {
     } catch (error) {
         console.error("POST /api/auth/password:", error);
         return json(
-            { message: "Unable to change your password" },
+            { error: "Unable to change your password" },
             { status: 500 },
         );
     }

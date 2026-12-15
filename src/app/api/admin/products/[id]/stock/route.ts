@@ -20,7 +20,7 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
     const admin = await requireAdmin();
     if (!admin) {
         return json(
-            { message: "Unauthorized" },
+            { error: "Unauthorized" },
             { status: 401, headers: NO_STORE },
         );
     }
@@ -31,7 +31,7 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
         body = await request.json();
     } catch {
         return json(
-            { message: "Invalid JSON body" },
+            { error: "Invalid JSON body" },
             { status: 400, headers: NO_STORE },
         );
     }
@@ -39,7 +39,7 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
     const parsed = stockSchema.safeParse(body);
     if (!parsed.success) {
         return json(
-            { message: "Enter a positive whole number" },
+            { error: "Enter a positive whole number" },
             { status: 400, headers: NO_STORE },
         );
     }
@@ -56,7 +56,7 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
 
         if (!product) {
             return json(
-                { message: "Product not found" },
+                { error: "Product not found" },
                 { status: 404, headers: NO_STORE },
             );
         }
@@ -84,7 +84,7 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
     } catch (error) {
         console.error("[PATCH /api/admin/products/[id]/stock]", error);
         return json(
-            { message: "Failed to add stock" },
+            { error: "Failed to add stock" },
             { status: 500, headers: NO_STORE },
         );
     }

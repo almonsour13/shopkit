@@ -19,12 +19,12 @@ export async function POST(request: Request) {
     try {
         body = await request.json();
     } catch {
-        return json({ message: "Invalid JSON body" }, 400);
+        return json({ error: "Invalid JSON body" }, 400);
     }
 
     const parsed = orderValidateSchema.safeParse(body);
     if (!parsed.success) {
-        return json({ message: "Invalid order data" }, 400);
+        return json({ error: "Invalid order data" }, 400);
     }
 
     try {
@@ -42,6 +42,6 @@ export async function POST(request: Request) {
         });
     } catch (error) {
         console.error("POST /api/order/validate:", error);
-        return json({ message: "Failed to verify order" }, 500);
+        return json({ error: "Failed to verify order" }, 500);
     }
 }

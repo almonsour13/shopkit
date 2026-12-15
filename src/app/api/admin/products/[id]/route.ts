@@ -18,7 +18,7 @@ export async function GET(_request: NextRequest, { params }: RouteContext) {
     const admin = await requireAdmin();
     if (!admin) {
         return json(
-            { message: "Unauthorized" },
+            { error: "Unauthorized" },
             { status: 401, headers: NO_STORE },
         );
     }
@@ -29,7 +29,7 @@ export async function GET(_request: NextRequest, { params }: RouteContext) {
 
         if (!product) {
             return json(
-                { message: "Product not found" },
+                { error: "Product not found" },
                 { status: 404 },
             );
         }
@@ -39,7 +39,7 @@ export async function GET(_request: NextRequest, { params }: RouteContext) {
         console.error("GET /api/products/[id]:", error);
 
         return json(
-            { message: "Failed to load product" },
+            { error: "Failed to load product" },
             { status: 500 },
         );
     }
@@ -49,7 +49,7 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
     const admin = await requireAdmin();
     if (!admin) {
         return json(
-            { message: "Unauthorized" },
+            { error: "Unauthorized" },
             { status: 401, headers: NO_STORE },
         );
     }
@@ -59,7 +59,7 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
         body = await request.json();
     } catch {
         return json(
-            { message: "Invalid JSON body" },
+            { error: "Invalid JSON body" },
             { status: 400, headers: NO_STORE },
         );
     }
@@ -81,7 +81,7 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
 
         if (!product) {
             return json(
-                { message: "Product not found" },
+                { error: "Product not found" },
                 { status: 404, headers: NO_STORE },
             );
         }

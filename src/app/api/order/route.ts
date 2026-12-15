@@ -9,7 +9,7 @@ export async function POST(request: Request) {
         body = await request.json();
     } catch {
         return json(
-            { message: "Invalid JSON body." },
+            { error: "Invalid JSON body." },
             { status: 400 },
         );
     }
@@ -147,7 +147,7 @@ export async function POST(request: Request) {
             console.error("POST /api/order:", error);
         }
         return json(
-            { message: "Unable to save the order. Please try again." },
+            { error: "Unable to save the order. Please try again." },
             { status: 500 },
         );
     }

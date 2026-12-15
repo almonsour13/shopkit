@@ -16,7 +16,7 @@ export async function GET(req: Request) {
     const admin = await requireAdmin();
     if (!admin) {
         return json(
-            { message: "Unauthorized" },
+            { error: "Unauthorized" },
             { status: 401, headers: NO_STORE },
         );
     }

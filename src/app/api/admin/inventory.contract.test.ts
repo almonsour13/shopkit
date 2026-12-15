@@ -42,7 +42,7 @@ describe("admin inventory API response contracts", () => {
 
             expect(response.status).toBe(401);
             expect(response.headers.get("cache-control")).toBe("private, no-store");
-            await expect(response.json()).resolves.toEqual({ message: "Unauthorized" });
+            await expect(response.json()).resolves.toEqual({ error: "Unauthorized" });
         });
 
         it("returns filtered inventory, pagination metadata, and stock summary", async () => {
@@ -104,17 +104,17 @@ describe("admin inventory API response contracts", () => {
             const response = await getInventorySummary();
 
             expect(response.status).toBe(401);
-            await expect(response.json()).resolves.toEqual({ message: "Unauthorized" });
+            await expect(response.json()).resolves.toEqual({ error: "Unauthorized" });
         });
 
-        it("returns a message envelope when aggregation fails", async () => {
+        it("returns an error envelope when aggregation fails", async () => {
             prismaMock.product.count.mockRejectedValue(new Error("db unavailable"));
 
             const response = await getInventorySummary();
 
             expect(response.status).toBe(500);
             await expect(response.json()).resolves.toEqual({
-                message: "Something went wrong",
+                error: "Something went wrong",
             });
         });
     });
@@ -209,7 +209,7 @@ describe("admin inventory API response contracts", () => {
 
             expect(response.status).toBe(400);
             await expect(response.json()).resolves.toEqual({
-                message: "Enter a positive whole number",
+                error: "Enter a positive whole number",
             });
         });
 
@@ -261,7 +261,7 @@ describe("admin inventory API response contracts", () => {
             );
 
             expect(response.status).toBe(404);
-            await expect(response.json()).resolves.toEqual({ message: "Product not found" });
+            await expect(response.json()).resolves.toEqual({ error: "Product not found" });
         });
     });
 });

@@ -13,7 +13,7 @@ export async function POST(request: Request) {
         body = await request.json();
     } catch {
         return json(
-            { message: "Invalid JSON body." },
+            { error: "Invalid JSON body." },
             { status: 400 },
         );
     }
@@ -35,7 +35,7 @@ export async function POST(request: Request) {
             "POST /api/auth/login: ADMIN_USERNAME is not configured.",
         );
         return json(
-            { message: "Sign-in is not configured." },
+            { error: "Sign-in is not configured." },
             { status: 500 },
         );
     }
@@ -57,7 +57,7 @@ export async function POST(request: Request) {
             !(await bcrypt.compare(parsed.data.password, user.password))
         ) {
             return json(
-                { message: "Invalid username or password." },
+                { error: "Invalid username or password." },
                 { status: 401 },
             );
         }
@@ -70,7 +70,7 @@ export async function POST(request: Request) {
     } catch (error) {
         console.error("POST /api/auth/login:", error);
         return json(
-            { message: "Unable to sign in right now." },
+            { error: "Unable to sign in right now." },
             { status: 500 },
         );
     }

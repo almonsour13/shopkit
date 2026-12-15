@@ -45,7 +45,7 @@ describe("admin API response contracts", () => {
 
             expect(response.status).toBe(401);
             expect(response.headers.get("cache-control")).toBe("private, no-store");
-            await expect(response.json()).resolves.toEqual({ message: "Unauthorized" });
+            await expect(response.json()).resolves.toEqual({ error: "Unauthorized" });
         });
 
         it("returns a paginated items envelope for authorized admins", async () => {
@@ -77,7 +77,7 @@ describe("admin API response contracts", () => {
             expect(response.status).toBe(500);
             expect(response.headers.get("cache-control")).toBe("private, no-store");
             await expect(response.json()).resolves.toEqual({
-                message: "Failed to load products",
+                error: "Failed to load products",
             });
         });
 

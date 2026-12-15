@@ -61,6 +61,6 @@ export async function GET(request: NextRequest) {
         });
     } catch (e) {
         console.error("[GET /api/products]", e);
-        return json({ message: "Failed to load products" }, 500);
+        return json({ error: "Failed to load products" }, 500);
     }
 }

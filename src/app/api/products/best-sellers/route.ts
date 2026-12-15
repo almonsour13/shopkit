@@ -23,6 +23,6 @@ export async function GET(req: Request) {
         );
     } catch (error) {
         console.error("GET /api/products/best-sellers:", error);
-        return json({ message: "Failed to load best sellers" }, 500);
+        return json({ error: "Failed to load best sellers" }, 500);
     }
 }
