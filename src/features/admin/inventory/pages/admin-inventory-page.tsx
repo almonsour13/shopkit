@@ -2,7 +2,7 @@
 
 import SearchInput from "@/shared/components/search-input";
 import TableSkeleton from "@/shared/components/table-skeleton";
-import { Button } from "@/shared/components/ui/button";
+import { ErrorState } from "@/shared/components/error-state";
 import { errorMessage } from "@/shared/lib/api";
 import InventoryEmptyState from "../components/stock/inventory-empty-state";
 import InventoryFilterTabs from "../components/stock/inventory-filter-tabs";
@@ -36,14 +36,12 @@ export default function AdminInventoryPage() {
             </div>
 
             {isPending ? (
-                <TableSkeleton />
+                <TableSkeleton label="Loading inventory..." />
             ) : isError ? (
-                <div className="flex flex-col items-start gap-3 p-6 text-destructive">
-                    <p>{errorMessage(error)}</p>
-                    <Button variant="outline" onClick={() => refetch()}>
-                        Try again
-                    </Button>
-                </div>
+                <ErrorState
+                    message={errorMessage(error)}
+                    onRetry={() => refetch()}
+                />
             ) : items.length > 0 ? (
                 <InventoryTable
                     items={items}

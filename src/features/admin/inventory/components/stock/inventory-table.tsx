@@ -11,7 +11,7 @@ import {
 } from "@/shared/components/ui/table";
 import { cn } from "@/shared/lib/utils";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import type { InventoryItem } from "../../hooks/use-admin-inventory";
+import type { InventoryItem } from "../../types";
 import InventoryRow from "./inventory-row";
 
 const head =

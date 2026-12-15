@@ -2,6 +2,7 @@
 
 import SearchInput from "@/shared/components/search-input";
 import TableSkeleton from "@/shared/components/table-skeleton";
+import { ErrorState } from "@/shared/components/error-state";
 import { Button } from "@/shared/components/ui/button";
 import { errorMessage } from "@/shared/lib/api";
 import StockMovementTypeTabs from "../components/movements/stock-movement-type-tabs";
@@ -40,14 +41,12 @@ export default function AdminStockMovementsPage() {
             </div>
 
             {isPending ? (
-                <TableSkeleton />
+                <TableSkeleton label="Loading stock movements..." />
             ) : isError ? (
-                <div className="flex flex-col items-start gap-3 p-6 text-destructive">
-                    <p>{errorMessage(error)}</p>
-                    <Button variant="outline" onClick={() => refetch()}>
-                        Try again
-                    </Button>
-                </div>
+                <ErrorState
+                    message={errorMessage(error)}
+                    onRetry={() => refetch()}
+                />
             ) : items.length > 0 ? (
                 <StockMovementsTable
                     items={items}

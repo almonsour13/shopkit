@@ -1,5 +1,5 @@
 import type { StockState } from "@/shared/types/stock-state";
-import type { InventoryFilter } from "./hooks/use-admin-inventory";
+import type { InventoryFilter } from "./types";
 
 export { getStockState, STOCK_STATE_STYLES } from "@/shared/lib/stock-state";
 export type { StockState } from "@/shared/types/stock-state";

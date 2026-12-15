@@ -6,7 +6,7 @@ import { Skeleton } from "@/shared/components/ui/skeleton";
 import { cn } from "@/shared/lib/utils";
 import { SUMMARY_CARDS } from "../../constants";
 import { useAdminInventorySummary } from "../../hooks/use-admin-inventory-summary";
-import type { InventoryFilter } from "../../hooks/use-admin-inventory";
+import type { InventoryFilter } from "../../types";
 
 // one skeleton per tab, with varied widths so it looks natural
 const SKELETON_WIDTHS = ["w-28", "w-32", "w-24", "w-28"];

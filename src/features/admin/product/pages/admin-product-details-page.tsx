@@ -7,7 +7,8 @@ import {
 } from "@/features/admin";
 import BackButton from "@/shared/components/back-button";
 import { ProductGallery } from "@/shared/components/product-gallery";
-import { Button, buttonVariants } from "@/shared/components/ui/button";
+import { buttonVariants } from "@/shared/components/ui/button";
+import { ErrorState } from "@/shared/components/error-state";
 import { Pencil } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
@@ -59,14 +60,11 @@ export default function AdminProductDetailsPage() {
                 ) : isNotFound ? (
                     <p className="text-muted-foreground">Product not found.</p>
                 ) : isError || !product ? (
-                    <div className="flex items-center gap-3">
-                        <p className="text-destructive">
-                            Couldn&apos;t load this product.
-                        </p>
-                        <Button variant="outline" onClick={() => refetch()}>
-                            Try again
-                        </Button>
-                    </div>
+                    <ErrorState
+                        message="Couldn&apos;t load this product."
+                        onRetry={() => refetch()}
+                        className="flex-row items-center"
+                    />
                 ) : (
                     <>
                         <div className="flex flex-col gap-8 md:flex-row md:items-start">

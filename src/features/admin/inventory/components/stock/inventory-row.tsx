@@ -10,7 +10,7 @@ import { useState } from "react";
 import AddStockDialog from "../../../product/components/add-stock-dialog";
 import { STATUS_LABELS, STATUS_STYLES } from "../../../product/constants";
 import { getStockState, STOCK_STATE_STYLES } from "../../constants";
-import type { InventoryItem } from "../../hooks/use-admin-inventory";
+import type { InventoryItem } from "../../types";
 
 function StockLevel({
     stocks,

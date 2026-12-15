@@ -2,11 +2,12 @@
 
 import { ProductTile, useBestSellers } from "@/features/catalog";
 import ContentContainer from "@/shared/components/content-container";
+import { ProductGrid } from "@/shared/components/product-grid";
 import Section from "@/shared/components/section";
+import { TILE_GRID } from "@/features/home/constants";
 import { cn } from "@/shared/lib/utils";
 import { ArrowRight, Flame } from "lucide-react";
 import Link from "next/link";
-import { TILE_GRID } from "./featured-products";
 
 const LIMIT = 5;
 
@@ -46,7 +47,7 @@ export default function BestSellers() {
                 </div>
 
                 {isPending ? (
-                    <div className={TILE_GRID} aria-busy="true">
+                    <ProductGrid className={TILE_GRID} ariaBusy>
                         {Array.from({ length: LIMIT }, (_, i) => (
                             <div
                                 key={i}
@@ -66,7 +67,7 @@ export default function BestSellers() {
                             </div>
                         ))}
                         <span className="sr-only">Loading best sellers...</span>
-                    </div>
+                    </ProductGrid>
                 ) : (
                     <ol className={TILE_GRID}>
                         {data.map((product, i) => (

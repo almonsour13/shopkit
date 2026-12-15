@@ -1,17 +1,30 @@
+import { EmptyState } from "@/shared/components/empty-state";
 import { Button } from "@/shared/components/ui/button";
 import NewProductLink from "./new-product-link";
+
+type ProductsEmptyStateProps = {
+    search: string;
+    hasFilters: boolean;
+    onClear: () => void;
+};
 
 export default function ProductsEmptyState({
     search,
     hasFilters,
     onClear,
-}: {
-    search: string;
-    hasFilters: boolean;
-    onClear: () => void;
-}) {
+}: ProductsEmptyStateProps) {
     return (
-        <div className="flex flex-col items-center gap-3 p-10 text-center text-muted-foreground">
+        <EmptyState
+            action={
+                hasFilters ? (
+                    <Button variant="outline" onClick={onClear}>
+                        Clear filters
+                    </Button>
+                ) : (
+                    <NewProductLink />
+                )
+            }
+        >
             <p>
                 {hasFilters
                     ? search
@@ -19,13 +32,6 @@ export default function ProductsEmptyState({
                         : "No products match your filters"
                     : "No products yet"}
             </p>
-            {hasFilters ? (
-                <Button variant="outline" onClick={onClear}>
-                    Clear filters
-                </Button>
-            ) : (
-                <NewProductLink />
-            )}
-        </div>
+        </EmptyState>
     );
 }

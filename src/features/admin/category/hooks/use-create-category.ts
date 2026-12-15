@@ -1,4 +1,4 @@
-import { categoryKeys } from "@/features/catalog";
+import { categoryKeys } from "@/shared/lib/query-keys/category-keys";
 import { productKeys } from "@/features/admin/product";
 import { api } from "@/shared/lib/api";
 import { useMutation, useQueryClient } from "@tanstack/react-query";

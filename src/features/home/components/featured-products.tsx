@@ -2,13 +2,13 @@
 
 import { ProductTile, useFeaturedProducts } from "@/features/catalog";
 import ContentContainer from "@/shared/components/content-container";
+import { ProductGrid } from "@/shared/components/product-grid";
 import Section from "@/shared/components/section";
+import { TILE_GRID } from "@/features/home/constants";
 import { Button } from "@/shared/components/ui/button";
 import { AlertCircle, ArrowRight } from "lucide-react";
 import Link from "next/link";
 
-export const TILE_GRID =
-    "grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-4 lg:grid-cols-5";
 const SKELETON_COUNT = 5;
 
 export default function FeaturedProducts() {
@@ -49,7 +49,7 @@ export default function FeaturedProducts() {
                 </div>
 
                 {isPending ? (
-                    <div className={TILE_GRID} aria-busy="true">
+                    <ProductGrid className={TILE_GRID} ariaBusy>
                         {Array.from({ length: SKELETON_COUNT }, (_, i) => (
                             <div
                                 key={i}
@@ -68,7 +68,7 @@ export default function FeaturedProducts() {
                         <span className="sr-only">
                             Loading featured products...
                         </span>
-                    </div>
+                    </ProductGrid>
                 ) : isError ? (
                     <div
                         role="alert"
@@ -90,11 +90,11 @@ export default function FeaturedProducts() {
                         </Button>
                     </div>
                 ) : (
-                    <div className={TILE_GRID}>
+                    <ProductGrid className={TILE_GRID}>
                         {featured?.map((product) => (
                             <ProductTile key={product.id} product={product} />
                         ))}
-                    </div>
+                    </ProductGrid>
                 )}
             </ContentContainer>
         </Section>

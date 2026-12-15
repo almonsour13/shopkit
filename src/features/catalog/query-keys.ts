@@ -29,8 +29,4 @@ export const productKeys = {
         [...productKeys.all, "best-sellers", limit] as const,
 };
 
-export const categoryKeys = {
-    all: ["categories"] as const,
-    list: () => [...categoryKeys.all, "list"] as const,
-    admin: () => [...categoryKeys.all, "admin"] as const,
-};
+export { categoryKeys } from "@/shared/lib/query-keys/category-keys";

@@ -1,20 +1,31 @@
 import { Skeleton } from "@/shared/components/ui/skeleton";
+import { cn } from "@/shared/lib/utils";
 
-export default function TableSkeleton() {
+type TableSkeletonProps = {
+    label: string;
+    rowCount?: number;
+    className?: string;
+};
+
+export default function TableSkeleton({
+    label,
+    rowCount = 8,
+    className,
+}: TableSkeletonProps) {
     return (
         <Skeleton
-            className="flex-1 p-0 gap-0 overflow-hidden"
+            className={cn("flex-1 gap-0 overflow-hidden p-0", className)}
             aria-busy="true"
             aria-live="polite"
         >
-            <div className="h-10 border-b"></div>
-            {Array.from({ length: 8 }).map((_, i) => (
+            <div className="h-10 border-b" />
+            {Array.from({ length: rowCount }, (_, index) => (
                 <div
-                    key={i}
-                    className="flex items-center gap-3 h-16 border-b last:border-b-0"
+                    key={index}
+                    className="flex h-16 items-center gap-3 border-b last:border-b-0"
                 />
             ))}
-            <span className="sr-only">Loading products...</span>
+            <span className="sr-only">{label}</span>
         </Skeleton>
     );
 }

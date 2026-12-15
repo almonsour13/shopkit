@@ -6,7 +6,8 @@ import {
     AdminPageHeader,
 } from "@/features/admin";
 import BackButton from "@/shared/components/back-button";
-import { Button, buttonVariants } from "@/shared/components/ui/button";
+import { buttonVariants } from "@/shared/components/ui/button";
+import { ErrorState } from "@/shared/components/error-state";
 import { errorMessage } from "@/shared/lib/api";
 import Link from "next/link";
 import { useState } from "react";
@@ -57,16 +58,15 @@ export default function OrderDetailsPage() {
                         </Link>
                     </div>
                 ) : isError || !order ? (
-                    <div className="flex flex-col items-start gap-3 text-destructive">
-                        <p>
-                            {error
+                    <ErrorState
+                        message={
+                            error
                                 ? errorMessage(error)
-                                : "Couldn't load this order."}
-                        </p>
-                        <Button variant="outline" onClick={() => refetch()}>
-                            Try again
-                        </Button>
-                    </div>
+                                : "Couldn't load this order."
+                        }
+                        onRetry={() => refetch()}
+                        className="p-0"
+                    />
                 ) : (
                     <>
                         <OrderHero order={order} onAction={setTarget} />

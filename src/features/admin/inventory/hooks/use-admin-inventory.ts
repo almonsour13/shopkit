@@ -6,21 +6,11 @@ import { api } from "@/shared/lib/api";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useCallback, useEffect, useState } from "react";
 import { inventoryKeys } from "../query-keys";
-
-export const INVENTORY_FILTERS = ["attention", "out", "low", "all"] as const;
-export type InventoryFilter = (typeof INVENTORY_FILTERS)[number];
-
-export type InventoryItem = {
-    id: string;
-    slug: string;
-    name: string;
-    sku: string;
-    stocks: number;
-    lowStockAt: number;
-    status: "ACTIVE" | "DRAFT" | "ARCHIVED";
-    category: { name: string } | null;
-    images: { url: string }[];
-};
+import {
+    INVENTORY_FILTERS,
+    type InventoryFilter,
+    type InventoryItem,
+} from "../types";
 
 type InventoryResponse = {
     data: InventoryItem[];
