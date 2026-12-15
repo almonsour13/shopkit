@@ -45,7 +45,7 @@ export async function POST(request: Request) {
 
     if (file.size > MAX_IMAGE_BYTES) {
         return json(
-            { error: "Images must be 5MB or smaller" },
+            { error: "Images must be 4MB or smaller" },
             { status: 400, headers: NO_STORE },
         );
     }
