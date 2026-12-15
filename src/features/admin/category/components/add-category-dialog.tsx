@@ -1,19 +1,11 @@
 "use client";
 
 import { useCategories } from "@/features/catalog";
+import AddCategoryForm from "@/features/admin/category/components/add-category-form";
 import { Button } from "@/shared/components/ui/button";
-import {
-    Dialog,
-    DialogContent,
-    DialogDescription,
-    DialogFooter,
-    DialogHeader,
-    DialogTitle,
-} from "@/shared/components/ui/dialog";
-import { Field, FieldError, FieldLabel } from "@/shared/components/ui/field";
-import { Input } from "@/shared/components/ui/input";
+import { Dialog } from "@/shared/components/ui/dialog";
 import { errorMessage } from "@/shared/lib/api";
-import { cn, slugify } from "@/shared/lib/utils";
+import { slugify } from "@/shared/lib/utils";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Plus } from "lucide-react";
 import {
@@ -117,86 +109,21 @@ export default function AddCategoryDialog({
                 open={open}
                 onOpenChange={(next) => !isBusy && setOpen(next)}
             >
-                <DialogContent className="sm:max-w-md">
-                    <form
-                        onSubmit={(e) => {
-                            // the dialog is rendered inside the product form, and React
-                            // bubbles submit through portals, so stop it here
-                            e.stopPropagation();
-                            void handleSubmit(onSubmit)(e);
-                        }}
-                        noValidate
-                        className="flex flex-col gap-5"
-                    >
-                        <DialogHeader>
-                            <DialogTitle>Add category</DialogTitle>
-                            <DialogDescription>
-                                Categories group products in the store and in
-                                this list.
-                            </DialogDescription>
-                        </DialogHeader>
-
-                        <Field>
-                            <FieldLabel htmlFor="category-name">
-                                Name
-                            </FieldLabel>
-                            <Input
-                                id="category-name"
-                                autoComplete="off"
-                                autoFocus
-                                className="h-12 text-base font-medium"
-                                placeholder="e.g. Fishing Rods"
-                                aria-invalid={Boolean(errors.name) || duplicate}
-                                {...register("name")}
-                            />
-                            {errors.name ? (
-                                <FieldError>{errors.name.message}</FieldError>
-                            ) : duplicate ? (
-                                <FieldError>
-                                    A category named “{trimmed}” already exists.
-                                </FieldError>
-                            ) : null}
-                        </Field>
-
-                        <div
-                            className={cn(
-                                "flex flex-col gap-1 rounded-lg border bg-muted/40 p-3 transition-opacity",
-                                !slug && "opacity-60",
-                            )}
-                            aria-live="polite"
-                        >
-                            <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                                Store URL
-                            </p>
-                            <p className="truncate font-mono text-sm font-medium">
-                                {slug ? `/${slug}` : "/…"}
-                            </p>
-                        </div>
-
-                        {errors.root && (
-                            <FieldError>{errors.root.message}</FieldError>
-                        )}
-
-                        <DialogFooter>
-                            <Button
-                                type="button"
-                                variant="outline"
-                                size="xl"
-                                disabled={isBusy}
-                                onClick={() => setOpen(false)}
-                            >
-                                Cancel
-                            </Button>
-                            <Button
-                                type="submit"
-                                size="xl"
-                                disabled={!canSubmit}
-                            >
-                                {isBusy ? "Adding..." : "Add category"}
-                            </Button>
-                        </DialogFooter>
-                    </form>
-                </DialogContent>
+                <AddCategoryForm
+                    register={register}
+                    errors={errors}
+                    duplicate={duplicate}
+                    trimmed={trimmed}
+                    slug={slug}
+                    isBusy={isBusy}
+                    canSubmit={canSubmit}
+                    onCancel={() => setOpen(false)}
+                    onSubmit={(event) => {
+                        // React submit events bubble through the dialog portal into the parent product form.
+                        event.stopPropagation();
+                        void handleSubmit(onSubmit)(event);
+                    }}
+                />
             </Dialog>
         </>
     );
