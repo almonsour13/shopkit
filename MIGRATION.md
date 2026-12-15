@@ -102,7 +102,8 @@ API response payloads and inventory transaction behavior were not changed. The s
 ## Step 16: Split catalog product detail responsibilities
 
 - Extracted product image selection and gallery UI to `src/features/catalog/components/product-gallery.tsx`.
-- Extracted stock status, quantity selection, and add-to-order UI to `src/features/catalog/components/product-purchase-panel.tsx`.
+- Extracted stock status presentation to `src/features/catalog/components/product-stock-status.tsx` and quantity selection/add-to-order UI to `src/features/catalog/components/product-purchase-panel.tsx`.
+- Moved the detail page loading state to `src/features/catalog/components/product-detail-skeleton.tsx`.
 - Centralized the catalog low-stock threshold in `src/features/catalog/constants.ts` for the product tile and purchase panel.
 - Kept product detail loading, error, not-found, breadcrumb, and descriptive content in the page component.
 - No runtime behavior, rendered markup, API contracts, routes, or database behavior changed.

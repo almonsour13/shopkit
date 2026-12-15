@@ -2,10 +2,9 @@
 
 import { useOrderStore, useOrderSummary } from "@/features/order";
 import { MoneyText } from "@/shared/components/money-text";
-import { cn } from "@/shared/lib/utils";
+import ProductStockStatus from "@/features/catalog/components/product-stock-status";
 import { Button } from "@/shared/components/ui/button";
 import { ButtonGroup, ButtonGroupText } from "@/shared/components/ui/button-group";
-import { LOW_STOCK_THRESHOLD } from "@/features/catalog/constants";
 import { Product } from "@/shared/types";
 import { Check, Minus, Plus, ShoppingCart } from "lucide-react";
 import { useState } from "react";
@@ -25,29 +24,7 @@ export default function ProductPurchasePanel({ product }: ProductPurchasePanelPr
     const soldOut = product.stocks <= 0;
     const remaining = Math.max(0, product.stocks - inOrder);
     const maxedOut = !soldOut && remaining === 0;
-    const lowStock = !soldOut && product.stocks <= LOW_STOCK_THRESHOLD;
     const safeQty = Math.min(Math.max(1, qty), Math.max(1, remaining));
-
-    const stock = soldOut
-        ? {
-              label: "Out of stock",
-              dot: "bg-destructive",
-              text: "text-destructive",
-              pill: "bg-destructive/10",
-          }
-        : lowStock
-          ? {
-                label: `Only ${product.stocks} left`,
-                dot: "bg-secondary",
-                text: "text-secondary-foreground",
-                pill: "bg-secondary/40",
-            }
-          : {
-                label: "In stock",
-                dot: "bg-primary",
-                text: "text-primary",
-                pill: "bg-primary/10",
-            };
 
     const handleAdd = () => {
         addToOrder(product, safeQty);
@@ -64,16 +41,7 @@ export default function ProductPurchasePanel({ product }: ProductPurchasePanelPr
                 <p className="text-4xl font-semibold tabular-nums tracking-tight">
                     <MoneyText value={price} />
                 </p>
-                <span
-                    className={cn(
-                        "inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-medium",
-                        stock.text,
-                        stock.pill,
-                    )}
-                >
-                    <span className={cn("size-2 rounded-full", stock.dot)} aria-hidden />
-                    {stock.label}
-                </span>
+                <ProductStockStatus stocks={product.stocks} />
             </div>
 
             <div className="flex flex-col gap-4 rounded-xl border bg-muted/30 p-4 sm:p-5">
