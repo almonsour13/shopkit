@@ -5,7 +5,10 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { LogOut, Store } from "lucide-react";
 import { toast } from "sonner";
-import { ADMIN_NAV_ITEMS, type AdminNavItem } from "@/features/admin";
+import {
+    ADMIN_NAV_ITEMS,
+    type AdminNavItem,
+} from "@/shared/lib/admin-navigation";
 import { useAuth } from "@/features/auth";
 import Logo from "@/shared/components/logo";
 import { Button, buttonVariants } from "@/shared/components/ui/button";
