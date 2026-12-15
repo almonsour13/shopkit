@@ -1,17 +1,18 @@
 "use client";
 
-import Link from "next/link";
 import { AdminPage, AdminPageContent, AdminPageHeader } from "@/features/admin";
-import { ErrorState } from "@/shared/components/error-state";
-import { TableSkeleton } from "@/shared/components/table-skeleton";
-import { SearchInput } from "@/shared/components/search-input";
-import { buttonVariants } from "@/shared/components/ui/button";
-import { cn } from "@/shared/lib/utils";
-import { errorMessage } from "@/shared/lib/api";
 import SalesEmptyState from "@/features/admin/sales/components/sales-empty-state";
-import SalesTable from "@/features/admin/sales/components/sales-table";
 import SalesMetrics from "@/features/admin/sales/components/sales-metrics";
+import SalesTable from "@/features/admin/sales/components/sales-table";
 import { useAdminSales } from "@/features/admin/sales/hooks/use-admin-sales";
+import { ErrorState } from "@/shared/components/error-state";
+import { SearchInput } from "@/shared/components/search-input";
+import { TableSkeleton } from "@/shared/components/table-skeleton";
+import { buttonVariants } from "@/shared/components/ui/button";
+import { errorMessage } from "@/shared/lib/api";
+import { cn } from "@/shared/lib/utils";
+import { Plus } from "lucide-react";
+import Link from "next/link";
 
 export default function SalesPage() {
     const {
@@ -34,8 +35,16 @@ export default function SalesPage() {
         <AdminPage>
             <AdminPageHeader title="Sales">
                 <h1>Sales</h1>
-                <Link href="/admin/orders/new" className={cn(buttonVariants({ size: "sm" }), "ml-auto shrink-0")}>
-                    New sale
+
+                <Link
+                    href="/admin/orders/new"
+                    className={cn(
+                        buttonVariants({ size: "xl" }),
+                        "ml-auto shrink-0",
+                    )}
+                >
+                    <span className="hidden sm:block">New Order</span>
+                    <Plus className="size-5" />
                 </Link>
             </AdminPageHeader>
             <AdminPageContent>
@@ -49,7 +58,10 @@ export default function SalesPage() {
                 {isPending ? (
                     <TableSkeleton label="Loading sales..." />
                 ) : isError ? (
-                    <ErrorState message={errorMessage(error)} onRetry={() => refetch()} />
+                    <ErrorState
+                        message={errorMessage(error)}
+                        onRetry={() => refetch()}
+                    />
                 ) : data && data.length > 0 ? (
                     <SalesTable
                         sales={data}

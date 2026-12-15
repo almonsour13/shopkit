@@ -1,13 +1,13 @@
 "use client";
 
+import { STOCK_MOVEMENT_TYPES } from "@/features/admin/inventory/constants";
+import { inventoryKeys } from "@/features/admin/inventory/query-keys";
 import { useDebounce } from "@/shared/hooks/use-debounce";
 import { useUpdateSearchParams } from "@/shared/hooks/use-update-search-params";
 import { api } from "@/shared/lib/api";
+import type { StockMovementType } from "@/shared/types/stock-movement";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useCallback, useEffect, useState } from "react";
-import type { StockMovementType } from "@/shared/types/stock-movement";
-import { STOCK_MOVEMENT_TYPES } from "@/features/admin/inventory/constants";
-import { inventoryKeys } from "@/features/admin/inventory/query-keys";
 
 export type { StockMovementType };
 export type MovementTypeFilter = StockMovementType | "ALL";
@@ -26,7 +26,6 @@ export type StockMovementItem = {
 type MovementsResponse = {
     data: StockMovementItem[];
     meta: { page: number; pageSize: number; total: number; totalPages: number };
-    summary: { total: number } & Record<StockMovementType, number>;
 };
 
 const URL_DEFAULTS = { page: 1, q: "", type: "ALL" };
@@ -95,7 +94,6 @@ export function useAdminStockMovements(pageSize = 20) {
     return {
         items: query.data?.data ?? [],
         meta: query.data?.meta,
-        summary: query.data?.summary,
         type,
         setType,
         search,

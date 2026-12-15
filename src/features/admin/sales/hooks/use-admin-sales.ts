@@ -1,13 +1,13 @@
 "use client";
 
+import { salesKeys } from "@/features/admin/sales/query-keys";
+import type { AdminSale } from "@/features/admin/sales/types";
 import { useDebounce } from "@/shared/hooks/use-debounce";
 import { useUpdateSearchParams } from "@/shared/hooks/use-update-search-params";
 import { api } from "@/shared/lib/api";
 import type { Paginated } from "@/shared/types";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useCallback, useEffect, useState } from "react";
-import { salesKeys } from "@/features/admin/sales/query-keys";
-import type { AdminSale } from "@/features/admin/sales/types";
 
 const PAGE_SIZE = 20;
 const URL_DEFAULTS = { page: 1, q: "" };
@@ -40,7 +40,7 @@ export function useAdminSales({ limit = PAGE_SIZE } = {}) {
         queryKey: salesKeys.list({ search: debouncedSearch, page, limit }),
         queryFn: async ({ signal }) =>
             (
-                await api.get<Paginated<AdminSale>>("/admin/sales", {
+                await api.get<Paginated<AdminSale>>("/api/admin/sales", {
                     params: {
                         search: debouncedSearch || undefined,
                         page,

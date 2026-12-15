@@ -3,10 +3,9 @@
 import BestSellers from "@/features/home/components/best-sellers";
 import Categories from "@/features/home/components/categories";
 import ContactCta from "@/features/home/components/contact-cta";
+import FeaturedProducts from "@/features/home/components/featured-products";
 import Hero from "@/features/home/components/hero";
 import HowToOrder from "@/features/home/components/how-to-order";
-import VisitUs from "@/features/home/components/visit-us";
-import FeaturedProducts from "@/features/home/components/featured-products";
 
 export default function HomePage() {
     return (
@@ -17,7 +16,7 @@ export default function HomePage() {
             <BestSellers />
             <FeaturedProducts />
             <HowToOrder />
-            <VisitUs />
+            {/* <VisitUs /> */}
             <ContactCta />
         </div>
     );

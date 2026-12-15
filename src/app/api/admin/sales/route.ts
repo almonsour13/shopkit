@@ -1,8 +1,8 @@
 import { requireAdmin } from "@/features/auth/session";
-import { buildMeta, parsePagination } from "@/shared/lib/pagination";
+import type { Prisma } from "@/generated/prisma/client";
 import { json } from "@/server/infrastructure/http";
 import { prisma } from "@/server/infrastructure/prisma";
-import type { Prisma } from "@/generated/prisma/client";
+import { buildMeta, parsePagination } from "@/shared/lib/pagination";
 import { NextRequest } from "next/server";
 
 export async function GET(request: NextRequest) {
@@ -33,8 +33,18 @@ export async function GET(request: NextRequest) {
                     items: {
                         some: {
                             OR: [
-                                { productName: { contains: search, mode: "insensitive" as const } },
-                                { productSku: { contains: search, mode: "insensitive" as const } },
+                                {
+                                    productName: {
+                                        contains: search,
+                                        mode: "insensitive" as const,
+                                    },
+                                },
+                                {
+                                    productSku: {
+                                        contains: search,
+                                        mode: "insensitive" as const,
+                                    },
+                                },
                             ],
                         },
                     },
@@ -70,17 +80,19 @@ export async function GET(request: NextRequest) {
         ]);
 
         return json({
-            items: rows.map(({ total: orderTotal, items, stockMovements, ...order }) => ({
-                ...order,
-                total: Number(orderTotal),
-                itemCount: items.length,
-                saleState:
-                    order.status === "CANCELLED"
-                        ? "VOIDED"
-                        : stockMovements.length > 0
-                          ? "RETURNED"
-                          : "COMPLETED",
-            })),
+            items: rows.map(
+                ({ total: orderTotal, items, stockMovements, ...order }) => ({
+                    ...order,
+                    total: Number(orderTotal),
+                    itemCount: items.length,
+                    saleState:
+                        order.status === "CANCELLED"
+                            ? "VOIDED"
+                            : stockMovements.length > 0
+                              ? "RETURNED"
+                              : "COMPLETED",
+                }),
+            ),
             meta: buildMeta(page, limit, total),
         });
     } catch (error) {

@@ -44,13 +44,16 @@ export default function HowToOrder() {
                     description="Four simple steps. No online payment needed."
                 />
 
-                <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                <ol className="grid gap-2 sm:gap-4 sm:grid-cols-2 lg:grid-cols-4">
                     {STEPS.map(({ icon: Icon, title, text }, i) => (
                         <li key={title} className="flex">
                             <Card className="w-full">
                                 <CardContent className="flex flex-col gap-4">
                                     <div className="flex items-center justify-between">
-                                        <IconBadge icon={Icon} shape="rounded" />
+                                        <IconBadge
+                                            icon={Icon}
+                                            shape="rounded"
+                                        />
                                         <span
                                             className="text-3xl font-semibold tabular-nums text-muted-foreground/30"
                                             aria-hidden

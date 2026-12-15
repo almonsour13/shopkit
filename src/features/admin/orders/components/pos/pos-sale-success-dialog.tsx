@@ -1,3 +1,4 @@
+import { MoneyText } from "@/shared/components/money-text";
 import { Button } from "@/shared/components/ui/button";
 import {
     Dialog,
@@ -7,7 +8,6 @@ import {
     DialogHeader,
     DialogTitle,
 } from "@/shared/components/ui/dialog";
-import { MoneyText } from "@/shared/components/money-text";
 import { CheckCircle2, Plus } from "lucide-react";
 import Link from "next/link";
 
@@ -17,7 +17,11 @@ type PosSaleSuccessProps = {
     onNewSale: () => void;
 };
 
-export default function PosSaleSuccess({ number, total, onNewSale }: PosSaleSuccessProps) {
+export default function PosSaleSuccess({
+    number,
+    total,
+    onNewSale,
+}: PosSaleSuccessProps) {
     return (
         <Dialog
             open
@@ -31,20 +35,30 @@ export default function PosSaleSuccess({ number, total, onNewSale }: PosSaleSucc
                         <CheckCircle2 className="size-7" aria-hidden />
                     </div>
                     <DialogHeader className="items-center text-center">
-                        <DialogTitle className="text-2xl">Sale completed</DialogTitle>
-                        <DialogDescription>Order #{number} has been recorded.</DialogDescription>
+                        <DialogTitle className="text-2xl">
+                            Sale completed
+                        </DialogTitle>
+                        <DialogDescription>
+                            Order #{number} has been recorded.
+                        </DialogDescription>
                     </DialogHeader>
                 </div>
-                <div className="flex items-center justify-between rounded-lg bg-muted/50 px-4 py-3">
+                <div className="flex items-center justify-between rounded-md border bg-muted/50 px-4 py-3">
                     <span className="font-medium">Total</span>
-                    <span className="text-xl font-semibold tabular-nums"><MoneyText value={total} /></span>
+                    <span className="text-xl font-semibold tabular-nums">
+                        <MoneyText value={total} />
+                    </span>
                 </div>
                 <DialogFooter>
-                    <Button className="flex-1" onClick={onNewSale}>
+                    <Button onClick={onNewSale} size="xl">
                         <Plus data-icon="inline-start" />
                         New sale
                     </Button>
-                    <Button className="flex-1" variant="outline" render={<Link href={`/admin/orders/${number}`} />}>
+                    <Button
+                        variant="outline"
+                        size="xl"
+                        render={<Link href={`/admin/orders/${number}`} />}
+                    >
                         View order
                     </Button>
                 </DialogFooter>

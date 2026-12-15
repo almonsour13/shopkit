@@ -1,10 +1,10 @@
+import { APP_CONFIG } from "@/config/app-config";
+import { STORE_INFO } from "@/config/store-info";
 import { ContentContainer } from "@/shared/components/content-container";
+import { FacebookIcon } from "@/shared/components/facebook-icon";
 import { Logo } from "@/shared/components/logo";
 import { buttonVariants } from "@/shared/components/ui/button";
-import { FacebookIcon } from "@/shared/components/facebook-icon";
-import { APP_CONFIG } from "@/config/app-config";
 import { MESSENGER_URL } from "@/shared/lib/messenger";
-import { STORE_INFO } from "@/config/store-info";
 import { cn } from "@/shared/lib/utils";
 import { ExternalLink, MapPin, MessageCircle } from "lucide-react";
 import { io } from "next/cache";
@@ -26,7 +26,7 @@ export default function StoreFooter() {
     const { address, facebookUrl, mapUrl } = STORE_INFO;
 
     return (
-        <footer className="bg-primary text-primary-foreground">
+        <footer className="bg-primary text-primary-foreground px-4">
             <ContentContainer className="grid gap-8 py-12 lg:grid-cols-[1.4fr_1fr_1fr_1fr] lg:gap-12">
                 {/* Brand */}
                 <div className="flex max-w-prose flex-col gap-4">

@@ -17,11 +17,13 @@ export default function Categories() {
     if (!isPending && (!categories || categories.length === 0)) return null;
 
     return (
-        <Section id="categories" className="flex flex-col gap-6">
-            <ContentContainer>
-                <SectionHeading title="Shop by category" />
-            </ContentContainer>
-            <ContentContainer>
+        <Section id="categories" className="flex flex-col gap-6 px-0">
+            <div className="px-4">
+                <ContentContainer>
+                    <SectionHeading title="Shop by category" />
+                </ContentContainer>
+            </div>
+            <ContentContainer className="px-0">
                 <ScrollAreaEdgeFade contentClassName="gap-2">
                     {isPending
                         ? Array.from({ length: SKELETON_COUNT }, (_, i) => (

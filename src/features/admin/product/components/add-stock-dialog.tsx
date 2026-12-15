@@ -1,5 +1,13 @@
 "use client";
 
+import QuickAddStockButtons from "@/features/admin/product/components/quick-add-stock-buttons";
+import StockChangePreview from "@/features/admin/product/components/stock-change-preview";
+import { useAddStock } from "@/features/admin/product/hooks/use-add-stock";
+import {
+    addStockSchema,
+    type AddStockInput,
+    type AddStockValues,
+} from "@/features/admin/product/stock-schema";
 import { Button } from "@/shared/components/ui/button";
 import {
     Dialog,
@@ -19,16 +27,8 @@ import { Input } from "@/shared/components/ui/input";
 import { errorMessage } from "@/shared/lib/api";
 import type { AdminProduct } from "@/shared/types";
 import { zodResolver } from "@hookform/resolvers/zod";
-import StockChangePreview from "@/features/admin/product/components/stock-change-preview";
-import QuickAddStockButtons from "@/features/admin/product/components/quick-add-stock-buttons";
 import { useEffect } from "react";
 import { useForm, useWatch, type SubmitHandler } from "react-hook-form";
-import { useAddStock } from "@/features/admin/product/hooks/use-add-stock";
-import {
-    addStockSchema,
-    type AddStockInput,
-    type AddStockValues,
-} from "@/features/admin/product/stock-schema";
 
 type AddStockDialogProps = {
     product: Pick<AdminProduct, "id" | "name" | "stocks" | "lowStockAt">;
@@ -143,13 +143,13 @@ export default function AddStockDialog({
                         <Button
                             type="button"
                             variant="outline"
-                            size="xl"
+                            size="2xl"
                             disabled={isBusy}
                             onClick={() => onOpenChange(false)}
                         >
                             Cancel
                         </Button>
-                        <Button type="submit" size="xl" disabled={isBusy}>
+                        <Button type="submit" size="2xl" disabled={isBusy}>
                             {isBusy
                                 ? "Adding..."
                                 : isValidQuantity

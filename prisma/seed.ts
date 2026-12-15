@@ -857,11 +857,11 @@ async function seedOrders(adminId: string) {
         });
 
         const status = faker.helpers.weightedArrayElement([
-            { weight: 5, value: OrderStatus.PENDING },
+            { weight: 2, value: OrderStatus.PENDING },
             { weight: 2, value: OrderStatus.APPROVED },
-            { weight: 2, value: OrderStatus.COMPLETED },
+            { weight: 8, value: OrderStatus.COMPLETED },
             { weight: 1, value: OrderStatus.REJECTED },
-            { weight: 1, value: OrderStatus.CANCELLED },
+            { weight: 2, value: OrderStatus.CANCELLED },
         ]);
         const isSale =
             status === OrderStatus.APPROVED || status === OrderStatus.COMPLETED;

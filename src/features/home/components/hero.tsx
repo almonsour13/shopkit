@@ -1,6 +1,7 @@
-import { ContentContainer } from "@/shared/components/content-container";
-import { buttonVariants } from "@/shared/components/ui/button";
 import { APP_CONFIG } from "@/config/app-config";
+import { ContentContainer } from "@/shared/components/content-container";
+import { Section } from "@/shared/components/section";
+import { buttonVariants } from "@/shared/components/ui/button";
 import { MESSENGER_URL } from "@/shared/lib/messenger";
 import { cn } from "@/shared/lib/utils";
 import { ArrowRight, MessageCircle } from "lucide-react";
@@ -11,9 +12,10 @@ const HERO_IMAGE = "/hero.png";
 
 export default function Hero() {
     return (
-        <section
+        <Section
+            id="hero-title"
             aria-labelledby="hero-title"
-            className="border-b bg-primary text-primary-foreground"
+            className="border-b bg-primary text-primary-foreground pt-0!"
         >
             <ContentContainer className="grid items-center gap-8 py-12 md:py-16 lg:grid-cols-2 lg:gap-16 lg:py-24">
                 <div className="flex flex-col gap-8">
@@ -21,10 +23,7 @@ export default function Hero() {
                         <p className="text-sm font-medium uppercase tracking-widest text-secondary">
                             {APP_CONFIG.name}
                         </p>
-                        <h1
-                            id="hero-title"
-                            className="text-balance text-3xl font-bold leading-none tracking-tight md:text-4xl"
-                        >
+                        <h1 className="text-balance text-6xl font-bold leading-none tracking-tight md:text-8xl">
                             Gear up for your next catch.
                         </h1>
                         <p className="max-w-md text-pretty text-primary-foreground/80 md:text-lg">
@@ -85,6 +84,6 @@ export default function Hero() {
                     />
                 </div>
             </ContentContainer>
-        </section>
+        </Section>
     );
 }

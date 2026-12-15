@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, type ReactNode } from "react";
+import { useAdminSidebar } from "@/features/admin/components/admin-sidebar-provider";
 import { Button } from "@/shared/components/ui/button";
 import { cn } from "@/shared/lib/utils";
 import { TextAlignJustify } from "lucide-react";
-import { useAdminSidebar } from "@/features/admin/components/admin-sidebar-provider";
+import { useEffect, type ReactNode } from "react";
 
 type AdminPageHeaderProps = {
     title?: string;
@@ -49,7 +49,7 @@ export default function AdminPageHeader({
                         <TextAlignJustify className="size-6" aria-hidden />
                     </Button>
                 )}
-                <div className="flex min-w-0 flex-1 items-center gap-3 [&_h1]:min-w-0 [&_h1]:truncate [&_h1]:text-balance [&_h1]:text-lg [&_h1]:font-semibold [&_h1]:tracking-tight md:[&_h1]:text-2xl">
+                <div className="flex min-w-0 flex-1 items-center gap-3 [&_h1]:min-w-0 [&_h1]:truncate [&_h1]:text-balance [&_h1]:text-xl [&_h1]:font-semibold [&_h1]:tracking-tight md:[&_h1]:text-xl">
                     {children}
                 </div>
             </div>

@@ -1,8 +1,8 @@
 "use client";
 
 import ProductDetailSkeleton from "@/features/catalog/components/product-detail-skeleton";
-import ProductPurchasePanel from "@/features/catalog/components/product-purchase-panel";
 import ProductGallery from "@/features/catalog/components/product-gallery";
+import ProductPurchasePanel from "@/features/catalog/components/product-purchase-panel";
 import { useProductDetails } from "@/features/catalog/hooks/use-product-details";
 import { ContentContainer } from "@/shared/components/content-container";
 import { PageHeader } from "@/shared/components/page-header";
@@ -58,7 +58,8 @@ export default function ProductDetailPage() {
         useProductDetails();
 
     return (
-        <ContentContainer className="flex flex-col gap-6 py-8 pb-16">
+        <div className="px-4">
+            <ContentContainer className="flex flex-col gap-6 py-8 pb-16">
                 <nav
                     aria-label="Breadcrumb"
                     className="flex flex-wrap items-center gap-1 text-sm text-muted-foreground"
@@ -125,5 +126,6 @@ export default function ProductDetailPage() {
                     <ProductView key={data.id} product={data} />
                 )}
             </ContentContainer>
+        </div>
     );
 }

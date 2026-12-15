@@ -1,11 +1,11 @@
 "use client";
 
+import { salesKeys } from "@/features/admin/sales/query-keys";
+import type { AdminSaleDetails } from "@/features/admin/sales/types";
 import { api } from "@/shared/lib/api";
 import { useQuery } from "@tanstack/react-query";
 import { isAxiosError } from "axios";
 import { useParams } from "next/navigation";
-import { salesKeys } from "@/features/admin/sales/query-keys";
-import type { AdminSaleDetails } from "@/features/admin/sales/types";
 
 const is404 = (error: unknown) =>
     isAxiosError(error) && error.response?.status === 404;
@@ -16,7 +16,7 @@ export function useAdminSaleDetails() {
         queryKey: salesKeys.detail(number),
         queryFn: async ({ signal }) =>
             (
-                await api.get<AdminSaleDetails>(`/admin/sales/${number}`, {
+                await api.get<AdminSaleDetails>(`/api/admin/sales/${number}`, {
                     signal,
                 })
             ).data,

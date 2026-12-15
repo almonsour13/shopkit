@@ -13,11 +13,11 @@ export default function ContactCta() {
     return (
         <Section className="py-16 md:py-24">
             <ContentContainer>
-                <div className="flex flex-col items-center gap-6 rounded-2xl border bg-muted/40 px-6 py-12 text-center md:py-16">
+                <div className="flex flex-col items-center gap-6 rounded-md border px-6 py-12 text-center md:py-16">
                     <IconBadge icon={MessageCircle} size="lg" tone="solid" />
                     <SectionHeading
                         title="Have a question?"
-                        description="Not sure which gear fits? Message us and we&apos;ll help you choose."
+                        description="Not sure which gear fits? Message us and we'll help you choose."
                         align="center"
                         titleClassName="text-3xl"
                         descriptionClassName="mx-auto max-w-md"

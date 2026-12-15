@@ -1,5 +1,12 @@
 "use client";
 
+import OrderStockImpactList from "@/features/admin/orders/components/order-stock-impact-list";
+import {
+    ORDER_ACTIONS,
+    type OrderStatus,
+} from "@/features/admin/orders/constants";
+import type { AdminOrderDetails } from "@/features/admin/orders/hooks/use-admin-order-details";
+import { useUpdateOrderStatus } from "@/features/admin/orders/hooks/use-update-order-status";
 import { Button } from "@/shared/components/ui/button";
 import {
     Dialog,
@@ -10,12 +17,8 @@ import {
     DialogTitle,
 } from "@/shared/components/ui/dialog";
 import { errorMessage } from "@/shared/lib/api";
-import OrderStockImpactList from "@/features/admin/orders/components/order-stock-impact-list";
 import { AlertCircle, Loader2 } from "lucide-react";
 import { useState } from "react";
-import { ORDER_ACTIONS, type OrderStatus } from "@/features/admin/orders/constants";
-import type { AdminOrderDetails } from "@/features/admin/orders/hooks/use-admin-order-details";
-import { useUpdateOrderStatus } from "@/features/admin/orders/hooks/use-update-order-status";
 
 type Props = {
     order: AdminOrderDetails;
@@ -100,7 +103,7 @@ export default function OrderStatusDialog({ order, target, onClose }: Props) {
                         type="button"
                         variant="outline"
                         disabled={update.isPending}
-                        size="xl"
+                        size="2xl"
                         onClick={onClose}
                     >
                         Keep as is
@@ -110,7 +113,7 @@ export default function OrderStatusDialog({ order, target, onClose }: Props) {
                         variant={action.destructive ? "destructive" : "default"}
                         disabled={update.isPending || blocked}
                         onClick={onConfirm}
-                        size="xl"
+                        size="2xl"
                     >
                         {update.isPending && (
                             <Loader2

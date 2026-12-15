@@ -10,7 +10,7 @@ import { errorMessage } from "@/shared/lib/api";
 import { Banknote, ReceiptText, ShoppingBag } from "lucide-react";
 import { useState } from "react";
 
-const GRID = "grid gap-3 sm:grid-cols-3";
+const GRID = "grid gap-2 sm:grid-cols-3 md:gap-4";
 const RANGES: SalesRange[] = [7, 30, 90];
 
 export default function SalesMetrics() {
@@ -72,7 +72,7 @@ export default function SalesMetrics() {
     const rangeDetail = `Approved and completed · last ${days} days`;
 
     return (
-        <section aria-label="Sales metrics" className="flex flex-col gap-3">
+        <section aria-label="Sales metrics" className="flex flex-col gap-2">
             {rangeControls}
             <div className={GRID}>
                 <StatBlock
