@@ -31,9 +31,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     return (
         <html
             lang="en"
-            className={`${barlow.variable} ${geistMono.variable} h-full antialiased`}
+            className={`${barlow.variable} ${geistMono.variable} h-full bg-background antialiased`}
         >
-            <body className="min-h-full flex flex-col">
+            <body className="min-h-full flex flex-col font-sans">
                 <Providers>{children}</Providers>
             </body>
         </html>

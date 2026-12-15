@@ -17,6 +17,7 @@ The project uses Tailwind v4 and shadcn `base-nova`; global tokens live in `src/
 | `text-base` | 23 | In scale |
 | `text-3xl` | 16 | In scale |
 | `text-lg` | 15 | In scale |
+| `text-xl` | 6 | **Outlier** |
 | `text-2xl` | 14 | In scale |
 | `text-4xl` | 4 | Role-dependent: in scale only for responsive page titles |
 | `text-[11px]` | 3 | **Outlier** |
@@ -24,7 +25,7 @@ The project uses Tailwind v4 and shadcn `base-nova`; global tokens live in `src/
 | `text-5xl` | 1 | **Outlier** |
 | `text-6xl` | 1 | **Outlier** |
 
-Font-size total: 289 uses, 11 distinct values. Notable outlier locations: `src/features/home/components/hero.tsx`, `src/layouts/admin/admin-sidebar.tsx`, `src/layouts/store/store-header.tsx`, `src/features/order/components/order-sheet.tsx`, and `src/shared/components/ui/button.tsx`.
+Font-size total: 295 uses, 12 distinct values. Notable outlier locations: `src/features/home/components/hero.tsx`, `src/layouts/admin/admin-sidebar.tsx`, `src/layouts/store/store-header.tsx`, `src/features/order/components/order-sheet.tsx`, `src/features/admin/orders/components/order-status-dialog.tsx`, `src/features/order/components/checkout-dialog.tsx`, and `src/shared/components/ui/button.tsx`.
 
 ## Padding
 
