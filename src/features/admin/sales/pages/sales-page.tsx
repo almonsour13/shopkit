@@ -10,6 +10,7 @@ import { cn } from "@/shared/lib/utils";
 import { errorMessage } from "@/shared/lib/api";
 import SalesEmptyState from "@/features/admin/sales/components/sales-empty-state";
 import SalesTable from "@/features/admin/sales/components/sales-table";
+import SalesMetrics from "@/features/admin/sales/components/sales-metrics";
 import { useAdminSales } from "@/features/admin/sales/hooks/use-admin-sales";
 
 export default function SalesPage() {
@@ -38,6 +39,7 @@ export default function SalesPage() {
                 </Link>
             </AdminPageHeader>
             <AdminPageContent>
+                <SalesMetrics />
                 <SearchInput
                     search={search}
                     onSearchChange={setSearch}
