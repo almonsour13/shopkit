@@ -9,6 +9,8 @@ const { authMock, prismaMock } = vi.hoisted(() => ({
             fields: { lowStockAt: "LOW_STOCK_AT_FIELD" },
             findFirst: vi.fn(),
             findMany: vi.fn(),
+            findUnique: vi.fn(),
+            updateMany: vi.fn(),
         },
         stockMovement: { count: vi.fn(), findMany: vi.fn(), groupBy: vi.fn() },
         $transaction: vi.fn(),
@@ -216,7 +218,10 @@ describe("admin inventory API response contracts", () => {
         it("adds stock transactionally and returns the updated stock count", async () => {
             prismaMock.product.findFirst.mockResolvedValue({ id: "product-1", stocks: 4 });
             const transaction = {
-                product: { update: vi.fn().mockResolvedValue(undefined) },
+                product: {
+                    updateMany: vi.fn().mockResolvedValue({ count: 1 }),
+                    findUnique: vi.fn().mockResolvedValue({ stocks: 11 }),
+                },
                 stockMovement: { create: vi.fn().mockResolvedValue(undefined) },
             };
             prismaMock.$transaction.mockImplementation((callback) => callback(transaction));
@@ -232,17 +237,21 @@ describe("admin inventory API response contracts", () => {
 
             expect(response.status).toBe(200);
             expect(response.headers.get("cache-control")).toBe("private, no-store");
-            await expect(response.json()).resolves.toEqual({ stocks: 7 });
-            expect(transaction.product.update).toHaveBeenCalledWith({
+            await expect(response.json()).resolves.toEqual({ stocks: 11 });
+            expect(transaction.product.updateMany).toHaveBeenCalledWith({
+                where: { id: "product-1", deletedAt: null },
+                data: { stocks: { increment: 3 } },
+            });
+            expect(transaction.product.findUnique).toHaveBeenCalledWith({
                 where: { id: "product-1" },
-                data: { stocks: 7 },
+                select: { stocks: true },
             });
             expect(transaction.stockMovement.create).toHaveBeenCalledWith({
                 data: expect.objectContaining({
                     productId: "product-1",
                     type: "RESTOCK",
                     delta: 3,
-                    stockAfter: 7,
+                    stockAfter: 11,
                     createdById: admin.id,
                 }),
             });

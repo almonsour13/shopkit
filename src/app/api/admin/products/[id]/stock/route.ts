@@ -62,23 +62,37 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
         }
 
         const updated = await prisma.$transaction(async (transaction) => {
-            const nextStock = product.stocks + parsed.data.amount;
-            await transaction.product.update({
-                where: { id: product.id },
-                data: { stocks: nextStock },
+            const result = await transaction.product.updateMany({
+                where: { id: product.id, deletedAt: null },
+                data: { stocks: { increment: parsed.data.amount } },
             });
+            if (result.count !== 1) return null;
+
+            const current = await transaction.product.findUnique({
+                where: { id: product.id },
+                select: { stocks: true },
+            });
+            if (!current) return null;
+
             await transaction.stockMovement.create({
                 data: {
                     productId: product.id,
                     type: "RESTOCK",
                     delta: parsed.data.amount,
-                    stockAfter: nextStock,
+                    stockAfter: current.stocks,
                     note: "Manual stock adjustment",
                     createdById: admin.id,
                 },
             });
-            return { stocks: nextStock };
+            return { stocks: current.stocks };
         });
+
+        if (!updated) {
+            return json(
+                { error: "Product not found" },
+                { status: 404, headers: NO_STORE },
+            );
+        }
 
         return json(updated, { headers: NO_STORE });
     } catch (error) {

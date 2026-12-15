@@ -3,6 +3,8 @@ import { Prisma } from "@/generated/prisma/client";
 import { json } from "@/shared/lib/http";
 import { prisma } from "@/shared/lib/prisma";
 
+class OrderStockConflict extends Error {}
+
 export async function POST(request: Request) {
     let body: unknown;
     try {
@@ -98,17 +100,20 @@ export async function POST(request: Request) {
                     },
                 });
 
-                if (updated.count !== 1) return null;
+                if (updated.count !== 1) throw new OrderStockConflict();
 
-                const product = byId.get(snapshot.productId);
-                if (!product) return null;
+                const product = await transaction.product.findUnique({
+                    where: { id: snapshot.productId },
+                    select: { stocks: true },
+                });
+                if (!product) throw new OrderStockConflict();
 
                 await transaction.stockMovement.create({
                     data: {
                         productId: snapshot.productId,
                         type: "SALE",
                         delta: -snapshot.quantity,
-                        stockAfter: product.stocks - snapshot.quantity,
+                        stockAfter: product.stocks,
                         note: `Order #${order.number}`,
                     },
                 });
@@ -141,6 +146,14 @@ export async function POST(request: Request) {
             { status: 201 },
         );
     } catch (error) {
+        if (error instanceof OrderStockConflict) {
+            return json(
+                {
+                    error: "An item is unavailable or no longer has enough stock.",
+                },
+                { status: 409 },
+            );
+        }
         if (error instanceof Prisma.PrismaClientKnownRequestError) {
             console.error("POST /api/order database error:", error);
         } else {
