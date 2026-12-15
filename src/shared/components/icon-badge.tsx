@@ -5,7 +5,7 @@ type IconBadgeProps = {
     icon: LucideIcon;
     size?: "sm" | "md" | "lg";
     shape?: "circle" | "rounded";
-    tone?: "soft" | "solid" | "muted";
+    tone?: "soft" | "solid" | "muted" | "destructive";
     className?: string;
     iconClassName?: string;
 };
@@ -31,6 +31,7 @@ export function IconBadge({
                 tone === "soft" && "bg-primary/10 text-primary",
                 tone === "solid" && "bg-primary text-primary-foreground",
                 tone === "muted" && "bg-muted text-muted-foreground",
+                tone === "destructive" && "bg-destructive/10 text-destructive",
                 className,
             )}
         >

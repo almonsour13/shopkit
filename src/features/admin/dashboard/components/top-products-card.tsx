@@ -5,6 +5,7 @@ import {
     STOCK_STATE_STYLES,
 } from "@/shared/lib/stock-state";
 import { ProductImage } from "@/shared/components/product-image";
+import { ProgressBar } from "@/shared/components/progress-bar";
 import { MoneyText } from "@/shared/components/money-text";
 import { cn } from "@/shared/lib/utils";
 import Link from "next/link";
@@ -36,9 +37,9 @@ export default function TopProductsCard() {
             }
         >
             {data && totals && (
-                <div className="space-y-4">
+                <div className="flex flex-col gap-4">
                     <div className="flex items-end justify-between gap-3">
-                        <div className="space-y-1">
+                        <div className="flex flex-col gap-1">
                             <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
                                 Top {data.items.length} revenue
                             </p>
@@ -62,7 +63,7 @@ export default function TopProductsCard() {
                             return (
                                 <li
                                     key={p.id}
-                                    className="flex items-center gap-3 py-3 last:pb-0"
+                                    className="flex items-center gap-3 py-3"
                                 >
                                     <span
                                         className={cn(
@@ -77,11 +78,11 @@ export default function TopProductsCard() {
 
                                     <ProductImage
                                         src={p.images?.[0]?.url}
-                                        className="size-11 shrink-0 rounded-md"
+                                        className="size-10 shrink-0 rounded-md"
                                         iconClassName="size-5"
                                     />
 
-                                    <div className="min-w-0 flex-1 space-y-1.5">
+                                    <div className="flex min-w-0 flex-1 flex-col gap-2">
                                         <div className="flex items-baseline justify-between gap-3">
                                             <Link
                                                 href={`/admin/products/${p.slug}`}
@@ -94,15 +95,10 @@ export default function TopProductsCard() {
                                             </span>
                                         </div>
 
-                                        <div
-                                            className="h-1.5 overflow-hidden rounded-full bg-muted"
-                                            aria-hidden
-                                        >
-                                            <div
-                                                className="h-full rounded-full bg-primary transition-[width]"
-                                                style={{ width: `${share}%` }}
-                                            />
-                                        </div>
+                                        <ProgressBar
+                                            value={share}
+                                            label={`Sales share for ${p.name}`}
+                                        />
 
                                         <div className="flex items-center justify-between gap-3 text-xs tabular-nums">
                                             <span className="text-muted-foreground">

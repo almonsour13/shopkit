@@ -5,6 +5,7 @@ import {
     STOCK_STATE_STYLES,
 } from "@/shared/lib/stock-state";
 import { AddStockDialog } from "@/features/admin/product";
+import { ProgressBar } from "@/shared/components/progress-bar";
 import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
 import { cn } from "@/shared/lib/utils";
@@ -20,7 +21,8 @@ import DashboardCard from "@/features/admin/dashboard/components/dashboard-card"
 function StockBar({
     stocks,
     lowStockAt,
-}: Pick<AttentionItem, "stocks" | "lowStockAt">) {
+    label,
+}: Pick<AttentionItem, "stocks" | "lowStockAt"> & { label: string }) {
     const style = STOCK_STATE_STYLES[getStockState(stocks, lowStockAt)];
     const percent = Math.min(
         100,
@@ -28,22 +30,11 @@ function StockBar({
     );
 
     return (
-        <div
-            className="h-1.5 w-full overflow-hidden rounded-full bg-muted"
-            role="progressbar"
-            aria-label="Stock level"
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={percent}
-        >
-            <div
-                className={cn(
-                    "h-full rounded-full transition-[width]",
-                    style.bgColor,
-                )}
-                style={{ width: `${percent}%` }}
-            />
-        </div>
+        <ProgressBar
+            value={percent}
+            label={`Stock level for ${label}`}
+            indicatorClassName={style.bgColor}
+        />
     );
 }
 
@@ -67,7 +58,7 @@ export default function InventoryAttentionCard() {
                     items.length === 0 && (
                         <span className="flex items-center gap-3">
                             <Boxes
-                                className="size-5 text-emerald-600"
+                                className="size-5 text-primary"
                                 aria-hidden
                             />
                             All products are above their low-stock threshold.
@@ -75,9 +66,9 @@ export default function InventoryAttentionCard() {
                     )
                 }
             >
-                <div className="space-y-4">
+                <div className="flex flex-col gap-4">
                     <div className="flex flex-wrap items-end justify-between gap-3">
-                        <div className="space-y-1">
+                        <div className="flex flex-col gap-1">
                             <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
                                 Need restocking
                             </p>
@@ -110,9 +101,9 @@ export default function InventoryAttentionCard() {
                             return (
                                 <li
                                     key={p.id}
-                                    className="flex items-center gap-4 py-3 last:pb-0"
+                                    className="flex items-center gap-4 py-3"
                                 >
-                                    <div className="min-w-0 flex-1 space-y-1.5">
+                                    <div className="flex min-w-0 flex-1 flex-col gap-2">
                                         <div className="flex items-baseline justify-between gap-2">
                                             <Link
                                                 href={`/admin/products/${p.slug}`}
@@ -136,6 +127,7 @@ export default function InventoryAttentionCard() {
                                         <StockBar
                                             stocks={p.stocks}
                                             lowStockAt={p.lowStockAt}
+                                            label={p.name}
                                         />
                                     </div>
                                     <Button

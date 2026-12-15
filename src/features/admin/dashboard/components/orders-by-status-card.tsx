@@ -20,8 +20,8 @@ export default function OrdersByStatusCard() {
             query={query}
             empty={total === 0 && "No orders yet."}
         >
-            <div className="space-y-4">
-                <div className="flex h-2.5 overflow-hidden rounded-full bg-muted">
+            <div className="flex flex-col gap-4">
+                <div className="flex h-2 overflow-hidden rounded-full bg-muted">
                     {ORDER_STATUSES.map((s) => {
                         const n = counts?.[s] ?? 0;
                         return n > 0 ? (

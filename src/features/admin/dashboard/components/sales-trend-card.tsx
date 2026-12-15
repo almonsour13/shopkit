@@ -84,8 +84,8 @@ export default function SalesTrendCard() {
             }
         >
             {data && stats && (
-                <div className="space-y-6">
-                    <div className="space-y-1">
+                <div className="flex flex-col gap-6">
+                    <div className="flex flex-col gap-1">
                         <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
                             Revenue · last {data.days} days
                         </p>
@@ -97,7 +97,7 @@ export default function SalesTrendCard() {
                         </p>
                     </div>
 
-                    <dl className="grid grid-cols-3 gap-4 border-y py-3">
+                    <dl className="grid grid-cols-2 gap-4 border-y py-3 md:grid-cols-3">
                         <div>
                             <dt className="text-xs text-muted-foreground">
                                 Orders
@@ -114,13 +114,13 @@ export default function SalesTrendCard() {
                                 <MoneyText value={stats.average} />
                             </dd>
                         </div>
-                        <div>
+                        <div className="col-span-2 md:col-span-1">
                             <dt className="text-xs text-muted-foreground">
                                 Best day
                             </dt>
                             <dd className="text-lg font-semibold tabular-nums">
                                 <MoneyText value={stats.best.revenue} />
-                                <span className="ml-1.5 text-xs font-normal text-muted-foreground">
+                                <span className="ml-2 text-xs font-normal text-muted-foreground">
                                     {label(stats.best.date)}
                                 </span>
                             </dd>
@@ -130,7 +130,7 @@ export default function SalesTrendCard() {
                     <ChartContainer
                         config={chartConfig}
                         className={cn(
-                            "aspect-auto h-56 w-full transition-opacity",
+                            "aspect-auto h-64 w-full transition-opacity",
                             query.isPlaceholderData && "opacity-60",
                         )}
                     >

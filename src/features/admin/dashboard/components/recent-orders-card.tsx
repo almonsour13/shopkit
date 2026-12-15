@@ -27,9 +27,9 @@ export default function RecentOrdersCard() {
                 {orders.map((o) => (
                     <li
                         key={o.id}
-                        className="flex items-center justify-between gap-4 py-3 first:pt-0 last:pb-0"
+                        className="flex items-center justify-between gap-4 py-3"
                     >
-                        <div className="min-w-0 space-y-0.5">
+                        <div className="flex min-w-0 flex-col gap-1">
                             <Link
                                 href={`/admin/orders/${o.number}`}
                                 className="font-medium hover:underline"

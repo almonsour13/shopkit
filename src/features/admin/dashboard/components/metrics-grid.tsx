@@ -2,46 +2,22 @@
 
 import type { StockState } from "@/shared/types/stock-state";
 import { ErrorState } from "@/shared/components/error-state";
-import {
-    Card,
-    CardDescription,
-    CardHeader,
-    CardTitle,
-} from "@/shared/components/ui/card";
+import { StatBlock } from "@/shared/components/stat-block";
 import { Skeleton } from "@/shared/components/ui/skeleton";
 import { errorMessage } from "@/shared/lib/api";
 import { MoneyText } from "@/shared/components/money-text";
 import type { ReactNode } from "react";
-import { cn } from "@/shared/lib/utils";
 import {
     AlertTriangle,
     Banknote,
-    ChevronRight,
     Package,
     ShoppingBag,
 } from "lucide-react";
-import Link from "next/link";
 import { useDashboardMetrics } from "@/features/admin/dashboard/hooks/use-dashboard-metrics";
 
-const GRID = "grid gap-2 md:gap-4 grid-cols-2 lg:grid-cols-4";
+const GRID = "grid grid-cols-2 gap-2 md:gap-4 lg:grid-cols-4";
 
 type MetricState = Exclude<StockState, "ok">;
-
-const STATE_STYLES: Record<
-    MetricState,
-    { value: string; detail: string; card: string }
-> = {
-    out: {
-        value: "text-destructive",
-        detail: "text-destructive",
-        card: "border-destructive/40",
-    },
-    low: {
-        value: "text-amber-600 dark:text-amber-500",
-        detail: "text-amber-600 dark:text-amber-500",
-        card: "border-amber-500/40",
-    },
-};
 
 export default function MetricsGrid() {
     const { data, isPending, isError, error, refetch } = useDashboardMetrics();
@@ -50,7 +26,7 @@ export default function MetricsGrid() {
         return (
             <div className={GRID} aria-busy="true" aria-live="polite">
                 {Array.from({ length: 4 }).map((_, i) => (
-                    <Skeleton key={i} className="h-28" />
+                    <Skeleton key={i} className="h-32" />
                 ))}
                 <span className="sr-only">Loading metrics...</span>
             </div>
@@ -112,69 +88,23 @@ export default function MetricsGrid() {
 
     return (
         <div className={GRID}>
-            {metrics.map(
-                ({ label, value, detail, icon: Icon, href, state }) => {
-                    const style = state ? STATE_STYLES[state] : undefined;
-
-                    const card = (
-                        <Card
-                            className={cn(
-                                "group h-full gap-3 transition-colors",
-                                style?.card,
-                                href && "hover:bg-muted/60",
-                            )}
-                        >
-                            <CardHeader>
-                                <div className="flex justify-between items-center">
-                                    <CardDescription className="text-xs font-medium uppercase tracking-wide">
-                                        {label}
-                                    </CardDescription>
-                                    <Icon
-                                        className="size-4 text-muted-foreground"
-                                        aria-hidden
-                                    />
-                                </div>
-                                <CardTitle
-                                    className={cn(
-                                        "text-2xl font-semibold tabular-nums tracking-tight md:text-3xl",
-                                        style?.value,
-                                    )}
-                                >
-                                    {value}
-                                </CardTitle>
-                                <CardDescription
-                                    className={cn(
-                                        "flex items-center justify-between gap-2 text-xs",
-                                        style?.detail,
-                                    )}
-                                >
-                                    <span className="line-clamp-1">
-                                        {detail}
-                                    </span>
-                                    {href && (
-                                        <ChevronRight
-                                            className="size-4 shrink-0 opacity-0 transition-opacity group-hover:opacity-100"
-                                            aria-hidden
-                                        />
-                                    )}
-                                </CardDescription>
-                            </CardHeader>
-                        </Card>
-                    );
-
-                    return href ? (
-                        <Link
-                            key={label}
-                            href={href}
-                            className="rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-                        >
-                            {card}
-                        </Link>
-                    ) : (
-                        <div key={label}>{card}</div>
-                    );
-                },
-            )}
+            {metrics.map(({ label, value, detail, icon, href, state }) => (
+                <StatBlock
+                    key={label}
+                    label={label}
+                    value={value}
+                    detail={detail}
+                    icon={icon}
+                    href={href}
+                    tone={
+                        state === "out"
+                            ? "destructive"
+                            : state === "low"
+                              ? "warning"
+                              : "default"
+                    }
+                />
+            ))}
         </div>
     );
 }
