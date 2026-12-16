@@ -1,15 +1,6 @@
 "use client";
 
-import {
-    AdminPage,
-    AdminPageContent,
-    AdminPageHeader,
-} from "@/features/admin";
-import { buttonVariants } from "@/shared/components/ui/button";
-import { ErrorState } from "@/shared/components/error-state";
-import { errorMessage } from "@/shared/lib/api";
-import Link from "next/link";
-import { useState } from "react";
+import { AdminPage, AdminPageContent, AdminPageHeader } from "@/features/admin";
 import OrderDetailsSkeleton from "@/features/admin/orders/components/details/order-details-skeleton";
 import OrderHero from "@/features/admin/orders/components/details/order-hero";
 import OrderItemsCard from "@/features/admin/orders/components/details/order-items-card";
@@ -18,6 +9,12 @@ import OrderTimelineCard from "@/features/admin/orders/components/details/order-
 import OrderStatusDialog from "@/features/admin/orders/components/order-status-dialog";
 import type { OrderStatus } from "@/features/admin/orders/constants";
 import { useAdminOrderDetails } from "@/features/admin/orders/hooks/use-admin-order-details";
+import { BackButton } from "@/shared/components/back-button";
+import { ErrorState } from "@/shared/components/error-state";
+import { buttonVariants } from "@/shared/components/ui/button";
+import { errorMessage } from "@/shared/lib/api";
+import Link from "next/link";
+import { useState } from "react";
 
 export default function OrderDetailsPage() {
     // hooks first, before any conditional rendering
@@ -37,12 +34,7 @@ export default function OrderDetailsPage() {
     return (
         <AdminPage>
             <AdminPageHeader title="Order details" hideMenu>
-                <Link
-                    href="/admin/orders"
-                    className={buttonVariants({ variant: "outline" })}
-                >
-                    Back to orders
-                </Link>
+                <BackButton />
                 <h1>{order ? `Order #${order.number}` : "Order details"}</h1>
             </AdminPageHeader>
 
