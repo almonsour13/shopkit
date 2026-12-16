@@ -1,7 +1,3 @@
-import type { LucideIcon } from "lucide-react";
-import { ChevronRight } from "lucide-react";
-import Link from "next/link";
-import type { ReactNode } from "react";
 import {
     Card,
     CardDescription,
@@ -9,6 +5,10 @@ import {
     CardTitle,
 } from "@/shared/components/ui/card";
 import { cn } from "@/shared/lib/utils";
+import type { LucideIcon } from "lucide-react";
+import { ChevronRight } from "lucide-react";
+import Link from "next/link";
+import type { ReactNode } from "react";
 
 type StatBlockProps = {
     label: ReactNode;
@@ -83,7 +83,7 @@ export function StatBlock({
                         toneClasses.detail,
                     )}
                 >
-                    <span>{detail}</span>
+                    <span className="line-clamp-1">{detail}</span>
                     {href ? (
                         <ChevronRight
                             className="size-4 shrink-0 opacity-0 transition-opacity group-hover:opacity-100"
