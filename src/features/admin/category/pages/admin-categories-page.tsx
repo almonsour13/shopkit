@@ -40,11 +40,6 @@ export default function AdminCategoriesPage() {
                 : rows,
         [normalizedSearch, rows],
     );
-    const assignedProducts = rows.reduce(
-        (total, category) => total + category.productCount,
-        0,
-    );
-
     return (
         <AdminPage>
             <AdminPageHeader title="Categories">
@@ -73,34 +68,18 @@ export default function AdminCategoriesPage() {
                     />
                 ) : (
                     <>
-                        <section
-                            aria-label="Category overview"
-                            className="flex flex-col gap-4 rounded-xl border bg-card p-4 sm:flex-row sm:items-center sm:justify-between"
-                        >
+                        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                             <SearchInput
                                 search={search}
                                 onSearchChange={setSearch}
                                 label="Search categories"
                                 placeholder="Search categories or slugs..."
-                                className="w-full sm:w-80"
+                                className="w-full sm:max-w-sm"
                             />
-                            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted-foreground">
-                                <p>
-                                    <span className="font-semibold tabular-nums text-foreground">
-                                        {rows.length}
-                                    </span>{" "}
-                                    {rows.length === 1 ? "category" : "categories"}
-                                </p>
-                                <p>
-                                    <span className="font-semibold tabular-nums text-foreground">
-                                        {assignedProducts}
-                                    </span>{" "}
-                                    {assignedProducts === 1
-                                        ? "assigned product"
-                                        : "assigned products"}
-                                </p>
-                            </div>
-                        </section>
+                            <p className="text-sm text-muted-foreground">
+                                {rows.length} {rows.length === 1 ? "category" : "categories"}
+                            </p>
+                        </div>
 
                         {rows.length === 0 ? (
                             <Card>
