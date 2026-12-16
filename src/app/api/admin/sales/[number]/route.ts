@@ -39,6 +39,7 @@ export async function GET(
                         unitPrice: true,
                         quantity: true,
                         lineTotal: true,
+                        unitCost: true,
                         product: {
                             select: {
                                 slug: true,
@@ -74,9 +75,20 @@ export async function GET(
         if (!sale) return json({ message: "Sale not found" }, 404);
 
         const { stockMovements, total, items, ...details } = sale;
+        const saleTotal = Number(total);
+        const cost = Math.round(
+            items.reduce(
+                (sum, item) => sum + item.quantity * Number(item.unitCost),
+                0,
+            ) * 100,
+        ) / 100;
+        const profit = Math.round((saleTotal - cost) * 100) / 100;
+
         return json({
             ...details,
-            total: Number(total),
+            total: saleTotal,
+            cost,
+            profit,
             saleState:
                 sale.status === "CANCELLED"
                     ? "VOIDED"
