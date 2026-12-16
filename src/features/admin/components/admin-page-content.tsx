@@ -2,7 +2,41 @@
 
 import { cn } from "@/shared/lib/utils";
 import { ScrollArea as ScrollAreaPrimitive } from "@base-ui/react/scroll-area";
+import { usePathname } from "next/navigation";
 import { type ComponentProps } from "react";
+
+const ADMIN_PAGE_DESCRIPTIONS: Record<string, string> = {
+    "/admin": "View sales performance, recent orders, and inventory activity at a glance.",
+    "/admin/products": "Manage your product catalog, pricing, visibility, and stock details.",
+    "/admin/products/new": "Create a product and set its details, pricing, images, and inventory.",
+    "/admin/orders": "Review and manage customer orders across their current statuses.",
+    "/admin/orders/new": "Create a customer order by selecting products and entering order details.",
+    "/admin/sales": "Review completed sales and the revenue they generated.",
+    "/admin/inventory": "Monitor stock levels and review recent inventory activity.",
+    "/admin/inventory/movements": "Review stock additions, deductions, and adjustments across products.",
+    "/admin/account": "Manage your admin profile and password settings.",
+};
+
+function getAdminPageDescription(pathname: string) {
+    const normalizedPath = pathname.replace(/\/$/, "") || "/";
+    const exactDescription = ADMIN_PAGE_DESCRIPTIONS[normalizedPath];
+
+    if (exactDescription) return exactDescription;
+    if (/^\/admin\/products\/[^/]+\/edit$/.test(normalizedPath)) {
+        return "Update product details, pricing, images, and inventory settings.";
+    }
+    if (/^\/admin\/products\/[^/]+$/.test(normalizedPath)) {
+        return "Review product information, pricing, and inventory details.";
+    }
+    if (/^\/admin\/orders\/[^/]+$/.test(normalizedPath)) {
+        return "Review order items, customer details, payment status, and fulfillment information.";
+    }
+    if (/^\/admin\/sales\/[^/]+$/.test(normalizedPath)) {
+        return "Review the items, totals, and payment details for this sale.";
+    }
+
+    return undefined;
+}
 
 type AdminPageContentProps = ComponentProps<"div"> & {
     /** Applied to the element wrapping the children (padding, gap, layout). */
@@ -15,6 +49,9 @@ export default function AdminPageContent({
     children,
     ...props
 }: AdminPageContentProps) {
+    const pathname = usePathname();
+    const description = getAdminPageDescription(pathname);
+
     // Keep the right desktop edge square against the sidebar.
     return (
         <ScrollAreaPrimitive.Root
@@ -33,6 +70,11 @@ export default function AdminPageContent({
                         contentClassName,
                     )}
                 >
+                    {description && (
+                        <p className="col-span-full text-sm leading-relaxed text-muted-foreground">
+                            {description}
+                        </p>
+                    )}
                     {children}
                 </ScrollAreaPrimitive.Content>
             </ScrollAreaPrimitive.Viewport>
