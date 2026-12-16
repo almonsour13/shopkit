@@ -1,18 +1,15 @@
 "use client";
 
-import {
-    getStockState,
-    STOCK_STATE_STYLES,
-} from "@/shared/lib/stock-state";
+import DashboardCard from "@/features/admin/dashboard/components/dashboard-card";
+import type { SalesRange } from "@/features/admin/dashboard/hooks/use-sales-trend";
+import { useTopProducts } from "@/features/admin/dashboard/hooks/use-top-products";
+import { MoneyText } from "@/shared/components/money-text";
 import { ProductImage } from "@/shared/components/product-image";
 import { ProgressBar } from "@/shared/components/progress-bar";
-import { MoneyText } from "@/shared/components/money-text";
+import { getStockState, STOCK_STATE_STYLES } from "@/shared/lib/stock-state";
 import { cn } from "@/shared/lib/utils";
 import Link from "next/link";
 import { useMemo } from "react";
-import { useTopProducts } from "@/features/admin/dashboard/hooks/use-top-products";
-import DashboardCard from "@/features/admin/dashboard/components/dashboard-card";
-import type { SalesRange } from "@/features/admin/dashboard/hooks/use-sales-trend";
 
 export default function TopProductsCard({ days }: { days: SalesRange }) {
     const query = useTopProducts(days);
@@ -64,7 +61,7 @@ export default function TopProductsCard({ days }: { days: SalesRange }) {
                             return (
                                 <li
                                     key={p.id}
-                                    className="flex items-center gap-3 py-3"
+                                    className="flex items-start gap-3 py-3"
                                 >
                                     <span
                                         className={cn(
@@ -79,7 +76,7 @@ export default function TopProductsCard({ days }: { days: SalesRange }) {
 
                                     <ProductImage
                                         src={p.images?.[0]?.url}
-                                        className="size-10 shrink-0 rounded-md"
+                                        className="size-12 shrink-0 rounded-md"
                                     />
 
                                     <div className="flex min-w-0 flex-1 flex-col gap-2">

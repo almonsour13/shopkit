@@ -1,13 +1,13 @@
 "use client";
 
+import DashboardCard from "@/features/admin/dashboard/components/dashboard-card";
+import { useRecentStockActivity } from "@/features/admin/dashboard/hooks/use-recent-stock-activity";
+import { DateText } from "@/shared/components/date-text";
 import { IconBadge } from "@/shared/components/icon-badge";
 import { STOCK_MOVEMENT_LABELS } from "@/shared/lib/stock-movement";
-import { DateText } from "@/shared/components/date-text";
 import { cn } from "@/shared/lib/utils";
 import { ArrowDownRight, ArrowUpRight } from "lucide-react";
 import Link from "next/link";
-import { useRecentStockActivity } from "@/features/admin/dashboard/hooks/use-recent-stock-activity";
-import DashboardCard from "@/features/admin/dashboard/components/dashboard-card";
 
 export default function RecentStockActivityCard() {
     const query = useRecentStockActivity();
@@ -27,7 +27,7 @@ export default function RecentStockActivityCard() {
                     return (
                         <li
                             key={m.id}
-                            className="flex items-center gap-3 py-3"
+                            className="flex items-center gap-3 py-3 first:pt-0"
                         >
                             <IconBadge
                                 icon={Icon}
