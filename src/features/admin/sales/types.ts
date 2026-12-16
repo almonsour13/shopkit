@@ -3,6 +3,9 @@ import type { OrderSource } from "@/shared/types/order";
 
 export type SaleState = "COMPLETED" | "RETURNED" | "VOIDED";
 
+// "ALL" is a filter choice only; a sale always has a real source.
+export type SaleSourceFilter = "ALL" | OrderSource;
+
 export type AdminSale = {
     id: string;
     number: number;
@@ -10,8 +13,14 @@ export type AdminSale = {
     source: OrderSource;
     saleState: SaleState;
     total: number;
+    /** Sum of quantity x unitCost, from the cost snapshot on each item. */
+    cost: number;
+    /** total - cost */
+    profit: number;
     itemCount: number;
     createdAt: string;
+    /** When the sale was completed. This is the sale date. */
+    completedAt: string | null;
     customerName: string | null;
 };
 
@@ -31,6 +40,8 @@ export type AdminSaleDetails = AdminSale & {
         productName: string;
         productSku: string;
         unitPrice: number;
+        /** Cost per unit when the order was placed. */
+        unitCost: number;
         quantity: number;
         lineTotal: number;
         product: {
