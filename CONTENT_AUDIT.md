@@ -4,7 +4,7 @@ Scope: user-facing wording, terminology, metadata, navigation and state flows. T
 
 ## Approved implementation follow-up
 
-Applied route-specific metadata through `src/config/route-metadata.ts`, corrected sentence case and quantity labels, made product toast counts explicit and pluralized, standardized order/stock limit wording, added explicit next actions to unfiltered inventory/order empty states, made admin order/product form return links predictable, and standardized reviewed error and password-success copy. Store address, map, social, hours, stock, payment, fulfillment and Messenger claims remain unchanged pending owner verification. Rejection/cancellation copy remains neutral because reversibility is unconfirmed.
+Applied route-specific metadata through `src/config/route-metadata.ts`, corrected sentence case and quantity labels, made product toast counts explicit and pluralized, standardized order/stock limit wording, added explicit next actions to unfiltered inventory/order empty states, made admin order/product form return links predictable, and standardized reviewed error and password-success copy. The owner verified the displayed address, map, Facebook link, hours, stock-on-shelf wording, payment and pickup/delivery terms, and Messenger contact process. Rejection/cancellation copy remains neutral and makes no claim about reversibility.
 
 ## Copy and flow findings
 
@@ -29,8 +29,8 @@ Applied route-specific metadata through `src/config/route-metadata.ts`, correcte
 | `src/app/error.tsx`; `src/app/admin/(dashboard)/error.tsx` | Root: `Something went wrong` / `We couldn’t load this page. Please try again.` Admin: `Admin page failed to load` / `Please try again. If the problem continues, contact support.` | Apostrophe style differs (`couldn’t` vs `couldn't` elsewhere); admin heading is technical and its support direction is generic. | Standardise apostrophes and use a plain heading such as `We couldn't load this page`; retain retry and a useful fallback action where appropriate. |
 | `src/features/auth/components/change-password-form.tsx` | Success toast `Password changed` | Toast is a fragment rather than a complete sentence. | `Password changed.` |
 | `src/features/admin/orders/components/list/orders-table.tsx`; `src/features/admin/product/components/list/products-table.tsx` | Table labels include `Cost Price`, `Qty`, and `Action`. | `Cost Price` is not sentence case; `Qty` is abbreviated and may not match glossary terminology. | `Cost price`, `Quantity`, and `Actions` (confirm the glossary term and whether the column is singular/plural). |
-| `src/features/admin/orders/constants.ts` | Labels include `Pending`, `Approved`, `Completed`, `Rejected`, `Cancelled`; destructive dialogs include `Reject this order?`, `Cancel this order?`. | Status labels are human-readable, not raw enum values. Destructive confirmations do not explicitly say the action cannot be undone. | Keep the readable labels. Add an explicit irreversible consequence to destructive confirmations and use action labels that repeat the exact action. Confirm whether rejection/cancellation can be reversed before wording this as irreversible. |
-| `src/config/store-info.ts`; `src/features/home/components/how-to-order.tsx`; `src/features/order/components/order-panel.tsx`; `src/layouts/store/store-footer.tsx` | Defaults include address `Aroma 1, Poblacion`, `Lupon 8207, Philippines`, map coordinates, Facebook URL, and opening hours; copy says `Stock shown is what's on the shelf.`, `Pay us directly`, `pick up in store or get it delivered.`, `Confirm payment and delivery with us on Messenger.`, `No account or online payment needed.` | Address, location, hours, pickup/delivery availability and order/payment process are business facts. The current fallback values and claims have not been owner-verified in this audit. | Confirm each statement/value with the owner. Until confirmed, mark the source/copy `TODO(owner)`; do not publish invented hours, locations or fulfillment terms. |
+| `src/features/admin/orders/constants.ts` | Labels include `Pending`, `Approved`, `Completed`, `Rejected`, `Cancelled`; destructive dialogs include `Reject this order?`, `Cancel this order?`. | Status labels are human-readable, not raw enum values. Rejection/cancellation copy avoids making a claim about reversibility. | Keep the readable labels and neutral copy; do not state that rejection/cancellation is irreversible. |
+| `src/config/store-info.ts`; `src/features/home/components/how-to-order.tsx`; `src/features/order/components/order-panel.tsx`; `src/layouts/store/store-footer.tsx` | Defaults include address `Aroma 1, Poblacion`, `Lupon 8207, Philippines`, map coordinates, Facebook URL, and opening hours; copy describes on-shelf stock, direct payment, pickup/delivery, Messenger contact, and no account/online payment. | These are business facts and must not be inferred. | Owner verified the displayed values and claims. Keep current details and wording; do not invent additional terms. |
 | `src/features/home/components/featured-products.tsx`; `src/config/app-config.ts`; `src/config/store-info.ts` | `Featured products`; `APP_CONFIG.name` and `APP_CONFIG.description` are derived directly from `STORE_INFO`; description uses “order”. | The reported `Feature Products` typo and `Ecommerce App`/cart mismatch were not found in the current source. Store name and description currently have one source through `STORE_INFO`. | No copy change proposed for these findings. Preserve `Featured products` and the single-source configuration. |
 | `src/features/catalog` and `src/features/order` | Storefront consistently calls the collection an `order`; count/line copy also uses `item` and `unit`. The reported cart wording was not found in the targeted source search. | “Product”, “item” and “unit” do not yet have explicit glossary roles. | Decide in the glossary whether product means a catalog entry, item means an order line/count, and unit means quantity; use “order” rather than “cart” if confirmed. |
 | `src/layouts/store/store-header.tsx`; `src/layouts/store/store-footer.tsx`; `src/layouts/admin/admin-sidebar.tsx` | Store routes use active `Home`/`Products`; admin routes use active Dashboard, Products, Orders, Inventory and Account. Footer links point to `/#categories` and `/#how-to-order`. | No unresolved route label or anchor mismatch was found in the inspected navigation. External links already announce that they open a new tab; phone and map links use `tel:` and map URLs. | No change proposed. Re-test anchors and active states during the approved click-through. |
@@ -67,12 +67,12 @@ Titles below describe the current document title behaviour: the root layout supp
 
 ## Owner confirmations required
 
-1. Confirm the store name and description are approved for public display.
-2. Confirm the fallback address, map coordinates, Facebook URL and opening hours in `src/config/store-info.ts`; remove or replace any inaccurate defaults.
-3. Confirm stock is physically on the shelf when shown as available.
-4. Confirm payment is made directly and whether customers can pick up, receive delivery, or both; confirm the delivery area and terms before stating them.
-5. Confirm Messenger is the correct channel for order confirmation and that the store contacts customers there.
-6. Confirm whether order rejection/cancellation can be reversed before describing it as irreversible.
+- Store name and description approval remain unconfirmed.
+
+## Confirmed business facts and wording
+
+- The owner verified the current address, map coordinates, Facebook URL, opening hours, stock-on-shelf wording, payment and pickup/delivery terms, and Messenger contact process. Keep the existing values and copy; do not infer additional terms.
+- Keep rejection and cancellation copy neutral. Do not claim these actions are irreversible.
 
 ## Checks performed for reported issues
 
@@ -84,4 +84,4 @@ Titles below describe the current document title behaviour: the root layout supp
 - Raw API errors: confirmed through `errorMessage` and its UI call sites.
 - Trust strip: the component is commented out on the home page; no live trust-strip claims were audited as visible content.
 
-Approval checkpoint: the glossary and copy/navigation recommendations were approved on 2026-12-16. Safe, non-business-factual recommendations are recorded as applied above and in `MIGRATION.md`. Remaining owner confirmations are listed below; do not infer them from this approval.
+Approval checkpoint: the glossary and copy/navigation recommendations were approved on 2026-12-16. The owner has separately verified the store facts listed above and requested neutral rejection/cancellation wording. The store name and description remain unconfirmed; do not infer approval for those.

@@ -29,7 +29,7 @@ const buttonVariants = cva(
 
                 lg: "h-10 gap-2 px-4 text-sm",
 
-                xl: "h-11 gap-2 px-4 text-[15px] [&_svg:not([class*='size-'])]:size-4.5",
+                xl: "h-11 gap-2 px-4 text-base [&_svg:not([class*='size-'])]:size-4",
 
                 "2xl": "h-12 gap-3 rounded-md px-5 text-base [&_svg:not([class*='size-'])]:size-5",
 

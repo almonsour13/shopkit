@@ -1,6 +1,6 @@
 # Design system audit
 
-**Status:** Design-system migration in progress. Scale tokens are committed; this pass adds a semantic responsive display token for the storefront hero. The measurements below are a baseline inventory and should be refreshed after feature-by-feature migration.
+**Status:** Scoped token cleanup applied. The storefront hero uses the semantic responsive `text-display` token; the extra 15px button label was normalized to `text-base`, and its 18px icon size to the nearest standard spacing utility, `size-4`. Inventory counts below are the original baseline and should not be treated as a current source scan.
 
 ## Scope and method
 

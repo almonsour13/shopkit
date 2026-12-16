@@ -128,4 +128,10 @@ API response payloads and inventory transaction behavior were preserved. The pro
 - Standardized reviewed error copy, password-change success punctuation, cost/quantity/action table labels, explicit item counts in product toasts, and full “Maximum” wording for order and stock limits.
 - Added explicit add-product/create-order actions to the unfiltered inventory and orders empty states.
 - Replaced generic history-based back actions with predictable links from order details and product forms.
-- Preserved all unverified store/location/fulfillment claims and neutral rejection/cancellation copy pending owner confirmation.
+- Owner verified the displayed address/map, Facebook link, opening hours, stock-on-shelf wording, payment and pickup/delivery terms, and Messenger contact process; existing values and copy remain unchanged.
+- Rejection/cancellation copy remains neutral and does not assert reversibility.
+
+## Step 18: Normalize remaining off-scale button dimensions
+
+- `src/shared/components/ui/button.tsx`: replaced the custom `text-[15px]` size with `text-base` and the nonstandard `size-4.5` icon size with nearest Tailwind spacing utility `size-4` in the XL and icon-XL variants.
+- No API, interaction, route, or business behavior changed.
