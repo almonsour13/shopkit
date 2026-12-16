@@ -75,7 +75,7 @@ export default function LoginForm() {
                             </p>
                         </div>
                     </div>
-                    <h1 className="text-5xl md:text-7xl lg:text-8xl text-balanace font-bold leading-none tracking-tight">
+                    <h1 className="text-5xl md:text-7xl lg:text-8xl text-balance font-bold leading-none tracking-tight">
                         Keep your store moving.
                     </h1>
                     <p className="max-w-md text-pretty text-primary-foreground/80 md:text-lg">
