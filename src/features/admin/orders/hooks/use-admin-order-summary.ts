@@ -9,6 +9,7 @@ export type AdminOrderSummary = {
     COMPLETED: number;
     REJECTED: number;
     CANCELLED: number;
+    VOIDED: number;
 };
 
 export function useAdminOrderSummary() {

@@ -7,7 +7,8 @@ export type OrderStatus =
     | "APPROVED"
     | "REJECTED"
     | "COMPLETED"
-    | "CANCELLED";
+    | "CANCELLED"
+    | "VOIDED";
 
 export type DashboardData = {
     metrics: {

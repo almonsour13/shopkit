@@ -4,6 +4,7 @@ export const ORDER_STATUSES = [
     "COMPLETED",
     "REJECTED",
     "CANCELLED",
+    "VOIDED",
 ] as const;
 
 export type OrderStatus = (typeof ORDER_STATUSES)[number];
@@ -19,6 +20,7 @@ export const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
     COMPLETED: "Completed",
     REJECTED: "Rejected",
     CANCELLED: "Cancelled",
+    VOIDED: "Voided",
 };
 
 export const ORDER_STATUS_STYLES: Record<OrderStatus, string> = {
@@ -27,15 +29,24 @@ export const ORDER_STATUS_STYLES: Record<OrderStatus, string> = {
     COMPLETED: "bg-primary/15 text-primary",
     REJECTED: "bg-destructive/15 text-destructive",
     CANCELLED: "bg-muted text-muted-foreground",
+    // outlined, so it reads differently from Rejected
+    VOIDED: "border border-border text-muted-foreground bg-muted",
 };
 
+// Moves the plain status route may make. VOIDED is deliberately not a target
+// here: a void also returns stock and writes an audit event, so it goes
+// through the dedicated void action on the sales pages, never through this map.
 export const ORDER_TRANSITIONS: Record<OrderStatus, OrderStatus[]> = {
     PENDING: ["APPROVED", "REJECTED", "CANCELLED"],
     APPROVED: ["COMPLETED"],
     COMPLETED: [],
     REJECTED: [],
     CANCELLED: [],
+    VOIDED: [],
 };
+
+// Statuses a sale can be voided from (used by the void action).
+export const VOIDABLE_STATUSES: OrderStatus[] = ["APPROVED", "COMPLETED"];
 
 export const ORDER_ACTIONS: Partial<
     Record<
@@ -79,11 +90,22 @@ export const ORDER_ACTIONS: Partial<
         confirm: "Mark completed",
         destructive: false,
     },
+    // Shown by the void dialog on the sales pages.
+    VOIDED: {
+        label: "Void sale",
+        title: "Void this sale?",
+        description:
+            "Stock is returned for every item and a return is recorded in each product's stock history. The sale no longer counts toward revenue. This can't be undone.",
+        confirm: "Void sale",
+        destructive: true,
+    },
 };
+
 export const ORDER_STATUS_BAR: Record<OrderStatus, string> = {
     PENDING: "bg-secondary",
     APPROVED: "bg-primary/70",
     COMPLETED: "bg-primary",
     REJECTED: "bg-destructive",
     CANCELLED: "bg-muted-foreground/40",
+    VOIDED: "bg-destructive/40",
 };
