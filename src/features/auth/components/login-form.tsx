@@ -5,6 +5,7 @@ import { useAuth } from "@/features/auth/components/auth-provider";
 import LoginPasswordField from "@/features/auth/components/login-password-field";
 import { AUTH_PATHS } from "@/features/auth/constants";
 import { FormAlert } from "@/shared/components/form-alert";
+import { Logo } from "@/shared/components/logo";
 import { Button } from "@/shared/components/ui/button";
 import {
     Card,
@@ -61,21 +62,30 @@ export default function LoginForm() {
         <main className="flex flex-col md:flex-row min-h-dvh bg-primary">
             <div className="flex-1  min-h-full flex items-center justify-center p-4">
                 <div className="max-w-xl flex flex-col w-fit  justify-start gap-4 text-primary-foreground ">
-                    <p className="text-sm font-medium uppercase tracking-widest text-secondary">
-                        {APP_CONFIG.name}
-                    </p>
-                    <h1 className="text-5xl md:text-7xl lg:text-8xl text-balance font-bold leading-none tracking-tight">
-                        Lorem ipsum dolor sit amet.
+                    <div className="flex items-center gap-3">
+                        <div className="size-12">
+                            <Logo className="w-full" />
+                        </div>
+                        <div className="flex flex-col gap-0.5">
+                            <p className="font-semibold tracking-tight text-secondary">
+                                {APP_CONFIG.name}
+                            </p>
+                            <p className="text-sm text-primary-foreground/75">
+                                Store administration
+                            </p>
+                        </div>
+                    </div>
+                    <h1 className="text-5xl md:text-7xl lg:text-8xl text-balanace font-bold leading-none tracking-tight">
+                        Keep your store moving.
                     </h1>
                     <p className="max-w-md text-pretty text-primary-foreground/80 md:text-lg">
-                        Consectetur adipiscing elit, sed do eiusmod tempor
-                        incididunt ut labore et dolore magna aliqua.
+                        Manage products, orders, and inventory from one place.
                     </p>
                 </div>
             </div>
 
-            <Card className="w-full rounded-b-none md:rounded-b-md min-h-full md:max-w-3xl items-center justify-center md:m-4">
-                <Card className="w-full max-w-xl border-none">
+            <div className="w-full rounded-b-none md:rounded-b-md min-h-full md:max-w-3xl flex items-center justify-center md:m-4">
+                <Card className="w-full max-w-xl border-none py-8 pb-12 md:p-8 md:py-12">
                     <CardHeader className="border-ba">
                         <CardTitle className="text-4xl md:text-4xl">
                             {" "}
@@ -150,7 +160,7 @@ export default function LoginForm() {
                         </form>
                     </CardContent>
                 </Card>
-            </Card>
+            </div>
         </main>
     );
 }
