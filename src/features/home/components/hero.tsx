@@ -1,9 +1,9 @@
 import { APP_CONFIG } from "@/config/app-config";
 import { ContentContainer } from "@/shared/components/content-container";
+import { Image } from "@/shared/components/image";
 import { Section } from "@/shared/components/section";
 import { buttonVariants } from "@/shared/components/ui/button";
 import { MESSENGER_URL } from "@/shared/lib/messenger";
-import { Image } from "@/shared/components/image";
 import { cn } from "@/shared/lib/utils";
 import { ArrowRight, MessageCircle } from "lucide-react";
 import Link from "next/link";
@@ -24,11 +24,11 @@ export default function Hero() {
                             {APP_CONFIG.name}
                         </p>
                         <h1 className="text-display text-balance font-bold leading-none tracking-tight">
-                            Gear up for your next catch.
+                            Lorem ipsum dolor sit amet.
                         </h1>
                         <p className="max-w-md text-pretty text-primary-foreground/80 md:text-lg">
-                            Rods, reels, lures and more. Build your order, then
-                            send it to us on Messenger.
+                            Consectetur adipiscing elit, sed do eiusmod tempor
+                            incididunt ut labore et dolore magna aliqua.
                         </p>
                     </div>
 

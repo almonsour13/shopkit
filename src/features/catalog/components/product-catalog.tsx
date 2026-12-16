@@ -45,7 +45,7 @@ function ProductsPage() {
             <ContentContainer className="flex flex-col gap-6">
                 <PageHeader
                     title={categoryName ?? "Products"}
-                    description="Browse our fishing gear, add items to your order and send it to us on Messenger."
+                    description="Browse our products, add items to your order and send it to us on Messenger."
                 />
 
                 <div className="flex flex-col gap-2">
