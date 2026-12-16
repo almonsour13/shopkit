@@ -22,7 +22,7 @@ export const metadata: Metadata = {
         template: `%s | ${APP_CONFIG.name}`,
     },
     icons: {
-        icon: "/image-placeholder.svg",
+        icon: "/image-placeholder-abstract.svg",
     },
     description: APP_CONFIG.description,
 };

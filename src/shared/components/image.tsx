@@ -4,7 +4,7 @@ import NextImage, { type ImageProps as NextImageProps } from "next/image";
 import { useState } from "react";
 import { cn } from "@/shared/lib/utils";
 
-const DEFAULT_FALLBACK_SRC = "/image-placeholder.svg";
+const DEFAULT_FALLBACK_SRC = "/image-placeholder-abstract.svg";
 
 type ImageProps = Omit<NextImageProps, "src"> & {
     src?: string | null;
