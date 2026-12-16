@@ -1,9 +1,6 @@
-"use client";
-
-import { cn } from "@/shared/lib/utils";
-import { ImageIcon } from "lucide-react";
-import { useState } from "react";
+import { Image } from "@/shared/components/image";
 import { Card } from "@/shared/components/ui/card";
+import { cn } from "@/shared/lib/utils";
 
 type ProductImageProps = {
     src?: string | null;
@@ -14,7 +11,7 @@ type ProductImageProps = {
     /** sizing and shape: aspect ratio, width, rounding */
     className?: string;
     imgClassName?: string;
-    iconClassName?: string;
+    sizes?: string;
     loading?: "lazy" | "eager";
     /** overlays such as badges or buttons */
     children?: React.ReactNode;
@@ -26,45 +23,29 @@ export function ProductImage({
     dimmed = false,
     className,
     imgClassName,
-    iconClassName,
+    sizes = "160px",
     loading = "lazy",
     children,
 }: ProductImageProps) {
-    // remembers which src failed, so a new src gets a fresh try
-    const [failedSrc, setFailedSrc] = useState<string | null>(null);
-    const showImage = Boolean(src) && failedSrc !== src;
-
     return (
-        // The image fills the Card edge-to-edge, so its default vertical padding is intentionally removed.
         <Card
             className={cn(
                 "relative flex aspect-square items-center justify-center overflow-hidden rounded-md bg-muted p-0",
                 className,
             )}
         >
-            {showImage ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                    src={src!}
-                    alt={alt}
-                    loading={loading}
-                    decoding="async"
-                    onError={() => setFailedSrc(src!)}
-                    className={cn(
-                        "h-full w-full object-cover",
-                        dimmed && "opacity-50",
-                        imgClassName,
-                    )}
-                />
-            ) : (
-                <ImageIcon
-                    className={cn(
-                        "size-8 text-muted-foreground",
-                        iconClassName,
-                    )}
-                    aria-hidden
-                />
-            )}
+            <Image
+                src={src}
+                alt={alt}
+                fill
+                sizes={sizes}
+                loading={loading}
+                className={cn(
+                    "h-full w-full object-cover",
+                    dimmed && "opacity-50",
+                    imgClassName,
+                )}
+            />
             {children}
         </Card>
     );

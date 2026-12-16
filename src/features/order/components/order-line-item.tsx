@@ -1,5 +1,6 @@
 "use client";
 
+import { Image } from "@/shared/components/image";
 import { MoneyText } from "@/shared/components/money-text";
 import { Button } from "@/shared/components/ui/button";
 import {
@@ -8,7 +9,7 @@ import {
 } from "@/shared/components/ui/button-group";
 import { imageSrc } from "@/shared/lib/image";
 import type { PublicProduct } from "@/shared/types";
-import { ImageIcon, Minus, Plus, Trash2 } from "lucide-react";
+import { Minus, Plus, Trash2 } from "lucide-react";
 import Link from "next/link";
 
 type OrderLineItemProps = {
@@ -35,18 +36,15 @@ export default function OrderLineItem({
                 href={href}
                 onClick={onNavigate}
                 aria-label={`View ${product.name}`}
-                className="flex aspect-square size-16 shrink-0 items-center justify-center overflow-hidden rounded-md bg-muted"
+                className="relative flex aspect-square size-16 shrink-0 items-center justify-center overflow-hidden rounded-md bg-muted"
             >
-                {src ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                        src={src}
-                        alt=""
-                        className="h-full w-full object-cover"
-                    />
-                ) : (
-                    <ImageIcon className="text-muted-foreground" aria-hidden />
-                )}
+                <Image
+                    src={src}
+                    alt=""
+                    fill
+                    sizes="64px"
+                    className="h-full w-full object-cover"
+                />
             </Link>
 
             <div className="flex min-w-0 flex-1 flex-col justify-between gap-2">

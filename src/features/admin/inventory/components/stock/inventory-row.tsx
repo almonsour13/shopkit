@@ -66,7 +66,6 @@ export default function InventoryRow({ product }: InventoryRowProps) {
                     <ProductImage
                         src={product.images?.[0]?.url}
                         className="size-10 shrink-0 rounded-md"
-                        iconClassName="size-4"
                     />
                     <div className="flex min-w-0 flex-col gap-1">
                         <Link

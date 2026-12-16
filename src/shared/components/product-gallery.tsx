@@ -45,7 +45,6 @@ export function ProductGallery({
                 dimmed={soldOut}
                 loading="eager"
                 className="group aspect-square w-full"
-                iconClassName="size-12"
             >
                 {soldOut && (
                     <span className="absolute left-3 top-3 rounded-md bg-destructive/10 px-2 py-1 text-xs font-medium text-destructive">
@@ -79,7 +78,6 @@ export function ProductGallery({
                                 <ProductImage
                                     src={src}
                                     className="size-16"
-                                    iconClassName="size-5"
                                 />
                             </button>
                         );
