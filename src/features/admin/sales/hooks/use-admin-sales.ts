@@ -72,7 +72,7 @@ export function useAdminSales({ limit = PAGE_SIZE } = {}) {
     const reset = useCallback(() => {
         setSearch("");
         clearParams(URL_KEYS);
-    }, [clearParams]);
+    }, [clearParams, setSearch]);
 
     const query = useQuery({
         queryKey: salesKeys.list({
