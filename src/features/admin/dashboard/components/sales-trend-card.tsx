@@ -1,10 +1,13 @@
 "use client";
 
+import DashboardCard from "@/features/admin/dashboard/components/dashboard-card";
+import SalesTrendChart from "@/features/admin/dashboard/components/sales-trend-chart";
+import {
+    useSalesTrend,
+    type SalesRange,
+} from "@/features/admin/dashboard/hooks/use-sales-trend";
 import { MoneyText } from "@/shared/components/money-text";
 import { useMemo } from "react";
-import SalesTrendChart from "@/features/admin/dashboard/components/sales-trend-chart";
-import { useSalesTrend, type SalesRange } from "@/features/admin/dashboard/hooks/use-sales-trend";
-import DashboardCard from "@/features/admin/dashboard/components/dashboard-card";
 
 // dates are UTC day keys, so format them in UTC to avoid shifting a day
 const dayFormat = new Intl.DateTimeFormat(undefined, {
@@ -35,10 +38,14 @@ export default function SalesTrendCard({ days }: { days: SalesRange }) {
             title="Sales trend"
             query={query}
             empty={data && data.orders === 0 && "No sales in this period."}
-            controls={<span className="text-sm text-muted-foreground">Last {days} days</span>}
+            controls={
+                <span className="text-sm text-muted-foreground">
+                    Last {days} days
+                </span>
+            }
         >
             {data && stats && (
-                <div className="flex flex-col gap-6">
+                <div className="flex flex-col gap-4">
                     <div className="flex flex-col gap-1">
                         <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
                             Revenue · last {data.days} days
@@ -47,7 +54,9 @@ export default function SalesTrendCard({ days }: { days: SalesRange }) {
                             <MoneyText value={data.revenue} />
                         </p>
                         <p className="text-sm text-muted-foreground tabular-nums">
-                            <><MoneyText value={stats.perDay} /> / day</>
+                            <>
+                                <MoneyText value={stats.perDay} /> / day
+                            </>
                         </p>
                     </div>
 
