@@ -8,18 +8,25 @@ import { useAdminSales } from "@/features/admin/sales/hooks/use-admin-sales";
 import { ErrorState } from "@/shared/components/error-state";
 import { SearchInput } from "@/shared/components/search-input";
 import { TableSkeleton } from "@/shared/components/table-skeleton";
-import { buttonVariants } from "@/shared/components/ui/button";
+import { Button, buttonVariants } from "@/shared/components/ui/button";
+import { useExportAdminSales } from "@/features/admin/sales/hooks/use-export-admin-sales";
 import { errorMessage } from "@/shared/lib/api";
 import { cn } from "@/shared/lib/utils";
-import { Plus } from "lucide-react";
+import { Download, LoaderCircle, Plus } from "lucide-react";
 import Link from "next/link";
 
 export default function SalesPage() {
+    const { mutate: exportSales, isPending: isExporting } =
+        useExportAdminSales();
     const {
         data,
         meta,
         search,
         setSearch,
+        source,
+        includeVoided,
+        from,
+        to,
         page,
         setPage,
         reset,
@@ -36,16 +43,41 @@ export default function SalesPage() {
             <AdminPageHeader title="Sales">
                 <h1>Sales</h1>
 
-                <Link
-                    href="/admin/orders/new"
-                    className={cn(
-                        buttonVariants({ size: "xl" }),
-                        "ml-auto shrink-0",
-                    )}
-                >
-                    <span className="hidden sm:block">New Order</span>
-                    <Plus className="size-5" />
-                </Link>
+                <div className="ml-auto flex shrink-0 items-center gap-2">
+                    <Button
+                        type="button"
+                        variant="outline"
+                        size="xl"
+                        disabled={isExporting}
+                        onClick={() =>
+                            exportSales({
+                                search,
+                                source,
+                                includeVoided,
+                                from,
+                                to,
+                            })
+                        }
+                    >
+                        {isExporting ? (
+                            <LoaderCircle
+                                data-icon="inline-start"
+                                aria-hidden
+                                className="animate-spin"
+                            />
+                        ) : (
+                            <Download data-icon="inline-start" aria-hidden />
+                        )}
+                        {isExporting ? "Preparing CSV..." : "Export CSV"}
+                    </Button>
+                    <Link
+                        href="/admin/orders/new"
+                        className={cn(buttonVariants({ size: "xl" }), "shrink-0")}
+                    >
+                        <span className="hidden sm:block">New Order</span>
+                        <Plus className="size-5" aria-hidden />
+                    </Link>
+                </div>
             </AdminPageHeader>
             <AdminPageContent>
                 <SalesMetrics />
