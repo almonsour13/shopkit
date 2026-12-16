@@ -10,9 +10,16 @@ interface RouteContext {
     }>;
 }
 
-const stockSchema = z.object({
-    amount: z.number().int().positive(),
-});
+const stockSchema = z.union([
+    z.object({
+        amount: z.number().int().positive(),
+    }),
+    z.object({
+        countedStock: z.number().int().min(0),
+        expectedStock: z.number().int().min(0),
+        note: z.string().trim().max(200).optional(),
+    }),
+]);
 
 const NO_STORE = { "Cache-Control": "private, no-store" };
 
@@ -61,36 +68,44 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
             );
         }
 
+        const auditData = "countedStock" in parsed.data ? parsed.data : null;
+        const restockData = "amount" in parsed.data ? parsed.data : null;
         const updated = await prisma.$transaction(async (transaction) => {
+            const nextStock = auditData
+                ? auditData.countedStock
+                : product.stocks + restockData!.amount;
             const result = await transaction.product.updateMany({
-                where: { id: product.id, deletedAt: null },
-                data: { stocks: { increment: parsed.data.amount } },
+                where: {
+                    id: product.id,
+                    deletedAt: null,
+                    ...(auditData ? { stocks: auditData.expectedStock } : {}),
+                },
+                data: { stocks: nextStock },
             });
             if (result.count !== 1) return null;
 
-            const current = await transaction.product.findUnique({
-                where: { id: product.id },
-                select: { stocks: true },
-            });
-            if (!current) return null;
-
-            await transaction.stockMovement.create({
-                data: {
-                    productId: product.id,
-                    type: "RESTOCK",
-                    delta: parsed.data.amount,
-                    stockAfter: current.stocks,
-                    note: "Manual stock adjustment",
-                    createdById: admin.id,
-                },
-            });
-            return { stocks: current.stocks };
+            const delta = nextStock - (auditData?.expectedStock ?? product.stocks);
+            if (delta !== 0) {
+                await transaction.stockMovement.create({
+                    data: {
+                        productId: product.id,
+                        type: auditData ? "ADJUSTMENT" : "RESTOCK",
+                        delta,
+                        stockAfter: nextStock,
+                        note: auditData
+                            ? auditData.note || "Stock audit count"
+                            : "Manual stock adjustment",
+                        createdById: admin.id,
+                    },
+                });
+            }
+            return { stocks: nextStock };
         });
 
         if (!updated) {
             return json(
-                { message: "Product not found" },
-                { status: 404, headers: NO_STORE },
+                { message: auditData ? "Stock changed since this count began. Refresh and recount." : "Product not found" },
+                { status: auditData ? 409 : 404, headers: NO_STORE },
             );
         }
 

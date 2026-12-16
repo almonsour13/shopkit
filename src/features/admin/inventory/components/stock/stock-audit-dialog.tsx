@@ -1,0 +1,126 @@
+"use client";
+
+import { Button } from "@/shared/components/ui/button";
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+} from "@/shared/components/ui/dialog";
+import { Field, FieldDescription, FieldError, FieldLabel } from "@/shared/components/ui/field";
+import { Input } from "@/shared/components/ui/input";
+import { Textarea } from "@/shared/components/ui/textarea";
+import { errorMessage } from "@/shared/lib/api";
+import { useState, type FormEvent } from "react";
+import { useRecordStockCount } from "@/features/admin/inventory/hooks/use-record-stock-count";
+import type { InventoryItem } from "@/features/admin/inventory/types";
+
+type StockAuditDialogProps = {
+    product: InventoryItem;
+    open: boolean;
+    onOpenChange: (open: boolean) => void;
+};
+
+export default function StockAuditDialog({ product, open, onOpenChange }: StockAuditDialogProps) {
+    const [counted, setCounted] = useState(String(product.stocks));
+    const [note, setNote] = useState("");
+    const [error, setError] = useState<string | null>(null);
+    const recordCount = useRecordStockCount();
+    const parsedCount = counted.trim() === "" ? NaN : Number(counted);
+    const valid = Number.isSafeInteger(parsedCount) && parsedCount >= 0;
+    const variance = valid ? parsedCount - product.stocks : null;
+    const busy = recordCount.isPending;
+
+    const submit = async (event: FormEvent<HTMLFormElement>) => {
+        event.preventDefault();
+        if (!valid) {
+            setError("Enter a whole number that is zero or greater.");
+            return;
+        }
+        setError(null);
+        try {
+            await recordCount.mutateAsync({
+                id: product.id,
+                countedStock: parsedCount,
+                expectedStock: product.stocks,
+                note: note.trim() || undefined,
+            });
+            onOpenChange(false);
+        } catch (cause) {
+            setError(errorMessage(cause));
+        }
+    };
+
+    return (
+        <Dialog
+            open={open}
+            onOpenChange={(next) => {
+                if (!busy) {
+                    if (next) {
+                        setCounted(String(product.stocks));
+                        setNote("");
+                        setError(null);
+                    }
+                    onOpenChange(next);
+                }
+            }}
+        >
+            <DialogContent className="sm:max-w-md">
+                <form onSubmit={submit} className="flex flex-col gap-5">
+                    <DialogHeader>
+                        <DialogTitle>Record stock count</DialogTitle>
+                        <DialogDescription>
+                            {product.name} · SKU {product.sku}
+                        </DialogDescription>
+                    </DialogHeader>
+                    <div className="rounded-lg border bg-muted/40 p-4">
+                        <p className="text-sm text-muted-foreground">Current system quantity</p>
+                        <p className="mt-1 text-2xl font-semibold tabular-nums">{product.stocks}</p>
+                    </div>
+                    <Field>
+                        <FieldLabel htmlFor={`stock-count-${product.id}`}>Physical quantity counted</FieldLabel>
+                        <Input
+                            id={`stock-count-${product.id}`}
+                            inputMode="numeric"
+                            type="number"
+                            min={0}
+                            step={1}
+                            value={counted}
+                            onChange={(event) => setCounted(event.target.value)}
+                            aria-invalid={Boolean(error)}
+                            autoFocus
+                        />
+                        <FieldDescription>
+                            {variance === null
+                                ? "Enter the quantity physically on hand."
+                                : variance === 0
+                                  ? "Count matches the system quantity."
+                                  : `Variance: ${variance > 0 ? "+" : ""}${variance} units; system stock will be adjusted to ${parsedCount}.`}
+                        </FieldDescription>
+                    </Field>
+                    <Field>
+                        <FieldLabel htmlFor={`stock-count-note-${product.id}`}>Note (optional)</FieldLabel>
+                        <Textarea
+                            id={`stock-count-note-${product.id}`}
+                            value={note}
+                            onChange={(event) => setNote(event.target.value.slice(0, 200))}
+                            maxLength={200}
+                            placeholder="Reason for the variance"
+                        />
+                    </Field>
+                    {error && <FieldError>{error}</FieldError>}
+                    <DialogFooter>
+                        <Button type="button" variant="outline" size="2xl" disabled={busy} onClick={() => onOpenChange(false)}>
+                            Cancel
+                        </Button>
+                        <Button type="submit" size="2xl" disabled={busy || !valid}>
+                            {busy ? "Saving count…" : "Save stock count"}
+                        </Button>
+                    </DialogFooter>
+                </form>
+            </DialogContent>
+        </Dialog>
+    );
+}

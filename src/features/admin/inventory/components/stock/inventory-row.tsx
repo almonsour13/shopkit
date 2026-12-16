@@ -5,10 +5,11 @@ import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
 import { TableCell, TableRow } from "@/shared/components/ui/table";
 import { cn } from "@/shared/lib/utils";
-import { PackagePlus } from "lucide-react";
+import { ClipboardCheck, PackagePlus } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import AddStockDialog from "@/features/admin/product/components/add-stock-dialog";
+import StockAuditDialog from "@/features/admin/inventory/components/stock/stock-audit-dialog";
 import { STATUS_LABELS, STATUS_STYLES } from "@/features/admin/product/constants";
 import { getStockState, STOCK_STATE_STYLES } from "@/features/admin/inventory/constants";
 import type { InventoryItem } from "@/features/admin/inventory/types";
@@ -54,6 +55,7 @@ type InventoryRowProps = {
 
 export default function InventoryRow({ product }: InventoryRowProps) {
     const [stockOpen, setStockOpen] = useState(false);
+    const [auditOpen, setAuditOpen] = useState(false);
 
     const state = getStockState(product.stocks, product.lowStockAt);
     // units needed to rise above the low-stock threshold
@@ -106,19 +108,35 @@ export default function InventoryRow({ product }: InventoryRowProps) {
                 )}
             </TableCell>
             <TableCell className="text-right">
-                <Button
-                    size="sm"
-                    variant={state === "ok" ? "outline" : "default"}
-                    onClick={() => setStockOpen(true)}
-                    aria-label={`Add stock for ${product.name}`}
-                >
-                    <PackagePlus className="size-4" aria-hidden />
-                    Add stock
-                </Button>
+                <div className="flex justify-end gap-2">
+                    <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => setAuditOpen(true)}
+                        aria-label={`Count stock for ${product.name}`}
+                    >
+                        <ClipboardCheck data-icon="inline-start" aria-hidden />
+                        Count
+                    </Button>
+                    <Button
+                        size="sm"
+                        variant={state === "ok" ? "outline" : "default"}
+                        onClick={() => setStockOpen(true)}
+                        aria-label={`Add stock for ${product.name}`}
+                    >
+                        <PackagePlus data-icon="inline-start" aria-hidden />
+                        Add stock
+                    </Button>
+                </div>
                 <AddStockDialog
                     product={product}
                     open={stockOpen}
                     onOpenChange={setStockOpen}
+                />
+                <StockAuditDialog
+                    product={product}
+                    open={auditOpen}
+                    onOpenChange={setAuditOpen}
                 />
             </TableCell>
         </TableRow>
