@@ -23,7 +23,7 @@ export default function Hero() {
                         <p className="text-sm font-medium uppercase tracking-widest text-secondary">
                             {APP_CONFIG.name}
                         </p>
-                        <h1 className="text-display text-balance font-bold leading-none tracking-tight">
+                        <h1 className="text-6xl md:text-7xl lg:text-8xl text-balance font-bold leading-none tracking-tight">
                             Lorem ipsum dolor sit amet.
                         </h1>
                         <p className="max-w-md text-pretty text-primary-foreground/80 md:text-lg">
