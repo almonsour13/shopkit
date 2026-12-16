@@ -58,7 +58,7 @@ export default function AdminCategoriesPage() {
                     />
                 </div>
             </AdminPageHeader>
-            <AdminPageContent contentClassName="gap-6 py-6 sm:py-8">
+            <AdminPageContent>
                 {isPending ? (
                     <TableSkeleton label="Loading categories" />
                 ) : isError ? (
@@ -68,7 +68,7 @@ export default function AdminCategoriesPage() {
                     />
                 ) : (
                     <>
-                        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                             <SearchInput
                                 search={search}
                                 onSearchChange={setSearch}
@@ -77,7 +77,8 @@ export default function AdminCategoriesPage() {
                                 className="w-full sm:max-w-sm"
                             />
                             <p className="text-sm text-muted-foreground">
-                                {rows.length} {rows.length === 1 ? "category" : "categories"}
+                                {rows.length}{" "}
+                                {rows.length === 1 ? "category" : "categories"}
                             </p>
                         </div>
 
@@ -88,7 +89,8 @@ export default function AdminCategoriesPage() {
                                         No categories yet
                                     </h2>
                                     <p className="text-sm text-muted-foreground">
-                                        Add a category to organize your products.
+                                        Add a category to organize your
+                                        products.
                                     </p>
                                 </CardContent>
                             </Card>
@@ -105,7 +107,8 @@ export default function AdminCategoriesPage() {
                                         No matching categories
                                     </h2>
                                     <p className="text-sm text-muted-foreground">
-                                        Try another name or slug, or clear your search.
+                                        Try another name or slug, or clear your
+                                        search.
                                     </p>
                                     <Button
                                         type="button"
