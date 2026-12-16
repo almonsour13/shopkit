@@ -29,17 +29,22 @@ export default function CategoriesList({
                     Rename categories or remove ones that are no longer in use.
                 </CardDescription>
             </CardHeader>
-            <CardContent className="flex flex-col gap-3">
+            <CardContent className="grid sm:grid-cols-2 md:grid-cols-4 gap-2 md:gap-4">
                 {categories.map((category) => (
                     <article
                         key={category.id}
-                        className="flex flex-col gap-4 rounded-lg border p-4 sm:flex-row sm:items-center sm:justify-between"
+                        className="flex flex-col gap-4 rounded-lg border p-4  sm:justify-between"
                     >
-                        <div className="flex min-w-0 flex-col gap-1">
+                        <div className="flex min-w-0 flex-col gap-2">
                             <div className="flex flex-wrap items-center gap-2">
-                                <h2 className="font-semibold">{category.name}</h2>
+                                <h2 className="font-semibold">
+                                    {category.name}
+                                </h2>
                                 <Badge variant="secondary">
-                                    {category.productCount} {category.productCount === 1 ? "product" : "products"}
+                                    {category.productCount}{" "}
+                                    {category.productCount === 1
+                                        ? "product"
+                                        : "products"}
                                 </Badge>
                             </div>
                             <p className="truncate font-mono text-sm text-muted-foreground">
@@ -59,7 +64,7 @@ export default function CategoriesList({
                             <Button
                                 type="button"
                                 size="sm"
-                                variant="outline"
+                                variant="destructive"
                                 onClick={() => onDelete(category)}
                             >
                                 <Trash2 data-icon="inline-start" aria-hidden />
