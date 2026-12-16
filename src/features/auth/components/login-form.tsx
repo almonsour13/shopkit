@@ -1,19 +1,24 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { useEffect, useState, type FormEvent } from "react";
-import { AlertCircle, Loader2 } from "lucide-react";
-import { AUTH_PATHS } from "@/features/auth/constants";
+import { APP_CONFIG } from "@/config/app-config";
 import { useAuth } from "@/features/auth/components/auth-provider";
 import LoginPasswordField from "@/features/auth/components/login-password-field";
+import { AUTH_PATHS } from "@/features/auth/constants";
 import { FormAlert } from "@/shared/components/form-alert";
-import { Logo } from "@/shared/components/logo";
 import { Button } from "@/shared/components/ui/button";
-import { Card } from "@/shared/components/ui/card";
+import {
+    Card,
+    CardContent,
+    CardDescription,
+    CardHeader,
+    CardTitle,
+} from "@/shared/components/ui/card";
 import { Input } from "@/shared/components/ui/input";
 import { Label } from "@/shared/components/ui/label";
 import { errorMessage } from "@/shared/lib/api";
-import { APP_CONFIG } from "@/config/app-config";
+import { AlertCircle, Loader2 } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useEffect, useState, type FormEvent } from "react";
 
 export default function LoginForm() {
     const router = useRouter();
@@ -53,85 +58,99 @@ export default function LoginForm() {
     }
 
     return (
-        <main className="flex min-h-dvh items-center justify-center bg-muted/30 p-4">
-            <div className="w-full max-w-sm space-y-8">
-                <header className="flex flex-col items-center gap-4 text-center">
-                    <Logo className="w-14" />
-                    <div className="space-y-1.5">
-                        <h1 className="text-2xl font-semibold tracking-tight">
-                            Sign in
-                        </h1>
-                        <p className="text-sm text-muted-foreground">
-                            Sign in to the {APP_CONFIG.name} admin
-                        </p>
-                    </div>
-                </header>
+        <main className="flex flex-col md:flex-row min-h-dvh bg-primary">
+            <div className="flex-1  min-h-full flex items-center justify-center p-4">
+                <div className="max-w-xl flex flex-col w-fit  justify-start gap-4 text-primary-foreground ">
+                    <p className="text-sm font-medium uppercase tracking-widest text-secondary">
+                        {APP_CONFIG.name}
+                    </p>
+                    <h1 className="text-5xl md:text-7xl lg:text-8xl text-balance font-bold leading-none tracking-tight">
+                        Lorem ipsum dolor sit amet.
+                    </h1>
+                    <p className="max-w-md text-pretty text-primary-foreground/80 md:text-lg">
+                        Consectetur adipiscing elit, sed do eiusmod tempor
+                        incididunt ut labore et dolore magna aliqua.
+                    </p>
+                </div>
+            </div>
 
-                <Card className="p-6 sm:p-8">
-                    <form
-                        onSubmit={submit}
-                        noValidate
-                        className="flex flex-col gap-5"
-                    >
-                        {error && (
-                            <FormAlert
-                                className="flex items-start gap-2.5 rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive"
-                                icon={
-                                    <AlertCircle
-                                        className="mt-0.5 size-4 shrink-0"
+            <Card className="w-full rounded-b-none md:rounded-b-md min-h-full md:max-w-3xl items-center justify-center md:m-4">
+                <Card className="w-full max-w-xl border-none">
+                    <CardHeader className="border-ba">
+                        <CardTitle className="text-4xl md:text-4xl">
+                            {" "}
+                            Sign in
+                        </CardTitle>
+                        <CardDescription>
+                            Sign in to the {APP_CONFIG.name} admin
+                        </CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <form
+                            onSubmit={submit}
+                            noValidate
+                            className="flex flex-col gap-5"
+                        >
+                            {error && (
+                                <FormAlert
+                                    className="flex items-start gap-2.5 rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive"
+                                    icon={
+                                        <AlertCircle
+                                            className="mt-0.5 size-4 shrink-0"
+                                            aria-hidden
+                                        />
+                                    }
+                                >
+                                    <p className="font-medium">{error}</p>
+                                </FormAlert>
+                            )}
+
+                            <div className="flex flex-col gap-2">
+                                <Label htmlFor="username">Username</Label>
+                                <Input
+                                    id="username"
+                                    name="username"
+                                    autoComplete="username"
+                                    autoCapitalize="none"
+                                    spellCheck={false}
+                                    autoFocus
+                                    required
+                                    className="h-11"
+                                    disabled={isSubmitting}
+                                    value={username}
+                                    onChange={(event) =>
+                                        setUsername(event.target.value)
+                                    }
+                                />
+                            </div>
+
+                            <div className="flex flex-col gap-2">
+                                <Label htmlFor="password">Password</Label>
+                                <LoginPasswordField
+                                    disabled={isSubmitting}
+                                    value={password}
+                                    onChange={setPassword}
+                                />
+                            </div>
+
+                            <Button
+                                type="submit"
+                                size="2xl"
+                                className="w-full"
+                                disabled={!canSubmit}
+                            >
+                                {isSubmitting && (
+                                    <Loader2
+                                        className="size-4 animate-spin"
                                         aria-hidden
                                     />
-                                }
-                            >
-                                <p className="font-medium">{error}</p>
-                            </FormAlert>
-                        )}
-
-                        <div className="flex flex-col gap-2">
-                            <Label htmlFor="username">Username</Label>
-                            <Input
-                                id="username"
-                                name="username"
-                                autoComplete="username"
-                                autoCapitalize="none"
-                                spellCheck={false}
-                                autoFocus
-                                required
-                                className="h-11"
-                                disabled={isSubmitting}
-                                value={username}
-                                onChange={(event) =>
-                                    setUsername(event.target.value)
-                                }
-                            />
-                        </div>
-
-                        <div className="flex flex-col gap-2">
-                            <Label htmlFor="password">Password</Label>
-                            <LoginPasswordField
-                                disabled={isSubmitting}
-                                value={password}
-                                onChange={setPassword}
-                            />
-                        </div>
-
-                        <Button
-                            type="submit"
-                            size="xl"
-                            className="w-full"
-                            disabled={!canSubmit}
-                        >
-                            {isSubmitting && (
-                                <Loader2
-                                    className="size-4 animate-spin"
-                                    aria-hidden
-                                />
-                            )}
-                            {isSubmitting ? "Signing in..." : "Sign in"}
-                        </Button>
-                    </form>
+                                )}
+                                {isSubmitting ? "Signing in..." : "Sign in"}
+                            </Button>
+                        </form>
+                    </CardContent>
                 </Card>
-            </div>
+            </Card>
         </main>
     );
 }
