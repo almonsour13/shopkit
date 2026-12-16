@@ -77,7 +77,7 @@ export function ProductGallery({
                             >
                                 <ProductImage
                                     src={src}
-                                    className="size-16"
+                                    className="size-16 rounded"
                                 />
                             </button>
                         );
