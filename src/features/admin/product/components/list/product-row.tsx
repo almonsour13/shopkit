@@ -1,3 +1,9 @@
+import AddStockDialog from "@/features/admin/product/components/add-stock-dialog";
+import {
+    STATUS_LABELS,
+    STATUS_STYLES,
+} from "@/features/admin/product/constants";
+import { MoneyText } from "@/shared/components/money-text";
 import { ProductImage } from "@/shared/components/product-image";
 import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
@@ -9,14 +15,11 @@ import {
     DropdownMenuTrigger,
 } from "@/shared/components/ui/dropdown-menu";
 import { TableCell, TableRow } from "@/shared/components/ui/table";
-import { MoneyText } from "@/shared/components/money-text";
-import { AdminProduct } from "@/shared/types";
 import { cn } from "@/shared/lib/utils";
+import { AdminProduct } from "@/shared/types";
 import { Edit, Ellipsis, Eye, PackagePlus, Star } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
-import { STATUS_LABELS, STATUS_STYLES } from "@/features/admin/product/constants";
-import AddStockDialog from "@/features/admin/product/components/add-stock-dialog";
 
 type ProductRowProps = {
     product: AdminProduct;
@@ -55,6 +58,7 @@ export default function ProductRow({ product }: ProductRowProps) {
                                 {product.description}
                             </span>
                         )}
+                        {product.category?.name}
                     </div>
                 </div>
             </TableCell>
