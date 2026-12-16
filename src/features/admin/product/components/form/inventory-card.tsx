@@ -60,15 +60,34 @@ export default function InventoryCard({ isEdit }: InventoryCardProps) {
                     <FieldLabel htmlFor="stocks">
                         {isEdit ? "Stock" : "Opening stock"}
                     </FieldLabel>
-                    <Input
-                        id="stocks"
-                        inputMode="numeric"
-                        className="h-12 text-base font-semibold tabular-nums"
-                        placeholder="0"
-                        aria-invalid={Boolean(errors.stocks)}
-                        {...register("stocks")}
-                    />
-                    <FieldError>{errors.stocks?.message}</FieldError>
+                    {isEdit ? (
+                        <>
+                            <Input
+                                id="stocks"
+                                inputMode="numeric"
+                                className="h-12 text-base font-semibold tabular-nums"
+                                value={stocksText}
+                                disabled
+                                aria-describedby="stocks-edit-description"
+                            />
+                            <input type="hidden" {...register("stocks")} />
+                            <FieldDescription id="stocks-edit-description">
+                                Stock can&apos;t be changed here. Use Add stock or Count in Inventory to update it.
+                            </FieldDescription>
+                        </>
+                    ) : (
+                        <>
+                            <Input
+                                id="stocks"
+                                inputMode="numeric"
+                                className="h-12 text-base font-semibold tabular-nums"
+                                placeholder="0"
+                                aria-invalid={Boolean(errors.stocks)}
+                                {...register("stocks")}
+                            />
+                            <FieldError>{errors.stocks?.message}</FieldError>
+                        </>
+                    )}
                 </Field>
                 <Field>
                     <FieldLabel htmlFor="lowStockAt">

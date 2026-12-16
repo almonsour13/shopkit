@@ -154,7 +154,6 @@ export async function updateAdminProduct(
             description: input.description || null,
             price: input.price.toFixed(2),
             costPrice: input.costPrice.toFixed(2),
-            stocks: input.stocks,
             lowStockAt: input.lowStockAt,
             featured: input.featured,
             status: input.status,
