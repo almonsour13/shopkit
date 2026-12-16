@@ -77,7 +77,7 @@ export default function ProductTile({ product }: ProductTileProps) {
         const quantity = inOrder + 1;
         toast.success(`${product.name} added to your order`, {
             id: `order-add-${product.id}`,
-            description: quantity === 1 ? formatMoney(price) : `${quantity} in your order`,
+            description: `${quantity} ${quantity === 1 ? "item" : "items"} in your order · ${formatMoney(price * quantity)}`,
         });
     };
 
@@ -98,7 +98,7 @@ export default function ProductTile({ product }: ProductTileProps) {
                 onClick={handleAdd}
                 aria-label={soldOut ? `${product.name} is sold out` : atMax ? `Maximum of ${product.name} already in your order` : `Add ${product.name} to your order`}
             >
-                {soldOut ? "Sold out" : atMax ? <><Check aria-hidden />Max in order</> : <><Plus aria-hidden />Add to order</>}
+                {soldOut ? "Sold out" : atMax ? <><Check aria-hidden />Maximum in your order</> : <><Plus aria-hidden />Add to order</>}
             </Button>
         </div>
     );
@@ -127,7 +127,7 @@ export function ProductPickerTile({ product, quantity, onSelect }: ProductPicker
                 atMax ? "border border-input text-muted-foreground" : "bg-primary text-primary-foreground",
             )}>
                 {atMax ? <Check aria-hidden /> : <Plus aria-hidden />}
-                {atMax ? "Max in order" : "Add to order"}
+                {atMax ? "Maximum in your order" : "Add to order"}
             </span>
         </button>
     );

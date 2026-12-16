@@ -18,8 +18,8 @@ import { APP_CONFIG } from "@/config/app-config";
 export default function LoginForm() {
     const router = useRouter();
     const { login, status } = useAuth();
-    const [username, setUsername] = useState("admin");
-    const [password, setPassword] = useState("admin123");
+    const [username, setUsername] = useState("");
+    const [password, setPassword] = useState("");
     const [error, setError] = useState("");
     const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -59,7 +59,7 @@ export default function LoginForm() {
                     <Logo className="w-14" />
                     <div className="space-y-1.5">
                         <h1 className="text-2xl font-semibold tracking-tight">
-                            Welcome back
+                            Sign in
                         </h1>
                         <p className="text-sm text-muted-foreground">
                             Sign in to the {APP_CONFIG.name} admin

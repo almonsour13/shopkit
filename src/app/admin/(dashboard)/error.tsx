@@ -16,9 +16,9 @@ export default function AdminError({
 
     return (
         <main className="flex min-h-64 flex-col items-center justify-center gap-3 p-6 text-center">
-            <h1 className="text-xl font-semibold">Admin page failed to load</h1>
+            <h1 className="text-xl font-semibold">We couldn&apos;t load this page</h1>
             <p className="text-muted-foreground">
-                Please try again. If the problem continues, contact support.
+                Please try again.
             </p>
             <button
                 type="button"

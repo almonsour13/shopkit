@@ -56,7 +56,7 @@
 - Added typed shared Prisma projections in `src/shared/lib/prisma/selects.ts`.
 - Added `src/features/catalog/server.ts` and moved public catalog query/data access out of route handlers while preserving route URLs, response bodies, status codes, ordering, and Decimal mapping.
 
-API response payloads and inventory transaction behavior were not changed. The separately documented product error-envelope mismatch and inventory concurrency findings remain deferred pending their explicit approval gates.
+API response payloads and inventory transaction behavior were preserved. The product validation envelope is consistently `{ message, fieldErrors? }`, and order creation and restocking use guarded/atomic updates with inventory movements recorded in the same transaction. Regression coverage lives in `tests/api/admin/admin.contract.test.ts`, `tests/api/admin/inventory.contract.test.ts`, and `tests/api/order.contract.test.ts`.
 
 ## Step 12: Migrate the auth feature
 
@@ -120,4 +120,18 @@ API response payloads and inventory transaction behavior were not changed. The s
 - No inline query-key arrays or direct API calls from feature components were found.
 - Remaining inline prop typing is limited to the generated shadcn chart helper and uses Next.js route-layout `LayoutProps` in the framework entrypoint.
 - Handwritten feature components still exceed the project’s approximate 150-line guideline (notably catalog product detail, checkout, visit-us, product image upload/form field, stock dialog, order panel, dashboard sales trend, category dialog, and order status dialog). These need responsibility-based splits in subsequent feature-focused passes.
-- The product error-envelope mismatch and the order/restock transaction-concurrency findings remain gated; changing those API or database behaviors requires explicit approval.
+- The product validation error contract and order/restock transaction safeguards were verified in the current source and contract tests. Keep the `{ message, fieldErrors? }` envelope consistent and preserve the guarded order decrement and atomic restock transactions.
+
+## Step 17: Apply approved content-audit updates
+
+- Added `src/config/route-metadata.ts` and route-specific titles/descriptions for storefront and admin pages while retaining the root title template and admin no-index policy.
+- Standardized reviewed error copy, password-change success punctuation, cost/quantity/action table labels, explicit item counts in product toasts, and full “Maximum” wording for order and stock limits.
+- Added explicit add-product/create-order actions to the unfiltered inventory and orders empty states.
+- Replaced generic history-based back actions with predictable links from order details and product forms.
+- Owner verified the displayed address/map, Facebook link, opening hours, stock-on-shelf wording, payment and pickup/delivery terms, and Messenger contact process; existing values and copy remain unchanged.
+- Rejection/cancellation copy remains neutral and does not assert reversibility.
+
+## Step 18: Normalize remaining off-scale button dimensions
+
+- `src/shared/components/ui/button.tsx`: replaced the custom `text-[15px]` size with `text-base` and the nonstandard `size-4.5` icon size with nearest Tailwind spacing utility `size-4` in the XL and icon-XL variants.
+- No API, interaction, route, or business behavior changed.

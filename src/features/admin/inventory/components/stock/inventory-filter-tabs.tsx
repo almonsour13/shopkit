@@ -1,12 +1,12 @@
 "use client";
 
+import { SUMMARY_CARDS } from "@/features/admin/inventory/constants";
+import { useAdminInventorySummary } from "@/features/admin/inventory/hooks/use-admin-inventory-summary";
+import type { InventoryFilter } from "@/features/admin/inventory/types";
 import { ScrollAreaEdgeFade } from "@/shared/components/scroll-area-edge-fade";
 import { Button, buttonVariants } from "@/shared/components/ui/button";
 import { Skeleton } from "@/shared/components/ui/skeleton";
 import { cn } from "@/shared/lib/utils";
-import { SUMMARY_CARDS } from "@/features/admin/inventory/constants";
-import { useAdminInventorySummary } from "@/features/admin/inventory/hooks/use-admin-inventory-summary";
-import type { InventoryFilter } from "@/features/admin/inventory/types";
 
 // one skeleton per tab, with varied widths so it looks natural
 const SKELETON_WIDTHS = ["w-28", "w-32", "w-24", "w-28"];
@@ -30,8 +30,8 @@ export default function InventoryFilterTabs({
                       <Skeleton
                           key={i}
                           className={cn(
-                              buttonVariants(),
-                              "shrink-0 bg-muted",
+                              buttonVariants({ size: "lg" }),
+                              "shrink-0 bg-card",
                               width,
                           )}
                       />
@@ -43,6 +43,7 @@ export default function InventoryFilterTabs({
                       return (
                           <Button
                               key={card.key}
+                              size="lg"
                               variant={active ? "default" : "outline"}
                               aria-pressed={active}
                               onClick={() => onChange(card.key)}

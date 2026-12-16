@@ -1,4 +1,10 @@
 import AccountPasswordCard from "@/features/admin/account/components/account-password-card";
+import { createRouteMetadata } from "@/config/route-metadata";
+
+export const metadata = createRouteMetadata(
+    "Account",
+    "Manage your admin profile and password.",
+);
 import AccountProfileCard from "@/features/admin/account/components/account-profile-card";
 import { getCurrentAdmin } from "@/features/auth/session";
 import {

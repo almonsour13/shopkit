@@ -94,7 +94,7 @@ Every new shared component has: typed props, sensible defaults, `className` pass
 - `FacebookIcon` exported from the store footer; `ADMIN_NAV_ITEMS` exported from the admin sidebar.
 - Storefront imports `CategoryTabs` from `features/admin`.
 - `fmt` vs `dateFormat` date formatters.
-- API errors mix `{ message }` and `{ error }`.
+- API errors use the `{ message }` envelope; validation responses may include `fieldErrors`. Keep API failures user-safe and avoid exposing raw server diagnostics.
 - `APP_CONFIG.name` vs `STORE_INFO.name`, and `MESSENGER_URL` vs `STORE_INFO.messengerUrl` duplicated.
 - Many files use different export styles and relative imports.
 

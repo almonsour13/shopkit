@@ -1,0 +1,32 @@
+import { SaleActionError, applySaleAction } from "@/features/admin/sales/server";
+import { requireAdmin } from "@/features/auth/session";
+import { json } from "@/server/infrastructure/http";
+import { z } from "zod";
+
+const actionSchema = z.object({ action: z.enum(["VOID", "RETURN"]) });
+
+export async function POST(
+    request: Request,
+    { params }: { params: Promise<{ number: string }> },
+) {
+    const admin = await requireAdmin();
+    if (!admin) return json({ message: "Unauthorized" }, 401);
+
+    const number = Number((await params).number);
+    if (!Number.isInteger(number) || number < 1 || number > 2_147_483_647) {
+        return json({ message: "Sale not found" }, 404);
+    }
+
+    const parsed = actionSchema.safeParse(await request.json().catch(() => null));
+    if (!parsed.success) return json({ message: "Invalid sale action" }, 400);
+
+    try {
+        return json(await applySaleAction(number, parsed.data.action, admin.id));
+    } catch (error) {
+        if (error instanceof SaleActionError) {
+            return json({ message: error.message }, error.status);
+        }
+        console.error("[POST /api/admin/sales/:number/actions]", error);
+        return json({ message: "Unable to update this sale" }, 500);
+    }
+}

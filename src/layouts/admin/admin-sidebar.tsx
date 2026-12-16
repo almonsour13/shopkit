@@ -1,20 +1,20 @@
 "use client";
 
-import { useTransition } from "react";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { LogOut, Store } from "lucide-react";
-import { toast } from "sonner";
+import { APP_CONFIG } from "@/config/app-config";
+import { useAdminSidebar } from "@/features/admin";
+import { useAuth } from "@/features/auth";
+import { Logo } from "@/shared/components/logo";
+import { Button, buttonVariants } from "@/shared/components/ui/button";
 import {
     ADMIN_NAV_ITEMS,
     type AdminNavItem,
 } from "@/shared/lib/admin-navigation";
-import { useAuth } from "@/features/auth";
-import { Logo } from "@/shared/components/logo";
-import { Button, buttonVariants } from "@/shared/components/ui/button";
-import { APP_CONFIG } from "@/config/app-config";
 import { cn } from "@/shared/lib/utils";
-import { useAdminSidebar } from "@/features/admin";
+import { LogOut, Store } from "lucide-react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useTransition } from "react";
+import { toast } from "sonner";
 
 const isNavigationItemActive = (
     pathname: string,
@@ -48,7 +48,7 @@ export default function AdminSidebar() {
                 )}
             >
                 <div className="flex h-full flex-col">
-                    <div className="mx-2 flex h-16 shrink-0 items-center gap-2 border-b px-2">
+                    <div className="flex h-16 shrink-0 items-center gap-2 border-b px-4">
                         <Logo className="w-10" />
                         <div className="min-w-0 leading-tight">
                             <p className="truncate text-lg font-semibold tracking-tight">
@@ -83,11 +83,11 @@ export default function AdminSidebar() {
                                                 : "ghost",
                                             size: "xl",
                                         }),
-                                        "w-full justify-start gap-2 px-3",
+                                        "w-full justify-start gap-4 px-3",
                                     )}
                                 >
                                     <item.icon
-                                        className="size-4 shrink-0"
+                                        className="size-5 shrink-0"
                                         aria-hidden="true"
                                     />
                                     {item.label}
@@ -96,14 +96,14 @@ export default function AdminSidebar() {
                         })}
                     </nav>
 
-                    <div className="mx-2 flex flex-col gap-2 border-t pb-4 pt-2">
+                    <div className="px-2 flex flex-col gap-2 border-t pb-4 pt-2">
                         <Link
                             href="/"
                             rel="noopener noreferrer"
                             className={cn(
                                 buttonVariants({
                                     variant: "outline",
-                                    size: "xl",
+                                    size: "2xl",
                                 }),
                                 "w-full justify-start gap-3 px-3 text-muted-foreground hover:text-foreground",
                             )}
@@ -140,9 +140,9 @@ export default function AdminSidebar() {
                                 className={cn("shrink-0", !user && "ml-auto")}
                                 disabled={isLoggingOut}
                                 aria-label={
-                                    isLoggingOut ? "Logging out" : "Logout"
+                                    isLoggingOut ? "Logging out" : "Log out"
                                 }
-                                title="Logout"
+                                title="Log out"
                                 onClick={() => {
                                     startTransition(async () => {
                                         try {

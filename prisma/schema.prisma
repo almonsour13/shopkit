@@ -33,6 +33,7 @@ enum OrderStatus {
   REJECTED
   COMPLETED // approved and handed over / delivered
   CANCELLED // cancelled before approval
+  VOIDED    // reversed after approval or completion; stock is returned
 }
 
 enum OrderSource {
@@ -58,6 +59,7 @@ model User {
   createdProducts Product[]       @relation("ProductCreatedBy")
   reviewedOrders  Order[]         @relation("OrderReviewedBy")
   stockMovements  StockMovement[] @relation("StockMovementCreatedBy")
+  voidedOrders Order[] @relation("OrderVoidedBy")
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -250,6 +252,11 @@ model Order {
   rejectionReason String?   @db.VarChar(300)
   completedAt     DateTime?
   cancelledAt     DateTime?
+
+  voidedAt    DateTime?
+  voidedById  String?
+  voidedBy    User?     @relation("OrderVoidedBy", fields: [voidedById], references: [id], onDelete: SetNull)
+  voidReason  String?   @db.VarChar(300)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

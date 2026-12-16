@@ -2,9 +2,7 @@
 
 ## Status and scope
 
-Approved structural implementation completed on `v0/restructure-category-tabs`. The source inventory was 265 tracked paths (about 18,996 lines); the 15 untracked/generated Prisma files remain out of scope. `MIGRATION.md` now records the previous eight completed migrations plus this refactor.
-
-The refactor standardizes feature filenames and component exports, converts application imports under `src/` to `@/` aliases, removes the unused `DetailsSection`, consolidates shared UI primitives and query-key ownership, fixes the admin-navigation boundary, and moves public catalog data access into a server-only feature module with shared typed Prisma selections. URLs, API response bodies/statuses, visible copy, ordering, and database transaction behavior remain unchanged. Product API envelope discrepancies and inventory concurrency concerns remain separately gated findings, not part of this structural change.
+This is the historical source plan. The structural work described here is already reflected in the current source; `MIGRATION.md` is the authoritative applied-change log. The feature branch `v0/shopkit-improvements` also includes user-approved error-safety and UX corrections. Earlier API-envelope and inventory-transaction findings below describe the pre-migration baseline; verify current handlers and contract tests before repeating those changes.
 
 ## 1. Naming and export inconsistencies
 
@@ -128,18 +126,18 @@ Structural rationale:
 | `src/shared/components/providers.tsx` | `src/app/providers.tsx` | Applied |
 | Duplicate stock movement labels/type | `src/shared/lib/stock-movement.ts`; `src/shared/types/stock-movement.ts` | Consolidated; source fragments, not whole-file moves |
 
-### Proposed pending moves/renames
+### Previously pending moves/renames — now applied
 
 | Old path | New path | Reason |
 | --- | --- | --- |
-| `src/features/admin/inventory/hooks/use-admin-inventor-summary.ts` | `src/features/admin/inventory/hooks/use-admin-inventory-summary.ts` | Correct spelling; match `useAdminInventorySummary`. |
-| `src/features/auth/schemas.ts` | `src/features/auth/schema.ts` | Standardize feature schema filename. |
-| `src/features/order/schemas.ts` | `src/features/order/schema.ts` | Standardize feature schema filename. |
-| `src/features/admin/navigation.ts` | `src/shared/lib/admin-navigation.ts` | Remove the storefront-auth-banner to admin-feature dependency. |
+| `src/features/admin/inventory/hooks/use-admin-inventor-summary.ts` | `src/features/admin/inventory/hooks/use-admin-inventory-summary.ts` | Applied; matches `useAdminInventorySummary`. |
+| `src/features/auth/schemas.ts` | `src/features/auth/schema.ts` | Applied. |
+| `src/features/order/schemas.ts` | `src/features/order/schema.ts` | Applied. |
+| `src/features/admin/navigation.ts` | `src/shared/lib/admin-navigation.ts` | Applied; removes the storefront-auth-banner to admin-feature dependency. |
 
-### Ready-to-run `git mv` script
+### Historical `git mv` script (do not run)
 
-Run only after approving this plan, from repository root. This script performs path operations only; update imports in the same mechanical step, and keep rename and move commits separate as specified in `AGENTS.md`.
+The following script documents the original operation only. These paths have already been moved and imports updated; do not rerun it.
 
 ```bash
 #!/usr/bin/env bash
@@ -163,10 +161,10 @@ The script intentionally excludes already-applied moves above. It does not modif
 | --- | --- | --- |
 | Dynamic imports | No `dynamic()` or `import()` calls found under `src/`. | Re-run the search after the full move; update any later-added lazy import path. |
 | `src/app` route segments | App Router includes route groups, static routes, and dynamic `[id]` / `[number]` segments. | No route files or folders are in the move map. URL impact: none planned. Do not move anything under `src/app` without a route-by-route URL impact review. |
-| API response shapes | Product create/update handlers return `{ error, fieldErrors }` for some failures; other handlers return `{ message }`. The Axios client reads `data.message`, so product validation errors can fall back to a generic message. | This is a confirmed inconsistency/bug. Standardizing to `{ message, fieldErrors? }` changes an API contract and existing contract tests; stop and get explicit approval before changing response payloads. |
+| API response shapes | Product create/update validation uses `{ message, fieldErrors? }`; server failures use generic `{ message }` envelopes. | The earlier error-envelope finding is resolved in current source. Regression coverage verifies the validation and safe-failure contracts. |
 | API validation/query order | Product POST routes authenticate, parse JSON, validate, then mutate; other handlers use different local parsing/query code. Several route handlers contain query mapping. | Preserve auth → parse/validate → query → map → respond. Move only shared logic without changing status, body, ordering, or side effects; cover with contract tests. |
-| Order creation transaction | `src/app/api/order/route.ts` returns `null` from its transaction callback when a conditional stock decrement affects zero rows, after creating the order and possibly processing earlier lines. Returning normally commits the transaction, so a concurrent stock change can leave an order and partial stock movements despite a 409 response. | Treat this as a correctness/data-integrity bug, separate from structural refactoring. Roll back the transaction on any failed line, then return the existing conflict contract outside it; add a concurrent/rollback regression test. Obtain approval before changing database behavior. |
-| Manual restock transaction | `src/app/api/admin/products/[id]/stock/route.ts` reads stock before opening the transaction, computes an absolute replacement, then writes it inside the transaction. A concurrent stock change can be overwritten and the recorded `stockAfter` can be stale. | Separate bug fix: use an atomic increment and derive the movement’s resulting balance in a concurrency-safe transaction; add a regression test and request approval before changing database behavior. |
+| Order creation transaction | A failed guarded stock decrement throws inside the transaction; the route maps the rollback to its existing 409 conflict response. | Resolved in current source and covered by rollback and competing-order contract tests. Preserve the existing response contract. |
+| Manual restock transaction | Stock is incremented atomically inside the transaction and the resulting balance is used for the movement entry. | Resolved in current source and covered by the concurrent-restock contract test. Preserve the transaction behavior. |
 | Prisma selects/mappers | Repeated image/category selections exist; endpoint projections are not all identical. | Extract only structurally identical selections; do not add/remove response fields. Keep Decimal conversion on the server. Do not touch migrations or `src/generated`. |
 | `next.config.ts` | Existing config enables Cache Components, partial prefetching, and a Turbopack CSS loader; no alias or route configuration is present. | No config change is proposed. If later needed, consult installed Next 16.5 docs in `node_modules/next/dist/docs/` first. |
 | `tsconfig.json` paths | `@/*` maps to `./src/*`. | Keep this alias stable; import rewrites must resolve through it. No `paths` edit proposed. |
@@ -186,11 +184,9 @@ The script intentionally excludes already-applied moves above. It does not modif
 
 ## Separate bug findings (not fixed in Phase 1)
 
-- `src/features/admin/components/admin-page-header.tsx` contains class tokens `staicky` and `border-ba`; these appear to be typos for `sticky` and `border-b`, so the intended sticky/border styling may not apply. Treat this as a narrowly scoped bug fix and report it separately from the refactor.
-- Product API errors use `error` while the client expects `message`; see the explicit response-shape approval gate above.
-- `src/app/api/order/route.ts` can commit an order and partial stock decrements when a conditional decrement fails because the transaction callback returns `null` rather than throwing. See the transaction-integrity row above; approval is required before a database-behavior fix.
-- `src/app/api/admin/products/[id]/stock/route.ts` reads stock outside its transaction and later writes an absolute count, so concurrent inventory changes can be lost and the stock movement can record a stale balance. See the restock row above; approval is required before a database-behavior fix.
-- `features/home/constants.ts` contains unused stale `SHOP` placeholder data and a duplicate day-name constant; remove only after reference confirmation.
+- The previously reported admin header typos were not present in the current source; no change was required.
+- Product validation envelopes, order rollback behavior, and concurrent restocking are resolved in current source and covered by contract tests.
+- `features/home/constants.ts` currently contains only the home-owned `TILE_GRID`; shared day names are defined in store configuration.
 
 ## Phase 1 verification
 
@@ -198,4 +194,4 @@ The script intentionally excludes already-applied moves above. It does not modif
 - No application source/config was changed. Only this audit plan was updated.
 - The working tree was clean before the plan update; the current branch remains `v0/restructure-category-tabs`.
 - Typecheck and lint were not run because this phase only updates the audit plan; run them at the baseline before Phase 2.
-- Wait for explicit approval before applying the structural plan or either database-behavior bug fix.
+- The user approved the audit recommendations on 2026-12-16. The structural changes listed in `MIGRATION.md` are already applied; verify current source and tests before proposing any remaining behavior or database changes.

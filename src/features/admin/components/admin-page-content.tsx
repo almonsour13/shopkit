@@ -19,7 +19,7 @@ export default function AdminPageContent({
     return (
         <ScrollAreaPrimitive.Root
             className={cn(
-                "relative min-h-0 flex-1 overflow-hidden rounded-t-xl border bg-background md:rounded-tl-xl md:rounded-tr-none",
+                "relative min-h-0 flex-1 overflow-hidden bg-background",
                 className,
             )}
             {...props}

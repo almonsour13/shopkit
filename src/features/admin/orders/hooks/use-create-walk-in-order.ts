@@ -20,7 +20,7 @@ export function useCreateWalkInOrder() {
     return useMutation({
         mutationFn: async (input: CreateWalkInOrderInput) =>
             (
-                await api.post<CreatedWalkInOrder>("/admin/orders", input)
+                await api.post<CreatedWalkInOrder>("/api/admin/orders", input)
             ).data,
         onSuccess: () =>
             Promise.all([

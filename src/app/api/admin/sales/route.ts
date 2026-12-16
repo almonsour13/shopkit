@@ -1,0 +1,149 @@
+import { requireAdmin } from "@/features/auth/session";
+import { OrderSource, type Prisma } from "@/generated/prisma/client";
+import { json } from "@/server/infrastructure/http";
+import { prisma } from "@/server/infrastructure/prisma";
+import { buildMeta, parsePagination } from "@/shared/lib/pagination";
+import { NextRequest } from "next/server";
+
+const money = (value: number) => Math.round(value * 100) / 100;
+
+const parseDate = (value: string | null) => {
+    if (!value) return undefined;
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? undefined : date;
+};
+
+export async function GET(request: NextRequest) {
+    const admin = await requireAdmin();
+    if (!admin) return json({ message: "Unauthorized" }, 401);
+
+    const searchParams = request.nextUrl.searchParams;
+    const { page, limit, skip } = parsePagination(searchParams, {
+        defaultLimit: 20,
+        maxLimit: 100,
+    });
+
+    const search = searchParams.get("search")?.trim().slice(0, 100);
+    const number = Number(search?.replace(/^#/, ""));
+    const validNumber =
+        Number.isInteger(number) && number > 0 && number <= 2_147_483_647;
+
+    // Only accept known enum values; anything else means "all sources".
+    const sourceParam = searchParams.get("source");
+    const source = Object.values(OrderSource).find((s) => s === sourceParam);
+
+    // Voided sales are hidden unless asked for.
+    const includeVoided = searchParams.get("includeVoided") === "true";
+
+    // ISO timestamps. The client works out "today" in the shop's time zone.
+    const from = parseDate(searchParams.get("from"));
+    const to = parseDate(searchParams.get("to"));
+
+    const where: Prisma.OrderWhereInput = {
+        status: includeVoided ? { in: ["COMPLETED", "VOIDED"] } : "COMPLETED",
+        ...(source && { source }),
+        // A sale's date is when it was completed, not when the order was placed.
+        ...((from || to) && {
+            completedAt: {
+                ...(from && { gte: from }),
+                ...(to && { lte: to }),
+            },
+        }),
+        ...(search && {
+            OR: [
+                ...(validNumber ? [{ number }] : []),
+                {
+                    customerName: {
+                        contains: search,
+                        mode: "insensitive" as const,
+                    },
+                },
+                {
+                    items: {
+                        some: {
+                            OR: [
+                                {
+                                    productName: {
+                                        contains: search,
+                                        mode: "insensitive" as const,
+                                    },
+                                },
+                                {
+                                    productSku: {
+                                        contains: search,
+                                        mode: "insensitive" as const,
+                                    },
+                                },
+                            ],
+                        },
+                    },
+                },
+            ],
+        }),
+    };
+
+    try {
+        const [rows, total] = await prisma.$transaction([
+            prisma.order.findMany({
+                where,
+                orderBy: [
+                    { completedAt: { sort: "desc", nulls: "last" } },
+                    { id: "desc" },
+                ],
+                skip,
+                take: limit,
+                select: {
+                    id: true,
+                    number: true,
+                    status: true,
+                    source: true,
+                    total: true,
+                    createdAt: true,
+                    completedAt: true,
+                    customerName: true,
+                    items: { select: { quantity: true, unitCost: true } },
+                    stockMovements: {
+                        where: { type: "RETURN" },
+                        take: 1,
+                        select: { id: true },
+                    },
+                },
+            }),
+            prisma.order.count({ where }),
+        ]);
+
+        return json({
+            items: rows.map(
+                ({ total: orderTotal, items, stockMovements, ...order }) => {
+                    const saleTotal = Number(orderTotal);
+                    // unitCost is a snapshot taken at order time
+                    const cost = items.reduce(
+                        (sum, item) =>
+                            sum + item.quantity * Number(item.unitCost),
+                        0,
+                    );
+
+                    return {
+                        ...order,
+                        total: money(saleTotal),
+                        cost: money(cost),
+                        profit: money(saleTotal - cost),
+                        itemCount: items.length,
+                        // VOIDED is checked first: a void also writes RETURN
+                        // movements, but it is not a partial return.
+                        saleState:
+                            order.status === "VOIDED"
+                                ? "VOIDED"
+                                : stockMovements.length > 0
+                                  ? "RETURNED"
+                                  : "COMPLETED",
+                    };
+                },
+            ),
+            meta: buildMeta(page, limit, total),
+        });
+    } catch (error) {
+        console.error("[GET /api/admin/sales]", error);
+        return json({ message: "Failed to load sales" }, 500);
+    }
+}

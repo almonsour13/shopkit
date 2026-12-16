@@ -103,7 +103,7 @@ export default function OrderItemsCard({
                         <TableRow className="hover:bg-transparent">
                             <TableHead>Product</TableHead>
                             <TableHead className="text-right">Price</TableHead>
-                            <TableHead className="text-right">Qty</TableHead>
+                            <TableHead className="text-right">Quantity</TableHead>
                             <TableHead className="text-right">Total</TableHead>
                         </TableRow>
                     </TableHeader>

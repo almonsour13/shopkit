@@ -1,11 +1,11 @@
 "use client";
 
 import { ProductTile, useBestSellers } from "@/features/catalog";
+import { TILE_GRID } from "@/features/home/constants";
 import { ContentContainer } from "@/shared/components/content-container";
 import { ProductGrid } from "@/shared/components/product-grid";
 import { Section } from "@/shared/components/section";
 import { SectionHeading } from "@/shared/components/section-heading";
-import { TILE_GRID } from "@/features/home/constants";
 import { cn } from "@/shared/lib/utils";
 import { ArrowRight, Flame } from "lucide-react";
 import Link from "next/link";
@@ -24,7 +24,9 @@ export default function BestSellers() {
                 <SectionHeading
                     title="Best sellers"
                     description="What our customers ordered most in the last 3 months."
-                    icon={<Flame className="size-6 text-secondary" aria-hidden />}
+                    icon={
+                        <Flame className="size-6 text-secondary" aria-hidden />
+                    }
                     action={
                         <Link
                             href="/products"
@@ -84,7 +86,7 @@ export default function BestSellers() {
                                     {i + 1}
                                 </span>
                                 <ProductTile product={product} />
-                                <p className="mt-2 text-center text-xs tabular-nums text-muted-foreground">
+                                <p className="mt-2 text-left text-xs tabular-nums text-muted-foreground">
                                     {product.unitsSold}{" "}
                                     {product.unitsSold === 1 ? "unit" : "units"}{" "}
                                     sold

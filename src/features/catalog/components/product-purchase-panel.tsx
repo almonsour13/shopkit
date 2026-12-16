@@ -1,10 +1,14 @@
 "use client";
 
+import ProductStockStatus from "@/features/catalog/components/product-stock-status";
 import { useOrderStore, useOrderSummary } from "@/features/order";
 import { MoneyText } from "@/shared/components/money-text";
-import ProductStockStatus from "@/features/catalog/components/product-stock-status";
 import { Button } from "@/shared/components/ui/button";
-import { ButtonGroup, ButtonGroupText } from "@/shared/components/ui/button-group";
+import {
+    ButtonGroup,
+    ButtonGroupText,
+} from "@/shared/components/ui/button-group";
+import { Card } from "@/shared/components/ui/card";
 import { Product } from "@/shared/types";
 import { Check, Minus, Plus, ShoppingCart } from "lucide-react";
 import { useState } from "react";
@@ -14,13 +18,16 @@ type ProductPurchasePanelProps = {
     product: Product;
 };
 
-export default function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
+export default function ProductPurchasePanel({
+    product,
+}: ProductPurchasePanelProps) {
     const addToOrder = useOrderStore((state) => state.add);
     const { lines } = useOrderSummary();
     const [qty, setQty] = useState(1);
 
     const price = Number(product.price);
-    const inOrder = lines.find((line) => line.product.id === product.id)?.quantity ?? 0;
+    const inOrder =
+        lines.find((line) => line.product.id === product.id)?.quantity ?? 0;
     const soldOut = product.stocks <= 0;
     const remaining = Math.max(0, product.stocks - inOrder);
     const maxedOut = !soldOut && remaining === 0;
@@ -30,7 +37,7 @@ export default function ProductPurchasePanel({ product }: ProductPurchasePanelPr
         addToOrder(product, safeQty);
         toast.success(`${product.name} added to your order`, {
             id: `order-add-${product.id}`,
-            description: `${inOrder + safeQty} in your order`,
+            description: `${inOrder + safeQty} ${inOrder + safeQty === 1 ? "item" : "items"} in your order`,
         });
         setQty(1);
     };
@@ -44,7 +51,7 @@ export default function ProductPurchasePanel({ product }: ProductPurchasePanelPr
                 <ProductStockStatus stocks={product.stocks} />
             </div>
 
-            <div className="flex flex-col gap-4 rounded-xl border bg-muted/30 p-4 sm:p-5">
+            <Card className="flex flex-col gap-4 border p-4">
                 {!soldOut && !maxedOut && (
                     <div className="flex flex-wrap items-center justify-between gap-3">
                         <div>
@@ -86,7 +93,8 @@ export default function ProductPurchasePanel({ product }: ProductPurchasePanelPr
 
                 {maxedOut && (
                     <p className="text-sm text-muted-foreground">
-                        You already have all {product.stocks} available in your order.
+                        You already have all {product.stocks} available in your
+                        order.
                     </p>
                 )}
 
@@ -113,9 +121,10 @@ export default function ProductPurchasePanel({ product }: ProductPurchasePanelPr
                 </Button>
 
                 <p className="text-center text-xs text-muted-foreground">
-                    No online payment. Confirm payment and delivery with us on Messenger.
+                    No online payment. Confirm payment and delivery with us on
+                    Messenger.
                 </p>
-            </div>
+            </Card>
         </>
     );
 }

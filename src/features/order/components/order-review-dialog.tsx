@@ -50,19 +50,39 @@ export default function OrderReviewDialog({
         }
     }
 
-    function openMessenger() {
+    async function openMessenger() {
         if (!MESSENGER_URL) {
             toast.error("Messenger is not configured.");
             return;
         }
 
-        window.open(MESSENGER_URL, "_blank", "noopener,noreferrer");
-        void copyText(message).then((success) =>
-            success
-                ? toast.success("Order copied. Paste it in the chat and send.")
-                : toast.info("Copy the order text and paste it in Messenger."),
+        const messengerWindow = window.open(MESSENGER_URL, "_blank");
+        if (messengerWindow) messengerWindow.opener = null;
+        const copied = await copyText(message);
+
+        if (!messengerWindow) {
+            if (copied) {
+                setCopied(true);
+                toast.success(
+                    "Order copied. Open Messenger and paste it to send.",
+                );
+            } else {
+                toast.info(
+                    "Messenger didn't open. Copy the message above and open Messenger to continue.",
+                );
+            }
+            return;
+        }
+
+        if (copied) {
+            toast.success("Order copied. Paste it in the chat and send.");
+            onOpenChange(false);
+            return;
+        }
+
+        toast.info(
+            "Messenger opened. Copy the message above and paste it into the chat.",
         );
-        onOpenChange(false);
     }
 
     return (
@@ -140,7 +160,7 @@ export default function OrderReviewDialog({
                         onClick={openMessenger}
                     >
                         <MessageCircle className="size-4" aria-hidden />
-                        Copy &amp; open Messenger
+                        Copy order &amp; open Messenger
                     </Button>
                 </DialogFooter>
             </DialogContent>

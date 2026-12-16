@@ -1,6 +1,6 @@
 # Content glossary
 
-Use one term consistently for each concept. This glossary governs customer-facing and admin-facing copy; it does not change API names, database fields, or route URLs.
+Approved on 2026-12-16. Use one term consistently for each concept. This glossary governs customer-facing and admin-facing copy; it does not change API names, database fields, or route URLs.
 
 | Concept | Preferred term | Usage |
 |---|---|---|
@@ -8,6 +8,7 @@ Use one term consistently for each concept. This glossary governs customer-facin
 | A sellable entry in the catalogue | **Product** | Use “product” for catalogue entries, product pages, and product administration. |
 | One product line or counted entry in an order | **Item** | Use “item” when describing the number of entries in an order, with correct singular and plural forms: “1 item” and “2 items”. |
 | The count of a specific product in an order or in stock | **Quantity** | Use “quantity” for fields and table headings. Use a number with its noun in customer-facing summaries when needed. |
+| Reaching an order or stock limit | **Maximum** | Use “Maximum in your order” for the order cap and “Maximum available in stock” for the stock cap. Avoid the abbreviation “Max”. |
 | Goods available to sell or fulfil orders | **Stock** | Use “stock” in customer-facing availability and stock validation copy, such as “Checking stock...”. |
 | Admin area for tracking and managing stock | **Inventory** | Use “inventory” for the admin section and its navigation label. “Stock movements” names changes to stock. |
 | Entering an admin account | **Sign in** | Use as a verb and button label: “Sign in”. Loading state: “Signing in...”. Do not use “log in” or “login” in user-facing copy. |

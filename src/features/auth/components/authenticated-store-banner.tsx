@@ -104,7 +104,7 @@ export default function AuthenticatedStoreBanner() {
                             <LogOut className="size-3.5" aria-hidden />
                         )}
                         <span className="hidden sm:inline">
-                            {isLoggingOut ? "Logging out..." : "Logout"}
+                            {isLoggingOut ? "Logging out..." : "Log out"}
                         </span>
                     </Button>
                 </div>

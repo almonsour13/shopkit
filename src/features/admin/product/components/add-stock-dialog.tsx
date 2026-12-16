@@ -1,9 +1,13 @@
 "use client";
 
+import QuickAddStockButtons from "@/features/admin/product/components/quick-add-stock-buttons";
+import StockChangePreview from "@/features/admin/product/components/stock-change-preview";
+import { useAddStock } from "@/features/admin/product/hooks/use-add-stock";
 import {
-    getStockState,
-    STOCK_STATE_STYLES,
-} from "@/shared/lib/stock-state";
+    addStockSchema,
+    type AddStockInput,
+    type AddStockValues,
+} from "@/features/admin/product/stock-schema";
 import { Button } from "@/shared/components/ui/button";
 import {
     Dialog,
@@ -21,20 +25,10 @@ import {
 } from "@/shared/components/ui/field";
 import { Input } from "@/shared/components/ui/input";
 import { errorMessage } from "@/shared/lib/api";
-import { cn } from "@/shared/lib/utils";
 import type { AdminProduct } from "@/shared/types";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ArrowRight } from "lucide-react";
 import { useEffect } from "react";
 import { useForm, useWatch, type SubmitHandler } from "react-hook-form";
-import { useAddStock } from "@/features/admin/product/hooks/use-add-stock";
-import {
-    addStockSchema,
-    type AddStockInput,
-    type AddStockValues,
-} from "@/features/admin/product/stock-schema";
-
-const QUICK_ADD = [5, 10, 25, 50];
 
 type AddStockDialogProps = {
     product: Pick<AdminProduct, "id" | "name" | "stocks" | "lowStockAt">;
@@ -72,13 +66,6 @@ export default function AddStockDialog({
     const newStock = isValidQuantity ? product.stocks + quantity : null;
     const isBusy = isSubmitting || addStock.isPending;
 
-    const currentState = getStockState(product.stocks, product.lowStockAt);
-    const currentStyle = STOCK_STATE_STYLES[currentState];
-    const newStyle =
-        newStock !== null
-            ? STOCK_STATE_STYLES[getStockState(newStock, product.lowStockAt)]
-            : null;
-
     const addQuick = (amount: number) =>
         setValue(
             "quantity",
@@ -113,57 +100,13 @@ export default function AddStockDialog({
                         </DialogDescription>
                     </DialogHeader>
 
-                    <div className="flex items-center justify-between gap-3 rounded-lg border bg-muted/40 p-4">
-                        <div className="flex flex-col gap-1">
-                            <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                                Current
-                            </p>
-                            <p
-                                className={cn(
-                                    "text-2xl font-semibold tabular-nums tracking-tight",
-                                    currentState !== "ok" && currentStyle.text,
-                                )}
-                            >
-                                {product.stocks}
-                            </p>
-                            {currentState !== "ok" && (
-                                <p
-                                    className={cn(
-                                        "text-xs font-medium",
-                                        currentStyle.text,
-                                    )}
-                                >
-                                    {currentState === "out"
-                                        ? "Out of stock"
-                                        : "Low stock"}
-                                </p>
-                            )}
-                        </div>
-
-                        <ArrowRight
-                            className="size-5 shrink-0 text-muted-foreground"
-                            aria-hidden
-                        />
-
-                        <div className="flex flex-col gap-1 text-right">
-                            <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                                New
-                            </p>
-                            <p
-                                className={cn(
-                                    "text-2xl font-semibold tabular-nums tracking-tight",
-                                    newStyle?.text,
-                                )}
-                            >
-                                {newStock ?? "—"}
-                            </p>
-                            {isValidQuantity && (
-                                <p className="text-xs font-medium tabular-nums text-primary">
-                                    +{quantity}
-                                </p>
-                            )}
-                        </div>
-                    </div>
+                    <StockChangePreview
+                        currentStock={product.stocks}
+                        lowStockAt={product.lowStockAt}
+                        quantity={quantity}
+                        isValidQuantity={isValidQuantity}
+                        newStock={newStock}
+                    />
 
                     <Field>
                         <FieldLabel htmlFor="quantity">
@@ -186,20 +129,10 @@ export default function AddStockDialog({
                                 Added on top of the current stock.
                             </FieldDescription>
                         )}
-                        <div className="grid grid-cols-4 gap-2 pt-1">
-                            {QUICK_ADD.map((n) => (
-                                <Button
-                                    key={n}
-                                    type="button"
-                                    variant="outline"
-                                    className="tabular-nums"
-                                    disabled={isBusy}
-                                    onClick={() => addQuick(n)}
-                                >
-                                    +{n}
-                                </Button>
-                            ))}
-                        </div>
+                        <QuickAddStockButtons
+                            disabled={isBusy}
+                            onSelect={addQuick}
+                        />
                     </Field>
 
                     {errors.root && (
@@ -210,13 +143,13 @@ export default function AddStockDialog({
                         <Button
                             type="button"
                             variant="outline"
-                            size="xl"
+                            size="2xl"
                             disabled={isBusy}
                             onClick={() => onOpenChange(false)}
                         >
                             Cancel
                         </Button>
-                        <Button type="submit" size="xl" disabled={isBusy}>
+                        <Button type="submit" size="2xl" disabled={isBusy}>
                             {isBusy
                                 ? "Adding..."
                                 : isValidQuantity

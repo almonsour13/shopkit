@@ -10,6 +10,7 @@ export function Logo({ className }: LogoProps) {
     return (
         <Image
             src="/logo.png"
+            placeholder="empty"
             width={40}
             height={40}
             className={cn("h-auto w-10 aspect-square", className)}

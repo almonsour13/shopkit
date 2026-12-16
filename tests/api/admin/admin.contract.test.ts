@@ -25,6 +25,7 @@ import {
     POST as createAdminProduct,
 } from "@/app/api/admin/products/route";
 import { GET as getAdminOrders } from "@/app/api/admin/orders/route";
+import { GET as getAdminSales } from "@/app/api/admin/sales/route";
 
 const request = (url: string, init?: ConstructorParameters<typeof NextRequest>[1]) =>
     new NextRequest(`http://localhost${url}`, init);
@@ -128,6 +129,74 @@ describe("admin API response contracts", () => {
                 input,
                 admin.id,
             );
+        });
+
+        it("does not expose database diagnostics on create failures", async () => {
+            const input = { name: "Daily Pack", price: 42.5 };
+            productServerMock.adminProductMutationSchema.safeParse.mockReturnValue({
+                success: true,
+                data: input,
+            });
+            productServerMock.createAdminProduct.mockRejectedValue(
+                new Error("database connection details"),
+            );
+
+            const response = await createAdminProduct(
+                request("/api/admin/products", {
+                    method: "POST",
+                    headers: { "content-type": "application/json" },
+                    body: JSON.stringify(input),
+                }),
+            );
+
+            expect(response.status).toBe(500);
+            await expect(response.json()).resolves.toEqual({
+                message: "Failed to create product",
+            });
+        });
+    });
+
+    describe("GET /api/admin/sales", () => {
+        it("returns completed sales from all sources", async () => {
+            prismaMock.$transaction.mockResolvedValue([
+                [
+                    {
+                        id: "order-1",
+                        number: 1042,
+                        status: "COMPLETED",
+                        source: "ONLINE",
+                        total: "84.50",
+                        createdAt: "2026-12-15T12:00:00.000Z",
+                        customerName: "A. Customer",
+                        items: [{ id: "item-1" }, { id: "item-2" }],
+                        stockMovements: [],
+                    },
+                ],
+                1,
+            ]);
+
+            const response = await getAdminSales(request("/api/admin/sales"));
+
+            expect(response.status).toBe(200);
+            expect(prismaMock.order.findMany).toHaveBeenCalledWith(
+                expect.objectContaining({ where: { status: "COMPLETED" } }),
+            );
+            expect(prismaMock.order.count).toHaveBeenCalledWith({
+                where: { status: "COMPLETED" },
+            });
+            await expect(response.json()).resolves.toMatchObject({
+                items: [
+                    {
+                        number: 1042,
+                        status: "COMPLETED",
+                        source: "ONLINE",
+                        total: 84.5,
+                        itemCount: 2,
+                        saleState: "COMPLETED",
+                    },
+                ],
+                meta: { total: 1 },
+            });
         });
     });
 

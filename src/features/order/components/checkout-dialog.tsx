@@ -35,7 +35,7 @@ export default function CheckoutDialog({ disabled }: CheckoutDialogProps) {
                 ) : (
                     <MessageCircle className="size-4" aria-hidden />
                 )}
-                {isPending ? "Checking stock..." : "Checkout via Messenger"}
+                {isPending ? "Checking stock..." : "Check out via Messenger"}
             </Button>
             <OrderReviewDialog
                 open={open}

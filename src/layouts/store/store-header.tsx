@@ -1,10 +1,10 @@
 "use client";
 
+import { APP_CONFIG } from "@/config/app-config";
 import OrderSheet from "@/features/order/components/order-sheet";
 import { useOrderSummary } from "@/features/order/hooks/use-order-summary";
 import { ContentContainer } from "@/shared/components/content-container";
 import { Logo } from "@/shared/components/logo";
-import { APP_CONFIG } from "@/config/app-config";
 import { cn } from "@/shared/lib/utils";
 import { Home, Menu, Package, ShoppingCart, X } from "lucide-react";
 import Link from "next/link";
@@ -35,7 +35,7 @@ export default function StoreHeader() {
     }, [menuOpen]);
 
     return (
-        <header className="sticky top-0 z-40 h-16 w-full border-b bg-background/85 backdrop-blur supports-[backdrop-filter]:bg-background/85 md:h-20">
+        <header className="sticky top-0 px-4 z-40 h-16 w-full border-b bg-background/85 backdrop-blur supports-[backdrop-filter]:bg-background/85 md:h-20">
             <ContentContainer className="relative grid h-full grid-cols-[1fr_auto_1fr] items-center gap-4 md:flex md:justify-between">
                 {/* left: menu button (mobile) / brand (desktop) */}
                 <div className="flex items-center">

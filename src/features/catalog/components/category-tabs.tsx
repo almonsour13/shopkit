@@ -27,13 +27,20 @@ export default function CategoryTabs({
                 SKELETON_WIDTHS.map((width, i) => (
                     <Skeleton
                         key={i}
-                        className={cn(buttonVariants(), "shrink-0", width)}
+                        className={cn(
+                            buttonVariants({
+                                size: "lg",
+                            }),
+                            "bg-card shrink-0",
+                            width,
+                        )}
                     />
                 ))
             ) : hasCategories ? (
                 <>
                     <Button
                         className="shrink-0"
+                        size="lg"
                         variant={value ? "outline" : "default"}
                         aria-pressed={!value}
                         onClick={() => onChange("")}
@@ -46,6 +53,7 @@ export default function CategoryTabs({
                             <Button
                                 key={c.id}
                                 className="shrink-0"
+                                size="lg"
                                 variant={active ? "default" : "outline"}
                                 aria-pressed={active}
                                 onClick={() => onChange(active ? "" : c.slug)}
