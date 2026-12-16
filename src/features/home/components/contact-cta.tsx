@@ -4,6 +4,7 @@ import { IconBadge } from "@/shared/components/icon-badge";
 import { Section } from "@/shared/components/section";
 import { SectionHeading } from "@/shared/components/section-heading";
 import { buttonVariants } from "@/shared/components/ui/button";
+import { Card } from "@/shared/components/ui/card";
 import { MESSENGER_URL } from "@/shared/lib/messenger";
 import { MessageCircle } from "lucide-react";
 
@@ -13,7 +14,7 @@ export default function ContactCta() {
     return (
         <Section className="py-16 md:py-24">
             <ContentContainer>
-                <div className="flex flex-col items-center gap-6 rounded-md border px-6 py-12 text-center md:py-16">
+                <Card className="items-center gap-6 px-6 py-12 text-center md:py-16">
                     <IconBadge icon={MessageCircle} size="lg" tone="solid" />
                     <SectionHeading
                         title="Have a question?"
@@ -32,7 +33,7 @@ export default function ContactCta() {
                         Chat on Messenger
                         <span className="sr-only">(opens in a new tab)</span>
                     </a>
-                </div>
+                </Card>
             </ContentContainer>
         </Section>
     );
