@@ -1,7 +1,7 @@
 "use client";
 
 import { APP_CONFIG } from "@/config/app-config";
-import { useAdminSidebar } from "@/features/admin";
+import { AdminPwaInstallButton, useAdminSidebar } from "@/features/admin";
 import { useAuth } from "@/features/auth";
 import { Logo } from "@/shared/components/logo";
 import { Button, buttonVariants } from "@/shared/components/ui/button";
@@ -97,6 +97,7 @@ export default function AdminSidebar() {
                     </nav>
 
                     <div className="px-2 flex flex-col gap-2 border-t pb-4 pt-2">
+                        <AdminPwaInstallButton />
                         <Link
                             href="/"
                             rel="noopener noreferrer"

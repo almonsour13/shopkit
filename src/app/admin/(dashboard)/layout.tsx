@@ -3,6 +3,15 @@ import AdminSidebar from "@/layouts/admin/admin-sidebar";
 import { AdminSidebarProvider } from "@/features/admin";
 import { redirect } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+    manifest: "/admin/manifest.webmanifest",
+    icons: {
+        icon: "/logo-icon.svg",
+        apple: "/admin-app-icon-192.png",
+    },
+};
 
 type ProtectedDashboardProps = {
     children: ReactNode;
