@@ -10,6 +10,43 @@ type InstallPromptEvent = Event & {
     userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
 };
 
+function getBrowserInstallGuidance(userAgent: string, isIos: boolean) {
+    if (isIos) {
+        return "Tap your browser’s Share button, then choose Add to Home Screen.";
+    }
+
+    if (/Android/i.test(userAgent)) {
+        if (/SamsungBrowser/i.test(userAgent)) {
+            return "In Samsung Internet, open the menu, tap Add page to, then Home screen.";
+        }
+        if (/EdgA/i.test(userAgent)) {
+            return "In Microsoft Edge, open the menu and choose Install app or Add to Home screen.";
+        }
+        if (/Firefox/i.test(userAgent)) {
+            return "In Firefox, open the menu and tap Install.";
+        }
+        if (/Chrome/i.test(userAgent)) {
+            return "In Chrome, open the menu and choose Install app or Add to Home screen.";
+        }
+        return "Open your browser menu and choose Install app or Add to Home screen.";
+    }
+
+    if (/Edg/i.test(userAgent)) {
+        return "In Microsoft Edge, select the Install icon in the address bar, or choose Apps > Install this site as an app from the menu.";
+    }
+    if (/Chrome|Chromium/i.test(userAgent)) {
+        return "In Chrome, select the Install icon in the address bar, or choose Install page as app from the menu.";
+    }
+    if (/Firefox/i.test(userAgent)) {
+        return "Firefox desktop does not currently offer native PWA installation. Open this page in Chrome, Edge, or Safari to install it.";
+    }
+    if (/Safari/i.test(userAgent)) {
+        return "In Safari on macOS, choose File > Add to Dock.";
+    }
+
+    return "Open this page in Chrome, Edge, or Safari, then choose Install from the browser menu.";
+}
+
 export default function AdminPwaInstallButton() {
     const [installPrompt, setInstallPrompt] =
         useState<InstallPromptEvent | null>(null);
@@ -64,11 +101,10 @@ export default function AdminPwaInstallButton() {
             const isIos =
                 /iPad|iPhone|iPod/.test(userAgent) ||
                 (userAgent.includes("Mac") && navigator.maxTouchPoints > 1);
-            toast.info(
-                isIos
-                    ? "Tap Share, then choose Add to Home Screen."
-                    : "Use your browser menu to install this app when it is available.",
-            );
+            toast.info("Install from your browser", {
+                description: getBrowserInstallGuidance(userAgent, isIos),
+                duration: 10000,
+            });
             return;
         }
 
