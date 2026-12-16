@@ -6,7 +6,8 @@ import {
     AdminPageContent,
     AdminPageHeader,
 } from "@/features/admin";
-import { BackButton } from "@/shared/components/back-button";
+import Link from "next/link";
+import { buttonVariants } from "@/shared/components/ui/button";
 import { errorMessage } from "@/shared/lib/api";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { AlertCircle } from "lucide-react";
@@ -100,7 +101,12 @@ export default function AdminProductFormPage() {
     return (
         <AdminPage>
             <AdminPageHeader title="Products" hideMenu>
-                <BackButton />
+                <Link
+                    href="/admin/products"
+                    className={buttonVariants({ variant: "outline" })}
+                >
+                    Back to products
+                </Link>
                 <h1 className="truncate font-semibold tracking-tight">
                     {isEdit
                         ? `Edit ${product?.name ?? "product"}`

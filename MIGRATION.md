@@ -121,3 +121,11 @@ API response payloads and inventory transaction behavior were preserved. The pro
 - Remaining inline prop typing is limited to the generated shadcn chart helper and uses Next.js route-layout `LayoutProps` in the framework entrypoint.
 - Handwritten feature components still exceed the project’s approximate 150-line guideline (notably catalog product detail, checkout, visit-us, product image upload/form field, stock dialog, order panel, dashboard sales trend, category dialog, and order status dialog). These need responsibility-based splits in subsequent feature-focused passes.
 - The product validation error contract and order/restock transaction safeguards were verified in the current source and contract tests. Keep the `{ message, fieldErrors? }` envelope consistent and preserve the guarded order decrement and atomic restock transactions.
+
+## Step 17: Apply approved content-audit updates
+
+- Added `src/config/route-metadata.ts` and route-specific titles/descriptions for storefront and admin pages while retaining the root title template and admin no-index policy.
+- Standardized reviewed error copy, password-change success punctuation, cost/quantity/action table labels, explicit item counts in product toasts, and full “Maximum” wording for order and stock limits.
+- Added explicit add-product/create-order actions to the unfiltered inventory and orders empty states.
+- Replaced generic history-based back actions with predictable links from order details and product forms.
+- Preserved all unverified store/location/fulfillment claims and neutral rejection/cancellation copy pending owner confirmation.

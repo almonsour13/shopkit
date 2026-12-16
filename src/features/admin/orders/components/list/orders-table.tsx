@@ -44,7 +44,7 @@ export default function OrdersTable({
                             <TableHead>Total</TableHead>
                             <TableHead>Status</TableHead>
                             <TableHead>Reviewed by</TableHead>
-                            <TableHead className="text-right">Action</TableHead>
+                            <TableHead className="text-right">Actions</TableHead>
                         </TableRow>
                     </TableHeader>
                     <TableBody>

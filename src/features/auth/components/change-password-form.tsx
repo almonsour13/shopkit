@@ -38,7 +38,7 @@ export default function ChangePasswordForm() {
                 newPassword: values.newPassword,
             });
             reset();
-            toast.success("Password changed");
+            toast.success("Password changed.");
         } catch (error) {
             setError("root", { message: errorMessage(error) });
         }

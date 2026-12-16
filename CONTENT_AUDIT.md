@@ -1,6 +1,10 @@
 # Content audit
 
-Scope: user-facing wording, terminology, metadata, navigation and state flows. No source files, styles or layout are changed in this audit. Proposed copy is provisional until the glossary is approved. `TODO(owner)` marks a business fact that needs confirmation rather than invention.
+Scope: user-facing wording, terminology, metadata, navigation and state flows. This file records audit findings and approved follow-up; implementation status is summarized below. Proposed copy follows the approved glossary. `TODO(owner)` marks a business fact that needs confirmation rather than invention.
+
+## Approved implementation follow-up
+
+Applied route-specific metadata through `src/config/route-metadata.ts`, corrected sentence case and quantity labels, made product toast counts explicit and pluralized, standardized order/stock limit wording, added explicit next actions to unfiltered inventory/order empty states, made admin order/product form return links predictable, and standardized reviewed error and password-success copy. Store address, map, social, hours, stock, payment, fulfillment and Messenger claims remain unchanged pending owner verification. Rejection/cancellation copy remains neutral because reversibility is unconfirmed.
 
 ## Copy and flow findings
 
@@ -80,4 +84,4 @@ Titles below describe the current document title behaviour: the root layout supp
 - Raw API errors: confirmed through `errorMessage` and its UI call sites.
 - Trust strip: the component is commented out on the home page; no live trust-strip claims were audited as visible content.
 
-Approval checkpoint: this file is the read-only audit deliverable. No glossary, central-copy refactor, source edit, commit, or styling change has been made. Await approval before proceeding to the glossary step.
+Approval checkpoint: the glossary and copy/navigation recommendations were approved on 2026-12-16. Safe, non-business-factual recommendations are recorded as applied above and in `MIGRATION.md`. Remaining owner confirmations are listed below; do not infer them from this approval.

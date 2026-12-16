@@ -38,7 +38,7 @@ export default function ProductsTable({
                         <TableRow>
                             <TableHead>Product</TableHead>
                             <TableHead>Price</TableHead>
-                            <TableHead>Cost Price</TableHead>
+                            <TableHead>Cost price</TableHead>
                             <TableHead>Stocks</TableHead>
                             <TableHead className="hidden">Featured</TableHead>
                             <TableHead>Status</TableHead>

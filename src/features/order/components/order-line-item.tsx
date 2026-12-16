@@ -114,7 +114,7 @@ export default function OrderLineItem({
                     </div>
                     {atMax && (
                         <p className="text-xs text-secondary-foreground">
-                            Max available in stock
+                            Maximum available in stock
                         </p>
                     )}
                 </div>

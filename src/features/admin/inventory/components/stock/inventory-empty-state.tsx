@@ -1,12 +1,13 @@
+import Link from "next/link";
 import { EmptyState } from "@/shared/components/empty-state";
-import { Button } from "@/shared/components/ui/button";
+import { Button, buttonVariants } from "@/shared/components/ui/button";
 import type { InventoryFilter } from "@/features/admin/inventory/types";
 import { COMMON_COPY } from "@/shared/lib/copy";
 
 const EMPTY_TEXT: Record<InventoryFilter, string> = {
     attention: "No products need stock attention.",
-    out: "Nothing is out of stock.",
-    low: "Nothing is running low.",
+    out: "No products are out of stock.",
+    low: "No products are running low.",
     all: COMMON_COPY.noProductsYet,
 };
 
@@ -31,6 +32,13 @@ export default function InventoryEmptyState({
                     <Button variant="link" onClick={onClear}>
                         {COMMON_COPY.clearFilters}
                     </Button>
+                ) : filter === "all" ? (
+                    <Link
+                        href="/admin/products/new"
+                        className={buttonVariants({ variant: "outline" })}
+                    >
+                        Add product
+                    </Link>
                 ) : null
             }
         >

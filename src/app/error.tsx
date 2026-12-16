@@ -20,7 +20,7 @@ export default function ErrorPage({ error, retry }: ErrorPageProps) {
                 Something went wrong
             </h1>
             <p className="max-w-md text-muted-foreground">
-                We couldn’t load this page. Please try again.
+                We couldn&apos;t load this page. Please try again.
             </p>
             <div className="flex flex-wrap justify-center gap-3">
                 <button

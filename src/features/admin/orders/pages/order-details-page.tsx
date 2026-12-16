@@ -5,7 +5,6 @@ import {
     AdminPageContent,
     AdminPageHeader,
 } from "@/features/admin";
-import { BackButton } from "@/shared/components/back-button";
 import { buttonVariants } from "@/shared/components/ui/button";
 import { ErrorState } from "@/shared/components/error-state";
 import { errorMessage } from "@/shared/lib/api";
@@ -38,7 +37,12 @@ export default function OrderDetailsPage() {
     return (
         <AdminPage>
             <AdminPageHeader title="Order details" hideMenu>
-                <BackButton />
+                <Link
+                    href="/admin/orders"
+                    className={buttonVariants({ variant: "outline" })}
+                >
+                    Back to orders
+                </Link>
                 <h1>{order ? `Order #${order.number}` : "Order details"}</h1>
             </AdminPageHeader>
 

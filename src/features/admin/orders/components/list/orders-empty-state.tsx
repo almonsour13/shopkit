@@ -1,5 +1,6 @@
+import Link from "next/link";
 import { EmptyState } from "@/shared/components/empty-state";
-import { Button } from "@/shared/components/ui/button";
+import { Button, buttonVariants } from "@/shared/components/ui/button";
 import { COMMON_COPY } from "@/shared/lib/copy";
 
 type OrdersEmptyStateProps = {
@@ -20,7 +21,14 @@ export default function OrdersEmptyState({
                     <Button variant="outline" onClick={onClear}>
                         {COMMON_COPY.clearFilters}
                     </Button>
-                ) : null
+                ) : (
+                    <Link
+                        href="/admin/orders/new"
+                        className={buttonVariants({ variant: "outline" })}
+                    >
+                        Create an order
+                    </Link>
+                )
             }
         >
             <p>

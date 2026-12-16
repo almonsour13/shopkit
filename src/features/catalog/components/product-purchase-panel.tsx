@@ -37,7 +37,7 @@ export default function ProductPurchasePanel({
         addToOrder(product, safeQty);
         toast.success(`${product.name} added to your order`, {
             id: `order-add-${product.id}`,
-            description: `${inOrder + safeQty} in your order`,
+            description: `${inOrder + safeQty} ${inOrder + safeQty === 1 ? "item" : "items"} in your order`,
         });
         setQty(1);
     };

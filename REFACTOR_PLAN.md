@@ -126,18 +126,18 @@ Structural rationale:
 | `src/shared/components/providers.tsx` | `src/app/providers.tsx` | Applied |
 | Duplicate stock movement labels/type | `src/shared/lib/stock-movement.ts`; `src/shared/types/stock-movement.ts` | Consolidated; source fragments, not whole-file moves |
 
-### Proposed pending moves/renames
+### Previously pending moves/renames — now applied
 
 | Old path | New path | Reason |
 | --- | --- | --- |
-| `src/features/admin/inventory/hooks/use-admin-inventor-summary.ts` | `src/features/admin/inventory/hooks/use-admin-inventory-summary.ts` | Correct spelling; match `useAdminInventorySummary`. |
-| `src/features/auth/schemas.ts` | `src/features/auth/schema.ts` | Standardize feature schema filename. |
-| `src/features/order/schemas.ts` | `src/features/order/schema.ts` | Standardize feature schema filename. |
-| `src/features/admin/navigation.ts` | `src/shared/lib/admin-navigation.ts` | Remove the storefront-auth-banner to admin-feature dependency. |
+| `src/features/admin/inventory/hooks/use-admin-inventor-summary.ts` | `src/features/admin/inventory/hooks/use-admin-inventory-summary.ts` | Applied; matches `useAdminInventorySummary`. |
+| `src/features/auth/schemas.ts` | `src/features/auth/schema.ts` | Applied. |
+| `src/features/order/schemas.ts` | `src/features/order/schema.ts` | Applied. |
+| `src/features/admin/navigation.ts` | `src/shared/lib/admin-navigation.ts` | Applied; removes the storefront-auth-banner to admin-feature dependency. |
 
-### Ready-to-run `git mv` script
+### Historical `git mv` script (do not run)
 
-Run only after approving this plan, from repository root. This script performs path operations only; update imports in the same mechanical step, and keep rename and move commits separate as specified in `AGENTS.md`.
+The following script documents the original operation only. These paths have already been moved and imports updated; do not rerun it.
 
 ```bash
 #!/usr/bin/env bash
@@ -194,4 +194,4 @@ The script intentionally excludes already-applied moves above. It does not modif
 - No application source/config was changed. Only this audit plan was updated.
 - The working tree was clean before the plan update; the current branch remains `v0/restructure-category-tabs`.
 - Typecheck and lint were not run because this phase only updates the audit plan; run them at the baseline before Phase 2.
-- Wait for explicit approval before applying the structural plan or either database-behavior bug fix.
+- The user approved the audit recommendations on 2026-12-16. The structural changes listed in `MIGRATION.md` are already applied; verify current source and tests before proposing any remaining behavior or database changes.
