@@ -4,12 +4,12 @@ import StockMovementTypeTabs from "@/features/admin/inventory/components/movemen
 import StockMovementsTable from "@/features/admin/inventory/components/movements/stock-movements-table";
 import { useAdminStockMovements } from "@/features/admin/inventory/hooks/use-admin-stock-movements";
 import { ErrorState } from "@/shared/components/error-state";
-import Link from "next/link";
 import { SearchInput } from "@/shared/components/search-input";
 import { TableSkeleton } from "@/shared/components/table-skeleton";
 import { Button, buttonVariants } from "@/shared/components/ui/button";
 import { errorMessage } from "@/shared/lib/api";
 import { COMMON_COPY } from "@/shared/lib/copy";
+import Link from "next/link";
 
 export default function AdminStockMovementsPage() {
     const {
