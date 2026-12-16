@@ -9,7 +9,7 @@ type LogoProps = {
 export function Logo({ className }: LogoProps) {
     return (
         <Image
-            src="/logo.png"
+            src="/logo-icon.svg"
             fallbackSrc="/image-placeholder-abstract.svg"
             width={40}
             height={40}
