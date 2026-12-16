@@ -158,7 +158,14 @@ export default function AdminProductFormPage() {
                                         currentCategory={product?.category}
                                     />
                                     <PricingSection />
-                                    <InventorySection isEdit={isEdit} />
+                                    <InventorySection
+                                        isEdit={isEdit}
+                                        productHref={
+                                            product
+                                                ? `/admin/products/${product.slug}`
+                                                : undefined
+                                        }
+                                    />
                                     <VisibilitySection />
                                 </div>
                             </div>

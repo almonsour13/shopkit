@@ -16,12 +16,17 @@ import { cn } from "@/shared/lib/utils";
 import { useFormContext, useWatch } from "react-hook-form";
 import type { ProductFormInput } from "@/features/admin/product/schema";
 import FormCard from "@/features/admin/product/components/form/form-card";
+import Link from "next/link";
 
 type InventoryCardProps = {
     isEdit: boolean;
+    productHref?: string;
 };
 
-export default function InventoryCard({ isEdit }: InventoryCardProps) {
+export default function InventoryCard({
+    isEdit,
+    productHref,
+}: InventoryCardProps) {
     const {
         register,
         control,
@@ -72,7 +77,18 @@ export default function InventoryCard({ isEdit }: InventoryCardProps) {
                             />
                             <input type="hidden" {...register("stocks")} />
                             <FieldDescription id="stocks-edit-description">
-                                Stock can&apos;t be changed here. Use Add stock or Count in Inventory to update it.
+                                Stock can&apos;t be changed here. Use Add stock or Count in{" "}
+                                {productHref ? (
+                                    <Link
+                                        href={productHref}
+                                        className="underline underline-offset-4 hover:text-foreground"
+                                    >
+                                        product inventory
+                                    </Link>
+                                ) : (
+                                    "product inventory"
+                                )}{" "}
+                                to update it.
                             </FieldDescription>
                         </>
                     ) : (

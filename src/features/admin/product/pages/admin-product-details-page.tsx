@@ -89,8 +89,7 @@ export default function AdminProductDetailsPage() {
                                 />
                                 <RevenueCard />
                                 <InventoryCard
-                                    stocks={product.stocks}
-                                    lowStockAt={product.lowStockAt}
+                                    product={product}
                                     onAddStock={() => setStockOpen(true)}
                                 />
                                 <DetailsCard product={product} />
