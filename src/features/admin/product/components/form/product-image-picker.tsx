@@ -1,5 +1,6 @@
 "use client";
 
+import { Image } from "@/shared/components/image";
 import { Button } from "@/shared/components/ui/button";
 import { cn } from "@/shared/lib/utils";
 import { ImagePlus, Plus, X } from "lucide-react";
@@ -91,8 +92,13 @@ export default function ProductImagePicker({
                                 index === 0 && "col-span-2 row-span-2",
                             )}
                         >
-                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img src={tile.src} alt={`Product image ${index + 1}`} className="h-full w-full object-cover" />
+                            <Image
+                                src={tile.src}
+                                alt={`Product image ${index + 1}`}
+                                fill
+                                sizes="(max-width: 640px) 66vw, 40vw"
+                                className="h-full w-full object-cover"
+                            />
                             <div className="absolute bottom-1 left-1 flex gap-1">
                                 {index === 0 && (
                                     <span className="rounded-md bg-primary px-2 py-1 text-xs font-medium text-primary-foreground">

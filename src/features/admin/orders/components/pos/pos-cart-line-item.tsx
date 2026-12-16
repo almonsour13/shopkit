@@ -1,6 +1,7 @@
 "use client";
 
 import type { PosCartLine } from "@/features/admin/orders/hooks/use-pos-cart";
+import { Image } from "@/shared/components/image";
 import { MoneyText } from "@/shared/components/money-text";
 import { Button } from "@/shared/components/ui/button";
 import {
@@ -8,7 +9,7 @@ import {
     ButtonGroupText,
 } from "@/shared/components/ui/button-group";
 import { imageSrc } from "@/shared/lib/image";
-import { ImageIcon, Minus, Plus, Trash2 } from "lucide-react";
+import { Minus, Plus, Trash2 } from "lucide-react";
 
 type PosCartLineItemProps = {
     line: PosCartLine;
@@ -25,17 +26,14 @@ export default function PosCartLineItem({
 
     return (
         <li className="flex gap-4 border-b p-4">
-            <div className="flex aspect-square size-16 shrink-0 items-center justify-center overflow-hidden rounded-md bg-muted">
-                {source ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                        src={source}
-                        alt=""
-                        className="size-full object-cover"
-                    />
-                ) : (
-                    <ImageIcon className="text-muted-foreground" aria-hidden />
-                )}
+            <div className="relative flex aspect-square size-16 shrink-0 items-center justify-center overflow-hidden rounded-md bg-muted">
+                <Image
+                    src={source}
+                    alt=""
+                    fill
+                    sizes="64px"
+                    className="size-full object-cover"
+                />
             </div>
             <div className="flex min-w-0 flex-1 flex-col justify-between gap-2">
                 <div className="flex items-start justify-between gap-2">
