@@ -22,6 +22,7 @@ const {
     SEED_PRODUCTS_PER_CATEGORY,
     SEED_ORDERS,
     ALLOW_SEED_IN_PRODUCTION,
+    NEXT_PUBLIC_SHOP_NAME,
 } = process.env;
 
 if (!DATABASE_URL) throw new Error("DATABASE_URL is not defined.");
@@ -35,6 +36,7 @@ if (
     );
 }
 
+const SHOP_NAME = NEXT_PUBLIC_SHOP_NAME?.trim() || "Shop";
 const PRODUCTS_PER_CATEGORY = Number(SEED_PRODUCTS_PER_CATEGORY) || 8;
 // SEED_ORDERS=0 turns order seeding off; default is 40 sample orders
 const ORDER_COUNT = SEED_ORDERS === undefined ? 40 : Number(SEED_ORDERS) || 0;
@@ -765,11 +767,16 @@ type OrderableProduct = {
     lastMovementAt: number; // ms; keeps each product's history in order
 };
 
-// Sample orders so the admin order screens have something to show.
+// Sample orders so the admin order and sales screens have something to show.
 // Orders have no natural key, so by default this only runs while the table
 // is empty; pass --add-orders to append more to an existing table.
-// Approved and completed orders reduce stock and write SALE movements,
-// the same way the real approve route does.
+//
+// Mirrors the real flows:
+// - Online orders start PENDING and are approved, rejected or cancelled.
+// - Walk-in sales are rung up at the counter, so they are completed the
+//   moment they are created.
+// - Approved, completed and voided orders reduce stock with SALE movements.
+//   A voided order then puts the stock back with RETURN movements.
 async function seedOrders(adminId: string) {
     if (ORDER_COUNT <= 0) return;
 
@@ -824,7 +831,10 @@ async function seedOrders(adminId: string) {
     }));
 
     let created = 0;
+    let walkIns = 0;
+    let voided = 0;
     let sales = 0;
+    let returns = 0;
 
     for (let i = 0; i < ORDER_COUNT; i++) {
         // only products that still have stock, one line per product
@@ -856,26 +866,69 @@ async function seedOrders(adminId: string) {
             };
         });
 
-        const status = faker.helpers.weightedArrayElement([
-            { weight: 2, value: OrderStatus.PENDING },
-            { weight: 2, value: OrderStatus.APPROVED },
-            { weight: 8, value: OrderStatus.COMPLETED },
-            { weight: 1, value: OrderStatus.REJECTED },
-            { weight: 2, value: OrderStatus.CANCELLED },
+        const source = faker.helpers.weightedArrayElement([
+            { weight: 6, value: OrderSource.ONLINE },
+            { weight: 4, value: OrderSource.WALK_IN },
         ]);
+        const walkIn = source === OrderSource.WALK_IN;
+
+        // A walk-in sale is paid and handed over at the counter, so it is
+        // completed straight away and never waits for approval.
+        const status = walkIn
+            ? faker.helpers.weightedArrayElement([
+                  { weight: 9, value: OrderStatus.COMPLETED },
+                  { weight: 1, value: OrderStatus.VOIDED },
+              ])
+            : faker.helpers.weightedArrayElement([
+                  { weight: 3, value: OrderStatus.PENDING },
+                  { weight: 2, value: OrderStatus.APPROVED },
+                  { weight: 5, value: OrderStatus.COMPLETED },
+                  { weight: 1, value: OrderStatus.REJECTED },
+                  { weight: 2, value: OrderStatus.CANCELLED },
+                  { weight: 1, value: OrderStatus.VOIDED },
+              ]);
+
+        const isVoided = status === OrderStatus.VOIDED;
+        // a voided order was a real sale first, so stock went out
         const isSale =
-            status === OrderStatus.APPROVED || status === OrderStatus.COMPLETED;
+            status === OrderStatus.APPROVED ||
+            status === OrderStatus.COMPLETED ||
+            isVoided;
         const reviewed = isSale || status === OrderStatus.REJECTED;
 
         const now = new Date();
         const createdAt = faker.date.recent({ days: 60 });
-        const reviewedAt = reviewed
-            ? faker.date.between({ from: createdAt, to: now })
-            : null;
-        const completedAt =
-            status === OrderStatus.COMPLETED && reviewedAt
-                ? faker.date.between({ from: reviewedAt, to: now })
+
+        // walk-in sales are reviewed and completed at the moment they are made
+        const reviewedAt = !reviewed
+            ? null
+            : walkIn
+              ? createdAt
+              : faker.date.between({ from: createdAt, to: now });
+
+        let completedAt: Date | null = null;
+        if (reviewedAt) {
+            if (walkIn && (status === OrderStatus.COMPLETED || isVoided)) {
+                completedAt = createdAt;
+            } else if (status === OrderStatus.COMPLETED) {
+                completedAt = faker.date.between({ from: reviewedAt, to: now });
+            } else if (
+                isVoided &&
+                faker.datatype.boolean({ probability: 0.7 })
+            ) {
+                // some online sales are voided after handover, some before
+                completedAt = faker.date.between({ from: reviewedAt, to: now });
+            }
+        }
+
+        const voidedAt =
+            isVoided && reviewedAt
+                ? faker.date.between({
+                      from: completedAt ?? reviewedAt,
+                      to: now,
+                  })
                 : null;
+
         const cancelledAt =
             status === OrderStatus.CANCELLED
                 ? faker.date.between({ from: createdAt, to: now })
@@ -884,18 +937,28 @@ async function seedOrders(adminId: string) {
         await prisma.$transaction(async (tx) => {
             const order = await tx.order.create({
                 data: {
-                    source: OrderSource.ONLINE,
+                    source,
                     status,
                     total: lines.reduce((sum, l) => sum + l.data.lineTotal, 0),
-                    customerName: faker.person.fullName(),
-                    customerContact: faker.helpers.arrayElement([
-                        `+639${faker.string.numeric(9)}`,
-                        faker.person.fullName(), // a Messenger display name
-                    ]),
-                    note: faker.helpers.maybe(
-                        () => faker.helpers.arrayElement(ORDER_NOTES),
-                        { probability: 0.6 },
-                    ),
+                    // walk-in customers are often anonymous and have no
+                    // contact or delivery note
+                    customerName: walkIn
+                        ? (faker.helpers.maybe(() => faker.person.fullName(), {
+                              probability: 0.4,
+                          }) ?? null)
+                        : faker.person.fullName(),
+                    customerContact: walkIn
+                        ? null
+                        : faker.helpers.arrayElement([
+                              `+639${faker.string.numeric(9)}`,
+                              faker.person.fullName(), // a Messenger display name
+                          ]),
+                    note: walkIn
+                        ? null
+                        : faker.helpers.maybe(
+                              () => faker.helpers.arrayElement(ORDER_NOTES),
+                              { probability: 0.6 },
+                          ),
                     createdAt,
                     ...(reviewedAt && {
                         reviewedById: adminId,
@@ -922,7 +985,7 @@ async function seedOrders(adminId: string) {
                 });
 
                 // never earlier than the product's previous movement
-                const at = Math.min(
+                const saleAt = Math.min(
                     Math.max(
                         reviewedAt.getTime(),
                         line.product.lastMovementAt + 1000,
@@ -939,50 +1002,104 @@ async function seedOrders(adminId: string) {
                         stockAfter: updated.stocks,
                         note: `Order #${order.number}`,
                         createdById: adminId,
-                        createdAt: new Date(at),
+                        createdAt: new Date(saleAt),
                     },
                 });
 
                 line.product.stocks = updated.stocks;
-                line.product.lastMovementAt = at;
+                line.product.lastMovementAt = saleAt;
                 sales++;
+
+                if (!voidedAt) continue;
+
+                // Void: the stock goes back, as a RETURN movement after the sale.
+                const restored = await tx.product.update({
+                    where: { id: line.product.id },
+                    data: { stocks: { increment: line.quantity } },
+                    select: { stocks: true },
+                });
+
+                const returnAt = Math.min(
+                    Math.max(voidedAt.getTime(), saleAt + 1000),
+                    now.getTime(),
+                );
+
+                await tx.stockMovement.create({
+                    data: {
+                        productId: line.product.id,
+                        orderId: order.id,
+                        type: StockMovementType.RETURN,
+                        delta: line.quantity,
+                        stockAfter: restored.stocks,
+                        note: `Void order #${order.number}`,
+                        createdById: adminId,
+                        createdAt: new Date(returnAt),
+                    },
+                });
+
+                line.product.stocks = restored.stocks;
+                line.product.lastMovementAt = returnAt;
+                returns++;
             }
         });
 
         created++;
+        if (walkIn) walkIns++;
+        if (isVoided) voided++;
     }
 
-    console.log(`Orders: ${created} created, ${sales} sale movements`);
+    console.log(
+        `Orders: ${created} created (${walkIns} walk-in, ${voided} voided), ${sales} sale movements, ${returns} return movements`,
+    );
 }
 
 async function printSummary() {
-    const [byStatus, imageCount, featuredCount, orderCount, movementCount] =
-        await Promise.all([
-            prisma.product.groupBy({
-                by: ["status"],
-                where: { deletedAt: null },
-                _count: { _all: true },
-            }),
-            prisma.productImage.count(),
-            prisma.product.count({
-                where: { featured: true, deletedAt: null },
-            }),
-            prisma.order.count(),
-            prisma.stockMovement.count(),
-        ]);
+    const [
+        byStatus,
+        ordersByStatus,
+        ordersBySource,
+        imageCount,
+        featuredCount,
+        movementCount,
+    ] = await Promise.all([
+        prisma.product.groupBy({
+            by: ["status"],
+            where: { deletedAt: null },
+            _count: { _all: true },
+        }),
+        prisma.order.groupBy({
+            by: ["status"],
+            _count: { _all: true },
+        }),
+        prisma.order.groupBy({
+            by: ["source"],
+            _count: { _all: true },
+        }),
+        prisma.productImage.count(),
+        prisma.product.count({
+            where: { featured: true, deletedAt: null },
+        }),
+        prisma.stockMovement.count(),
+    ]);
 
+    const format = (rows: { _count: { _all: number } }[], key: string) =>
+        rows
+            .map(
+                (r) =>
+                    `${(r as unknown as Record<string, string>)[key]}=${r._count._all}`,
+            )
+            .join(", ") || "none";
+
+    console.log("Products by status:", format(byStatus, "status"));
+    console.log("Orders by status:", format(ordersByStatus, "status"));
+    console.log("Orders by source:", format(ordersBySource, "source"));
     console.log(
-        "Products by status:",
-        byStatus.map((r) => `${r.status}=${r._count._all}`).join(", ") ||
-            "none",
-    );
-    console.log(
-        `Images: ${imageCount}, featured products: ${featuredCount}, orders: ${orderCount}, stock movements: ${movementCount}`,
+        `Images: ${imageCount}, featured products: ${featuredCount}, stock movements: ${movementCount}`,
     );
 }
 
 async function main() {
-    console.log("=== Ethan Fishing database seed ===");
+    console.log(`=== ${SHOP_NAME} database seed ===`);
 
     const admin = await seedAdmin();
     const categoryIds = await seedCategories();
