@@ -100,6 +100,7 @@ export default function AdminSidebar() {
                         <AdminPwaInstallButton />
                         <Link
                             href="/"
+                            target="_blank"
                             rel="noopener noreferrer"
                             className={cn(
                                 buttonVariants({
