@@ -1,16 +1,6 @@
 "use client";
 
-import {
-    AdminPage,
-    AdminPageContent,
-    AdminPageHeader,
-} from "@/features/admin";
-import { ProductGallery } from "@/shared/components/product-gallery";
-import { buttonVariants } from "@/shared/components/ui/button";
-import { ErrorState } from "@/shared/components/error-state";
-import { Pencil } from "lucide-react";
-import Link from "next/link";
-import { useState } from "react";
+import { AdminPage, AdminPageContent, AdminPageHeader } from "@/features/admin";
 import AddStockDialog from "@/features/admin/product/components/add-stock-dialog";
 import DetailsCard from "@/features/admin/product/components/details/details-card";
 import InventoryCard from "@/features/admin/product/components/details/inventory-card";
@@ -19,6 +9,13 @@ import ProductHero from "@/features/admin/product/components/details/product-her
 import RevenueCard from "@/features/admin/product/components/details/revenue-card";
 import StockHistoryCard from "@/features/admin/product/components/details/stock-history-card";
 import { useAdminProductDetails } from "@/features/admin/product/hooks/use-admin-product-details";
+import { BackButton } from "@/shared/components/back-button";
+import { ErrorState } from "@/shared/components/error-state";
+import { ProductGallery } from "@/shared/components/product-gallery";
+import { buttonVariants } from "@/shared/components/ui/button";
+import { Pencil } from "lucide-react";
+import Link from "next/link";
+import { useState } from "react";
 
 export default function AdminProductDetailsPage() {
     const [stockOpen, setStockOpen] = useState(false);
@@ -38,12 +35,7 @@ export default function AdminProductDetailsPage() {
                 hideMenu
                 className="bg-sidebar"
             >
-                <Link
-                    href="/admin/products"
-                    className={buttonVariants({ variant: "outline" })}
-                >
-                    Back to products
-                </Link>
+                <BackButton />
                 <div className="flex flex-1 items-center justify-between">
                     <h1>Product details</h1>
                     {product && (
@@ -75,7 +67,7 @@ export default function AdminProductDetailsPage() {
                     </div>
                 ) : isError || !product ? (
                     <ErrorState
-                        message="Couldn&apos;t load this product."
+                        message="Couldn't load this product."
                         onRetry={() => refetch()}
                         className="flex-row items-center"
                     />
