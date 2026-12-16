@@ -1,7 +1,7 @@
-import type { ReactNode } from "react";
-import type { LucideIcon } from "lucide-react";
 import { IconBadge } from "@/shared/components/icon-badge";
 import { cn } from "@/shared/lib/utils";
+import type { LucideIcon } from "lucide-react";
+import type { ReactNode } from "react";
 
 type StatusPanelProps = {
     icon: LucideIcon;
@@ -29,7 +29,7 @@ export function StatusPanel({
             className={cn(
                 "flex flex-col items-center gap-4 text-center",
                 variant === "panel" &&
-                    "rounded-xl border border-dashed px-6 py-16",
+                    "rounded-md border border-dashed px-6 py-16",
                 variant === "plain" && "py-16",
                 className,
             )}
