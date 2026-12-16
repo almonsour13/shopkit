@@ -79,7 +79,6 @@ export default function TopProductsCard() {
                                     <ProductImage
                                         src={p.images?.[0]?.url}
                                         className="size-10 shrink-0 rounded-md"
-                                        iconClassName="size-5"
                                     />
 
                                     <div className="flex min-w-0 flex-1 flex-col gap-2">

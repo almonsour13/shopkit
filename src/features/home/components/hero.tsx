@@ -3,9 +3,9 @@ import { ContentContainer } from "@/shared/components/content-container";
 import { Section } from "@/shared/components/section";
 import { buttonVariants } from "@/shared/components/ui/button";
 import { MESSENGER_URL } from "@/shared/lib/messenger";
+import { Image } from "@/shared/components/image";
 import { cn } from "@/shared/lib/utils";
 import { ArrowRight, MessageCircle } from "lucide-react";
-import Image from "next/image";
 import Link from "next/link";
 
 const HERO_IMAGE = "/hero.png";
@@ -78,7 +78,7 @@ export default function Hero() {
                         src={HERO_IMAGE}
                         alt=""
                         fill
-                        priority
+                        preload
                         sizes="(min-width: 1024px) 50vw, 100vw"
                         className="object-cover"
                     />
