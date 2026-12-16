@@ -19,8 +19,10 @@ const {
     ADMIN_USERNAME,
     ADMIN_PASSWORD,
     ADMIN_RESET_PASSWORD,
+    SEED_CATEGORIES,
     SEED_PRODUCTS_PER_CATEGORY,
     SEED_ORDERS,
+    SEED_FAKER_SEED,
     ALLOW_SEED_IN_PRODUCTION,
     NEXT_PUBLIC_SHOP_NAME,
 } = process.env;
@@ -37,6 +39,8 @@ if (
 }
 
 const SHOP_NAME = NEXT_PUBLIC_SHOP_NAME?.trim() || "Shop";
+// faker.commerce.department() has about 20 distinct values, so cap at 20
+const CATEGORY_COUNT = Math.min(Math.max(Number(SEED_CATEGORIES) || 8, 1), 20);
 const PRODUCTS_PER_CATEGORY = Number(SEED_PRODUCTS_PER_CATEGORY) || 8;
 // SEED_ORDERS=0 turns order seeding off; default is 40 sample orders
 const ORDER_COUNT = SEED_ORDERS === undefined ? 40 : Number(SEED_ORDERS) || 0;
@@ -48,326 +52,9 @@ const prisma = new PrismaClient({
     adapter: new PrismaPg({ connectionString: DATABASE_URL }),
 });
 
-// same output on every run
-faker.seed(20261203);
-
-/* ------------------------------- data ------------------------------- */
-
-type CategorySeed = {
-    name: string;
-    slug: string;
-    prefix: string;
-    types: string[];
-    /** cost price range in PHP */
-    cost: [number, number];
-    blurb: string;
-    highlights: string[];
-};
-
-const BRANDS = [
-    "Tidal",
-    "Marlin",
-    "Reef Runner",
-    "Anchor",
-    "Bluewater",
-    "Kingfisher",
-    "Harbor",
-    "Stormline",
-];
-
-const categories: CategorySeed[] = [
-    {
-        name: "Fishing Rods",
-        slug: "fishing-rods",
-        prefix: "ROD",
-        types: [
-            "Spinning Rod",
-            "Casting Rod",
-            "Telescopic Rod",
-            "Carbon Fiber Rod",
-            "Surf Rod",
-            "Jigging Rod",
-            "Fly Rod",
-        ],
-        cost: [800, 6000],
-        blurb: "Light, sensitive and built for long days on the water.",
-        highlights: [
-            "High-modulus carbon blank",
-            "Fuji-style guides for smooth casting",
-            "Comfortable EVA grip",
-            "Medium-fast action",
-            "Corrosion-resistant reel seat",
-            "Includes protective rod sleeve",
-        ],
-    },
-    {
-        name: "Fishing Reels",
-        slug: "fishing-reels",
-        prefix: "REL",
-        types: [
-            "Spinning Reel",
-            "Baitcasting Reel",
-            "Fly Reel",
-            "Conventional Reel",
-            "Trolling Reel",
-        ],
-        cost: [1000, 8000],
-        blurb: "Smooth drag and a durable body for freshwater and saltwater.",
-        highlights: [
-            "Sealed carbon drag system",
-            "Stainless steel ball bearings",
-            "Lightweight aluminum spool",
-            "Anti-reverse clutch",
-            "Interchangeable left/right handle",
-            "Salt-resistant construction",
-        ],
-    },
-    {
-        name: "Fishing Lines",
-        slug: "fishing-lines",
-        prefix: "LIN",
-        types: [
-            "Monofilament Line",
-            "Braided Line",
-            "Fluorocarbon Line",
-            "Nylon Line",
-            "Multifilament Line",
-        ],
-        cost: [150, 1200],
-        blurb: "Strong, abrasion-resistant line with excellent knot strength.",
-        highlights: [
-            "Low stretch for better hook sets",
-            "Smooth, quiet casting",
-            "UV-resistant coating",
-            "Consistent diameter",
-            "High knot strength",
-            "Spool lasts multiple trips",
-        ],
-    },
-    {
-        name: "Lures & Hooks",
-        slug: "lures-hooks",
-        prefix: "LUR",
-        types: [
-            "Lure Set",
-            "Crankbait",
-            "Soft Plastic Lure",
-            "Hook Set",
-            "Spinnerbait",
-            "Popper",
-            "Metal Jig",
-        ],
-        cost: [50, 800],
-        blurb: "Lifelike action that triggers strikes when fish are picky.",
-        highlights: [
-            "Razor-sharp, chemically etched hooks",
-            "Realistic 3D finish",
-            "Balanced for natural swimming action",
-            "Reflective flash scales",
-            "Tough split rings",
-            "Comes in a reusable case",
-        ],
-    },
-    {
-        name: "Fishing Accessories",
-        slug: "fishing-accessories",
-        prefix: "ACC",
-        types: [
-            "Tackle Box",
-            "Pliers",
-            "Landing Net",
-            "Rod Holder",
-            "Fishing Bag",
-            "Scissors",
-            "Float Set",
-        ],
-        cost: [100, 2500],
-        blurb: "Small tools that make every trip easier and more organized.",
-        highlights: [
-            "Rust-resistant materials",
-            "Compact and easy to carry",
-            "Non-slip grip",
-            "Water-resistant finish",
-            "Built for daily use",
-            "Easy to clean",
-        ],
-    },
-    {
-        name: "Fishing Machines",
-        slug: "fishing-machines",
-        prefix: "MAC",
-        types: [
-            "Electric Reel",
-            "Fish Finder",
-            "Trolling Motor",
-            "Bait Boat",
-            "Line Winder",
-            "Underwater Camera",
-        ],
-        cost: [2500, 25000],
-        blurb: "Powered gear that finds fish faster and saves effort.",
-        highlights: [
-            "Rechargeable battery",
-            "Water-resistant housing",
-            "Easy one-button controls",
-            "Built-in overload protection",
-            "Clear digital display",
-            "1-year seller warranty",
-        ],
-    },
-    {
-        name: "Rod & Reel Combos",
-        slug: "rod-reel-combos",
-        prefix: "CMB",
-        types: [
-            "Spinning Combo",
-            "Baitcasting Combo",
-            "Telescopic Combo",
-            "Surf Combo",
-            "Kids Starter Combo",
-        ],
-        cost: [1200, 7000],
-        blurb: "A matched rod and reel, ready to fish straight out of the box.",
-        highlights: [
-            "Rod and reel balanced as a set",
-            "Pre-spooled with line",
-            "Great for beginners",
-            "Lightweight graphite blank",
-            "Smooth, adjustable drag",
-            "Includes carry bag",
-        ],
-    },
-    {
-        name: "Bait & Attractants",
-        slug: "bait-attractants",
-        prefix: "BAI",
-        types: [
-            "Fish Attractant Spray",
-            "Scented Soft Bait",
-            "Dough Bait",
-            "Bait Scent Gel",
-            "Artificial Worm Pack",
-            "Chum Powder",
-        ],
-        cost: [40, 500],
-        blurb: "Scents and baits that keep fish interested and biting.",
-        highlights: [
-            "Strong scent trail in the water",
-            "Long-lasting formula",
-            "Works in fresh and salt water",
-            "Resealable pack",
-            "Easy to apply on hooks and lures",
-            "Safe for most fishing setups",
-        ],
-    },
-    {
-        name: "Nets & Traps",
-        slug: "nets-traps",
-        prefix: "NET",
-        types: [
-            "Cast Net",
-            "Gill Net",
-            "Fish Trap",
-            "Minnow Trap",
-            "Crab Trap",
-            "Folding Dip Net",
-        ],
-        cost: [200, 4000],
-        blurb: "Durable nets and traps for bait, crabs and everyday catches.",
-        highlights: [
-            "Tangle-resistant mesh",
-            "Weighted lead line for fast sinking",
-            "Rust-proof frame",
-            "Folds flat for storage",
-            "Strong hand rope",
-            "Easy to rinse and dry",
-        ],
-    },
-    {
-        name: "Fishing Apparel",
-        slug: "fishing-apparel",
-        prefix: "APP",
-        types: [
-            "UV Fishing Shirt",
-            "Fishing Gloves",
-            "Face Mask Buff",
-            "Wide-Brim Hat",
-            "Rain Jacket",
-            "Rubber Boots",
-        ],
-        cost: [150, 2000],
-        blurb: "Sun, wind and splash protection for long hours outdoors.",
-        highlights: [
-            "UPF 50+ sun protection",
-            "Quick-dry breathable fabric",
-            "Non-slip grip",
-            "Lightweight and comfortable",
-            "Reinforced stitching",
-            "Machine washable",
-        ],
-    },
-    {
-        name: "Boat & Kayak Gear",
-        slug: "boat-kayak-gear",
-        prefix: "BOT",
-        types: [
-            "Life Vest",
-            "Paddle",
-            "Anchor Set",
-            "Dry Bag",
-            "Kayak Seat",
-            "Boat Light",
-        ],
-        cost: [300, 6000],
-        blurb: "Safe, practical gear for fishing from a boat or kayak.",
-        highlights: [
-            "Corrosion-resistant hardware",
-            "High-visibility color",
-            "Waterproof construction",
-            "Adjustable and easy to fit",
-            "Floats if dropped",
-            "Built for salt water",
-        ],
-    },
-    {
-        name: "Coolers & Storage",
-        slug: "coolers-storage",
-        prefix: "COO",
-        types: [
-            "Ice Cooler Box",
-            "Fish Bag",
-            "Bait Bucket",
-            "Live Bait Aerator",
-            "Waterproof Case",
-            "Fish Stringer",
-        ],
-        cost: [150, 3500],
-        blurb: "Keep your catch fresh and your gear dry.",
-        highlights: [
-            "Thick insulated walls",
-            "Leak-proof lid",
-            "Easy-carry handle",
-            "Easy to wash out",
-            "UV-resistant plastic",
-            "Stackable design",
-        ],
-    },
-];
-
-const REJECTION_REASONS = [
-    "Item not available in the requested quantity",
-    "Could not reach the customer to confirm",
-    "Payment was not confirmed",
-    "Delivery area not covered",
-];
-
-const ORDER_NOTES = [
-    "Pickup in store",
-    "Pickup tomorrow afternoon",
-    "Deliver to Aroma 1, Poblacion, Lupon",
-    "Deliver to Purok 3, Poblacion, Lupon",
-    "Please message before delivery",
-];
+// Same output on every run, so re-running the seed finds the same categories
+// and SKUs and skips them. Set SEED_FAKER_SEED to get a different data set.
+faker.seed(Number(SEED_FAKER_SEED) || 20261203);
 
 /* ------------------------------ helpers ----------------------------- */
 
@@ -381,6 +68,49 @@ const slugify = (s: string) =>
         .replace(/-$/, "");
 
 const roundTo5 = (n: number) => Math.max(5, Math.round(n / 5) * 5);
+
+const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+/* ------------------------------- data ------------------------------- */
+
+type CategorySeed = {
+    name: string;
+    slug: string;
+    /** 3-letter SKU prefix, unique per category */
+    prefix: string;
+    /** cost price range in PHP */
+    cost: [number, number];
+};
+
+// Random categories from faker, each with its own random price range.
+function buildCategories(count: number): CategorySeed[] {
+    const names = faker.helpers.uniqueArray(
+        () => faker.commerce.department(),
+        count,
+    );
+
+    const usedPrefixes = new Set<string>();
+
+    return names.map((name) => {
+        // first three letters of the name, bumped until the prefix is unique
+        const letters = name.replace(/[^a-z]/gi, "").toUpperCase();
+        const base = letters.slice(0, 3).padEnd(3, "X");
+        let prefix = base;
+        for (let n = 0; usedPrefixes.has(prefix); n++) {
+            prefix = base.slice(0, 2) + String.fromCharCode(65 + (n % 26));
+        }
+        usedPrefixes.add(prefix);
+
+        const min = roundTo5(faker.number.int({ min: 50, max: 1500 }));
+        const max = roundTo5(min * faker.number.int({ min: 3, max: 20 }));
+
+        return { name, slug: slugify(name), prefix, cost: [min, max] };
+    });
+}
+
+const categories = buildCategories(CATEGORY_COUNT);
+
+/* ---------------------------- stock helpers ---------------------------- */
 
 // Mix of sold out, low and healthy stock so every UI state can be tested.
 // "Low" means 1..lowStockAt, matching the product's own threshold.
@@ -436,11 +166,8 @@ function buildProduct(
 ): ProductSeed {
     const sku = `${category.prefix}-${String(index + 1).padStart(4, "0")}`;
 
-    // cycle through types so a category shows variety
-    const type = category.types[index % category.types.length];
-    const brand = faker.helpers.arrayElement(BRANDS);
-    const model = `${faker.string.alpha({ length: 2, casing: "upper" })}${faker.number.int({ min: 100, max: 900 })}`;
-    const name = `${brand} ${type} ${model}`;
+    // lorem ipsum title and description
+    const name = capitalize(faker.lorem.words({ min: 2, max: 4 }));
     const slug = slugify(`${name}-${sku}`);
 
     const costPrice = roundTo5(
@@ -451,9 +178,12 @@ function buildProduct(
         roundTo5(costPrice * faker.number.float({ min: 1.2, max: 1.6 })),
     );
 
-    const highlights = faker.helpers.arrayElements(category.highlights, 3);
+    const highlights = Array.from(
+        { length: faker.number.int({ min: 2, max: 4 }) },
+        () => capitalize(faker.lorem.words({ min: 3, max: 6 })),
+    );
     const description = [
-        `${brand} ${type}. ${category.blurb}`,
+        faker.lorem.paragraph({ min: 2, max: 4 }),
         "",
         ...highlights.map((h) => `• ${h}`),
     ].join("\n");
@@ -552,7 +282,7 @@ function buildMovements(finalStock: number): MovementSeed[] {
         steps.push({
             type: StockMovementType.RESTOCK,
             delta: lateRestock,
-            note: "Supplier delivery",
+            note: capitalize(faker.lorem.words({ min: 2, max: 4 })),
         });
     }
 
@@ -950,23 +680,22 @@ async function seedOrders(adminId: string) {
                     customerContact: walkIn
                         ? null
                         : faker.helpers.arrayElement([
-                              `+639${faker.string.numeric(9)}`,
-                              faker.person.fullName(), // a Messenger display name
+                              faker.phone.number(),
+                              faker.internet.email(),
+                              faker.internet.username(), // a chat display name
                           ]),
                     note: walkIn
                         ? null
-                        : faker.helpers.maybe(
-                              () => faker.helpers.arrayElement(ORDER_NOTES),
-                              { probability: 0.6 },
-                          ),
+                        : faker.helpers.maybe(() => faker.lorem.sentence(), {
+                              probability: 0.6,
+                          }),
                     createdAt,
                     ...(reviewedAt && {
                         reviewedById: adminId,
                         reviewedAt,
                     }),
                     ...(status === OrderStatus.REJECTED && {
-                        rejectionReason:
-                            faker.helpers.arrayElement(REJECTION_REASONS),
+                        rejectionReason: faker.lorem.sentence(),
                     }),
                     completedAt,
                     cancelledAt,
