@@ -140,9 +140,9 @@ export default function AdminSidebar() {
                                 className={cn("shrink-0", !user && "ml-auto")}
                                 disabled={isLoggingOut}
                                 aria-label={
-                                    isLoggingOut ? "Logging out" : "Logout"
+                                    isLoggingOut ? "Logging out" : "Log out"
                                 }
-                                title="Logout"
+                                title="Log out"
                                 onClick={() => {
                                     startTransition(async () => {
                                         try {

@@ -94,7 +94,7 @@ Every new shared component has: typed props, sensible defaults, `className` pass
 - `FacebookIcon` exported from the store footer; `ADMIN_NAV_ITEMS` exported from the admin sidebar.
 - Storefront imports `CategoryTabs` from `features/admin`.
 - `fmt` vs `dateFormat` date formatters.
-- API errors mix `{ message }` and `{ error }`.
+- API errors use the `{ message }` envelope; validation responses may include `fieldErrors`. Keep API failures user-safe and avoid exposing raw server diagnostics.
 - `APP_CONFIG.name` vs `STORE_INFO.name`, and `MESSENGER_URL` vs `STORE_INFO.messengerUrl` duplicated.
 - Many files use different export styles and relative imports.
 
@@ -107,11 +107,3 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
-
-<!-- BEGIN:nextjs-agent-upgrade -->
-
-## Next.js upgrade reminders
-
-Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
-
-<!-- END:nextjs-agent-upgrade -->

@@ -90,12 +90,7 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
     } catch (error) {
         console.error("PATCH /api/admin/products/[id]:", error);
         return json(
-            {
-                message:
-                    error instanceof Error
-                        ? error.message
-                        : "Failed to update product",
-            },
+            { message: "Failed to update product" },
             { status: 500, headers: NO_STORE },
         );
     }

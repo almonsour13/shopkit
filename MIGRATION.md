@@ -56,7 +56,7 @@
 - Added typed shared Prisma projections in `src/shared/lib/prisma/selects.ts`.
 - Added `src/features/catalog/server.ts` and moved public catalog query/data access out of route handlers while preserving route URLs, response bodies, status codes, ordering, and Decimal mapping.
 
-API response payloads and inventory transaction behavior were not changed. The separately documented product error-envelope mismatch and inventory concurrency findings remain deferred pending their explicit approval gates.
+API response payloads and inventory transaction behavior were preserved. The product validation envelope is consistently `{ message, fieldErrors? }`, and order creation and restocking use guarded/atomic updates with inventory movements recorded in the same transaction. Regression coverage lives in `tests/api/admin/admin.contract.test.ts`, `tests/api/admin/inventory.contract.test.ts`, and `tests/api/order.contract.test.ts`.
 
 ## Step 12: Migrate the auth feature
 
@@ -120,4 +120,4 @@ API response payloads and inventory transaction behavior were not changed. The s
 - No inline query-key arrays or direct API calls from feature components were found.
 - Remaining inline prop typing is limited to the generated shadcn chart helper and uses Next.js route-layout `LayoutProps` in the framework entrypoint.
 - Handwritten feature components still exceed the project’s approximate 150-line guideline (notably catalog product detail, checkout, visit-us, product image upload/form field, stock dialog, order panel, dashboard sales trend, category dialog, and order status dialog). These need responsibility-based splits in subsequent feature-focused passes.
-- The product error-envelope mismatch and the order/restock transaction-concurrency findings remain gated; changing those API or database behaviors requires explicit approval.
+- The product validation error contract and order/restock transaction safeguards were verified in the current source and contract tests. Keep the `{ message, fieldErrors? }` envelope consistent and preserve the guarded order decrement and atomic restock transactions.

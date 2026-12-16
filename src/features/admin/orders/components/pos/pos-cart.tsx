@@ -37,9 +37,6 @@ type PosCartProps = {
 };
 
 export default function PosCart(props: PosCartProps) {
-    const { lines, count } = props;
-
-    const empty = lines.length === 0;
     return (
         <>
             <aside className="sticky top-8 hidden h-[calc(100svh-6rem)] w-full shrink-0 lg:block lg:w-96">

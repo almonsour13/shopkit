@@ -37,12 +37,17 @@ export default function OrderPanel({ className, onNavigate }: OrderPanelProps) {
                         size="sm"
                         className="h-8 text-destructive hover:text-destructive"
                         onClick={() => {
-                            if (window.confirm("Clear the whole order?"))
+                            if (
+                                window.confirm(
+                                    "Clear all items from your order? This cannot be undone.",
+                                )
+                            ) {
                                 clearOrder();
+                            }
                         }}
                     >
                         <Trash2 className="size-4" aria-hidden />
-                        Clear
+                        Clear order
                     </Button>
                 </div>
             )}

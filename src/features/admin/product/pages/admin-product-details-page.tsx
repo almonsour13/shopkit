@@ -5,7 +5,6 @@ import {
     AdminPageContent,
     AdminPageHeader,
 } from "@/features/admin";
-import { BackButton } from "@/shared/components/back-button";
 import { ProductGallery } from "@/shared/components/product-gallery";
 import { buttonVariants } from "@/shared/components/ui/button";
 import { ErrorState } from "@/shared/components/error-state";
@@ -39,7 +38,12 @@ export default function AdminProductDetailsPage() {
                 hideMenu
                 className="bg-sidebar"
             >
-                <BackButton />
+                <Link
+                    href="/admin/products"
+                    className={buttonVariants({ variant: "outline" })}
+                >
+                    Back to products
+                </Link>
                 <div className="flex flex-1 items-center justify-between">
                     <h1>Product details</h1>
                     {product && (
@@ -48,7 +52,7 @@ export default function AdminProductDetailsPage() {
                             className={buttonVariants({ size: "xl" })}
                         >
                             <Pencil className="size-4" aria-hidden />
-                            Edit Product
+                            Edit product
                         </Link>
                     )}
                 </div>
@@ -58,7 +62,17 @@ export default function AdminProductDetailsPage() {
                 {isPending ? (
                     <p className="text-muted-foreground">Loading product...</p>
                 ) : isNotFound ? (
-                    <p className="text-muted-foreground">Product not found.</p>
+                    <div className="flex flex-col items-start gap-3">
+                        <p className="text-muted-foreground">
+                            We couldn&apos;t find this product.
+                        </p>
+                        <Link
+                            href="/admin/products"
+                            className={buttonVariants({ variant: "outline" })}
+                        >
+                            Back to products
+                        </Link>
+                    </div>
                 ) : isError || !product ? (
                     <ErrorState
                         message="Couldn&apos;t load this product."

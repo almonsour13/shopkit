@@ -72,5 +72,14 @@ api.interceptors.response.use(
 );
 
 export function errorMessage(error: unknown): string {
+    if (error instanceof ApiClientError) {
+        if (error.status === 0) {
+            return "We couldn't reach the server. Check your connection and try again.";
+        }
+        if (error.status >= 500) {
+            return "Something went wrong. Please try again.";
+        }
+    }
+
     return error instanceof Error ? error.message : "Something went wrong";
 }

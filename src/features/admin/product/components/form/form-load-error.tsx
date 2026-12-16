@@ -1,4 +1,5 @@
-import { Button } from "@/shared/components/ui/button";
+import Link from "next/link";
+import { Button, buttonVariants } from "@/shared/components/ui/button";
 import { COMMON_COPY } from "@/shared/lib/copy";
 
 export default function FormLoadError({
@@ -15,7 +16,14 @@ export default function FormLoadError({
                     ? "Product not found"
                     : "We couldn't load this product"}
             </p>
-            {!notFound && (
+            {notFound ? (
+                <Link
+                    href="/admin/products"
+                    className={buttonVariants({ variant: "outline" })}
+                >
+                    Back to products
+                </Link>
+            ) : (
                 <Button variant="outline" onClick={onRetry}>
                     {COMMON_COPY.tryAgain}
                 </Button>

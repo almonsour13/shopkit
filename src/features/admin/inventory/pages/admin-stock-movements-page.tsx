@@ -4,9 +4,10 @@ import StockMovementTypeTabs from "@/features/admin/inventory/components/movemen
 import StockMovementsTable from "@/features/admin/inventory/components/movements/stock-movements-table";
 import { useAdminStockMovements } from "@/features/admin/inventory/hooks/use-admin-stock-movements";
 import { ErrorState } from "@/shared/components/error-state";
+import Link from "next/link";
 import { SearchInput } from "@/shared/components/search-input";
 import { TableSkeleton } from "@/shared/components/table-skeleton";
-import { Button } from "@/shared/components/ui/button";
+import { Button, buttonVariants } from "@/shared/components/ui/button";
 import { errorMessage } from "@/shared/lib/api";
 import { COMMON_COPY } from "@/shared/lib/copy";
 
@@ -61,10 +62,17 @@ export default function AdminStockMovementsPage() {
                                 : "No movements of this type"
                             : "No stock movements yet"}
                     </p>
-                    {hasFilters && (
+                    {hasFilters ? (
                         <Button variant="outline" onClick={reset}>
                             {COMMON_COPY.clearFilters}
                         </Button>
+                    ) : (
+                        <Link
+                            href="/admin/inventory"
+                            className={buttonVariants({ variant: "outline" })}
+                        >
+                            Open inventory
+                        </Link>
                     )}
                 </div>
             )}

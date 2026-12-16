@@ -130,6 +130,30 @@ describe("admin API response contracts", () => {
                 admin.id,
             );
         });
+
+        it("does not expose database diagnostics on create failures", async () => {
+            const input = { name: "Daily Pack", price: 42.5 };
+            productServerMock.adminProductMutationSchema.safeParse.mockReturnValue({
+                success: true,
+                data: input,
+            });
+            productServerMock.createAdminProduct.mockRejectedValue(
+                new Error("database connection details"),
+            );
+
+            const response = await createAdminProduct(
+                request("/api/admin/products", {
+                    method: "POST",
+                    headers: { "content-type": "application/json" },
+                    body: JSON.stringify(input),
+                }),
+            );
+
+            expect(response.status).toBe(500);
+            await expect(response.json()).resolves.toEqual({
+                message: "Failed to create product",
+            });
+        });
     });
 
     describe("GET /api/admin/sales", () => {

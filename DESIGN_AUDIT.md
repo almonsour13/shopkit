@@ -1,6 +1,6 @@
 # Design system audit
 
-**Status:** Design-system migration in progress. The scale tokens are committed; this pass is normalizing shared layout and UI primitives before feature-by-feature migration.
+**Status:** Design-system migration in progress. Scale tokens are committed; this pass adds a semantic responsive display token for the storefront hero. The measurements below are a baseline inventory and should be refreshed after feature-by-feature migration.
 
 ## Scope and method
 

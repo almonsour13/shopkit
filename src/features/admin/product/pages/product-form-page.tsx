@@ -103,8 +103,8 @@ export default function AdminProductFormPage() {
                 <BackButton />
                 <h1 className="truncate font-semibold tracking-tight">
                     {isEdit
-                        ? `Edit ${product?.name ?? "Product"}`
-                        : "Add Product"}
+                        ? `Edit ${product?.name ?? "product"}`
+                        : "Add product"}
                 </h1>
             </AdminPageHeader>
 
@@ -161,7 +161,7 @@ export default function AdminProductFormPage() {
                                 isEdit={isEdit}
                                 isBusy={isBusy}
                                 hasChanges={hasChanges}
-                                onCancel={() => router.back()}
+                                onCancel={() => router.push("/admin/products")}
                             />
                         </form>
                     </FormProvider>

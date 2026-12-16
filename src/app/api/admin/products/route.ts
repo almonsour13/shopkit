@@ -148,12 +148,7 @@ export async function POST(request: NextRequest) {
     } catch (error) {
         console.error("[POST /api/admin/products]", error);
         return json(
-            {
-                message:
-                    error instanceof Error
-                        ? error.message
-                        : "Failed to create product",
-            },
+            { message: "Failed to create product" },
             { status: 500, headers: NO_STORE },
         );
     }
