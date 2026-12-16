@@ -1,6 +1,6 @@
 "use client";
 
-import { useCategories } from "@/features/catalog/hooks/use-categories";
+import { useAdminCategories } from "@/features/admin/category";
 import { ScrollAreaEdgeFade } from "@/shared/components/scroll-area-edge-fade";
 import { Button, buttonVariants } from "@/shared/components/ui/button";
 import { Skeleton } from "@/shared/components/ui/skeleton";
@@ -15,7 +15,7 @@ export default function CategoryTabs({
     value: string;
     onChange: (slug: string) => void;
 }) {
-    const { data: categories, isPending } = useCategories();
+    const { data: categories, isPending } = useAdminCategories();
     const hasCategories = Boolean(categories && categories.length > 0);
 
     return (
