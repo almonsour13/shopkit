@@ -22,6 +22,7 @@ import InventorySection from "@/features/admin/product/components/form/inventory
 import PricingSection from "@/features/admin/product/components/form/pricing-card";
 import ProductImagesField from "@/features/admin/product/components/form/product-images-field";
 import VisibilitySection from "@/features/admin/product/components/form/visibility-card";
+import ProductChangePreview from "@/features/admin/product/components/form/product-change-preview";
 import { useAdminProductDetails } from "@/features/admin/product/hooks/use-admin-product-details";
 import { useAdminProductMutation } from "@/features/admin/product/hooks/use-admin-product-mutation";
 import {
@@ -167,6 +168,7 @@ export default function AdminProductFormPage() {
                                         }
                                     />
                                     <VisibilitySection />
+                                    <ProductChangePreview currentProduct={product} />
                                 </div>
                             </div>
 

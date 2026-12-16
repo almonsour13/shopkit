@@ -1,6 +1,7 @@
 import {
     Boxes,
     LayoutDashboard,
+    ListTree,
     Package,
     ReceiptText,
     Settings,
@@ -17,6 +18,7 @@ export type AdminNavItem = {
 export const ADMIN_NAV_ITEMS: AdminNavItem[] = [
     { label: "Dashboard", href: "/admin", icon: LayoutDashboard, exact: true },
     { label: "Products", href: "/admin/products", icon: Package },
+    { label: "Categories", href: "/admin/categories", icon: ListTree },
     { label: "Orders", href: "/admin/orders", icon: Boxes },
     { label: "Sales", href: "/admin/sales", icon: ReceiptText },
     { label: "Inventory", href: "/admin/inventory", icon: Boxes },
