@@ -99,7 +99,7 @@ export default function ProductPicker({ cart }: ProductPickerProps) {
                 <ProductGrid
                     ariaBusy={isFetching}
                     className={cn(
-                        "grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 lg:grid-cols-3",
+                        "grid grid-cols-2 gap-x-2 md:gap-x-4 gap-y-8 md:grid-cols-3 lg:grid-cols-3",
                         isFetching && "opacity-60",
                     )}
                 >

@@ -34,7 +34,7 @@ export default function AdminPageHeader({
                 className,
             )}
         >
-            <div className="mx-auto flex h-full w-full max-w-7xl items-center gap-3 px-4">
+            <div className="mx-auto flex h-full w-full max-w-7xl items-center gap-2 px-4">
                 {!hideMenu && (
                     <Button
                         type="button"
@@ -49,7 +49,7 @@ export default function AdminPageHeader({
                         <TextAlignJustify className="size-6" aria-hidden />
                     </Button>
                 )}
-                <div className="flex min-w-0 flex-1 items-center gap-3 [&_h1]:min-w-0 [&_h1]:truncate [&_h1]:text-balance [&_h1]:text-xl [&_h1]:font-semibold [&_h1]:tracking-tight md:[&_h1]:text-xl">
+                <div className="flex min-w-0 flex-1 items-center gap-2 [&_h1]:min-w-0 [&_h1]:truncate [&_h1]:text-balance [&_h1]:text-xl [&_h1]:font-semibold [&_h1]:tracking-tight md:[&_h1]:text-xl">
                     {children}
                 </div>
             </div>
