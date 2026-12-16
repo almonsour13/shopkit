@@ -30,11 +30,11 @@ export default function AdminPageHeader({
     return (
         <header
             className={cn(
-                "sticky top-0 z-10 h-16 w-full border-b bg-sidebar",
+                "sticky top-0 z-10 h-16 w-full border-b bg-sidebar px-4",
                 className,
             )}
         >
-            <div className="mx-auto flex h-full w-full max-w-7xl items-center gap-2 px-4">
+            <div className="mx-auto flex h-full w-full max-w-7xl items-center gap-2">
                 {!hideMenu && (
                     <Button
                         type="button"
