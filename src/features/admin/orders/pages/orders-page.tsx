@@ -22,6 +22,7 @@ export default function OrdersPage() {
         setSearch,
         status,
         setStatus,
+        date,
         page,
         setPage,
         reset,
@@ -53,6 +54,12 @@ export default function OrdersPage() {
                 <div className="flex flex-col gap-2">
                     <SearchInput search={search} onSearchChange={setSearch} />
                     <OrderStatusTabs value={status} onChange={setStatus} />
+                    {date && (
+                        <div className="flex items-center justify-between gap-3 rounded-md bg-muted px-3 py-2 text-sm">
+                            <span>Orders created on {date}</span>
+                            <Link href="/admin/orders" className={buttonVariants({ variant: "outline", size: "sm" })}>Clear date</Link>
+                        </div>
+                    )}
                 </div>
 
                 {isPending ? (

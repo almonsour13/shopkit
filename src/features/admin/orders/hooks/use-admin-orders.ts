@@ -27,7 +27,7 @@ export type AdminOrder = {
 };
 
 const URL_DEFAULTS = { page: 1, status: "ALL", q: "" };
-const URL_KEYS = ["q", "status", "page"];
+const URL_KEYS = ["q", "status", "page", "date"];
 
 const isOrderStatus = (v: string | null): v is OrderStatus =>
     v !== null && (ORDER_STATUSES as readonly string[]).includes(v);
@@ -38,6 +38,8 @@ export function useAdminOrders({ limit = PAGE_SIZE } = {}) {
     });
 
     const page = Math.max(1, Number(searchParams.get("page")) || 1);
+    const rawDate = searchParams.get("date");
+    const date = rawDate && /^\d{4}-\d{2}-\d{2}$/.test(rawDate) ? rawDate : undefined;
 
     // an unknown ?status= falls back to "ALL" instead of hitting the API
     const rawStatus = searchParams.get("status");
@@ -74,6 +76,7 @@ export function useAdminOrders({ limit = PAGE_SIZE } = {}) {
         queryKey: orderKeys.list({
             search: debouncedSearch,
             status,
+            date,
             page,
             limit,
         }),
@@ -83,6 +86,7 @@ export function useAdminOrders({ limit = PAGE_SIZE } = {}) {
                     params: {
                         search: debouncedSearch || undefined,
                         status: status === "ALL" ? undefined : status,
+                        date,
                         page,
                         limit,
                     },
@@ -103,7 +107,8 @@ export function useAdminOrders({ limit = PAGE_SIZE } = {}) {
         page,
         setPage,
         reset,
-        hasFilters: Boolean(debouncedSearch || status !== "ALL"),
+        date,
+        hasFilters: Boolean(debouncedSearch || status !== "ALL" || date),
         isPending: query.isPending,
         isFetching: query.isFetching,
         isPlaceholderData: query.isPlaceholderData,

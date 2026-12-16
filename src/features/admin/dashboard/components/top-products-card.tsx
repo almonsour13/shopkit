@@ -12,9 +12,10 @@ import Link from "next/link";
 import { useMemo } from "react";
 import { useTopProducts } from "@/features/admin/dashboard/hooks/use-top-products";
 import DashboardCard from "@/features/admin/dashboard/components/dashboard-card";
+import type { SalesRange } from "@/features/admin/dashboard/hooks/use-sales-trend";
 
-export default function TopProductsCard() {
-    const query = useTopProducts();
+export default function TopProductsCard({ days }: { days: SalesRange }) {
+    const query = useTopProducts(days);
     const data = query.data;
 
     const totals = useMemo(() => {

@@ -17,14 +17,14 @@ export type TopProducts = {
     }[];
 };
 
-export const useTopProducts = () =>
+export const useTopProducts = (days: 7 | 30 | 90 = 30) =>
     useQuery({
-        queryKey: dashboardKeys.topProducts(),
+        queryKey: dashboardKeys.topProducts(days),
         queryFn: async ({ signal }) =>
             (
                 await api.get<TopProducts>(
                     "/api/admin/dashboard/top-products",
-                    { signal },
+                    { params: { days }, signal },
                 )
             ).data,
         staleTime: 60_000,

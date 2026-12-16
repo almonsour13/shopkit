@@ -13,14 +13,14 @@ export type DashboardMetrics = {
     out: number;
 };
 
-export const useDashboardMetrics = () =>
+export const useDashboardMetrics = (days: 7 | 30 | 90 = 30) =>
     useQuery({
-        queryKey: dashboardKeys.metrics(),
+        queryKey: dashboardKeys.metrics(days),
         queryFn: async ({ signal }) =>
             (
                 await api.get<DashboardMetrics>(
                     "/api/admin/dashboard/metrics",
-                    { signal },
+                    { params: { days }, signal },
                 )
             ).data,
         staleTime: 30_000,

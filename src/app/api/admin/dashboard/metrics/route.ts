@@ -1,10 +1,21 @@
 import { requireAdmin } from "@/features/auth/session";
 import { json } from "@/server/infrastructure/http";
 import { prisma } from "@/server/infrastructure/prisma";
+import { NextRequest } from "next/server";
 
-export async function GET() {
+const RANGES = [7, 30, 90];
+
+export async function GET(request?: NextRequest) {
     const admin = await requireAdmin();
     if (!admin) return json({ message: "Unauthorized" }, 401);
+
+    const rawDays = Number(request?.nextUrl.searchParams.get("days"));
+    const days = RANGES.includes(rawDays) ? rawDays : 30;
+    const since = new Date();
+    since.setUTCHours(0, 0, 0, 0);
+    since.setUTCDate(since.getUTCDate() - (days - 1));
+    const until = new Date(since);
+    until.setUTCDate(until.getUTCDate() + days);
 
     // Field reference compares two columns of the same row
     const lowStockAt = prisma.product.fields.lowStockAt;
@@ -24,6 +35,7 @@ export async function GET() {
                 }),
                 prisma.order.groupBy({
                     by: ["status"],
+                    where: { createdAt: { gte: since, lt: until } },
                     _count: { _all: true },
                     _sum: { total: true },
                 }),

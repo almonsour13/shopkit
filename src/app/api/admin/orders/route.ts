@@ -25,6 +25,12 @@ export async function GET(request: NextRequest) {
     });
     const search = sp.get("search")?.trim().slice(0, 100);
     const status = ORDER_STATUSES.find((s) => s === sp.get("status"));
+    const date = sp.get("date");
+    const dateStart = date ? new Date(`${date}T00:00:00.000Z`) : null;
+    if (date && (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(dateStart?.getTime()) || dateStart?.toISOString().slice(0, 10) !== date)) {
+        return json({ message: "Invalid date filter" }, 400);
+    }
+    const dateEnd = dateStart ? new Date(dateStart.getTime() + 86_400_000) : null;
 
     // "1042" or "#1042" matches the order number (must fit an Int column)
     const number = Number(search?.replace(/^#/, ""));
@@ -33,6 +39,7 @@ export async function GET(request: NextRequest) {
 
     const where: Prisma.OrderWhereInput = {
         ...(status && { status }),
+        ...(dateStart && dateEnd && { createdAt: { gte: dateStart, lt: dateEnd } }),
         ...(search && {
             OR: [
                 ...(validNumber ? [{ number }] : []),

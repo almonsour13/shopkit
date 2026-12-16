@@ -19,8 +19,8 @@ const GRID = "grid grid-cols-2 gap-2 md:gap-4 lg:grid-cols-4";
 
 type MetricState = Exclude<StockState, "ok">;
 
-export default function MetricsGrid() {
-    const { data, isPending, isError, error, refetch } = useDashboardMetrics();
+export default function MetricsGrid({ days }: { days: 7 | 30 | 90 }) {
+    const { data, isPending, isError, error, refetch } = useDashboardMetrics(days);
 
     if (isPending) {
         return (
@@ -58,7 +58,8 @@ export default function MetricsGrid() {
         {
             label: "Revenue",
             value: <MoneyText value={data.revenue} />,
-            detail: "Approved and completed",
+            detail: `${days}-day approved/completed orders; voids excluded, returns not netted`,
+            href: "/admin/sales",
             icon: Banknote,
         },
         {

@@ -3,17 +3,19 @@ import { json } from "@/server/infrastructure/http";
 import { prisma } from "@/server/infrastructure/prisma";
 import { firstProductImage } from "@/server/infrastructure/prisma/selects";
 
-const DAYS = 30;
+const RANGES = [7, 30, 90];
 
-export async function GET() {
+export async function GET(request?: Request) {
     const admin = await requireAdmin();
     if (!admin) return json({ message: "Unauthorized" }, 401);
 
-    const until = new Date();
-    until.setUTCHours(0, 0, 0, 0);
-    until.setUTCDate(until.getUTCDate() + 1);
-    const since = new Date(until);
-    since.setUTCDate(since.getUTCDate() - DAYS);
+    const rawDays = Number(request ? new URL(request.url).searchParams.get("days") : 30);
+    const days = RANGES.includes(rawDays) ? rawDays : 30;
+    const since = new Date();
+    since.setUTCHours(0, 0, 0, 0);
+    since.setUTCDate(since.getUTCDate() - (days - 1));
+    const until = new Date(since);
+    until.setUTCDate(until.getUTCDate() + days);
 
     try {
         const groups = await prisma.orderItem.groupBy({
@@ -56,7 +58,7 @@ export async function GET() {
                 : [];
         });
 
-        return json({ days: DAYS, items });
+        return json({ days, items });
     } catch (e) {
         console.error("[GET /admin/dashboard/top-products]", e);
         return json({ message: "Something went wrong" }, 500);

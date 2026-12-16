@@ -1,13 +1,10 @@
 "use client";
 
-import { Tabs, TabsList, TabsTrigger } from "@/shared/components/ui/tabs";
 import { MoneyText } from "@/shared/components/money-text";
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import SalesTrendChart from "@/features/admin/dashboard/components/sales-trend-chart";
 import { useSalesTrend, type SalesRange } from "@/features/admin/dashboard/hooks/use-sales-trend";
 import DashboardCard from "@/features/admin/dashboard/components/dashboard-card";
-
-const RANGES: SalesRange[] = [7, 30, 90];
 
 // dates are UTC day keys, so format them in UTC to avoid shifting a day
 const dayFormat = new Intl.DateTimeFormat(undefined, {
@@ -18,8 +15,7 @@ const dayFormat = new Intl.DateTimeFormat(undefined, {
 const toDate = (date: string) => new Date(`${date}T00:00:00Z`);
 const label = (date: string) => dayFormat.format(toDate(date));
 
-export default function SalesTrendCard() {
-    const [days, setDays] = useState<SalesRange>(30);
+export default function SalesTrendCard({ days }: { days: SalesRange }) {
     const query = useSalesTrend(days);
     const data = query.data;
 
@@ -39,24 +35,7 @@ export default function SalesTrendCard() {
             title="Sales trend"
             query={query}
             empty={data && data.orders === 0 && "No sales in this period."}
-            controls={
-                <Tabs
-                    value={String(days)}
-                    onValueChange={(v) => setDays(Number(v) as SalesRange)}
-                >
-                    <TabsList className="h-8">
-                        {RANGES.map((r) => (
-                            <TabsTrigger
-                                key={r}
-                                value={String(r)}
-                                className="px-3 text-xs"
-                            >
-                                {r}d
-                            </TabsTrigger>
-                        ))}
-                    </TabsList>
-                </Tabs>
-            }
+            controls={<span className="text-sm text-muted-foreground">Last {days} days</span>}
         >
             {data && stats && (
                 <div className="flex flex-col gap-6">

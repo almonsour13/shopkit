@@ -9,6 +9,7 @@ import {
 import { formatMoney } from "@/shared/lib/format";
 import { cn } from "@/shared/lib/utils";
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
+import { useRouter } from "next/navigation";
 import type { SalesTrend } from "@/features/admin/dashboard/hooks/use-sales-trend";
 
 type SalesTrendChartProps = {
@@ -25,6 +26,8 @@ const longLabel = (date: string) => longDayFormat.format(toDate(date));
 const chartConfig = { revenue: { label: "Revenue", color: "var(--chart-4)" } } satisfies ChartConfig;
 
 export default function SalesTrendChart({ data, isPlaceholderData }: SalesTrendChartProps) {
+    const router = useRouter();
+
     return (
         <ChartContainer
             config={chartConfig}
@@ -65,7 +68,10 @@ export default function SalesTrendChart({ data, isPlaceholderData }: SalesTrendC
                         />
                     }
                 />
-                <Bar dataKey="revenue" fill="var(--color-revenue)" radius={[4, 4, 0, 0]} maxBarSize={28} />
+                <Bar dataKey="revenue" fill="var(--color-revenue)" radius={[4, 4, 0, 0]} maxBarSize={28} className="cursor-pointer" onClick={(_, index) => {
+                    const point = data.points[Number(index)];
+                    if (point) router.push(`/admin/orders?date=${point.date}`);
+                }} />
             </BarChart>
         </ChartContainer>
     );
