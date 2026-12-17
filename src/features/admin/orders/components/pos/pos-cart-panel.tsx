@@ -54,7 +54,7 @@ export default function PosCartPanel({
     return (
         <>
             {!empty && (
-                <div className="flex shrink-0 items-center justify-between border-b px-4 py-">
+                <div className="flex shrink-0 items-center justify-between border-b px-4 py-2">
                     <p className="text-sm text-muted-foreground tabular-nums">
                         {lines.length} {lines.length === 1 ? "item" : "items"}
                     </p>
