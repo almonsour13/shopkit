@@ -195,12 +195,14 @@ export default function SaleDetailsPage() {
                                             )}
                                             {sale.note && (
                                                 <div className="flex flex-col gap-1 py-3">
-                                                    <dt className="text-muted-foreground">
-                                                        Note
-                                                    </dt>
-                                                    <dd className="whitespace-pre-wrap font-medium">
-                                                        {sale.note}
-                                                    </dd>
+                                                    <dt className="text-muted-foreground">Note</dt>
+                                                    <dd className="whitespace-pre-wrap font-medium">{sale.note}</dd>
+                                                </div>
+                                            )}
+                                            {sale.voidReason && (
+                                                <div className="flex flex-col gap-1 py-3">
+                                                    <dt className="text-muted-foreground">Void reason</dt>
+                                                    <dd className="whitespace-pre-wrap font-medium">{sale.voidReason}</dd>
                                                 </div>
                                             )}
                                         </dl>
