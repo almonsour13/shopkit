@@ -2,24 +2,50 @@ import { requireAdmin } from "@/features/auth/session";
 import { json } from "@/server/infrastructure/http";
 import { prisma } from "@/server/infrastructure/prisma";
 
+const NO_STORE = { "Cache-Control": "private, no-store" };
+
 export async function GET() {
     const admin = await requireAdmin();
     if (!admin) return json({ message: "Unauthorized" }, 401);
 
     try {
-        const orders = await prisma.order.findMany({
-            orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-            take: 5,
-            select: {
-                id: true,
-                number: true,
-                status: true,
-                total: true,
-                createdAt: true,
-            },
+        const [recentOrders, pendingOrders] = await Promise.all([
+            prisma.order.findMany({
+                orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+                take: 5,
+                select: {
+                    id: true,
+                    number: true,
+                    status: true,
+                    total: true,
+                    createdAt: true,
+                },
+            }),
+            prisma.order.findMany({
+                where: { status: "PENDING" },
+                orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+                take: 5,
+                select: {
+                    id: true,
+                    number: true,
+                    total: true,
+                    createdAt: true,
+                },
+            }),
+        ]);
+
+        const serializeOrder = (order: (typeof recentOrders)[number]) => ({
+            ...order,
+            total: Number(order.total),
         });
 
-        return json(orders.map((o) => ({ ...o, total: Number(o.total) })));
+        return json(
+            {
+                recentOrders: recentOrders.map(serializeOrder),
+                pendingOrders: pendingOrders.map(serializeOrder),
+            },
+            { headers: NO_STORE },
+        );
     } catch (e) {
         console.error("[GET /admin/dashboard/recent-orders]", e);
         return json({ message: "Something went wrong" }, 500);
