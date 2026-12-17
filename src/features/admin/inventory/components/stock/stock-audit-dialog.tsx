@@ -1,5 +1,8 @@
 "use client";
 
+import { useState, type FormEvent } from "react";
+import { useRecordStockCount } from "@/features/admin/inventory/hooks/use-record-stock-count";
+import type { InventoryItem } from "@/features/admin/inventory/types";
 import { Button } from "@/shared/components/ui/button";
 import {
     Dialog,
@@ -13,9 +16,6 @@ import { Field, FieldDescription, FieldError, FieldLabel } from "@/shared/compon
 import { Input } from "@/shared/components/ui/input";
 import { Textarea } from "@/shared/components/ui/textarea";
 import { errorMessage } from "@/shared/lib/api";
-import { useState, type FormEvent } from "react";
-import { useRecordStockCount } from "@/features/admin/inventory/hooks/use-record-stock-count";
-import type { InventoryItem } from "@/features/admin/inventory/types";
 
 type StockAuditDialogProps = {
     product: InventoryItem;
@@ -39,13 +39,17 @@ export default function StockAuditDialog({ product, open, onOpenChange }: StockA
             setError("Enter a whole number that is zero or greater.");
             return;
         }
+        if (variance !== 0 && !note.trim()) {
+            setError("Enter a reason for the stock adjustment.");
+            return;
+        }
         setError(null);
         try {
             await recordCount.mutateAsync({
                 id: product.id,
                 countedStock: parsedCount,
                 expectedStock: product.stocks,
-                note: note.trim() || undefined,
+                note: note.trim() || "Physical stock count verified",
             });
             onOpenChange(false);
         } catch (cause) {
@@ -71,9 +75,7 @@ export default function StockAuditDialog({ product, open, onOpenChange }: StockA
                 <form onSubmit={submit} className="flex flex-col gap-5">
                     <DialogHeader>
                         <DialogTitle>Record stock count</DialogTitle>
-                        <DialogDescription>
-                            {product.name} · SKU {product.sku}
-                        </DialogDescription>
+                        <DialogDescription>{product.name} · SKU {product.sku}</DialogDescription>
                     </DialogHeader>
                     <div className="rounded-lg border bg-muted/40 p-4">
                         <p className="text-sm text-muted-foreground">Current system quantity</p>
@@ -101,13 +103,15 @@ export default function StockAuditDialog({ product, open, onOpenChange }: StockA
                         </FieldDescription>
                     </Field>
                     <Field>
-                        <FieldLabel htmlFor={`stock-count-note-${product.id}`}>Note (optional)</FieldLabel>
+                        <FieldLabel htmlFor={`stock-count-note-${product.id}`}>
+                            Reason {variance !== 0 && <span className="text-destructive">*</span>}
+                        </FieldLabel>
                         <Textarea
                             id={`stock-count-note-${product.id}`}
                             value={note}
                             onChange={(event) => setNote(event.target.value.slice(0, 200))}
                             maxLength={200}
-                            placeholder="Reason for the variance"
+                            placeholder="Explain the stock difference, if any"
                         />
                     </Field>
                     {error && <FieldError>{error}</FieldError>}
