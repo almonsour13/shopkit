@@ -50,7 +50,10 @@ export default function AdminReportsPage() {
                 </Button>
             </AdminPageHeader>
             <AdminPageContent>
-                <Card>
+                <Card className="overflow-hidden">
+                    <CardHeader className="border-b bg-transparent">
+                        <CardTitle>Date range</CardTitle>
+                    </CardHeader>
                     <CardContent className="flex flex-col gap-3 pt-5 sm:flex-row sm:items-end">
                         <label className="flex flex-1 flex-col gap-1 text-sm font-medium">
                             From
@@ -72,7 +75,7 @@ export default function AdminReportsPage() {
                     <ErrorState message={errorMessage(query.error)} onRetry={() => query.refetch()} />
                 ) : report ? (
                     <>
-                        <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+                        <div className="grid grid-cols-2 gap-2 md:gap-4 lg:grid-cols-4">
                             <StatBlock label="Net revenue" value={<MoneyText value={report.summary.revenue} />} detail="Approved/completed; returns excluded" icon={Banknote} />
                             <StatBlock label="Gross profit" value={<MoneyText value={report.summary.profit} />} detail="Uses order-time unit cost snapshots" icon={ChartNoAxesCombined} />
                             <StatBlock label="Orders" value={report.summary.orders} detail={`${report.summary.unitsSold} units sold`} icon={ReceiptText} />
@@ -80,8 +83,8 @@ export default function AdminReportsPage() {
                         </div>
 
                         <div className="grid gap-4 xl:grid-cols-3">
-                            <Card className="xl:col-span-2">
-                                <CardHeader><CardTitle>Daily revenue</CardTitle></CardHeader>
+                            <Card className="h-full overflow-hidden xl:col-span-2">
+                                <CardHeader className="border-b bg-transparent"><CardTitle>Daily revenue</CardTitle></CardHeader>
                                 <CardContent>
                                     {report.daily.length === 0 ? <p className="text-sm text-muted-foreground">No data for this period.</p> : (
                                         <div className="flex h-56 items-end gap-1 overflow-x-auto pb-6">
@@ -95,8 +98,8 @@ export default function AdminReportsPage() {
                                     )}
                                 </CardContent>
                             </Card>
-                            <Card>
-                                <CardHeader><CardTitle>Sales by source</CardTitle></CardHeader>
+                            <Card className="h-full overflow-hidden">
+                                <CardHeader className="border-b bg-transparent"><CardTitle>Sales by source</CardTitle></CardHeader>
                                 <CardContent className="flex flex-col gap-4">
                                     {report.sources.length === 0 ? <p className="text-sm text-muted-foreground">No sales in this period.</p> : report.sources.map((source) => (
                                         <div key={source.source} className="flex items-center justify-between gap-3 text-sm">
@@ -108,8 +111,8 @@ export default function AdminReportsPage() {
                             </Card>
                         </div>
 
-                        <Card>
-                            <CardHeader><CardTitle>Top products by revenue</CardTitle></CardHeader>
+                        <Card className="h-full overflow-hidden">
+                            <CardHeader className="border-b bg-transparent"><CardTitle>Top products by revenue</CardTitle></CardHeader>
                             <CardContent className="overflow-x-auto">
                                 <Table>
                                     <TableHeader><TableRow><TableHead>Product</TableHead><TableHead className="text-right">Units sold</TableHead><TableHead className="text-right">Revenue</TableHead><TableHead className="text-right">Cost</TableHead><TableHead className="text-right">Profit</TableHead></TableRow></TableHeader>
@@ -129,15 +132,15 @@ export default function AdminReportsPage() {
                         </Card>
 
                         <div className="grid gap-4 md:grid-cols-2">
-                            <Card>
-                                <CardHeader><CardTitle>Inventory valuation</CardTitle></CardHeader>
+                            <Card className="h-full overflow-hidden">
+                                <CardHeader className="border-b bg-transparent"><CardTitle>Inventory valuation</CardTitle></CardHeader>
                                 <CardContent>
                                     <p className="text-2xl font-semibold"><MoneyText value={report.summary.inventoryValue} /></p>
                                     <p className="text-sm text-muted-foreground">Current on-hand stock × current product cost</p>
                                 </CardContent>
                             </Card>
-                            <Card>
-                                <CardHeader><CardTitle>Stock movement activity</CardTitle></CardHeader>
+                            <Card className="h-full overflow-hidden">
+                                <CardHeader className="border-b bg-transparent"><CardTitle>Stock movement activity</CardTitle></CardHeader>
                                 <CardContent className="flex flex-col gap-3">
                                     {report.stockMovements.length ? report.stockMovements.map((movement) => (
                                         <div key={movement.type} className="flex justify-between gap-3 text-sm">
