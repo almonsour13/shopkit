@@ -1,7 +1,7 @@
 "use client";
 
 import { Button } from "@/shared/components/ui/button";
-import { Download } from "lucide-react";
+import { Download, ExternalLink } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
@@ -9,6 +9,14 @@ type InstallPromptEvent = Event & {
     prompt: () => Promise<void>;
     userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
 };
+
+type NavigatorWithPwa = Navigator & {
+    standalone?: boolean;
+    getInstalledRelatedApps?: () => Promise<{ platform: string }[]>;
+};
+
+// Must be inside the manifest scope. Use your manifest's start_url if different.
+const APP_URL = "/admin";
 
 function getBrowserInstallGuidance(userAgent: string, isIos: boolean) {
     if (isIos) {
@@ -50,32 +58,42 @@ function getBrowserInstallGuidance(userAgent: string, isIos: boolean) {
 export default function AdminPwaInstallButton() {
     const [installPrompt, setInstallPrompt] =
         useState<InstallPromptEvent | null>(null);
+    const [isStandalone, setIsStandalone] = useState(false);
     const [isInstalled, setIsInstalled] = useState(false);
 
     useEffect(() => {
+        const nav = navigator as NavigatorWithPwa;
         const standaloneQuery = window.matchMedia("(display-mode: standalone)");
-        const updateInstalledState = () => {
-            const isIosStandalone =
-                (navigator as Navigator & { standalone?: boolean }).standalone ===
-                true;
-            setIsInstalled(standaloneQuery.matches || isIosStandalone);
+        const updateStandaloneState = () => {
+            setIsStandalone(standaloneQuery.matches || nav.standalone === true);
         };
         const handleBeforeInstallPrompt = (event: Event) => {
             event.preventDefault();
             setInstallPrompt(event as InstallPromptEvent);
+            // The browser only fires this when the app is not installed.
+            setIsInstalled(false);
         };
         const handleAppInstalled = () => {
             setIsInstalled(true);
             setInstallPrompt(null);
         };
 
-        updateInstalledState();
-        standaloneQuery.addEventListener("change", updateInstalledState);
+        updateStandaloneState();
+        standaloneQuery.addEventListener("change", updateStandaloneState);
         window.addEventListener(
             "beforeinstallprompt",
             handleBeforeInstallPrompt,
         );
         window.addEventListener("appinstalled", handleAppInstalled);
+
+        void nav
+            .getInstalledRelatedApps?.()
+            .then((apps) => {
+                if (apps.some((app) => app.platform === "webapp")) {
+                    setIsInstalled(true);
+                }
+            })
+            .catch(() => {});
 
         if ("serviceWorker" in navigator) {
             void navigator.serviceWorker.register("/admin/sw.js", {
@@ -84,7 +102,10 @@ export default function AdminPwaInstallButton() {
         }
 
         return () => {
-            standaloneQuery.removeEventListener("change", updateInstalledState);
+            standaloneQuery.removeEventListener(
+                "change",
+                updateStandaloneState,
+            );
             window.removeEventListener(
                 "beforeinstallprompt",
                 handleBeforeInstallPrompt,
@@ -93,7 +114,18 @@ export default function AdminPwaInstallButton() {
         };
     }, []);
 
-    if (isInstalled) return null;
+    // Already running inside the app: nothing to show.
+    if (isStandalone) return null;
+
+    const openApp = () => {
+        // A new context with noopener lets Chrome route the URL to the installed app.
+        window.open(APP_URL, "_blank", "noopener");
+        toast.info("Opening the app", {
+            description:
+                "If it opened in a tab instead, select Open in app in the address bar or launch it from your home screen.",
+            duration: 10000,
+        });
+    };
 
     const installApp = async () => {
         if (!installPrompt) {
@@ -118,16 +150,18 @@ export default function AdminPwaInstallButton() {
         }
     };
 
+    const Icon = isInstalled ? ExternalLink : Download;
+
     return (
         <Button
             type="button"
             variant="outline"
             size="2xl"
             className="w-full justify-start gap-3 px-3 text-muted-foreground hover:text-foreground"
-            onClick={installApp}
+            onClick={isInstalled ? openApp : installApp}
         >
-            <Download data-icon="inline-start" aria-hidden="true" />
-            Install app
+            <Icon data-icon="inline-start" aria-hidden="true" />
+            {isInstalled ? "Open app" : "Install app"}
         </Button>
     );
 }

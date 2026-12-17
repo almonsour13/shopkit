@@ -1,6 +1,16 @@
 import { APP_CONFIG } from "@/config/app-config";
 
-export function GET() {
+export function GET(request: Request) {
+    const url = new URL(request.url);
+    const host =
+        request.headers.get("x-forwarded-host") ??
+        request.headers.get("host") ??
+        url.host;
+    const protocol =
+        request.headers.get("x-forwarded-proto") ??
+        url.protocol.replace(":", "");
+    const origin = `${protocol}://${host}`;
+
     const manifest = {
         id: "/admin",
         name: `${APP_CONFIG.name} Admin`,
@@ -21,6 +31,13 @@ export function GET() {
                 src: "/admin-app-icon-512.png",
                 sizes: "512x512",
                 type: "image/png",
+            },
+        ],
+        related_applications: [
+            {
+                platform: "webapp",
+                url: `${origin}${url.pathname}`, // this manifest's own URL
+                id: `${origin}/admin`,
             },
         ],
     };
