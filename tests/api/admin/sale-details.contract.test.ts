@@ -35,6 +35,16 @@ describe("GET /api/admin/sales/:number", () => {
                 },
             }),
         );
+        expect(prismaMock.order.findFirst).toHaveBeenCalledWith(
+            expect.objectContaining({
+                select: expect.objectContaining({
+                    voidReason: true,
+                    stockMovements: expect.objectContaining({
+                        where: { OR: [{ type: "RETURN" }, { type: "ADJUSTMENT" }] },
+                    }),
+                }),
+            }),
+        );
     });
 
     it("rejects unauthenticated requests before querying sales", async () => {
