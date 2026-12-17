@@ -115,6 +115,8 @@ export async function PATCH(
                                 delta: -item.quantity,
                                 stockAfter: updated.stocks,
                                 note: `Order #${number}`,
+                                // Link the stock audit entry to its order, matching walk-in sales.
+                                orderId: order.id,
                                 createdById: reviewerId,
                             },
                         });
