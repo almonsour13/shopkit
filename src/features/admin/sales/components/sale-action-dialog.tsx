@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { AlertCircle, Loader2 } from "lucide-react";
 import { Button } from "@/shared/components/ui/button";
 import {
@@ -17,7 +17,11 @@ import { errorMessage } from "@/shared/lib/api";
 import { useSaleAction } from "@/features/admin/sales/hooks/use-sale-action";
 import type { SaleAction } from "@/features/admin/sales/types";
 
-type SaleActionDialogProps = { number: number; action: SaleAction | null; onClose: () => void };
+type SaleActionDialogProps = {
+    number: number;
+    action: SaleAction | null;
+    onClose: () => void;
+};
 
 const ACTION_COPY: Record<SaleAction, { title: string; description: string; confirm: string }> = {
     VOID: {
@@ -32,17 +36,21 @@ const ACTION_COPY: Record<SaleAction, { title: string; description: string; conf
     },
 };
 
-export default function SaleActionDialog({ number, action, onClose }: SaleActionDialogProps) {
+export default function SaleActionDialog(props: SaleActionDialogProps) {
+    if (!props.action) return null;
+
+    // Remount the form when the selected action changes, resetting its local state without an effect.
+    return <SaleActionDialogContent key={props.action} {...props} action={props.action} />;
+}
+
+function SaleActionDialogContent({
+    number,
+    action,
+    onClose,
+}: Omit<SaleActionDialogProps, "action"> & { action: SaleAction }) {
     const mutation = useSaleAction();
     const [reason, setReason] = useState("");
     const [error, setError] = useState<string | null>(null);
-
-    useEffect(() => {
-        setReason("");
-        setError(null);
-    }, [action]);
-
-    if (!action) return null;
     const copy = ACTION_COPY[action];
 
     const confirm = async () => {
@@ -50,10 +58,14 @@ export default function SaleActionDialog({ number, action, onClose }: SaleAction
             setError("Enter a reason before voiding this sale.");
             return;
         }
+
         setError(null);
         try {
-            await mutation.mutateAsync({ number, action, ...(action === "VOID" ? { reason: reason.trim() } : {}) });
-            setReason("");
+            await mutation.mutateAsync({
+                number,
+                action,
+                ...(action === "VOID" ? { reason: reason.trim() } : {}),
+            });
             onClose();
         } catch (cause) {
             setError(errorMessage(cause));
@@ -89,7 +101,9 @@ export default function SaleActionDialog({ number, action, onClose }: SaleAction
                     </div>
                 )}
                 <DialogFooter>
-                    <Button type="button" variant="outline" disabled={mutation.isPending} onClick={onClose} size="xl">Keep sale</Button>
+                    <Button type="button" variant="outline" disabled={mutation.isPending} onClick={onClose} size="xl">
+                        Keep sale
+                    </Button>
                     <Button type="button" variant={action === "VOID" ? "destructive" : "default"} disabled={mutation.isPending} onClick={confirm} size="xl">
                         {mutation.isPending && <Loader2 className="size-4 animate-spin" aria-hidden />}
                         {mutation.isPending ? "Saving..." : copy.confirm}
