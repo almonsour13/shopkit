@@ -1,9 +1,5 @@
 import { useOrderStore } from "@/features/order/store/order-store";
 import { api } from "@/shared/lib/api";
-import {
-    buildOrderMessage,
-    type OrderItem,
-} from "@/shared/lib/messenger";
 import { useMutation } from "@tanstack/react-query";
 import { isAxiosError } from "axios";
 import { toast } from "sonner";
@@ -17,10 +13,17 @@ type ValidateResponse = {
     }[];
 };
 
-type CheckoutSummary = { total: number; units: number };
+export type CheckoutItem = {
+    id: string;
+    name: string;
+    price: number;
+    quantity: number;
+};
+
+export type CheckoutSummary = { total: number; units: number };
 
 type UseCheckoutPreparationOptions = {
-    onPrepared: (message: string, summary: CheckoutSummary) => void;
+    onPrepared: (items: CheckoutItem[], summary: CheckoutSummary) => void;
 };
 
 function errorText(error: unknown) {
@@ -56,7 +59,7 @@ export function useCheckoutPreparation({
                 })),
             );
             const fresh = new Map(products.map((product) => [product.id, product]));
-            const order: OrderItem[] = [];
+            const items: CheckoutItem[] = [];
             let adjusted = false;
 
             for (const { product, quantity } of current) {
@@ -72,14 +75,15 @@ export function useCheckoutPreparation({
                     setQuantity(product.id, availableQuantity);
                     adjusted = true;
                 }
-                order.push({
+                items.push({
+                    id: latest.id,
                     name: latest.name,
                     price: Number(latest.price),
                     quantity: availableQuantity,
                 });
             }
 
-            if (order.length === 0) {
+            if (items.length === 0) {
                 toast.error("The items in your order are no longer available.");
                 return;
             }
@@ -90,12 +94,12 @@ export function useCheckoutPreparation({
                 return;
             }
 
-            onPrepared(buildOrderMessage(order), {
-                total: order.reduce(
+            onPrepared(items, {
+                total: items.reduce(
                     (sum, item) => sum + item.price * item.quantity,
                     0,
                 ),
-                units: order.reduce((sum, item) => sum + item.quantity, 0),
+                units: items.reduce((sum, item) => sum + item.quantity, 0),
             });
         } catch (error) {
             console.error("Order preparation failed:", error);

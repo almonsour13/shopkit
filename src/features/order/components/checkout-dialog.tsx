@@ -1,6 +1,6 @@
 "use client";
 
-import { useCheckoutPreparation } from "@/features/order/hooks/use-checkout-preparation";
+import { useCheckoutPreparation, type CheckoutItem, type CheckoutSummary } from "@/features/order/hooks/use-checkout-preparation";
 import OrderReviewDialog from "@/features/order/components/order-review-dialog";
 import { Button } from "@/shared/components/ui/button";
 import { MessageCircle, Loader2 } from "lucide-react";
@@ -12,11 +12,14 @@ type CheckoutDialogProps = {
 
 export default function CheckoutDialog({ disabled }: CheckoutDialogProps) {
     const [open, setOpen] = useState(false);
-    const [message, setMessage] = useState("");
-    const [summary, setSummary] = useState({ total: 0, units: 0 });
+    const [items, setItems] = useState<CheckoutItem[]>([]);
+    const [summary, setSummary] = useState<CheckoutSummary>({
+        total: 0,
+        units: 0,
+    });
     const { prepare, isPending } = useCheckoutPreparation({
-        onPrepared: (preparedMessage, preparedSummary) => {
-            setMessage(preparedMessage);
+        onPrepared: (preparedItems, preparedSummary) => {
+            setItems(preparedItems);
             setSummary(preparedSummary);
             setOpen(true);
         },
@@ -40,7 +43,7 @@ export default function CheckoutDialog({ disabled }: CheckoutDialogProps) {
             <OrderReviewDialog
                 open={open}
                 onOpenChange={setOpen}
-                message={message}
+                items={items}
                 summary={summary}
             />
         </>

@@ -1,3 +1,9 @@
+"use client";
+
+import type {
+    CheckoutItem,
+    CheckoutSummary,
+} from "@/features/order/hooks/use-checkout-preparation";
 import { Button } from "@/shared/components/ui/button";
 import {
     Dialog,
@@ -9,17 +15,26 @@ import {
 } from "@/shared/components/ui/dialog";
 import { MoneyText } from "@/shared/components/money-text";
 import { Textarea } from "@/shared/components/ui/textarea";
-import { MESSENGER_URL } from "@/shared/lib/messenger";
-import { Check, Copy, MessageCircle } from "lucide-react";
+import { api, errorMessage } from "@/shared/lib/api";
+import { buildOrderMessage, MESSENGER_URL } from "@/shared/lib/messenger";
+import { Loader2, MessageCircle } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
-type CheckoutSummary = { total: number; units: number };
+type CreateOrderResponse = {
+    reference: string;
+    total: number;
+    items: {
+        productName: string;
+        unitPrice: number;
+        quantity: number;
+    }[];
+};
 
 type OrderReviewDialogProps = {
     open: boolean;
     onOpenChange: (open: boolean) => void;
-    message: string;
+    items: CheckoutItem[];
     summary: CheckoutSummary;
 };
 
@@ -35,66 +50,101 @@ async function copyText(text: string) {
 export default function OrderReviewDialog({
     open,
     onOpenChange,
-    message,
+    items,
     summary,
 }: OrderReviewDialogProps) {
-    const [copied, setCopied] = useState(false);
-
-    async function copyOnly() {
-        const success = await copyText(message);
-        if (success) {
-            setCopied(true);
-            setTimeout(() => setCopied(false), 2000);
-        } else {
-            toast.info("Select the text above and copy it manually.");
-        }
-    }
+    const [savedMessage, setSavedMessage] = useState<string | null>(null);
+    const [isSaving, setIsSaving] = useState(false);
+    const message =
+        savedMessage ??
+        buildOrderMessage(
+            items.map(({ name, price, quantity }) => ({
+                name,
+                price,
+                quantity,
+            })),
+        );
 
     async function openMessenger() {
         if (!MESSENGER_URL) {
             toast.error("Messenger is not configured.");
             return;
         }
+        if (isSaving) return;
 
-        const messengerWindow = window.open(MESSENGER_URL, "_blank");
+        // Open synchronously from the click so the browser does not block the tab.
+        const messengerWindow = window.open("about:blank", "_blank");
         if (messengerWindow) messengerWindow.opener = null;
-        const copied = await copyText(message);
 
-        if (!messengerWindow) {
-            if (copied) {
-                setCopied(true);
-                toast.success(
-                    "Order copied. Open Messenger and paste it to send.",
+        setIsSaving(true);
+        try {
+            let finalMessage = savedMessage;
+
+            if (!finalMessage) {
+                const response = await api.post<CreateOrderResponse>(
+                    "/api/order",
+                    {
+                        items: items.map(({ id, quantity }) => ({
+                            id,
+                            quantity,
+                        })),
+                    },
                 );
-            } else {
-                toast.info(
-                    "Messenger didn't open. Copy the message above and open Messenger to continue.",
+                const createdOrder = response.data;
+                finalMessage = buildOrderMessage(
+                    createdOrder.items.map((item) => ({
+                        name: item.productName,
+                        price: item.unitPrice,
+                        quantity: item.quantity,
+                    })),
+                    createdOrder.reference,
                 );
+                setSavedMessage(finalMessage);
             }
-            return;
-        }
 
-        if (copied) {
-            toast.success("Order copied. Paste it in the chat and send.");
-            onOpenChange(false);
-            return;
-        }
+            if (messengerWindow) {
+                messengerWindow.location.href = MESSENGER_URL;
+            }
 
-        toast.info(
-            "Messenger opened. Copy the message above and paste it into the chat.",
-        );
+            const copied = await copyText(finalMessage);
+            if (copied) {
+                toast.success(
+                    messengerWindow
+                        ? "Pending order saved. Paste the copied summary in Messenger and send it."
+                        : "Pending order saved and copied. Open Messenger and paste the summary to send it.",
+                );
+                onOpenChange(false);
+                return;
+            }
+
+            toast.info(
+                messengerWindow
+                    ? "Pending order saved and Messenger opened. Copy the order summary from the text box and send it."
+                    : "Pending order saved. Copy the order summary from the text box, then open Messenger and send it.",
+            );
+        } catch (error) {
+            messengerWindow?.close();
+            console.error("Order checkout failed:", error);
+            toast.error("Could not save your order.", {
+                description: errorMessage(error),
+            });
+        } finally {
+            setIsSaving(false);
+        }
     }
 
     return (
-        <Dialog open={open} onOpenChange={onOpenChange}>
+        <Dialog open={open} onOpenChange={isSaving ? undefined : onOpenChange}>
             <DialogContent className="gap-4 md:max-w-xl">
                 <DialogHeader>
                     <DialogTitle className="text-lg tracking-tight">
                         Review your order
                     </DialogTitle>
                     <DialogDescription>
-                        Send this to us on Messenger to confirm payment and
-                        delivery.
+                        Your order will be saved as pending. Then send the
+                        copied summary on Messenger so the shop can confirm the
+                        details. Stock is not deducted until the admin approves
+                        the order.
                     </DialogDescription>
                 </DialogHeader>
 
@@ -113,28 +163,12 @@ export default function OrderReviewDialog({
                 </div>
 
                 <div className="flex flex-col gap-2">
-                    <div className="flex items-center justify-between gap-2">
-                        <label
-                            htmlFor="order-message"
-                            className="text-xs font-medium uppercase tracking-wide text-muted-foreground"
-                        >
-                            Message to send
-                        </label>
-                        <Button
-                            type="button"
-                            variant="ghost"
-                            size="sm"
-                            className="h-8 px-2"
-                            onClick={copyOnly}
-                        >
-                            {copied ? (
-                                <Check className="size-4 text-primary" aria-hidden />
-                            ) : (
-                                <Copy className="size-4" aria-hidden />
-                            )}
-                            {copied ? "Copied" : "Copy"}
-                        </Button>
-                    </div>
+                    <label
+                        htmlFor="order-message"
+                        className="text-xs font-medium uppercase tracking-wide text-muted-foreground"
+                    >
+                        Message to send
+                    </label>
                     <Textarea
                         id="order-message"
                         readOnly
@@ -149,6 +183,7 @@ export default function OrderReviewDialog({
                         type="button"
                         variant="outline"
                         size="2xl"
+                        disabled={isSaving}
                         onClick={() => onOpenChange(false)}
                     >
                         Back
@@ -157,10 +192,19 @@ export default function OrderReviewDialog({
                         type="button"
                         size="2xl"
                         className="sm:flex-1"
+                        disabled={isSaving}
                         onClick={openMessenger}
                     >
-                        <MessageCircle className="size-4" aria-hidden />
-                        Copy order &amp; open Messenger
+                        {isSaving ? (
+                            <Loader2 className="size-4 animate-spin" aria-hidden />
+                        ) : (
+                            <MessageCircle className="size-4" aria-hidden />
+                        )}
+                        {isSaving
+                            ? "Saving pending order..."
+                            : savedMessage
+                              ? "Open Messenger again"
+                              : "Save order & open Messenger"}
                     </Button>
                 </DialogFooter>
             </DialogContent>
