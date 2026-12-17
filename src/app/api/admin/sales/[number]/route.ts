@@ -58,13 +58,7 @@ export async function GET(
                 },
                 stockMovements: {
                     where: {
-                        OR: [
-                            { type: "RETURN" },
-                            {
-                                type: "ADJUSTMENT",
-                                note: `Voided sale #${number}`,
-                            },
-                        ],
+                        OR: [{ type: "RETURN" }, { type: "ADJUSTMENT" }],
                     },
                     orderBy: { createdAt: "desc" },
                     take: 1,
