@@ -86,7 +86,7 @@ export default function LoginForm() {
                         </p>
                     </div>
                 </div>
-                <div className="fleax-1 w-full rounded-b-none md:rounded-b-md min-h-full md:max-w-lg flex items-center justify-center md:m-4">
+                <div className="flex-1 w-full rounded-b-none md:rounded-b-md min-h-full md:max-w-lg flex items-center justify-center md:m-4">
                     <Card className="w-full border-none py-8 pb-12 md:p-8 md:py-12">
                         <CardHeader className="border-ba">
                             <CardTitle className="text-4xl md:text-4xl">
