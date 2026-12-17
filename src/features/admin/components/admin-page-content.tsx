@@ -6,15 +6,23 @@ import { usePathname } from "next/navigation";
 import { type ComponentProps } from "react";
 
 const ADMIN_PAGE_DESCRIPTIONS: Record<string, string> = {
-    "/admin": "View sales performance, recent orders, and inventory activity at a glance.",
-    "/admin/products": "Manage your product catalog, pricing, visibility, and stock details.",
-    "/admin/categories": "Organize products into clear groups and jump straight to the products in each category.",
-    "/admin/products/new": "Create a product and set its details, pricing, images, and inventory.",
-    "/admin/orders": "Review and manage customer orders across their current statuses.",
-    "/admin/orders/new": "Create a customer order by selecting products and entering order details.",
+    "/admin":
+        "View sales performance, recent orders, and inventory activity at a glance.",
+    "/admin/products":
+        "Manage your product catalog, pricing, visibility, and stock details.",
+    "/admin/categories":
+        "Organize products into clear groups and jump straight to the products in each category.",
+    "/admin/products/new":
+        "Create a product and set its details, pricing, images, and inventory.",
+    "/admin/orders":
+        "Review and manage customer orders across their current statuses.",
+    "/admin/orders/new":
+        "Create a customer order by selecting products and entering order details.",
     "/admin/sales": "Review completed sales and the revenue they generated.",
-    "/admin/inventory": "Monitor stock levels and review recent inventory activity.",
-    "/admin/inventory/movements": "Review stock additions, deductions, and adjustments across products.",
+    "/admin/inventory":
+        "Monitor stock levels and review recent inventory activity.",
+    "/admin/inventory/movements":
+        "Review stock additions, deductions, and adjustments across products.",
     "/admin/account": "Manage your admin profile and password settings.",
 };
 
