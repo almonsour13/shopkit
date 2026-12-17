@@ -35,7 +35,7 @@ export default function StoreHeader() {
     }, [menuOpen]);
 
     return (
-        <header className="sticky top-0 px-4 z-40 h-16 w-full border-b bg-background/85 backdrop-blur supports-[backdrop-filter]:bg-background/85 md:h-20">
+        <header className="sticky top-0 px-4 z-40 h-16 w-full border-b bg-background/85 backdrop-blur md:h-20">
             <ContentContainer className="relative grid h-full grid-cols-[1fr_auto_1fr] items-center gap-4 md:flex md:justify-between">
                 {/* left: menu button (mobile) / brand (desktop) */}
                 <div className="flex items-center">
@@ -66,6 +66,7 @@ export default function StoreHeader() {
                 <Link
                     href="/"
                     aria-label={APP_CONFIG.name}
+                    onClick={() => setMenuOpen(false)}
                     className="flex justify-center rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:hidden"
                 >
                     <Logo className="w-12" />
@@ -85,7 +86,7 @@ export default function StoreHeader() {
                                     href={link.href}
                                     aria-current={active ? "page" : undefined}
                                     className={cn(
-                                        "relative flex h-full items-center rounded-md border-b-2 border-transparent px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                                        "relative flex h-full items-center px-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
                                         active
                                             ? "text-primary"
                                             : "text-muted-foreground hover:text-foreground",
@@ -94,7 +95,7 @@ export default function StoreHeader() {
                                     {link.label}
                                     {active && (
                                         <span
-                                            className="absolute inset-x-3 bottom-0 h-px rounded-full bg-primary"
+                                            className="absolute inset-x-3 bottom-0 h-0.5 rounded-full bg-primary"
                                             aria-hidden
                                         />
                                     )}
@@ -133,7 +134,7 @@ export default function StoreHeader() {
                         type="button"
                         aria-label="Close menu"
                         tabIndex={-1}
-                        className="fixed inset-x-0 bottom-0 top-16 z-30 bg-foreground/20 md:hidden"
+                        className="absolute inset-x-0 top-full z-30 h-dvh bg-foreground/20 md:hidden"
                         onClick={() => setMenuOpen(false)}
                     />
                     <nav
