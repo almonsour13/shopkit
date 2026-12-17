@@ -45,3 +45,8 @@ export interface AdminProduct extends Omit<Product, "images"> {
         name: string;
     } | null;
 }
+
+export interface AdminProductListItem extends AdminProduct {
+    /** Revenue from approved and completed orders, excluding returned orders. */
+    revenue: number;
+}

@@ -3,7 +3,7 @@
 import { useDebounce } from "@/shared/hooks/use-debounce";
 import { useUpdateSearchParams } from "@/shared/hooks/use-update-search-params";
 import { api } from "@/shared/lib/api";
-import { AdminProduct } from "@/shared/types";
+import type { AdminProductListItem } from "@/shared/types";
 import type { Paginated } from "@/shared/types";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useCallback, useEffect, useState } from "react";
@@ -13,7 +13,6 @@ const PAGE_SIZE = 20;
 
 type ProductStatusFilter = AdminProductStatus | "ALL";
 
-// module-level so the object identity is stable across renders
 const URL_DEFAULTS = { page: 1, status: "ALL" };
 const URL_KEYS = ["q", "status", "category", "page"];
 
@@ -22,16 +21,13 @@ export const useAdminProducts = ({ limit = PAGE_SIZE } = {}) => {
         defaults: URL_DEFAULTS,
     });
 
-    // URL is the source of truth for filters and page
     const page = Math.max(1, Number(searchParams.get("page")) || 1);
     const status = (searchParams.get("status") ?? "ALL") as ProductStatusFilter;
     const category = searchParams.get("category") ?? "";
 
-    // Local state only for the input, so typing stays responsive
     const [search, setSearch] = useState(searchParams.get("q") ?? "");
     const debouncedSearch = useDebounce(search.trim());
 
-    // Push the debounced search to the URL and go back to page 1
     useEffect(() => {
         if (debouncedSearch !== (searchParams.get("q") ?? "")) {
             updateParams({ q: debouncedSearch, page: 1 });
@@ -69,7 +65,7 @@ export const useAdminProducts = ({ limit = PAGE_SIZE } = {}) => {
     const query = useQuery({
         queryKey: productKeys.adminList(filters),
         queryFn: async ({ signal }) => {
-            const { data } = await api.get<Paginated<AdminProduct>>(
+            const { data } = await api.get<Paginated<AdminProductListItem>>(
                 "/api/admin/products",
                 {
                     params: {

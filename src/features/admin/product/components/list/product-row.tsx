@@ -16,13 +16,13 @@ import {
 } from "@/shared/components/ui/dropdown-menu";
 import { TableCell, TableRow } from "@/shared/components/ui/table";
 import { cn } from "@/shared/lib/utils";
-import { AdminProduct } from "@/shared/types";
+import type { AdminProductListItem } from "@/shared/types";
 import { Edit, Ellipsis, Eye, PackagePlus, Star } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 
 type ProductRowProps = {
-    product: AdminProduct;
+    product: AdminProductListItem;
 };
 
 export default function ProductRow({ product }: ProductRowProps) {
@@ -64,15 +64,15 @@ export default function ProductRow({ product }: ProductRowProps) {
             <TableCell className="font-medium">
                 {product.category?.name}
             </TableCell>
-
             <TableCell className="font-medium tabular-nums">
                 <MoneyText value={product.price} />
             </TableCell>
-
             <TableCell className="tabular-nums text-muted-foreground">
                 <MoneyText value={product.costPrice} />
             </TableCell>
-
+            <TableCell className="font-medium tabular-nums">
+                <MoneyText value={product.revenue} />
+            </TableCell>
             <TableCell
                 className={cn(
                     "tabular-nums",
@@ -83,7 +83,6 @@ export default function ProductRow({ product }: ProductRowProps) {
             >
                 {product.stocks <= 0 ? "Out of stock" : product.stocks}
             </TableCell>
-
             <TableCell className="hidden">
                 {product.featured ? (
                     <span className="inline-flex items-center text-primary">
@@ -97,13 +96,11 @@ export default function ProductRow({ product }: ProductRowProps) {
                     </span>
                 )}
             </TableCell>
-
             <TableCell>
                 <Badge className={cn(STATUS_STYLES[product.status])}>
                     {STATUS_LABELS[product.status]}
                 </Badge>
             </TableCell>
-
             <TableCell className="text-center">
                 <DropdownMenu>
                     <DropdownMenuTrigger

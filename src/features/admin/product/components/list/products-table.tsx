@@ -9,7 +9,7 @@ import {
     TableRow,
 } from "@/shared/components/ui/table";
 import { cn } from "@/shared/lib/utils";
-import type { AdminProduct } from "@/shared/types";
+import type { AdminProductListItem } from "@/shared/types";
 
 export default function ProductsTable({
     products,
@@ -18,7 +18,7 @@ export default function ProductsTable({
     isFetching,
     onPageChange,
 }: {
-    products: AdminProduct[];
+    products: AdminProductListItem[];
     page: number;
     totalPages: number;
     isFetching: boolean;
@@ -31,7 +31,6 @@ export default function ProductsTable({
                 isFetching && "opacity-60",
             )}
         >
-            {/* Reset Card padding so the table aligns with the card border. */}
             <Card className="overflow-hidden p-0">
                 <Table>
                     <TableHeader>
@@ -40,6 +39,7 @@ export default function ProductsTable({
                             <TableHead>Category</TableHead>
                             <TableHead>Price</TableHead>
                             <TableHead>Cost price</TableHead>
+                            <TableHead>Revenue</TableHead>
                             <TableHead>Stocks</TableHead>
                             <TableHead className="hidden">Featured</TableHead>
                             <TableHead>Status</TableHead>

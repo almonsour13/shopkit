@@ -94,7 +94,34 @@ export async function GET(request: NextRequest) {
             prisma.product.count({ where }),
         ]);
 
-        const items = rows.map(serializeAdminProduct);
+        // Aggregate revenue only for the current page to avoid one query per product.
+        const productIds = rows.map((product) => product.id);
+        const revenueRows = productIds.length
+            ? await prisma.orderItem.groupBy({
+                  by: ["productId"],
+                  where: {
+                      productId: { in: productIds },
+                      order: {
+                          is: {
+                              status: { in: ["APPROVED", "COMPLETED"] },
+                              returnedAt: null,
+                          },
+                      },
+                  },
+                  _sum: { lineTotal: true },
+              })
+            : [];
+
+        const revenueByProductId = new Map(
+            revenueRows.map((row) => [
+                row.productId,
+                row._sum.lineTotal?.toNumber() ?? 0,
+            ]),
+        );
+        const items = rows.map((product) => ({
+            ...serializeAdminProduct(product),
+            revenue: revenueByProductId.get(product.id) ?? 0,
+        }));
 
         return json(
             { items, meta: buildMeta(page, limit, total) },
