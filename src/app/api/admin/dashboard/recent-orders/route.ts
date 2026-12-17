@@ -34,7 +34,7 @@ export async function GET() {
             }),
         ]);
 
-        const serializeOrder = (order: (typeof recentOrders)[number]) => ({
+        const serializeOrder = <T extends { total: unknown }>(order: T) => ({
             ...order,
             total: Number(order.total),
         });
