@@ -6,6 +6,7 @@ import { useAuth } from "@/features/auth";
 import { Logo } from "@/shared/components/logo";
 import { ModeToggle } from "@/shared/components/mode-toggle";
 import { Button, buttonVariants } from "@/shared/components/ui/button";
+import { ScrollArea } from "@/shared/components/ui/scroll-area";
 import {
     ADMIN_NAV_ITEMS,
     type AdminNavItem,
@@ -71,44 +72,81 @@ export default function AdminSidebar() {
                         </div>
                         <ModeToggle />
                     </div>
-                    <nav
-                        aria-label="Admin"
-                        className="flex flex-1 flex-col gap-1 overflow-y-auto p-3"
-                    >
-                        {ADMIN_NAV_ITEMS.map((item) => {
-                            const active = isNavigationItemActive(
-                                pathname,
-                                item,
-                            );
+                    <ScrollArea className="min-h-0">
+                        <nav
+                            aria-label="Admin"
+                            className="flex flex-1 flex-col gap-1 p-3"
+                        >
+                            {ADMIN_NAV_ITEMS.map((item) => {
+                                const active = isNavigationItemActive(
+                                    pathname,
+                                    item,
+                                );
 
-                            return (
-                                <Link
-                                    key={item.href}
-                                    href={item.href}
-                                    prefetch={true}
-                                    aria-current={active ? "page" : undefined}
-                                    onClick={closeSidebar}
-                                    className={cn(
-                                        buttonVariants({
-                                            variant: active
-                                                ? "default"
-                                                : "ghost",
-                                            size: "xl",
-                                        }),
-                                        "w-full justify-start gap-4 px-3",
-                                    )}
-                                >
-                                    <item.icon
-                                        className="size-5 shrink-0"
-                                        aria-hidden="true"
-                                    />
-                                    {item.label}
-                                </Link>
-                            );
-                        })}
-                    </nav>
+                                return (
+                                    <Link
+                                        key={item.href}
+                                        href={item.href}
+                                        prefetch={true}
+                                        aria-current={
+                                            active ? "page" : undefined
+                                        }
+                                        onClick={closeSidebar}
+                                        className={cn(
+                                            buttonVariants({
+                                                variant: active
+                                                    ? "default"
+                                                    : "ghost",
+                                                size: "xl",
+                                            }),
+                                            "w-full justify-start gap-4 px-3",
+                                        )}
+                                    >
+                                        <item.icon
+                                            className="size-5 shrink-0"
+                                            aria-hidden="true"
+                                        />
+                                        {item.label}
+                                    </Link>
+                                );
+                            })}
+                            {ADMIN_NAV_ITEMS.map((item) => {
+                                const active = isNavigationItemActive(
+                                    pathname,
+                                    item,
+                                );
 
-                    <div className="flex flex-col gap-1 p-3">
+                                return (
+                                    <Link
+                                        key={item.href}
+                                        href={item.href}
+                                        prefetch={true}
+                                        aria-current={
+                                            active ? "page" : undefined
+                                        }
+                                        onClick={closeSidebar}
+                                        className={cn(
+                                            buttonVariants({
+                                                variant: active
+                                                    ? "default"
+                                                    : "ghost",
+                                                size: "xl",
+                                            }),
+                                            "w-full justify-start gap-4 px-3",
+                                        )}
+                                    >
+                                        <item.icon
+                                            className="size-5 shrink-0"
+                                            aria-hidden="true"
+                                        />
+                                        {item.label}
+                                    </Link>
+                                );
+                            })}
+                        </nav>
+                    </ScrollArea>
+
+                    <div className="flex flex-col gap-1 p-3 border-t">
                         <AdminPwaInstallButton />
                         <Link
                             href="/"
@@ -128,56 +166,55 @@ export default function AdminSidebar() {
                             />
                             View store
                         </Link>
-
-                        <div className="mt-2 flex items-center gap-3 border-t px-1 pt-3">
-                            {user && (
-                                <>
-                                    <span
-                                        className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-semibold uppercase text-primary-foreground"
-                                        aria-hidden="true"
-                                    >
-                                        {user.name.charAt(0)}
-                                    </span>
-                                    <div className="min-w-0 flex-1">
-                                        <p className="truncate text-sm font-medium">
-                                            {user.name}
-                                        </p>
-                                        <p className="truncate text-xs text-muted-foreground">
-                                            @{user.username}
-                                        </p>
-                                    </div>
-                                </>
-                            )}
-                            <Button
-                                variant="ghost"
-                                size="icon"
-                                className={cn("shrink-0", !user && "ml-auto")}
-                                disabled={isLoggingOut}
-                                aria-label={
-                                    isLoggingOut ? "Logging out" : "Log out"
-                                }
-                                title="Log out"
-                                onClick={() => {
-                                    startTransition(async () => {
-                                        try {
-                                            await logout();
-                                        } catch {
-                                            toast.error(
-                                                "Couldn't log out. Please try again.",
-                                            );
-                                        }
-                                    });
-                                }}
-                            >
-                                <LogOut
-                                    className={cn(
-                                        "size-4",
-                                        isLoggingOut && "animate-pulse",
-                                    )}
+                    </div>
+                    <div className="flex h-16 shrink-0 items-center gap-4 border-t px-4">
+                        {user && (
+                            <>
+                                <span
+                                    className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-semibold uppercase text-primary-foreground"
                                     aria-hidden="true"
-                                />
-                            </Button>
-                        </div>
+                                >
+                                    {user.name.charAt(0)}
+                                </span>
+                                <div className="min-w-0 flex-1">
+                                    <p className="truncate text-sm font-medium">
+                                        {user.name}
+                                    </p>
+                                    <p className="truncate text-xs text-muted-foreground">
+                                        @{user.username}
+                                    </p>
+                                </div>
+                            </>
+                        )}
+                        <Button
+                            variant="ghost"
+                            size="icon-lg"
+                            className={cn("shrink-0", !user && "ml-auto")}
+                            disabled={isLoggingOut}
+                            aria-label={
+                                isLoggingOut ? "Logging out" : "Log out"
+                            }
+                            title="Log out"
+                            onClick={() => {
+                                startTransition(async () => {
+                                    try {
+                                        await logout();
+                                    } catch {
+                                        toast.error(
+                                            "Couldn't log out. Please try again.",
+                                        );
+                                    }
+                                });
+                            }}
+                        >
+                            <LogOut
+                                className={cn(
+                                    "size-4",
+                                    isLoggingOut && "animate-pulse",
+                                )}
+                                aria-hidden="true"
+                            />
+                        </Button>
                     </div>
                 </div>
             </aside>
