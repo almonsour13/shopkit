@@ -4,7 +4,7 @@ import {
     serializeAdminProduct,
 } from "@/features/admin/product/server";
 import { requireAdmin } from "@/features/auth/session";
-import type { Prisma } from "@/generated/prisma/client";
+import { Prisma } from "@/generated/prisma/client";
 import { json } from "@/server/infrastructure/http";
 import { buildMeta, parsePagination } from "@/shared/lib/pagination";
 import { prisma } from "@/server/infrastructure/prisma";
@@ -94,38 +94,38 @@ export async function GET(request: NextRequest) {
             prisma.product.count({ where }),
         ]);
 
-        // Aggregate sold quantities and revenue for the current page in one query.
+        // Use the saved unit-cost snapshot so historical profit isn't affected by later price edits.
         const productIds = rows.map((product) => product.id);
         const productSalesRows = productIds.length
-            ? await prisma.orderItem.groupBy({
-                  by: ["productId"],
-                  where: {
-                      productId: { in: productIds },
-                      order: {
-                          is: {
-                              status: { in: ["APPROVED", "COMPLETED"] },
-                              returnedAt: null,
-                          },
-                      },
-                  },
-                  _sum: { lineTotal: true, quantity: true },
-              })
+            ? await prisma.$queryRaw<
+                  Array<{ productId: string; revenue: number; sold: number; profit: number }>
+              >(Prisma.sql`
+                  SELECT
+                      oi."productId",
+                      COALESCE(SUM(oi."lineTotal"), 0)::float8 AS revenue,
+                      COALESCE(SUM(oi."quantity"), 0)::int AS sold,
+                      COALESCE(SUM(oi."lineTotal" - oi."unitCost" * oi."quantity"), 0)::float8 AS profit
+                  FROM "OrderItem" oi
+                  JOIN "Order" o ON o.id = oi."orderId"
+                  WHERE oi."productId" IN (${Prisma.join(productIds)})
+                    AND o."status" IN ('APPROVED', 'COMPLETED')
+                    AND o."returnedAt" IS NULL
+                  GROUP BY oi."productId"
+              `)
             : [];
 
         const salesByProductId = new Map(
-            productSalesRows.map((row) => [
-                row.productId,
-                {
-                    revenue: row._sum.lineTotal?.toNumber() ?? 0,
-                    sold: row._sum.quantity ?? 0,
-                },
-            ]),
+            productSalesRows.map((row) => [row.productId, row]),
         );
-        const items = rows.map((product) => ({
-            ...serializeAdminProduct(product),
-            revenue: salesByProductId.get(product.id)?.revenue ?? 0,
-            sold: salesByProductId.get(product.id)?.sold ?? 0,
-        }));
+        const items = rows.map((product) => {
+            const sales = salesByProductId.get(product.id);
+            return {
+                ...serializeAdminProduct(product),
+                revenue: sales?.revenue ?? 0,
+                sold: sales?.sold ?? 0,
+                profit: sales?.profit ?? 0,
+            };
+        });
 
         return json(
             { items, meta: buildMeta(page, limit, total) },
