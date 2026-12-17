@@ -1,9 +1,9 @@
 "use client";
 
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { Toaster } from "sonner";
 import { AuthProvider } from "@/features/auth";
 import { ThemeProvider } from "@/shared/components/theme-provider";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { Toaster } from "sonner";
 
 const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: false } },
@@ -18,7 +18,7 @@ export function Providers({ children }: ProvidersProps) {
         <ThemeProvider
             attribute="class"
             defaultTheme="light"
-            enableSystem
+            // enableSystem
             disableTransitionOnChange
         >
             <QueryClientProvider client={queryClient}>
