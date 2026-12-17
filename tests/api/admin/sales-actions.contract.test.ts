@@ -22,10 +22,20 @@ const makeRequest = (body: unknown) =>
 
 function makeTransaction({
     returned = false,
-    items = [{ productId: "product-1" as string | null, productName: "Rod", quantity: 2 }],
+    items = [
+        {
+            productId: "product-1" as string | null,
+            productName: "Rod",
+            quantity: 2,
+        },
+    ],
 }: {
     returned?: boolean;
-    items?: Array<{ productId: string | null; productName: string; quantity: number }>;
+    items?: Array<{
+        productId: string | null;
+        productName: string;
+        quantity: number;
+    }>;
 } = {}) {
     return {
         $queryRaw: vi.fn().mockResolvedValue([{ id: "order-1" }]),
@@ -39,7 +49,9 @@ function makeTransaction({
             updateMany: vi.fn().mockResolvedValue({ count: 1 }),
         },
         stockMovement: {
-            findFirst: vi.fn().mockResolvedValue(returned ? { id: "return-1" } : null),
+            findFirst: vi
+                .fn()
+                .mockResolvedValue(returned ? { id: "return-1" } : null),
             create: vi.fn().mockResolvedValue({}),
         },
         product: {
@@ -68,7 +80,7 @@ describe("POST /api/admin/sales/:number/actions", () => {
         await expect(response.json()).resolves.toEqual({
             number: 204,
             action: "VOID",
-            status: "CANCELLED",
+            status: "VOIDED", // CHANGED: was CANCELLED
         });
         expect(tx.product.updateMany).toHaveBeenCalledWith({
             where: { id: "product-1" },
@@ -87,7 +99,12 @@ describe("POST /api/admin/sales/:number/actions", () => {
         });
         expect(tx.order.updateMany).toHaveBeenCalledWith({
             where: { id: "order-1", status: "COMPLETED" },
-            data: { status: "CANCELLED", cancelledAt: expect.any(Date) },
+            // CHANGED: void sets VOIDED + audit fields
+            data: {
+                status: "VOIDED",
+                voidedAt: expect.any(Date),
+                voidedById: expect.any(String),
+            },
         });
     });
 
@@ -125,7 +142,11 @@ describe("POST /api/admin/sales/:number/actions", () => {
     });
 
     it("fails closed when an item has no product to restore", async () => {
-        const tx = makeTransaction({ items: [{ productId: null, productName: "Removed item", quantity: 1 }] });
+        const tx = makeTransaction({
+            items: [
+                { productId: null, productName: "Removed item", quantity: 1 },
+            ],
+        });
         prismaMock.$transaction.mockImplementation((callback) => callback(tx));
 
         const response = await POST(makeRequest({ action: "VOID" }), {
@@ -139,10 +160,13 @@ describe("POST /api/admin/sales/:number/actions", () => {
 
     it("rejects requests without an admin session before parsing the body", async () => {
         authMock.requireAdmin.mockResolvedValue(null);
-        const request = new Request("http://localhost/api/admin/sales/204/actions", {
-            method: "POST",
-            body: "not json",
-        });
+        const request = new Request(
+            "http://localhost/api/admin/sales/204/actions",
+            {
+                method: "POST",
+                body: "not json",
+            },
+        );
 
         const response = await POST(request, {
             params: Promise.resolve({ number: "204" }),

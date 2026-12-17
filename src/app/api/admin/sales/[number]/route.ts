@@ -58,7 +58,10 @@ export async function GET(
                     where: {
                         OR: [
                             { type: "RETURN" },
-                            { type: "ADJUSTMENT", note: `Voided sale #${number}` },
+                            {
+                                type: "ADJUSTMENT",
+                                note: `Voided sale #${number}`,
+                            },
                         ],
                     },
                     orderBy: { createdAt: "desc" },
@@ -76,12 +79,13 @@ export async function GET(
 
         const { stockMovements, total, items, ...details } = sale;
         const saleTotal = Number(total);
-        const cost = Math.round(
-            items.reduce(
-                (sum, item) => sum + item.quantity * Number(item.unitCost),
-                0,
-            ) * 100,
-        ) / 100;
+        const cost =
+            Math.round(
+                items.reduce(
+                    (sum, item) => sum + item.quantity * Number(item.unitCost),
+                    0,
+                ) * 100,
+            ) / 100;
         const profit = Math.round((saleTotal - cost) * 100) / 100;
 
         return json({
@@ -90,14 +94,20 @@ export async function GET(
             cost,
             profit,
             saleState:
-                sale.status === "CANCELLED"
+                // CHANGED: voids now use the VOIDED status (CANCELLED kept for legacy rows)
+                sale.status === "VOIDED" || sale.status === "CANCELLED"
                     ? "VOIDED"
-                    : stockMovements.some((movement) => movement.type === "RETURN")
+                    : stockMovements.some(
+                            (movement) => movement.type === "RETURN",
+                        )
                       ? "RETURNED"
                       : "COMPLETED",
             auditEvent: stockMovements[0]
                 ? {
-                      action: stockMovements[0].type === "RETURN" ? "RETURN" : "VOID",
+                      action:
+                          stockMovements[0].type === "RETURN"
+                              ? "RETURN"
+                              : "VOID",
                       createdAt: stockMovements[0].createdAt,
                       createdBy: stockMovements[0].createdBy?.name ?? null,
                   }

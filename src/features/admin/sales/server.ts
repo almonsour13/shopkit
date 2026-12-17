@@ -1,7 +1,7 @@
 import "server-only";
 
-import { prisma } from "@/server/infrastructure/prisma";
 import type { SaleAction } from "@/features/admin/sales/types";
+import { prisma } from "@/server/infrastructure/prisma";
 
 export class SaleActionError extends Error {
     constructor(
@@ -56,7 +56,10 @@ export async function applySaleAction(
             select: { id: true },
         });
         if (existingReturn) {
-            throw new SaleActionError("This sale has already been returned", 409);
+            throw new SaleActionError(
+                "This sale has already been returned",
+                409,
+            );
         }
 
         const items = [...order.items].sort((a, b) =>
@@ -129,7 +132,12 @@ export async function applySaleAction(
         if (action === "VOID") {
             const update = await tx.order.updateMany({
                 where: { id: order.id, status: "COMPLETED" },
-                data: { status: "CANCELLED", cancelledAt: new Date() },
+                // CHANGED: void sets VOIDED + audit fields instead of CANCELLED
+                data: {
+                    status: "VOIDED",
+                    voidedAt: new Date(),
+                    voidedById: adminId,
+                },
             });
             if (update.count !== 1) {
                 throw new SaleActionError(
@@ -142,7 +150,7 @@ export async function applySaleAction(
         return {
             number,
             action,
-            status: action === "VOID" ? "CANCELLED" : "COMPLETED",
+            status: action === "VOID" ? "VOIDED" : "COMPLETED", // CHANGED: was CANCELLED
         };
     });
 }
