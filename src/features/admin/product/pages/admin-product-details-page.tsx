@@ -35,7 +35,7 @@ export default function AdminProductDetailsPage() {
                 hideMenu
                 className="bg-sidebar"
             >
-                <BackButton />
+                <BackButton fallbackUrl="/admin/products" />
                 <div className="flex flex-1 items-center justify-between">
                     <h1>Product details</h1>
                     {product && (

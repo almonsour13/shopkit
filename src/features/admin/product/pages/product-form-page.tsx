@@ -1,28 +1,16 @@
 // admin-product-form-page.tsx
 "use client";
 
-import {
-    AdminPage,
-    AdminPageContent,
-    AdminPageHeader,
-} from "@/features/admin";
-import Link from "next/link";
-import { buttonVariants } from "@/shared/components/ui/button";
-import { errorMessage } from "@/shared/lib/api";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { AlertCircle } from "lucide-react";
-import { useParams, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
-import { FormProvider, useForm, type SubmitHandler } from "react-hook-form";
+import { AdminPage, AdminPageContent, AdminPageHeader } from "@/features/admin";
 import BasicInfoSection from "@/features/admin/product/components/form/basic-info-card";
 import FormFooter from "@/features/admin/product/components/form/form-footer";
 import FormLoadError from "@/features/admin/product/components/form/form-load-error";
 import FormSkeleton from "@/features/admin/product/components/form/form-skeleton";
 import InventorySection from "@/features/admin/product/components/form/inventory-card";
 import PricingSection from "@/features/admin/product/components/form/pricing-card";
+import ProductChangePreview from "@/features/admin/product/components/form/product-change-preview";
 import ProductImagesField from "@/features/admin/product/components/form/product-images-field";
 import VisibilitySection from "@/features/admin/product/components/form/visibility-card";
-import ProductChangePreview from "@/features/admin/product/components/form/product-change-preview";
 import { useAdminProductDetails } from "@/features/admin/product/hooks/use-admin-product-details";
 import { useAdminProductMutation } from "@/features/admin/product/hooks/use-admin-product-mutation";
 import {
@@ -31,6 +19,13 @@ import {
     type ProductFormInput,
     type ProductFormValues,
 } from "@/features/admin/product/schema";
+import { BackButton } from "@/shared/components/back-button";
+import { errorMessage } from "@/shared/lib/api";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { AlertCircle } from "lucide-react";
+import { useParams, useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import { FormProvider, useForm, type SubmitHandler } from "react-hook-form";
 
 const DEFAULT_VALUES: ProductFormInput = {
     name: "",
@@ -102,12 +97,7 @@ export default function AdminProductFormPage() {
     return (
         <AdminPage>
             <AdminPageHeader title="Products" hideMenu>
-                <Link
-                    href="/admin/products"
-                    className={buttonVariants({ variant: "outline" })}
-                >
-                    Back to products
-                </Link>
+                <BackButton fallbackUrl="/admin/products" />
                 <h1 className="truncate font-semibold tracking-tight">
                     {isEdit
                         ? `Edit ${product?.name ?? "product"}`
@@ -168,7 +158,9 @@ export default function AdminProductFormPage() {
                                         }
                                     />
                                     <VisibilitySection />
-                                    <ProductChangePreview currentProduct={product} />
+                                    <ProductChangePreview
+                                        currentProduct={product}
+                                    />
                                 </div>
                             </div>
 
