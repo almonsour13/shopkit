@@ -1,96 +1,143 @@
-# Ethan Fishing
 
-The Ethan Fishing storefront is built with Next.js, React, TypeScript, and Prisma.
-Its source is organized by product feature, with Next.js route entry points kept
-in `src/app`.
+# Shopkit
+
+**A modern, production-minded commerce foundation for fast storefronts and capable store operations.**
+
+Shopkit brings the customer-facing shopping experience and the tools behind it into one cohesive application. Its feature-oriented architecture supports product discovery, order handling, inventory tracking, and day-to-day store management without turning the codebase into a maze.
+
+> One codebase. A complete storefront-to-back-office workflow. A foundation built to grow.
+
+## What powers Shopkit
+
+- **Modern storefront** — responsive product browsing, category navigation, product details, and a streamlined order flow.
+- **Store administration** — manage products, categories, orders, sales, and inventory from a dedicated admin workspace.
+- **Inventory visibility** — track stock levels and movement history with auditable operations.
+- **Order workflows** — handle online orders and walk-in sales with explicit status transitions.
+- **Reliable data layer** — PostgreSQL and Prisma keep commerce records structured and consistent.
+- **Feature-oriented architecture** — route handlers, business logic, reusable UI, and shared utilities have clear responsibilities.
+
+## Technology
+
+| Area | Technology |
+| --- | --- |
+| Application | Next.js App Router, React, TypeScript |
+| Styling and UI | Tailwind CSS, Base UI, shadcn/ui |
+| Data fetching | TanStack Query, Axios |
+| Forms and validation | React Hook Form, Zod |
+| Database | PostgreSQL, Prisma |
+| Charts | Recharts |
+| Package manager | pnpm |
 
 ## Project structure
 
 ```text
 src/
-├── app/                 # Next.js routes, layouts, API handlers, and global styles
-├── features/
-│   ├── auth/            # Sign-in UI and session handling
-│   ├── admin/product/   # Admin product pages, hooks, and product forms
-│   ├── catalog/         # Product and category pages, hooks, and API types
-│   ├── home/            # Store homepage sections
-│   └── order/           # Cart state, checkout, and order summary
-├── layouts/
-│   ├── admin/           # Admin shell and navigation
-│   └── store/           # Store header and footer
-├── generated/prisma/    # Generated Prisma Client (do not edit by hand)
-└── shared/
-    ├── components/      # Reusable UI primitives and application components
-    ├── hooks/           # Generic React hooks
-    ├── lib/             # Shared utilities and infrastructure
-    └── types/           # Shared application types
+├── app/                 # Routes, layouts, API handlers, and global styles
+├── features/            # Feature-specific pages, components, hooks, and logic
+│   ├── admin/            # Dashboard, catalog, orders, sales, and inventory
+│   ├── auth/             # Sign-in, sessions, and account management
+│   ├── catalog/          # Storefront product and category experience
+│   ├── home/             # Store homepage sections
+│   └── order/            # Cart, checkout, and order creation
+├── layouts/              # Storefront and admin application shells
+├── server/               # Server-only infrastructure and data access
+├── shared/               # Reusable components, hooks, utilities, and types
+└── config/               # Application and storefront configuration
+
+prisma/
+├── migrations/           # Database migration history
+├── schema.prisma         # Database models and relations
+└── seed.ts               # Optional development seed data
 ```
 
-Keep route files in `src/app` focused on routing and composition. Put feature
-behavior and feature-specific UI in `src/features/<feature>`. Reusable code that
-does not belong to one feature goes in `src/shared`.
-
-## Local setup
+## Getting started
 
 ### Requirements
 
-- Node.js
-- Corepack-enabled pnpm (the repository pins pnpm `10.26.0` in `package.json`)
-- A PostgreSQL database for local development
+- Node.js 22 or later
+- Corepack-enabled pnpm (the repository pins pnpm `10.26.0`)
+- PostgreSQL
 
-### Configure and start
+### 1. Install dependencies
 
-1. Install dependencies and create your local environment file:
+```bash
+corepack enable
+pnpm install
+```
 
-   ```bash
-   corepack enable
-   pnpm install
-   cp .env.example .env
-   ```
+### 2. Configure environment variables
 
-2. Edit `.env`. Set `DATABASE_URL` to your PostgreSQL connection string,
-   choose `ADMIN_USERNAME` and `ADMIN_PASSWORD` (at least 8 characters), and
-   replace `AUTH_SESSION_SECRET` with a unique random value of at least 32
-   characters. Set the `NEXT_PUBLIC_STORE_*` values for the shop using the
-   examples in `.env.example`; `NEXT_PUBLIC_STORE_HOURS` is a JSON array ordered
-   Sunday through Saturday, with `null` for closed days. These public values are
-   exposed to visitors, so never put secrets in them. Keep `.env` private; it is
-   ignored by Git. `SITE_URL` and `NEXT_PUBLIC_MESSENGER_PAGE` are optional for
-   local development.
+Copy the example environment file:
 
-3. Generate the Prisma Client and apply the local development migrations:
+```bash
+cp .env.example .env
+```
 
-   ```bash
-   pnpm db:generate
-   pnpm db:migrate
-   ```
+Update `.env` with your PostgreSQL connection string, admin credentials, session secret, and storage token.
 
-4. To create the admin account and sample catalog data, run `pnpm db:seed`
-   against your local development database. The seed creates sample orders by
-   default; set `SEED_ORDERS=0` in `.env` first if you do not want them.
-   Seeding is optional if your database is already populated.
+At minimum, configure:
 
-5. Start the app and open `http://localhost:3000`. Admin sign-in is at
-   `/login`.
+- `DATABASE_URL` — PostgreSQL connection string.
+- `ADMIN_USERNAME` and `ADMIN_PASSWORD` — initial admin account credentials.
+- `AUTH_SESSION_SECRET` — unique random secret of at least 32 characters.
+- `BLOB_READ_WRITE_TOKEN` — token used for image uploads.
 
-### Common commands
+Configure the `NEXT_PUBLIC_STORE_*` values for the storefront. These values are exposed to the browser; never put secrets in them. Keep your actual `.env` file private.
+
+### 3. Prepare the database
+
+Generate Prisma Client and apply the development migrations:
+
+```bash
+pnpm db:generate
+pnpm db:migrate
+```
+
+### 4. Seed development data (optional)
+
+```bash
+pnpm db:seed
+```
+
+The seed creates sample orders by default. Set `SEED_ORDERS=0` in `.env` to skip them. Do not enable production seeding for routine deployments.
+
+### 5. Start the application
 
 ```bash
 pnpm dev
-pnpm lint
-pnpm test:contract
-pnpm build
-pnpm db:studio
 ```
 
-`pnpm db:reset` is destructive: it resets the database and reseeds it. Use it
-only with a disposable local database. Keep `ALLOW_SEED_IN_PRODUCTION=false`;
-never enable production seeding for routine setup.
+Open [http://localhost:3000](http://localhost:3000). The admin sign-in page is available at `/login`.
 
-The auth context is available to client components through `useAuth`. Set
-`SITE_URL` to the canonical site origin in production so the robots file and
-sitemap use the correct public URLs. Vercel deployments use `VERCEL_URL` when
-`SITE_URL` is not set; local development defaults to `http://localhost:3000`.
-For each shop deployment, set its `NEXT_PUBLIC_STORE_*` values in the Vercel
-project environment before building. These public values are inlined at build
-time, so reusing the codebase requires no shop-specific source edits.
+## Useful commands
+
+| Command | Description |
+| --- | --- |
+| `pnpm dev` | Start the development server |
+| `pnpm build` | Generate Prisma Client and build the application |
+| `pnpm start` | Start the production server |
+| `pnpm lint` | Run ESLint |
+| `pnpm typecheck` | Generate route types and run TypeScript checks |
+| `pnpm test:contract` | Run API and feature contract tests |
+| `pnpm db:generate` | Generate Prisma Client |
+| `pnpm db:migrate` | Create and apply a development migration |
+| `pnpm db:deploy` | Apply committed migrations |
+| `pnpm db:studio` | Open Prisma Studio |
+
+**Warning:** `pnpm db:reset` is destructive. It resets the configured database and reseeds it. Use it only with a disposable local database.
+
+## Deployment notes
+
+- Set production environment variables in your hosting provider before building.
+- Set `SITE_URL` to the canonical public origin.
+- Configure the `NEXT_PUBLIC_STORE_*` values for the shop before building; public environment values are inlined into the client bundle.
+- Keep database credentials, session secrets, and storage tokens out of source control.
+- Use `pnpm db:deploy` to apply committed migrations in production.
+
+## Development principles
+
+Shopkit is organized around feature ownership: route files stay focused on routing, feature behavior stays within its owning feature, and genuinely reusable code lives in `shared`. Keep changes small, typed, testable, and consistent with the existing conventions.
+
+---
+
+Built to be a dependable starting point for a real-world commerce experience.
