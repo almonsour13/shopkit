@@ -29,6 +29,7 @@ export async function GET(
                 customerName: true,
                 customerContact: true,
                 note: true,
+                voidReason: true,
                 reviewedAt: true,
                 reviewedBy: { select: { name: true } },
                 items: {
