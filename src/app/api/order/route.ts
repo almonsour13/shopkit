@@ -3,8 +3,6 @@ import { Prisma } from "@/generated/prisma/client";
 import { json } from "@/server/infrastructure/http";
 import { prisma } from "@/server/infrastructure/prisma";
 
-// CHANGED: removed OrderStockConflict; stock is no longer deducted when an order is placed
-
 export async function POST(request: Request) {
     let body: unknown;
     try {
@@ -37,6 +35,7 @@ export async function POST(request: Request) {
                     sku: true,
                     name: true,
                     price: true,
+                    costPrice: true,
                     stocks: true,
                 },
             });
@@ -55,6 +54,8 @@ export async function POST(request: Request) {
                     productName: product.name,
                     productSku: product.sku,
                     unitPrice: (unitPriceCents / 100).toFixed(2),
+                    // Keep the cost at order time so later price edits do not rewrite profit history.
+                    unitCost: product.costPrice.toFixed(2),
                     quantity: item.quantity,
                     lineTotal: (lineTotalCents / 100).toFixed(2),
                     lineTotalCents,
@@ -78,6 +79,7 @@ export async function POST(request: Request) {
                             productName: snapshot.productName,
                             productSku: snapshot.productSku,
                             unitPrice: snapshot.unitPrice,
+                            unitCost: snapshot.unitCost,
                             quantity: snapshot.quantity,
                             lineTotal: snapshot.lineTotal,
                         })),
@@ -86,8 +88,7 @@ export async function POST(request: Request) {
                 include: { items: true },
             });
 
-            // CHANGED: stock deduction removed here. Stock is deducted once, when an
-            // admin approves the order (PATCH /api/admin/orders/[number]/status).
+            // Pending orders do not reserve stock; inventory is deducted on admin approval.
             return order;
         });
 
@@ -107,16 +108,20 @@ export async function POST(request: Request) {
                 reference: String(order.number),
                 status: order.status,
                 total: Number(order.total),
+                // Do not expose the internal cost snapshot in the public checkout response.
                 items: order.items.map((item) => ({
-                    ...item,
+                    id: item.id,
+                    productId: item.productId,
+                    productName: item.productName,
+                    productSku: item.productSku,
                     unitPrice: Number(item.unitPrice),
+                    quantity: item.quantity,
                     lineTotal: Number(item.lineTotal),
                 })),
             },
             { status: 201 },
         );
     } catch (error) {
-        // CHANGED: OrderStockConflict 409 branch removed (the stock pre-check above still returns 409)
         if (error instanceof Prisma.PrismaClientKnownRequestError) {
             console.error("POST /api/order database message:", error);
         } else {

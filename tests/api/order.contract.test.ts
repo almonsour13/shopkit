@@ -25,6 +25,7 @@ const product = (id: string, stocks: number) => ({
     sku: `SKU-${id}`,
     name: `Product ${id}`,
     price: "10.00",
+    costPrice: { toFixed: () => "4.00" },
     stocks,
 });
 
@@ -32,8 +33,6 @@ beforeEach(() => {
     vi.clearAllMocks();
 });
 
-// CHANGED: describe block rewritten. Creating an order no longer moves stock;
-// stock is deducted when an admin approves the order.
 describe("POST /api/order", () => {
     const setup = (stocks: number) => {
         const transaction = {
@@ -47,7 +46,18 @@ describe("POST /api/order", () => {
                     number: 42,
                     status: "PENDING",
                     total: "20.00",
-                    items: [],
+                    items: [
+                        {
+                            id: "item-1",
+                            productId: "p1",
+                            productName: "Product p1",
+                            productSku: "SKU-p1",
+                            unitPrice: "10.00",
+                            unitCost: "4.00",
+                            quantity: 2,
+                            lineTotal: "20.00",
+                        },
+                    ],
                 }),
             },
             stockMovement: { create: vi.fn() },
@@ -58,7 +68,7 @@ describe("POST /api/order", () => {
         return transaction;
     };
 
-    it("creates a pending order without moving stock", async () => {
+    it("stores the order-time unit cost without exposing it in the checkout response", async () => {
         const transaction = setup(4);
 
         const response = await createOrder(
@@ -66,7 +76,23 @@ describe("POST /api/order", () => {
         );
 
         expect(response.status).toBe(201);
-        expect(transaction.order.create).toHaveBeenCalled();
+        expect(transaction.order.create).toHaveBeenCalledWith(
+            expect.objectContaining({
+                data: expect.objectContaining({
+                    items: {
+                        create: [
+                            expect.objectContaining({
+                                unitPrice: "10.00",
+                                unitCost: "4.00",
+                                quantity: 2,
+                            }),
+                        ],
+                    },
+                }),
+            }),
+        );
+        const payload = await response.json();
+        expect(payload.items[0]).not.toHaveProperty("unitCost");
         expect(transaction.product.updateMany).not.toHaveBeenCalled();
         expect(transaction.stockMovement.create).not.toHaveBeenCalled();
     });
