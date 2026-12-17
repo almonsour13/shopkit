@@ -94,9 +94,9 @@ export async function GET(request: NextRequest) {
             prisma.product.count({ where }),
         ]);
 
-        // Aggregate revenue only for the current page to avoid one query per product.
+        // Aggregate sold quantities and revenue for the current page in one query.
         const productIds = rows.map((product) => product.id);
-        const revenueRows = productIds.length
+        const productSalesRows = productIds.length
             ? await prisma.orderItem.groupBy({
                   by: ["productId"],
                   where: {
@@ -108,19 +108,23 @@ export async function GET(request: NextRequest) {
                           },
                       },
                   },
-                  _sum: { lineTotal: true },
+                  _sum: { lineTotal: true, quantity: true },
               })
             : [];
 
-        const revenueByProductId = new Map(
-            revenueRows.map((row) => [
+        const salesByProductId = new Map(
+            productSalesRows.map((row) => [
                 row.productId,
-                row._sum.lineTotal?.toNumber() ?? 0,
+                {
+                    revenue: row._sum.lineTotal?.toNumber() ?? 0,
+                    sold: row._sum.quantity ?? 0,
+                },
             ]),
         );
         const items = rows.map((product) => ({
             ...serializeAdminProduct(product),
-            revenue: revenueByProductId.get(product.id) ?? 0,
+            revenue: salesByProductId.get(product.id)?.revenue ?? 0,
+            sold: salesByProductId.get(product.id)?.sold ?? 0,
         }));
 
         return json(

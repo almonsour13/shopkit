@@ -40,6 +40,7 @@ export default function ProductsTable({
                             <TableHead>Price</TableHead>
                             <TableHead>Cost price</TableHead>
                             <TableHead>Revenue</TableHead>
+                            <TableHead>Sold</TableHead>
                             <TableHead>Stocks</TableHead>
                             <TableHead className="hidden">Featured</TableHead>
                             <TableHead>Status</TableHead>

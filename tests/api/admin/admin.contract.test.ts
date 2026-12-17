@@ -70,7 +70,10 @@ describe("admin API response contracts", () => {
             prismaMock.orderItem.groupBy.mockResolvedValue([
                 {
                     productId: "product-1",
-                    _sum: { lineTotal: { toNumber: () => 125.5 } },
+                    _sum: {
+                        lineTotal: { toNumber: () => 125.5 },
+                        quantity: 7,
+                    },
                 },
             ]);
 
@@ -83,7 +86,7 @@ describe("admin API response contracts", () => {
                 "private, no-store",
             );
             await expect(response.json()).resolves.toEqual({
-                items: [{ ...row, revenue: 125.5 }],
+                items: [{ ...row, revenue: 125.5, sold: 7 }],
                 meta: { page: 2, limit: 5, total: 11, totalPages: 3 },
             });
         });

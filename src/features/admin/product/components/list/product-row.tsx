@@ -73,6 +73,9 @@ export default function ProductRow({ product }: ProductRowProps) {
             <TableCell className="font-medium tabular-nums">
                 <MoneyText value={product.revenue} />
             </TableCell>
+            <TableCell className="font-medium tabular-nums">
+                {product.sold.toLocaleString()}
+            </TableCell>
             <TableCell
                 className={cn(
                     "tabular-nums",
