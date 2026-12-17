@@ -34,7 +34,7 @@ export default function AdminPageHeader({
                 className,
             )}
         >
-            <div className="mx-auto flex h-full w-full max-w-7xl items-center gap-2">
+            <div className="mx-auto flex h-full w-full max-w-9xl items-center gap-2">
                 {!hideMenu && (
                     <Button
                         type="button"
