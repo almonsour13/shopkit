@@ -20,8 +20,12 @@ export async function GET(request: Request) {
     const { from, to } = parsed.data;
     const since = new Date(`${from}T00:00:00.000Z`);
     const until = new Date(`${to}T00:00:00.000Z`);
-    if (Number.isNaN(since.getTime()) || Number.isNaN(until.getTime()) || since > until) {
+    if (Number.isNaN(since.getTime()) || Number.isNaN(until.getTime()) || since.toISOString().slice(0, 10) !== from || until.toISOString().slice(0, 10) !== to || since > until) {
         return json({ message: "The start date must be on or before the end date." }, 400);
+    }
+    const inclusiveDays = Math.floor((until.getTime() - since.getTime()) / 86_400_000) + 1;
+    if (inclusiveDays > 366) {
+        return json({ message: "Reports can cover up to 366 days at a time." }, 400);
     }
     until.setUTCDate(until.getUTCDate() + 1);
 
