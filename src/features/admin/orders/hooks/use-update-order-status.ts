@@ -14,10 +14,14 @@ export const useUpdateOrderStatus = () => {
     const queryClient = useQueryClient();
 
     return useMutation({
-        mutationFn: async ({ number, status, rejectionReason }: UpdateOrderStatusInput) =>
+        mutationFn: async ({
+            number,
+            status,
+            rejectionReason,
+        }: UpdateOrderStatusInput) =>
             (
                 await api.patch<{ number: number; status: OrderStatus }>(
-                    `/admin/orders/${number}/status`,
+                    `/api/admin/orders/${number}/status`,
                     { status, rejectionReason },
                 )
             ).data,
