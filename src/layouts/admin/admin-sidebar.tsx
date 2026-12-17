@@ -110,39 +110,6 @@ export default function AdminSidebar() {
                                     </Link>
                                 );
                             })}
-                            {ADMIN_NAV_ITEMS.map((item) => {
-                                const active = isNavigationItemActive(
-                                    pathname,
-                                    item,
-                                );
-
-                                return (
-                                    <Link
-                                        key={item.href}
-                                        href={item.href}
-                                        prefetch={true}
-                                        aria-current={
-                                            active ? "page" : undefined
-                                        }
-                                        onClick={closeSidebar}
-                                        className={cn(
-                                            buttonVariants({
-                                                variant: active
-                                                    ? "default"
-                                                    : "ghost",
-                                                size: "xl",
-                                            }),
-                                            "w-full justify-start gap-4 px-3",
-                                        )}
-                                    >
-                                        <item.icon
-                                            className="size-5 shrink-0"
-                                            aria-hidden="true"
-                                        />
-                                        {item.label}
-                                    </Link>
-                                );
-                            })}
                         </nav>
                     </ScrollArea>
 
