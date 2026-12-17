@@ -75,7 +75,7 @@ export default function AdminPageContent({
                     would otherwise stretch the panel to the width of wide tables. */}
                 <ScrollAreaPrimitive.Content
                     className={cn(
-                        "mx-auto flex min-h-full w-full max-w-7xl !min-w-0 flex-col gap-4 px-4 py-8",
+                        "mx-auto flex min-h-full w-full max-w-9xl !min-w-0 flex-col gap-4 px-4 py-8",
                         contentClassName,
                     )}
                 >
