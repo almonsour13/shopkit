@@ -4,6 +4,7 @@ import { APP_CONFIG } from "@/config/app-config";
 import { AdminPwaInstallButton, useAdminSidebar } from "@/features/admin";
 import { useAuth } from "@/features/auth";
 import { Logo } from "@/shared/components/logo";
+import { ModeToggle } from "@/shared/components/mode-toggle";
 import { Button, buttonVariants } from "@/shared/components/ui/button";
 import {
     ADMIN_NAV_ITEMS,
@@ -13,7 +14,7 @@ import { cn } from "@/shared/lib/utils";
 import { LogOut, Store } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useTransition } from "react";
+import { useEffect, useTransition } from "react";
 import { toast } from "sonner";
 
 const isNavigationItemActive = (
@@ -30,38 +31,49 @@ export default function AdminSidebar() {
     const pathname = usePathname();
     const [isLoggingOut, startTransition] = useTransition();
 
+    useEffect(() => {
+        if (!isOpen) return;
+        const handleKeyDown = (event: KeyboardEvent) => {
+            if (event.key === "Escape") closeSidebar();
+        };
+        window.addEventListener("keydown", handleKeyDown);
+        return () => window.removeEventListener("keydown", handleKeyDown);
+    }, [isOpen, closeSidebar]);
+
     return (
         <>
             {isOpen && (
                 <div
                     onClick={closeSidebar}
                     aria-hidden="true"
-                    data-state={isOpen ? "open" : "closed"}
-                    className="fixed inset-0 z-40 bg-foreground/10 transition-opacity duration-200 data-[state=closed]:pointer-events-none data-[state=closed]:opacity-0 md:hidden"
+                    className="fixed inset-0 z-40 bg-foreground/10 md:hidden"
                 />
             )}
             <aside
                 id="admin-sidebar"
                 className={cn(
-                    "fixed inset-y-0 left-0 z-50 h-svh w-72 shrink-0 border-r bg-sidebar transition-transform duration-300 md:static md:translate-x-0",
-                    isOpen ? "translate-x-0" : "-translate-x-full",
+                    "fixed inset-y-0 left-0 z-50 h-svh w-72 shrink-0 border-r bg-sidebar transition-[translate,visibility] duration-300 md:visible md:static md:translate-x-0",
+                    isOpen
+                        ? "visible translate-x-0"
+                        : "invisible -translate-x-full",
                 )}
             >
                 <div className="flex h-full flex-col">
                     <div className="flex h-16 shrink-0 items-center gap-2 border-b px-4">
                         <Logo className="w-10" />
-                        <div className="min-w-0 leading-tight">
-                            <p className="truncate text-lg font-semibold tracking-tight">
+                        <div className="min-w-0 flex-1 leading-tight">
+                            <p className="truncate text-base font-semibold tracking-tight">
                                 {APP_CONFIG.name}
                             </p>
-                            <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                            <p className="text-xs text-muted-foreground">
                                 Admin
                             </p>
                         </div>
+                        <ModeToggle />
                     </div>
                     <nav
                         aria-label="Admin"
-                        className="flex flex-1 flex-col gap-1 overflow-y-auto p-2"
+                        className="flex flex-1 flex-col gap-1 overflow-y-auto p-3"
                     >
                         {ADMIN_NAV_ITEMS.map((item) => {
                             const active = isNavigationItemActive(
@@ -96,7 +108,7 @@ export default function AdminSidebar() {
                         })}
                     </nav>
 
-                    <div className="px-2 flex flex-col gap-2 border-t pb-4 pt-2">
+                    <div className="flex flex-col gap-1 p-3">
                         <AdminPwaInstallButton />
                         <Link
                             href="/"
@@ -104,7 +116,7 @@ export default function AdminSidebar() {
                             rel="noopener noreferrer"
                             className={cn(
                                 buttonVariants({
-                                    variant: "outline",
+                                    variant: "ghost",
                                     size: "2xl",
                                 }),
                                 "w-full justify-start gap-3 px-3 text-muted-foreground hover:text-foreground",
@@ -117,7 +129,7 @@ export default function AdminSidebar() {
                             View store
                         </Link>
 
-                        <div className="flex items-center gap-3 rounded-md border bg-background p-2">
+                        <div className="mt-2 flex items-center gap-3 border-t px-1 pt-3">
                             {user && (
                                 <>
                                     <span
