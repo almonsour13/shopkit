@@ -51,4 +51,6 @@ export interface AdminProductListItem extends AdminProduct {
     revenue: number;
     /** Units sold in approved and completed orders, excluding returned orders. */
     sold: number;
+    /** Realized profit using saved unit-cost snapshots, excluding returned orders. */
+    profit: number;
 }
