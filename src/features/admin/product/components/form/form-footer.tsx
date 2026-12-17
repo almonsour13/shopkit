@@ -14,7 +14,7 @@ export default function FormFooter({
     onCancel: () => void;
 }) {
     return (
-        <div className="sticky bottom-0 z-10 -mx-4 -mb-4 flex items-center justify-between gap-3 border-t bg-sidebar px-4 py-3 backdrop-blur supports-backdrop-filter:bg-sidebar/70">
+        <div className="sticky bottom-0 z-10 -mx-4 h-16 -mb-12 flex items-center justify-between gap-3 border-t bg-sidebar px-4 backdrop-blur supports-backdrop-filter:bg-sidebar/70">
             <div className="min-h-5 min-w-0" aria-live="polite">
                 {hasChanges && (
                     <p className="flex items-center gap-2 text-sm font-medium">

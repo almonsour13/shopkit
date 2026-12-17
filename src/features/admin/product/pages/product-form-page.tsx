@@ -95,7 +95,7 @@ export default function AdminProductFormPage() {
     };
 
     return (
-        <AdminPage>
+        <AdminPage className="">
             <AdminPageHeader title="Products" hideMenu>
                 <BackButton fallbackUrl="/admin/products" />
                 <h1 className="truncate font-semibold tracking-tight">
@@ -105,7 +105,7 @@ export default function AdminProductFormPage() {
                 </h1>
             </AdminPageHeader>
 
-            <AdminPageContent>
+            <AdminPageContent className="">
                 {isEdit && isPending ? (
                     <FormSkeleton />
                 ) : isEdit && (isError || !product) ? (
