@@ -6,9 +6,9 @@ import {
 } from "@/features/admin/orders/server";
 import { requireAdmin } from "@/features/auth/session";
 import type { Prisma } from "@/generated/prisma/client";
-import { buildMeta, parsePagination } from "@/shared/lib/pagination";
 import { json } from "@/server/infrastructure/http";
 import { prisma } from "@/server/infrastructure/prisma";
+import { buildMeta, parsePagination } from "@/shared/lib/pagination";
 import { NextRequest } from "next/server";
 
 const NO_STORE = { "Cache-Control": "private, no-store" };
@@ -27,10 +27,17 @@ export async function GET(request: NextRequest) {
     const status = ORDER_STATUSES.find((s) => s === sp.get("status"));
     const date = sp.get("date");
     const dateStart = date ? new Date(`${date}T00:00:00.000Z`) : null;
-    if (date && (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(dateStart?.getTime()) || dateStart?.toISOString().slice(0, 10) !== date)) {
+    if (
+        date &&
+        (!/^\d{4}-\d{2}-\d{2}$/.test(date) ||
+            Number.isNaN(dateStart?.getTime()) ||
+            dateStart?.toISOString().slice(0, 10) !== date)
+    ) {
         return json({ message: "Invalid date filter" }, 400);
     }
-    const dateEnd = dateStart ? new Date(dateStart.getTime() + 86_400_000) : null;
+    const dateEnd = dateStart
+        ? new Date(dateStart.getTime() + 86_400_000)
+        : null;
 
     // "1042" or "#1042" matches the order number (must fit an Int column)
     const number = Number(search?.replace(/^#/, ""));
@@ -39,7 +46,8 @@ export async function GET(request: NextRequest) {
 
     const where: Prisma.OrderWhereInput = {
         ...(status && { status }),
-        ...(dateStart && dateEnd && { createdAt: { gte: dateStart, lt: dateEnd } }),
+        ...(dateStart &&
+            dateEnd && { createdAt: { gte: dateStart, lt: dateEnd } }),
         ...(search && {
             OR: [
                 ...(validNumber ? [{ number }] : []),
@@ -82,6 +90,7 @@ export async function GET(request: NextRequest) {
                     total: true,
                     createdAt: true,
                     reviewedAt: true,
+                    returnedAt: true,
                     reviewedBy: { select: { name: true } },
                     _count: { select: { items: true } },
                 },
@@ -106,20 +115,29 @@ export async function GET(request: NextRequest) {
 export async function POST(request: Request) {
     const admin = await requireAdmin();
     if (!admin) {
-        return json({ message: "Unauthorized" }, { status: 401, headers: NO_STORE });
+        return json(
+            { message: "Unauthorized" },
+            { status: 401, headers: NO_STORE },
+        );
     }
 
     let body: unknown;
     try {
         body = await request.json();
     } catch {
-        return json({ message: "Invalid JSON body" }, { status: 400, headers: NO_STORE });
+        return json(
+            { message: "Invalid JSON body" },
+            { status: 400, headers: NO_STORE },
+        );
     }
 
     const parsed = createWalkInOrderSchema.safeParse(body);
     if (!parsed.success) {
         return json(
-            { message: "Invalid order data", fieldErrors: parsed.error.flatten().fieldErrors },
+            {
+                message: "Invalid order data",
+                fieldErrors: parsed.error.flatten().fieldErrors,
+            },
             { status: 400, headers: NO_STORE },
         );
     }
@@ -129,9 +147,15 @@ export async function POST(request: Request) {
         return json(order, { status: 201, headers: NO_STORE });
     } catch (error) {
         if (error instanceof WalkInOrderStockConflict) {
-            return json({ message: error.message }, { status: 409, headers: NO_STORE });
+            return json(
+                { message: error.message },
+                { status: 409, headers: NO_STORE },
+            );
         }
         console.error("[POST /api/admin/orders]", error);
-        return json({ message: "Unable to complete this sale. Please try again." }, { status: 500, headers: NO_STORE });
+        return json(
+            { message: "Unable to complete this sale. Please try again." },
+            { status: 500, headers: NO_STORE },
+        );
     }
 }

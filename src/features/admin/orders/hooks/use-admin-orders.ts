@@ -1,14 +1,17 @@
 "use client";
 
+import {
+    ORDER_STATUSES,
+    type OrderStatus,
+} from "@/features/admin/orders/constants";
+import { orderKeys } from "@/features/admin/orders/query-keys";
 import { useDebounce } from "@/shared/hooks/use-debounce";
 import { useUpdateSearchParams } from "@/shared/hooks/use-update-search-params";
 import { api } from "@/shared/lib/api";
 import type { Paginated } from "@/shared/types";
+import type { OrderSource } from "@/shared/types/order";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useCallback, useEffect, useState } from "react";
-import { ORDER_STATUSES, type OrderStatus } from "@/features/admin/orders/constants";
-import type { OrderSource } from "@/shared/types/order";
-import { orderKeys } from "@/features/admin/orders/query-keys";
 
 const PAGE_SIZE = 20;
 
@@ -24,6 +27,7 @@ export type AdminOrder = {
     createdAt: string;
     reviewedAt: string | null;
     reviewedBy: { name: string } | null;
+    returnedAt: string | null;
 };
 
 const URL_DEFAULTS = { page: 1, status: "ALL", q: "" };
@@ -39,7 +43,8 @@ export function useAdminOrders({ limit = PAGE_SIZE } = {}) {
 
     const page = Math.max(1, Number(searchParams.get("page")) || 1);
     const rawDate = searchParams.get("date");
-    const date = rawDate && /^\d{4}-\d{2}-\d{2}$/.test(rawDate) ? rawDate : undefined;
+    const date =
+        rawDate && /^\d{4}-\d{2}-\d{2}$/.test(rawDate) ? rawDate : undefined;
 
     // an unknown ?status= falls back to "ALL" instead of hitting the API
     const rawStatus = searchParams.get("status");

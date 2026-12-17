@@ -1,12 +1,16 @@
+import {
+    ORDER_SOURCE_LABELS,
+    ORDER_STATUS_LABELS,
+    ORDER_STATUS_STYLES,
+} from "@/features/admin/orders/constants";
+import type { AdminOrder } from "@/features/admin/orders/hooks/use-admin-orders";
+import { DateText } from "@/shared/components/date-text";
+import { MoneyText } from "@/shared/components/money-text";
 import { Badge } from "@/shared/components/ui/badge";
 import { buttonVariants } from "@/shared/components/ui/button";
 import { TableCell, TableRow } from "@/shared/components/ui/table";
-import { DateText } from "@/shared/components/date-text";
-import { MoneyText } from "@/shared/components/money-text";
 import { cn } from "@/shared/lib/utils";
 import Link from "next/link";
-import { ORDER_SOURCE_LABELS, ORDER_STATUS_LABELS, ORDER_STATUS_STYLES } from "@/features/admin/orders/constants";
-import type { AdminOrder } from "@/features/admin/orders/hooks/use-admin-orders";
 
 type OrderRowProps = {
     order: AdminOrder;
@@ -23,7 +27,9 @@ export default function OrderRow({ order }: OrderRowProps) {
                     >
                         Order #{order.number}
                     </Link>
-                    <Badge variant="outline">{ORDER_SOURCE_LABELS[order.source]}</Badge>
+                    <Badge variant="outline">
+                        {ORDER_SOURCE_LABELS[order.source]}
+                    </Badge>
                 </div>
             </TableCell>
             <TableCell className="text-muted-foreground">
@@ -36,9 +42,19 @@ export default function OrderRow({ order }: OrderRowProps) {
                 <MoneyText value={order.total} />
             </TableCell>
             <TableCell>
-                <Badge className={cn(ORDER_STATUS_STYLES[order.status])}>
-                    {ORDER_STATUS_LABELS[order.status]}
-                </Badge>
+                <div className="flex flex-col items-start gap-1">
+                    <Badge className={cn(ORDER_STATUS_STYLES[order.status])}>
+                        {ORDER_STATUS_LABELS[order.status]}
+                    </Badge>
+                    {order.returnedAt && (
+                        <Badge
+                            variant="outline"
+                            className="bg-muted text-muted-foreground"
+                        >
+                            Returned
+                        </Badge>
+                    )}
+                </div>
             </TableCell>
             <TableCell className="text-muted-foreground">
                 {order.reviewedBy?.name ?? "—"}

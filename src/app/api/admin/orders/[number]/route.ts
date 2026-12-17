@@ -26,6 +26,7 @@ export async function GET(
                 status: true,
                 total: true,
                 createdAt: true,
+                returnedAt: true,
                 updatedAt: true,
                 reviewedAt: true,
                 reviewedBy: { select: { name: true } },

@@ -1,15 +1,15 @@
 // order-timeline-card.tsx
+import { ORDER_STATUS_LABELS } from "@/features/admin/orders/constants";
+import type { AdminOrderDetails } from "@/features/admin/orders/hooks/use-admin-order-details";
+import { DateText } from "@/shared/components/date-text";
 import {
     Card,
     CardContent,
     CardHeader,
     CardTitle,
 } from "@/shared/components/ui/card";
-import { DateText } from "@/shared/components/date-text";
-import type { ReactNode } from "react";
 import { cn } from "@/shared/lib/utils";
-import { ORDER_STATUS_LABELS } from "@/features/admin/orders/constants";
-import type { AdminOrderDetails } from "@/features/admin/orders/hooks/use-admin-order-details";
+import type { ReactNode } from "react";
 
 type Step = { title: string; detail?: ReactNode; dot: string };
 
@@ -23,7 +23,9 @@ function buildTimeline(order: AdminOrderDetails): Step[] {
     ];
 
     const reviewer = order.reviewedBy ? ` by ${order.reviewedBy.name}` : "";
-    const reviewedAt = order.reviewedAt ? <DateText value={order.reviewedAt} /> : null;
+    const reviewedAt = order.reviewedAt ? (
+        <DateText value={order.reviewedAt} />
+    ) : null;
 
     switch (order.status) {
         case "PENDING":
@@ -32,8 +34,15 @@ function buildTimeline(order: AdminOrderDetails): Step[] {
         case "CANCELLED":
             steps.push({
                 title: "Cancelled before approval",
-                    detail: <DateText value={order.updatedAt} />,
+                detail: <DateText value={order.updatedAt} />,
                 dot: "bg-muted-foreground",
+            });
+            break;
+        case "VOIDED":
+            steps.push({
+                title: ORDER_STATUS_LABELS.VOIDED,
+                detail: <DateText value={order.updatedAt} />,
+                dot: "bg-destructive",
             });
             break;
         case "REJECTED":
@@ -53,8 +62,15 @@ function buildTimeline(order: AdminOrderDetails): Step[] {
             if (order.status === "COMPLETED") {
                 steps.push({
                     title: ORDER_STATUS_LABELS.COMPLETED,
-                detail: <DateText value={order.updatedAt} />,
+                    detail: <DateText value={order.updatedAt} />,
                     dot: "bg-primary",
+                });
+            }
+            if (order.returnedAt) {
+                steps.push({
+                    title: "Returned",
+                    detail: <DateText value={order.returnedAt} />,
+                    dot: "bg-muted-foreground",
                 });
             }
             break;

@@ -1,9 +1,9 @@
+import type { OrderStatus } from "@/features/admin/orders/constants";
+import { orderKeys } from "@/features/admin/orders/query-keys";
 import { api } from "@/shared/lib/api";
 import { useQuery } from "@tanstack/react-query";
 import { isAxiosError } from "axios";
 import { useParams } from "next/navigation";
-import type { OrderStatus } from "@/features/admin/orders/constants";
-import { orderKeys } from "@/features/admin/orders/query-keys";
 export type AdminOrderItem = {
     id: string;
     productName: string;
@@ -26,6 +26,7 @@ export type AdminOrderDetails = {
     updatedAt: string;
     reviewedAt: string | null;
     reviewedBy: { name: string } | null;
+    returnedAt: string | null;
     items: AdminOrderItem[];
 };
 

@@ -20,15 +20,17 @@ vi.mock("@/server/infrastructure/prisma", () => ({ prisma: prismaMock }));
 vi.mock("@/features/admin/product/server", () => productServerMock);
 vi.mock("server-only", () => ({}));
 
-import {
-    GET as getAdminProducts,
-    POST as createAdminProduct,
-} from "@/app/api/admin/products/route";
 import { GET as getAdminOrders } from "@/app/api/admin/orders/route";
+import {
+    POST as createAdminProduct,
+    GET as getAdminProducts,
+} from "@/app/api/admin/products/route";
 import { GET as getAdminSales } from "@/app/api/admin/sales/route";
 
-const request = (url: string, init?: ConstructorParameters<typeof NextRequest>[1]) =>
-    new NextRequest(`http://localhost${url}`, init);
+const request = (
+    url: string,
+    init?: ConstructorParameters<typeof NextRequest>[1],
+) => new NextRequest(`http://localhost${url}`, init);
 const admin = { id: "admin-1", name: "Store Admin" };
 
 beforeEach(() => {
@@ -42,11 +44,17 @@ describe("admin API response contracts", () => {
         it("returns 401 with a private no-store response when unauthenticated", async () => {
             authMock.requireAdmin.mockResolvedValue(null);
 
-            const response = await getAdminProducts(request("/api/admin/products"));
+            const response = await getAdminProducts(
+                request("/api/admin/products"),
+            );
 
             expect(response.status).toBe(401);
-            expect(response.headers.get("cache-control")).toBe("private, no-store");
-            await expect(response.json()).resolves.toEqual({ message: "Unauthorized"});
+            expect(response.headers.get("cache-control")).toBe(
+                "private, no-store",
+            );
+            await expect(response.json()).resolves.toEqual({
+                message: "Unauthorized",
+            });
         });
 
         it("returns a paginated items envelope for authorized admins", async () => {
@@ -63,7 +71,9 @@ describe("admin API response contracts", () => {
             );
 
             expect(response.status).toBe(200);
-            expect(response.headers.get("cache-control")).toBe("private, no-store");
+            expect(response.headers.get("cache-control")).toBe(
+                "private, no-store",
+            );
             await expect(response.json()).resolves.toEqual({
                 items: [row],
                 meta: { page: 2, limit: 5, total: 11, totalPages: 3 },
@@ -71,12 +81,18 @@ describe("admin API response contracts", () => {
         });
 
         it("returns a message error envelope when loading fails", async () => {
-            prismaMock.$transaction.mockRejectedValue(new Error("db unavailable"));
+            prismaMock.$transaction.mockRejectedValue(
+                new Error("db unavailable"),
+            );
 
-            const response = await getAdminProducts(request("/api/admin/products"));
+            const response = await getAdminProducts(
+                request("/api/admin/products"),
+            );
 
             expect(response.status).toBe(500);
-            expect(response.headers.get("cache-control")).toBe("private, no-store");
+            expect(response.headers.get("cache-control")).toBe(
+                "private, no-store",
+            );
             await expect(response.json()).resolves.toEqual({
                 message: "Failed to load products",
             });
@@ -84,10 +100,12 @@ describe("admin API response contracts", () => {
 
         it("returns the documented validation envelope for invalid product input", async () => {
             const fieldErrors = { name: ["Required"] };
-            productServerMock.adminProductMutationSchema.safeParse.mockReturnValue({
-                success: false,
-                error: { flatten: () => ({ fieldErrors }) },
-            });
+            productServerMock.adminProductMutationSchema.safeParse.mockReturnValue(
+                {
+                    success: false,
+                    error: { flatten: () => ({ fieldErrors }) },
+                },
+            );
 
             const response = await createAdminProduct(
                 request("/api/admin/products", {
@@ -98,7 +116,9 @@ describe("admin API response contracts", () => {
             );
 
             expect(response.status).toBe(400);
-            expect(response.headers.get("cache-control")).toBe("private, no-store");
+            expect(response.headers.get("cache-control")).toBe(
+                "private, no-store",
+            );
             await expect(response.json()).resolves.toEqual({
                 message: "Invalid product data",
                 fieldErrors,
@@ -108,10 +128,12 @@ describe("admin API response contracts", () => {
         it("returns a created product with status 201 and no-store caching", async () => {
             const input = { name: "Daily Pack", price: 42.5 };
             const created = { id: "product-1", ...input };
-            productServerMock.adminProductMutationSchema.safeParse.mockReturnValue({
-                success: true,
-                data: input,
-            });
+            productServerMock.adminProductMutationSchema.safeParse.mockReturnValue(
+                {
+                    success: true,
+                    data: input,
+                },
+            );
             productServerMock.createAdminProduct.mockResolvedValue(created);
 
             const response = await createAdminProduct(
@@ -123,7 +145,9 @@ describe("admin API response contracts", () => {
             );
 
             expect(response.status).toBe(201);
-            expect(response.headers.get("cache-control")).toBe("private, no-store");
+            expect(response.headers.get("cache-control")).toBe(
+                "private, no-store",
+            );
             await expect(response.json()).resolves.toEqual(created);
             expect(productServerMock.createAdminProduct).toHaveBeenCalledWith(
                 input,
@@ -133,10 +157,12 @@ describe("admin API response contracts", () => {
 
         it("does not expose database diagnostics on create failures", async () => {
             const input = { name: "Daily Pack", price: 42.5 };
-            productServerMock.adminProductMutationSchema.safeParse.mockReturnValue({
-                success: true,
-                data: input,
-            });
+            productServerMock.adminProductMutationSchema.safeParse.mockReturnValue(
+                {
+                    success: true,
+                    data: input,
+                },
+            );
             productServerMock.createAdminProduct.mockRejectedValue(
                 new Error("database connection details"),
             );
@@ -207,7 +233,9 @@ describe("admin API response contracts", () => {
             const response = await getAdminOrders(request("/api/admin/orders"));
 
             expect(response.status).toBe(401);
-            await expect(response.json()).resolves.toEqual({ message: "Unauthorized" });
+            await expect(response.json()).resolves.toEqual({
+                message: "Unauthorized",
+            });
         });
 
         it("normalizes order totals and item counts in the paginated response", async () => {
@@ -222,6 +250,7 @@ describe("admin API response contracts", () => {
                         createdAt: "2026-12-15T12:00:00.000Z",
                         reviewedAt: null,
                         reviewedBy: null,
+                        returnedAt: null,
                         _count: { items: 2 },
                     },
                 ],
@@ -244,6 +273,7 @@ describe("admin API response contracts", () => {
                         createdAt: "2026-12-15T12:00:00.000Z",
                         reviewedAt: null,
                         reviewedBy: null,
+                        returnedAt: null,
                         itemCount: 2,
                     },
                 ],
@@ -252,7 +282,9 @@ describe("admin API response contracts", () => {
         });
 
         it("returns a message error envelope when loading fails", async () => {
-            prismaMock.$transaction.mockRejectedValue(new Error("db unavailable"));
+            prismaMock.$transaction.mockRejectedValue(
+                new Error("db unavailable"),
+            );
 
             const response = await getAdminOrders(request("/api/admin/orders"));
 
