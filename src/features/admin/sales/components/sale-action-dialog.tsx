@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AlertCircle, Loader2 } from "lucide-react";
 import { Button } from "@/shared/components/ui/button";
 import {
@@ -36,6 +36,12 @@ export default function SaleActionDialog({ number, action, onClose }: SaleAction
     const mutation = useSaleAction();
     const [reason, setReason] = useState("");
     const [error, setError] = useState<string | null>(null);
+
+    useEffect(() => {
+        setReason("");
+        setError(null);
+    }, [action]);
+
     if (!action) return null;
     const copy = ACTION_COPY[action];
 
