@@ -3,17 +3,14 @@ import { Prisma } from "@/generated/prisma/client";
 import { json } from "@/server/infrastructure/http";
 import { prisma } from "@/server/infrastructure/prisma";
 
-class OrderStockConflict extends Error {}
+// CHANGED: removed OrderStockConflict; stock is no longer deducted when an order is placed
 
 export async function POST(request: Request) {
     let body: unknown;
     try {
         body = await request.json();
     } catch {
-        return json(
-            { message: "Invalid JSON body." },
-            { status: 400 },
-        );
+        return json({ message: "Invalid JSON body." }, { status: 400 });
     }
 
     const parsed = createOrderSchema.safeParse(body);
@@ -89,43 +86,16 @@ export async function POST(request: Request) {
                 include: { items: true },
             });
 
-            for (const snapshot of validSnapshots) {
-                const updated = await transaction.product.updateMany({
-                    where: {
-                        id: snapshot.productId,
-                        stocks: { gte: snapshot.quantity },
-                    },
-                    data: {
-                        stocks: { decrement: snapshot.quantity },
-                    },
-                });
-
-                if (updated.count !== 1) throw new OrderStockConflict();
-
-                const product = await transaction.product.findUnique({
-                    where: { id: snapshot.productId },
-                    select: { stocks: true },
-                });
-                if (!product) throw new OrderStockConflict();
-
-                await transaction.stockMovement.create({
-                    data: {
-                        productId: snapshot.productId,
-                        type: "SALE",
-                        delta: -snapshot.quantity,
-                        stockAfter: product.stocks,
-                        note: `Order #${order.number}`,
-                    },
-                });
-            }
-
+            // CHANGED: stock deduction removed here. Stock is deducted once, when an
+            // admin approves the order (PATCH /api/admin/orders/[number]/status).
             return order;
         });
 
         if (!order) {
             return json(
                 {
-                    message: "An item is unavailable or no longer has enough stock.",
+                    message:
+                        "An item is unavailable or no longer has enough stock.",
                 },
                 { status: 409 },
             );
@@ -146,14 +116,7 @@ export async function POST(request: Request) {
             { status: 201 },
         );
     } catch (error) {
-        if (error instanceof OrderStockConflict) {
-            return json(
-                {
-                    message: "An item is unavailable or no longer has enough stock.",
-                },
-                { status: 409 },
-            );
-        }
+        // CHANGED: OrderStockConflict 409 branch removed (the stock pre-check above still returns 409)
         if (error instanceof Prisma.PrismaClientKnownRequestError) {
             console.error("POST /api/order database message:", error);
         } else {
