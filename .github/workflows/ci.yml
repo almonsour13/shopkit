@@ -1,0 +1,40 @@
+name: CI
+
+on:
+    push:
+        branches: [master, main]
+    pull_request:
+
+concurrency:
+    group: ci-${{ github.ref }}
+    cancel-in-progress: true
+
+jobs:
+    check:
+        runs-on: ubuntu-latest
+        timeout-minutes: 15
+        env:
+            # prisma generate only reads the schema; no database is contacted.
+            DATABASE_URL: postgresql://ci:ci@localhost:5432/ci
+        steps:
+            - uses: actions/checkout@v4
+
+            # Reads the pinned version from "packageManager" in package.json.
+            - uses: pnpm/action-setup@v4
+
+            - uses: actions/setup-node@v4
+              with:
+                  node-version: 22
+                  cache: pnpm
+
+            - run: pnpm install --frozen-lockfile
+
+            # `pretest:contract` also runs prisma generate, but typecheck and lint
+            # need the generated client first, so generate explicitly.
+            - run: pnpm db:generate
+
+            - run: pnpm lint
+
+            - run: pnpm typecheck
+
+            - run: pnpm test:contract
