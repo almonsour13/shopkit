@@ -68,7 +68,7 @@ export default function OrderReviewDialog({
         );
 
     function handleOpenChange(nextOpen: boolean) {
-        if (!nextOpen) setSavedMessage(null);
+        if (!nextOpen && !isSaving) setSavedMessage(null);
         onOpenChange(nextOpen);
     }
 
