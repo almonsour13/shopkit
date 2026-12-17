@@ -3,7 +3,7 @@
 import DashboardCard from "@/features/admin/dashboard/components/dashboard-card";
 import { useReportSalesSources } from "@/features/admin/reports/hooks/use-report-sales-sources";
 import { MoneyText } from "@/shared/components/money-text";
-import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from "@/shared/components/ui/chart";
+import { ChartContainer, ChartLegend, ChartLegendContent, ChartTooltip, ChartTooltipContent, type ChartConfig } from "@/shared/components/ui/chart";
 import { Cell, Pie, PieChart } from "recharts";
 
 const config = {
