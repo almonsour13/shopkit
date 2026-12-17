@@ -130,9 +130,6 @@
     --card-foreground: oklch(0.96 0 0);
     --popover: oklch(0.22 0 0);
     --popover-foreground: oklch(0.96 0 0);
-    --primary: oklch(0.76 0.13 165.612);
-    --primary-foreground: oklch(0.18 0 0);
-    --secondary: oklch(0.82 0.16 91.936);
     --secondary-foreground: oklch(0.25 0.05 57.708);
     --muted: oklch(0.27 0 0);
     --muted-foreground: oklch(0.68 0 0);
