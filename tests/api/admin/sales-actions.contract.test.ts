@@ -163,7 +163,7 @@ describe("POST /api/admin/sales/:number/actions", () => {
         });
         prismaMock.$transaction.mockImplementation((callback) => callback(tx));
 
-        const response = await POST(makeRequest({ action: "VOID" }), {
+        const response = await POST(makeRequest({ action: "VOID", reason: "Incorrect sale" }), {
             params: Promise.resolve({ number: "204" }),
         });
 
