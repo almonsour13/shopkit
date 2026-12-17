@@ -33,7 +33,6 @@ export default function SalesTable({
                 isFetching && "opacity-60",
             )}
         >
-            {/* Reset Card padding so the table aligns with the card border. */}
             <Card className="overflow-hidden p-0">
                 <Table>
                     <TableHeader>
@@ -47,6 +46,7 @@ export default function SalesTable({
                             <TableHead className="text-right">Cost</TableHead>
                             <TableHead className="text-right">Profit</TableHead>
                             <TableHead>Status</TableHead>
+                            <TableHead className="text-right">Actions</TableHead>
                         </TableRow>
                     </TableHeader>
                     <TableBody>
