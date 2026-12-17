@@ -24,6 +24,7 @@ import {
     FieldLabel,
 } from "@/shared/components/ui/field";
 import { Input } from "@/shared/components/ui/input";
+import { Textarea } from "@/shared/components/ui/textarea";
 import { errorMessage } from "@/shared/lib/api";
 import type { AdminProduct } from "@/shared/types";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -42,7 +43,6 @@ export default function AddStockDialog({
     onOpenChange,
 }: AddStockDialogProps) {
     const addStock = useAddStock();
-
     const {
         register,
         control,
@@ -53,29 +53,26 @@ export default function AddStockDialog({
         formState: { errors, isSubmitting },
     } = useForm<AddStockInput, unknown, AddStockValues>({
         resolver: zodResolver(addStockSchema),
-        defaultValues: { quantity: "" },
+        defaultValues: { quantity: "", note: "" },
     });
 
-    // Start clean every time the dialog opens.
     useEffect(() => {
-        if (open) reset({ quantity: "" });
+        if (open) reset({ quantity: "", note: "" });
     }, [open, reset]);
 
     const quantity = Number(useWatch({ control, name: "quantity" }));
     const isValidQuantity = Number.isInteger(quantity) && quantity > 0;
     const newStock = isValidQuantity ? product.stocks + quantity : null;
     const isBusy = isSubmitting || addStock.isPending;
-
     const addQuick = (amount: number) =>
-        setValue(
-            "quantity",
-            String((isValidQuantity ? quantity : 0) + amount),
-            { shouldDirty: true, shouldValidate: true },
-        );
+        setValue("quantity", String((isValidQuantity ? quantity : 0) + amount), {
+            shouldDirty: true,
+            shouldValidate: true,
+        });
 
-    const onSubmit: SubmitHandler<AddStockValues> = async ({ quantity }) => {
+    const onSubmit: SubmitHandler<AddStockValues> = async ({ quantity, note }) => {
         try {
-            await addStock.mutateAsync({ id: product.id, quantity });
+            await addStock.mutateAsync({ id: product.id, quantity, note });
             onOpenChange(false);
         } catch (e) {
             setError("root", { message: errorMessage(e) });
@@ -83,23 +80,13 @@ export default function AddStockDialog({
     };
 
     return (
-        <Dialog
-            open={open}
-            onOpenChange={(next) => !isBusy && onOpenChange(next)}
-        >
+        <Dialog open={open} onOpenChange={(next) => !isBusy && onOpenChange(next)}>
             <DialogContent className="sm:max-w-md">
-                <form
-                    onSubmit={handleSubmit(onSubmit)}
-                    noValidate
-                    className="flex flex-col gap-5"
-                >
+                <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-5">
                     <DialogHeader>
                         <DialogTitle>Add stock</DialogTitle>
-                        <DialogDescription className="truncate">
-                            {product.name}
-                        </DialogDescription>
+                        <DialogDescription className="truncate">{product.name}</DialogDescription>
                     </DialogHeader>
-
                     <StockChangePreview
                         currentStock={product.stocks}
                         lowStockAt={product.lowStockAt}
@@ -107,11 +94,8 @@ export default function AddStockDialog({
                         isValidQuantity={isValidQuantity}
                         newStock={newStock}
                     />
-
                     <Field>
-                        <FieldLabel htmlFor="quantity">
-                            Quantity to add
-                        </FieldLabel>
+                        <FieldLabel htmlFor="quantity">Quantity to add</FieldLabel>
                         <Input
                             id="quantity"
                             inputMode="numeric"
@@ -125,36 +109,28 @@ export default function AddStockDialog({
                         {errors.quantity ? (
                             <FieldError>{errors.quantity.message}</FieldError>
                         ) : (
-                            <FieldDescription>
-                                Added on top of the current stock.
-                            </FieldDescription>
+                            <FieldDescription>Added on top of the current stock.</FieldDescription>
                         )}
-                        <QuickAddStockButtons
-                            disabled={isBusy}
-                            onSelect={addQuick}
-                        />
+                        <QuickAddStockButtons disabled={isBusy} onSelect={addQuick} />
                     </Field>
-
-                    {errors.root && (
-                        <FieldError>{errors.root.message}</FieldError>
-                    )}
-
+                    <Field>
+                        <FieldLabel htmlFor="stock-adjustment-reason">Reason</FieldLabel>
+                        <Textarea
+                            id="stock-adjustment-reason"
+                            maxLength={200}
+                            placeholder="e.g. Supplier delivery, purchase order or damaged-stock replacement"
+                            aria-invalid={Boolean(errors.note)}
+                            {...register("note")}
+                        />
+                        {errors.note && <FieldError>{errors.note.message}</FieldError>}
+                    </Field>
+                    {errors.root && <FieldError>{errors.root.message}</FieldError>}
                     <DialogFooter>
-                        <Button
-                            type="button"
-                            variant="outline"
-                            size="2xl"
-                            disabled={isBusy}
-                            onClick={() => onOpenChange(false)}
-                        >
+                        <Button type="button" variant="outline" size="2xl" disabled={isBusy} onClick={() => onOpenChange(false)}>
                             Cancel
                         </Button>
                         <Button type="submit" size="2xl" disabled={isBusy}>
-                            {isBusy
-                                ? "Adding..."
-                                : isValidQuantity
-                                  ? `Add ${quantity} ${quantity === 1 ? "unit" : "units"}`
-                                  : "Add stock"}
+                            {isBusy ? "Adding..." : isValidQuantity ? `Add ${quantity} ${quantity === 1 ? "unit" : "units"}` : "Add stock"}
                         </Button>
                     </DialogFooter>
                 </form>
