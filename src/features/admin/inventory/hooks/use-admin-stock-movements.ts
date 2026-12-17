@@ -20,6 +20,7 @@ export type StockMovementItem = {
     note: string | null;
     createdAt: string;
     product: { name: string; sku: string; slug: string | null };
+    order: { number: number } | null;
     createdBy: { name: string } | null;
 };
 
@@ -31,20 +32,14 @@ type MovementsResponse = {
 const URL_DEFAULTS = { page: 1, q: "", type: "ALL" };
 const URL_KEYS = ["q", "type", "page"];
 
-const isType = (v: string | null): v is StockMovementType =>
-    v !== null && (STOCK_MOVEMENT_TYPES as readonly string[]).includes(v);
+const isType = (value: string | null): value is StockMovementType =>
+    value !== null && (STOCK_MOVEMENT_TYPES as readonly string[]).includes(value);
 
 export function useAdminStockMovements(pageSize = 20) {
-    const { searchParams, updateParams, clearParams } = useUpdateSearchParams({
-        defaults: URL_DEFAULTS,
-    });
-
+    const { searchParams, updateParams, clearParams } = useUpdateSearchParams({ defaults: URL_DEFAULTS });
     const page = Math.max(1, Number(searchParams.get("page")) || 1);
-
-    // unknown ?type= values fall back to "ALL" instead of hitting the API
     const rawType = searchParams.get("type");
     const type: MovementTypeFilter = isType(rawType) ? rawType : "ALL";
-
     const [search, setSearch] = useState(searchParams.get("q") ?? "");
     const debouncedSearch = useDebounce(search.trim());
 
@@ -54,40 +49,25 @@ export function useAdminStockMovements(pageSize = 20) {
         }
     }, [debouncedSearch, searchParams, updateParams]);
 
-    const setPage = useCallback(
-        (p: number) => updateParams({ page: p }),
-        [updateParams],
-    );
-
-    const setType = useCallback(
-        (next: MovementTypeFilter) => updateParams({ type: next, page: 1 }),
-        [updateParams],
-    );
-
+    const setPage = useCallback((nextPage: number) => updateParams({ page: nextPage }), [updateParams]);
+    const setType = useCallback((next: MovementTypeFilter) => updateParams({ type: next, page: 1 }), [updateParams]);
     const reset = useCallback(() => {
         setSearch("");
         clearParams(URL_KEYS);
-    }, [clearParams, setSearch]);
+    }, [clearParams]);
 
     const query = useQuery({
-        queryKey: inventoryKeys.movements({
-            type,
-            search: debouncedSearch,
-            page,
-            pageSize,
-        }),
+        queryKey: inventoryKeys.movements({ type, search: debouncedSearch, page, pageSize }),
         queryFn: async ({ signal }) =>
-            (
-                await api.get<MovementsResponse>("/api/admin/stock-movements", {
-                    params: {
-                        type: type === "ALL" ? undefined : type,
-                        search: debouncedSearch || undefined,
-                        page,
-                        pageSize,
-                    },
-                    signal,
-                })
-            ).data,
+            (await api.get<MovementsResponse>("/admin/stock-movements", {
+                params: {
+                    type: type === "ALL" ? undefined : type,
+                    search: debouncedSearch || undefined,
+                    page,
+                    pageSize,
+                },
+                signal,
+            })).data,
         placeholderData: keepPreviousData,
     });
 
