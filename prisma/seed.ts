@@ -657,6 +657,20 @@ async function seedOrders(adminId: string) {
         const now = new Date();
         const createdAt = faker.date.recent({ days: 60 });
 
+        // Keep seeded audit reasons realistic and specific to the outcome.
+        const rejectionReasons = [
+            "Customer could not be reached to confirm the order.",
+            "Requested item became unavailable before confirmation.",
+            "Customer requested cancellation before approval.",
+            "Order details could not be verified.",
+        ];
+        const voidReasons = [
+            "Sale entered incorrectly and reversed by the admin.",
+            "Customer cancelled after the sale was recorded.",
+            "Duplicate walk-in sale was recorded.",
+            "Incorrect item or quantity was charged.",
+        ];
+
         // walk-in sales are reviewed and completed at the moment they are made
         const reviewedAt = !reviewed
             ? null
@@ -720,11 +734,15 @@ async function seedOrders(adminId: string) {
                         reviewedAt,
                     }),
                     ...(status === OrderStatus.REJECTED && {
-                        rejectionReason: faker.lorem.sentence(),
+                        rejectionReason: faker.helpers.arrayElement(rejectionReasons),
                     }),
                     completedAt,
                     cancelledAt,
-                    ...(voidedAt && { voidedAt, voidedById: adminId }),
+                    ...(voidedAt && {
+                        voidedAt,
+                        voidedById: adminId,
+                        voidReason: faker.helpers.arrayElement(voidReasons),
+                    }),
                     returnedAt,
                     items: { create: lines.map((l) => l.data) },
                 },
