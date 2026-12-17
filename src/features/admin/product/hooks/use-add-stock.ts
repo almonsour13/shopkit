@@ -9,17 +9,18 @@ export const useAddStock = () => {
         mutationFn: async ({
             id,
             quantity,
+            note,
         }: {
             id: string;
             quantity: number;
+            note: string;
         }) =>
             (
                 await api.patch<{ id: string; stocks: number }>(
                     `/api/admin/products/${id}/stock`,
-                    { amount: quantity },
+                    { amount: quantity, note },
                 )
             ).data,
-        // Refreshes the list and the details page (keys start with "products").
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: productKeys.all });
         },
