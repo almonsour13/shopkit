@@ -114,7 +114,7 @@ export default function AdminReportsPage() {
                                 <Table>
                                     <TableHeader><TableRow><TableHead>Product</TableHead><TableHead className="text-right">Units sold</TableHead><TableHead className="text-right">Revenue</TableHead><TableHead className="text-right">Cost</TableHead><TableHead className="text-right">Profit</TableHead></TableRow></TableHeader>
                                     <TableBody>
-                                        {report.topProducts.length ? report.topProducts.map((item) => (
+                                        {report.topProducts.length ? report.topProducts.slice(0, 10).map((item) => (
                                             <TableRow key={item.sku}>
                                                 <TableCell><p className="font-medium">{item.name}</p><p className="text-xs text-muted-foreground">{item.sku}</p></TableCell>
                                                 <TableCell className="text-right tabular-nums">{item.unitsSold}</TableCell>
