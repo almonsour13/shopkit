@@ -14,8 +14,7 @@ import { Suspense } from "react";
 const LINK =
     "inline-flex min-h-8 items-center gap-2 rounded-md text-sm text-primary-foreground/80 transition-colors hover:text-primary-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground/60";
 
-const HEADING =
-    "text-xs font-semibold uppercase tracking-wide text-primary-foreground/60";
+const HEADING = "text-sm font-semibold text-primary-foreground";
 
 async function CopyrightYear() {
     await io();
@@ -27,9 +26,9 @@ export default function StoreFooter() {
 
     return (
         <footer className="bg-primary text-primary-foreground px-4">
-            <ContentContainer className="grid gap-8 py-12 lg:grid-cols-[1.4fr_1fr_1fr_1fr] lg:gap-12">
+            <ContentContainer className="grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr] lg:gap-12">
                 {/* Brand */}
-                <div className="flex max-w-prose flex-col gap-4">
+                <div className="flex max-w-sm flex-col gap-4 sm:col-span-2 lg:col-span-1">
                     <Link
                         href="/"
                         className="inline-flex w-fit items-center gap-3 rounded-md text-2xl font-semibold tracking-tight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground/60"
@@ -84,25 +83,6 @@ export default function StoreFooter() {
                     </ul>
                 </nav>
 
-                {/* Follow */}
-                <div className="flex flex-col gap-3">
-                    <h2 className={HEADING}>Follow us</h2>
-                    {facebookUrl && (
-                        <a
-                            href={facebookUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className={cn(LINK, "w-fit")}
-                        >
-                            <FacebookIcon className="size-4" />
-                            Facebook page
-                            <span className="sr-only">
-                                (opens in a new tab)
-                            </span>
-                        </a>
-                    )}
-                </div>
-
                 {/* Visit */}
                 <div className="flex flex-col gap-3">
                     <h2 className={HEADING}>Visit us</h2>
@@ -130,6 +110,20 @@ export default function StoreFooter() {
                         >
                             Get directions
                             <ExternalLink className="size-4" aria-hidden />
+                            <span className="sr-only">
+                                (opens in a new tab)
+                            </span>
+                        </a>
+                    )}
+                    {facebookUrl && (
+                        <a
+                            href={facebookUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className={cn(LINK, "w-fit")}
+                        >
+                            <FacebookIcon className="size-4" />
+                            Facebook page
                             <span className="sr-only">
                                 (opens in a new tab)
                             </span>
