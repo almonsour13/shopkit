@@ -456,17 +456,56 @@ describe("admin dashboard API response contracts", () => {
         });
     });
 
-    it("returns recent orders as an array with numeric totals", async () => {
-        prismaMock.order.findMany.mockResolvedValue([
-            { id: "order-1", number: 1001, total: "42.75", status: "PENDING" },
-        ]);
+    it("returns recent orders and the oldest pending orders with numeric totals", async () => {
+        prismaMock.order.findMany
+            .mockResolvedValueOnce([
+                {
+                    id: "recent-1",
+                    number: 1001,
+                    total: "42.75",
+                    status: "PENDING",
+                    createdAt: new Date("2026-12-18T01:00:00.000Z"),
+                },
+            ])
+            .mockResolvedValueOnce([
+                {
+                    id: "pending-oldest",
+                    number: 998,
+                    total: "15.50",
+                    createdAt: new Date("2026-12-16T01:00:00.000Z"),
+                },
+            ]);
 
         const response = await getRecentOrders();
 
         expect(response.status).toBe(200);
-        await expect(response.json()).resolves.toEqual([
-            { id: "order-1", number: 1001, total: 42.75, status: "PENDING" },
-        ]);
+        await expect(response.json()).resolves.toEqual({
+            recentOrders: [
+                {
+                    id: "recent-1",
+                    number: 1001,
+                    total: 42.75,
+                    status: "PENDING",
+                    createdAt: "2026-12-18T01:00:00.000Z",
+                },
+            ],
+            pendingOrders: [
+                {
+                    id: "pending-oldest",
+                    number: 998,
+                    total: 15.5,
+                    createdAt: "2026-12-16T01:00:00.000Z",
+                },
+            ],
+        });
+        expect(prismaMock.order.findMany).toHaveBeenNthCalledWith(
+            2,
+            expect.objectContaining({
+                where: { status: "PENDING" },
+                orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+                take: 5,
+            }),
+        );
     });
 
     it("returns inventory-attention products as an array", async () => {
