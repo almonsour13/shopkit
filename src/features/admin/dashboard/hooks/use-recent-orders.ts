@@ -30,4 +30,5 @@ export const useRecentOrders = () =>
                 )
             ).data,
         staleTime: 30_000,
+        refetchInterval: 60_000,
     });
