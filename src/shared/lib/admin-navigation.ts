@@ -1,5 +1,6 @@
 import {
     Boxes,
+    ChartNoAxesCombined,
     LayoutDashboard,
     ListTree,
     Package,
@@ -22,5 +23,6 @@ export const ADMIN_NAV_ITEMS: AdminNavItem[] = [
     { label: "Orders", href: "/admin/orders", icon: Boxes },
     { label: "Sales", href: "/admin/sales", icon: ReceiptText },
     { label: "Inventory", href: "/admin/inventory", icon: Boxes },
+    { label: "Reports", href: "/admin/reports", icon: ChartNoAxesCombined },
     { label: "Account", href: "/admin/account", icon: Settings },
 ];
