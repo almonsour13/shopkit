@@ -24,7 +24,8 @@ const {
     SEED_ORDERS,
     SEED_FAKER_SEED,
     ALLOW_SEED_IN_PRODUCTION,
-    NEXT_PUBLIC_SHOP_NAME,
+    NEXT_PUBLIC_STORE_NAME,
+    NEXT_PUBLIC_SHOP_NAME, // legacy name, still honored
 } = process.env;
 
 if (!DATABASE_URL) throw new Error("DATABASE_URL is not defined.");
@@ -38,7 +39,8 @@ if (
     );
 }
 
-const SHOP_NAME = NEXT_PUBLIC_SHOP_NAME?.trim() || "Shop";
+const SHOP_NAME =
+    NEXT_PUBLIC_STORE_NAME?.trim() || NEXT_PUBLIC_SHOP_NAME?.trim() || "Shop";
 // faker.commerce.department() has about 20 distinct values, so cap at 20
 const CATEGORY_COUNT = Math.min(Math.max(Number(SEED_CATEGORIES) || 8, 1), 20);
 const PRODUCTS_PER_CATEGORY = Number(SEED_PRODUCTS_PER_CATEGORY) || 8;
@@ -501,12 +503,18 @@ type OrderableProduct = {
 // Orders have no natural key, so by default this only runs while the table
 // is empty; pass --add-orders to append more to an existing table.
 //
-// Mirrors the real flows:
+// Mirrors the real flows (PATCH /api/admin/orders/[number]/status and
+// applySaleAction in features/admin/sales/server.ts):
 // - Online orders start PENDING and are approved, rejected or cancelled.
+//   Only approved or completed online orders reduce stock.
 // - Walk-in sales are rung up at the counter, so they are completed the
 //   moment they are created.
-// - Approved, completed and voided orders reduce stock with SALE movements.
-//   A voided order then puts the stock back with RETURN movements.
+// - Void and return only apply to completed walk-in sales:
+//   - Void: status becomes VOIDED (voidedAt, voidedById are set) and the
+//     stock comes back as ADJUSTMENT movements ("Voided sale #N").
+//   - Return: status stays COMPLETED but returnedAt is set, and the stock
+//     comes back as RETURN movements ("Returned sale #N"). Revenue queries
+//     skip returned orders (see countedOrderWhere).
 async function seedOrders(adminId: string) {
     if (ORDER_COUNT <= 0) return;
 
@@ -563,8 +571,9 @@ async function seedOrders(adminId: string) {
     let created = 0;
     let walkIns = 0;
     let voided = 0;
+    let returned = 0;
     let sales = 0;
-    let returns = 0;
+    let restored = 0; // stock-restoring movements (void and return)
 
     for (let i = 0; i < ORDER_COUNT; i++) {
         // only products that still have stock, one line per product
@@ -603,23 +612,31 @@ async function seedOrders(adminId: string) {
         const walkIn = source === OrderSource.WALK_IN;
 
         // A walk-in sale is paid and handed over at the counter, so it is
-        // completed straight away and never waits for approval.
-        const status = walkIn
+        // completed straight away and never waits for approval. Only
+        // completed walk-in sales can later be voided or returned.
+        const walkInOutcome = walkIn
             ? faker.helpers.weightedArrayElement([
-                  { weight: 9, value: OrderStatus.COMPLETED },
-                  { weight: 1, value: OrderStatus.VOIDED },
+                  { weight: 8, value: "completed" as const },
+                  { weight: 1, value: "voided" as const },
+                  { weight: 1, value: "returned" as const },
               ])
+            : null;
+
+        const status = walkIn
+            ? walkInOutcome === "voided"
+                ? OrderStatus.VOIDED
+                : OrderStatus.COMPLETED
             : faker.helpers.weightedArrayElement([
                   { weight: 3, value: OrderStatus.PENDING },
                   { weight: 2, value: OrderStatus.APPROVED },
                   { weight: 5, value: OrderStatus.COMPLETED },
                   { weight: 1, value: OrderStatus.REJECTED },
                   { weight: 2, value: OrderStatus.CANCELLED },
-                  { weight: 1, value: OrderStatus.VOIDED },
               ]);
 
         const isVoided = status === OrderStatus.VOIDED;
-        // a voided order was a real sale first, so stock went out
+        const isReturned = walkInOutcome === "returned";
+        // a voided or returned sale was a real sale first, so stock went out
         const isSale =
             status === OrderStatus.APPROVED ||
             status === OrderStatus.COMPLETED ||
@@ -638,26 +655,23 @@ async function seedOrders(adminId: string) {
 
         let completedAt: Date | null = null;
         if (reviewedAt) {
-            if (walkIn && (status === OrderStatus.COMPLETED || isVoided)) {
+            if (walkIn) {
                 completedAt = createdAt;
             } else if (status === OrderStatus.COMPLETED) {
-                completedAt = faker.date.between({ from: reviewedAt, to: now });
-            } else if (
-                isVoided &&
-                faker.datatype.boolean({ probability: 0.7 })
-            ) {
-                // some online sales are voided after handover, some before
                 completedAt = faker.date.between({ from: reviewedAt, to: now });
             }
         }
 
+        // a void or return always happens after the sale was completed
         const voidedAt =
-            isVoided && reviewedAt
-                ? faker.date.between({
-                      from: completedAt ?? reviewedAt,
-                      to: now,
-                  })
+            isVoided && completedAt
+                ? faker.date.between({ from: completedAt, to: now })
                 : null;
+        const returnedAt =
+            isReturned && completedAt
+                ? faker.date.between({ from: completedAt, to: now })
+                : null;
+        const reversedAt = voidedAt ?? returnedAt;
 
         const cancelledAt =
             status === OrderStatus.CANCELLED
@@ -699,6 +713,8 @@ async function seedOrders(adminId: string) {
                     }),
                     completedAt,
                     cancelledAt,
+                    ...(voidedAt && { voidedAt, voidedById: adminId }),
+                    returnedAt,
                     items: { create: lines.map((l) => l.data) },
                 },
                 select: { id: true, number: true },
@@ -739,17 +755,17 @@ async function seedOrders(adminId: string) {
                 line.product.lastMovementAt = saleAt;
                 sales++;
 
-                if (!voidedAt) continue;
+                if (!reversedAt) continue;
 
-                // Void: the stock goes back, as a RETURN movement after the sale.
-                const restored = await tx.product.update({
+                // Void or return: the stock goes back after the sale.
+                const back = await tx.product.update({
                     where: { id: line.product.id },
                     data: { stocks: { increment: line.quantity } },
                     select: { stocks: true },
                 });
 
-                const returnAt = Math.min(
-                    Math.max(voidedAt.getTime(), saleAt + 1000),
+                const reversalAt = Math.min(
+                    Math.max(reversedAt.getTime(), saleAt + 1000),
                     now.getTime(),
                 );
 
@@ -757,28 +773,34 @@ async function seedOrders(adminId: string) {
                     data: {
                         productId: line.product.id,
                         orderId: order.id,
-                        type: StockMovementType.RETURN,
+                        // same types and notes as applySaleAction
+                        type: isReturned
+                            ? StockMovementType.RETURN
+                            : StockMovementType.ADJUSTMENT,
                         delta: line.quantity,
-                        stockAfter: restored.stocks,
-                        note: `Void order #${order.number}`,
+                        stockAfter: back.stocks,
+                        note: isReturned
+                            ? `Returned sale #${order.number}`
+                            : `Voided sale #${order.number}`,
                         createdById: adminId,
-                        createdAt: new Date(returnAt),
+                        createdAt: new Date(reversalAt),
                     },
                 });
 
-                line.product.stocks = restored.stocks;
-                line.product.lastMovementAt = returnAt;
-                returns++;
+                line.product.stocks = back.stocks;
+                line.product.lastMovementAt = reversalAt;
+                restored++;
             }
         });
 
         created++;
         if (walkIn) walkIns++;
         if (isVoided) voided++;
+        if (isReturned) returned++;
     }
 
     console.log(
-        `Orders: ${created} created (${walkIns} walk-in, ${voided} voided), ${sales} sale movements, ${returns} return movements`,
+        `Orders: ${created} created (${walkIns} walk-in, ${voided} voided, ${returned} returned), ${sales} sale movements, ${restored} stock-restoring movements`,
     );
 }
 
@@ -790,6 +812,7 @@ async function printSummary() {
         imageCount,
         featuredCount,
         movementCount,
+        returnedCount,
     ] = await Promise.all([
         prisma.product.groupBy({
             by: ["status"],
@@ -809,6 +832,7 @@ async function printSummary() {
             where: { featured: true, deletedAt: null },
         }),
         prisma.stockMovement.count(),
+        prisma.order.count({ where: { returnedAt: { not: null } } }),
     ]);
 
     const format = (rows: { _count: { _all: number } }[], key: string) =>
@@ -822,6 +846,7 @@ async function printSummary() {
     console.log("Products by status:", format(byStatus, "status"));
     console.log("Orders by status:", format(ordersByStatus, "status"));
     console.log("Orders by source:", format(ordersBySource, "source"));
+    console.log(`Returned sales: ${returnedCount}`);
     console.log(
         `Images: ${imageCount}, featured products: ${featuredCount}, stock movements: ${movementCount}`,
     );
