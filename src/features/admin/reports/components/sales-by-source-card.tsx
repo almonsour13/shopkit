@@ -3,7 +3,7 @@
 import DashboardCard from "@/features/admin/dashboard/components/dashboard-card";
 import { useReportSalesSources } from "@/features/admin/reports/hooks/use-report-sales-sources";
 import { MoneyText } from "@/shared/components/money-text";
-import { ChartContainer, ChartLegend, ChartLegendContent, ChartTooltip, ChartTooltipContent, type ChartConfig } from "@/shared/components/ui/chart";
+import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from "@/shared/components/ui/chart";
 import { Cell, Pie, PieChart } from "recharts";
 
 const config = {
@@ -22,7 +22,7 @@ export default function SalesBySourceCard({ from, to }: { from: string; to: stri
                         <PieChart>
                             <ChartTooltip content={<ChartTooltipContent formatter={(value, name) => <span className="font-semibold tabular-nums">{name}: {Number(value).toLocaleString()} orders</span>} />} />
                             <Pie data={sources} dataKey="orders" nameKey="source" innerRadius={55} outerRadius={82} paddingAngle={3} strokeWidth={3}>
-                                {sources.map((source) => <Cell key={source.source} fill={`var(--color-${source.source.toLowerCase()})`} />)}
+                                {sources.map((source) => <Cell key={source.source} fill={`var(--color-${source.source})`} />)}
                             </Pie>
                             <ChartLegend content={<ChartLegendContent />} />
                         </PieChart>
