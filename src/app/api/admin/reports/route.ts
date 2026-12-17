@@ -105,8 +105,7 @@ export async function GET(request: Request) {
                 cost: roundMoney(product.cost),
                 profit: roundMoney(product.revenue - product.cost),
             }))
-            .sort((a, b) => b.revenue - a.revenue)
-            .slice(0, 10);
+            .sort((a, b) => b.revenue - a.revenue);
 
         return json({
             range: { from, to },
