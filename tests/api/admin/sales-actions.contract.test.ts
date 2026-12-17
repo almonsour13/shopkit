@@ -72,7 +72,7 @@ describe("POST /api/admin/sales/:number/actions", () => {
         const tx = makeTransaction();
         prismaMock.$transaction.mockImplementation((callback) => callback(tx));
 
-        const response = await POST(makeRequest({ action: "VOID" }), {
+        const response = await POST(makeRequest({ action: "VOID", reason: "Duplicate transaction" }), {
             params: Promise.resolve({ number: "204" }),
         });
 
@@ -92,7 +92,7 @@ describe("POST /api/admin/sales/:number/actions", () => {
                 type: "ADJUSTMENT",
                 delta: 2,
                 stockAfter: 12,
-                note: "Voided sale #204",
+                note: "Voided sale #204: Duplicate transaction",
                 orderId: "order-1",
                 createdById: "admin-1",
             }),
@@ -104,8 +104,19 @@ describe("POST /api/admin/sales/:number/actions", () => {
                 status: "VOIDED",
                 voidedAt: expect.any(Date),
                 voidedById: expect.any(String),
+                voidReason: "Duplicate transaction",
             },
         });
+    });
+
+
+    it("rejects a void without a reason before changing inventory", async () => {
+        const response = await POST(makeRequest({ action: "VOID", reason: "   " }), {
+            params: Promise.resolve({ number: "204" }),
+        });
+
+        expect(response.status).toBe(400);
+        expect(prismaMock.$transaction).not.toHaveBeenCalled();
     });
 
     it("records a whole-sale return as a separate movement without voiding the sale", async () => {
