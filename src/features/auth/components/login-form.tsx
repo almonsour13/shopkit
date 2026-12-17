@@ -19,6 +19,7 @@ import { Input } from "@/shared/components/ui/input";
 import { Label } from "@/shared/components/ui/label";
 import { errorMessage } from "@/shared/lib/api";
 import { AlertCircle, Loader2 } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 
@@ -61,40 +62,37 @@ export default function LoginForm() {
 
     return (
         <main className="bg-primary">
-            <ContentContainer className="min-h-dvh  flex flex-col md:flex-row items-center">
-                <div className="flex-1  min-h-full flex items-center justify-center p-4">
-                    <div className="flex flex-col w-fit  justify-start gap-4 text-primary-foreground ">
-                        <div className="flex items-center gap-3">
-                            <div className="size-12">
-                                <Logo className="w-full" />
-                            </div>
-                            <div className="flex flex-col gap-0.5">
-                                <p className="font-semibold tracking-tight text-secondary">
-                                    {APP_CONFIG.name}
-                                </p>
-                                <p className="text-sm text-primary-foreground/75">
-                                    Store administration
-                                </p>
-                            </div>
+            <ContentContainer className="flex min-h-dvh flex-col items-center justify-center gap-8 px-4 py-8 lg:flex-row lg:gap-16">
+                <div className="flex w-full max-w-md flex-col gap-6 text-primary-foreground lg:max-w-none lg:flex-1">
+                    <div className="flex items-center justify-center gap-3 lg:justify-start">
+                        <Logo className="w-12" />
+                        <div>
+                            <p className="font-semibold tracking-tight">
+                                {APP_CONFIG.name}
+                            </p>
+                            <p className="text-sm text-primary-foreground/75">
+                                Staff area
+                            </p>
                         </div>
-                        <h1 className="text-5xl md:text-7xl lg:text-8xl text-balance font-bold leading-none tracking-tight">
-                            Keep your store moving.
+                    </div>
+                    <div className="sr-only flex-col gap-4 lg:not-sr-only lg:flex">
+                        <h1 className="text-balance text-6xl font-bold leading-tight tracking-tight">
+                            Every order, ready to go.
                         </h1>
-                        <p className="max-w-md text-pretty text-primary-foreground/80 md:text-lg">
-                            Manage products, orders, and inventory from one
-                            place.
+                        <p className="max-w-md text-pretty text-lg text-primary-foreground/80">
+                            Check new orders, update stock, and manage your
+                            fishing gear from one place.
                         </p>
                     </div>
                 </div>
-                <div className="flex-1 w-full rounded-b-none md:rounded-b-md min-h-full md:max-w-lg flex items-center justify-center md:m-4">
-                    <Card className="w-full border-none py-8 pb-12 md:p-8 md:py-12">
-                        <CardHeader className="border-ba">
-                            <CardTitle className="text-4xl md:text-4xl">
-                                {" "}
-                                Sign in
+                <div className="flex w-full max-w-md flex-col gap-4">
+                    <Card className="w-full border-none py-8 md:px-4">
+                        <CardHeader>
+                            <CardTitle className="text-2xl">
+                                Welcome back
                             </CardTitle>
                             <CardDescription>
-                                Sign in to the {APP_CONFIG.name} admin
+                                Sign in to manage {APP_CONFIG.name}.
                             </CardDescription>
                         </CardHeader>
                         <CardContent>
@@ -121,6 +119,7 @@ export default function LoginForm() {
                                     <Label htmlFor="username">Username</Label>
                                     <Input
                                         id="username"
+                                        placeholder="Enter your username"
                                         name="username"
                                         autoComplete="username"
                                         autoCapitalize="none"
@@ -162,6 +161,12 @@ export default function LoginForm() {
                             </form>
                         </CardContent>
                     </Card>
+                    <Link
+                        href="/"
+                        className="self-center rounded-md px-2 py-1 text-sm text-primary-foreground/80 underline-offset-4 hover:text-primary-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground/60"
+                    >
+                        Back to store
+                    </Link>
                 </div>
             </ContentContainer>
         </main>
