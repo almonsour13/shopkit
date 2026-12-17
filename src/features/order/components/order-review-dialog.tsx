@@ -15,6 +15,7 @@ import {
 } from "@/shared/components/ui/dialog";
 import { MoneyText } from "@/shared/components/money-text";
 import { Textarea } from "@/shared/components/ui/textarea";
+import { useOrderStore } from "@/features/order/store/order-store";
 import { api, errorMessage } from "@/shared/lib/api";
 import { buildOrderMessage, MESSENGER_URL } from "@/shared/lib/messenger";
 import { Loader2, MessageCircle } from "lucide-react";
@@ -53,6 +54,7 @@ export default function OrderReviewDialog({
     items,
     summary,
 }: OrderReviewDialogProps) {
+    const clearOrder = useOrderStore((state) => state.clear);
     const [savedMessage, setSavedMessage] = useState<string | null>(null);
     const [isSaving, setIsSaving] = useState(false);
     const message =
@@ -100,6 +102,8 @@ export default function OrderReviewDialog({
                     createdOrder.reference,
                 );
                 setSavedMessage(finalMessage);
+                // The pending order is now persisted; prevent a second checkout from the same cart.
+                clearOrder();
             }
 
             if (messengerWindow) {
