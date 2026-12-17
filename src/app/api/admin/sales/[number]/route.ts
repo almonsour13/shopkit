@@ -16,7 +16,8 @@ export async function GET(
 
     try {
         const sale = await prisma.order.findFirst({
-            where: { number, status: "COMPLETED" },
+            // Include voided records so the detail page can display their audit history.
+            where: { number, status: { in: ["COMPLETED", "VOIDED", "CANCELLED"] } },
             select: {
                 id: true,
                 number: true,
