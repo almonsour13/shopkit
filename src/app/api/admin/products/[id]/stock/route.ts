@@ -71,20 +71,33 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
         const auditData = "countedStock" in parsed.data ? parsed.data : null;
         const restockData = "amount" in parsed.data ? parsed.data : null;
         const updated = await prisma.$transaction(async (transaction) => {
-            const nextStock = auditData
-                ? auditData.countedStock
-                : product.stocks + restockData!.amount;
             const result = await transaction.product.updateMany({
                 where: {
                     id: product.id,
                     deletedAt: null,
                     ...(auditData ? { stocks: auditData.expectedStock } : {}),
                 },
-                data: { stocks: nextStock },
+                // CHANGED: a restock now increments atomically instead of writing
+                // a value computed from the earlier read (avoids lost updates)
+                data: {
+                    stocks: auditData
+                        ? auditData.countedStock
+                        : { increment: restockData!.amount },
+                },
             });
             if (result.count !== 1) return null;
 
-            const delta = nextStock - (auditData?.expectedStock ?? product.stocks);
+            // CHANGED: read back after a restock so concurrent changes are included.
+            const nextStock = auditData
+                ? auditData.countedStock
+                : (await transaction.product.findUnique({
+                      where: { id: product.id },
+                      select: { stocks: true },
+                  }))!.stocks;
+            // CHANGED: restock delta is the requested amount, not derived from the stale read
+            const delta = auditData
+                ? nextStock - auditData.expectedStock
+                : restockData!.amount;
             if (delta !== 0) {
                 await transaction.stockMovement.create({
                     data: {
@@ -104,7 +117,11 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
 
         if (!updated) {
             return json(
-                { message: auditData ? "Stock changed since this count began. Refresh and recount." : "Product not found" },
+                {
+                    message: auditData
+                        ? "Stock changed since this count began. Refresh and recount."
+                        : "Product not found",
+                },
                 { status: auditData ? 409 : 404, headers: NO_STORE },
             );
         }
