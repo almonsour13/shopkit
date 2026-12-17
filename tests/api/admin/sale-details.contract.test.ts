@@ -1,0 +1,51 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const { authMock, prismaMock } = vi.hoisted(() => ({
+    authMock: { requireAdmin: vi.fn() },
+    prismaMock: { order: { findFirst: vi.fn() } },
+}));
+
+vi.mock("@/features/auth/session", () => authMock);
+vi.mock("@/server/infrastructure/prisma", () => ({ prisma: prismaMock }));
+vi.mock("server-only", () => ({}));
+
+import { GET } from "@/app/api/admin/sales/[number]/route";
+
+beforeEach(() => {
+    vi.clearAllMocks();
+    authMock.requireAdmin.mockResolvedValue({ id: "admin-1", name: "Admin" });
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+});
+
+describe("GET /api/admin/sales/:number", () => {
+    it("includes voided and legacy-cancelled sales in the detail lookup", async () => {
+        prismaMock.order.findFirst.mockResolvedValue(null);
+
+        const response = await GET(
+            new Request("http://localhost/api/admin/sales/204"),
+            { params: Promise.resolve({ number: "204" }) },
+        );
+
+        expect(response.status).toBe(404);
+        expect(prismaMock.order.findFirst).toHaveBeenCalledWith(
+            expect.objectContaining({
+                where: {
+                    number: 204,
+                    status: { in: ["COMPLETED", "VOIDED", "CANCELLED"] },
+                },
+            }),
+        );
+    });
+
+    it("rejects unauthenticated requests before querying sales", async () => {
+        authMock.requireAdmin.mockResolvedValue(null);
+
+        const response = await GET(
+            new Request("http://localhost/api/admin/sales/204"),
+            { params: Promise.resolve({ number: "204" }) },
+        );
+
+        expect(response.status).toBe(401);
+        expect(prismaMock.order.findFirst).not.toHaveBeenCalled();
+    });
+});
