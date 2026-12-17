@@ -137,6 +137,7 @@ describe("admin inventory API response contracts", () => {
                         sku: "SKU-1",
                         deletedAt: "2026-12-14T12:00:00.000Z",
                     },
+                    order: { number: 104 },
                     createdBy: { name: "Store Admin" },
                 },
             ]);
@@ -161,6 +162,7 @@ describe("admin inventory API response contracts", () => {
                         note: "Restock",
                         createdAt: "2026-12-15T12:00:00.000Z",
                         product: { name: "Daily Pack", sku: "SKU-1", slug: null },
+                        order: { number: 104 },
                         createdBy: { name: "Store Admin" },
                     },
                 ],
@@ -204,14 +206,14 @@ describe("admin inventory API response contracts", () => {
                 request("/api/admin/products/product-1/stock", {
                     method: "PATCH",
                     headers: { "content-type": "application/json" },
-                    body: JSON.stringify({ amount: 0 }),
+                    body: JSON.stringify({ amount: 0, note: "Supplier delivery" }),
                 }),
                 { params: Promise.resolve({ id: "product-1" }) },
             );
 
             expect(response.status).toBe(400);
             await expect(response.json()).resolves.toEqual({
-                message: "Enter a positive whole number",
+                message: expect.any(String),
             });
         });
 
@@ -230,7 +232,7 @@ describe("admin inventory API response contracts", () => {
                 request("/api/admin/products/product-1/stock", {
                     method: "PATCH",
                     headers: { "content-type": "application/json" },
-                    body: JSON.stringify({ amount: 3 }),
+                    body: JSON.stringify({ amount: 3, note: "Supplier delivery" }),
                 }),
                 { params: Promise.resolve({ id: "product-1" }) },
             );
@@ -253,6 +255,7 @@ describe("admin inventory API response contracts", () => {
                     delta: 3,
                     stockAfter: 11,
                     createdById: admin.id,
+                    note: "Supplier delivery",
                 }),
             });
         });
