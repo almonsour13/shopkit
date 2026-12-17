@@ -122,7 +122,7 @@ export default function OrderReviewDialog({
                         ? "Pending order saved. Paste the copied summary in Messenger and send it."
                         : "Pending order saved and copied. Open Messenger and paste the summary to send it.",
                 );
-                onOpenChange(false);
+                handleOpenChange(false);
                 return;
             }
 
