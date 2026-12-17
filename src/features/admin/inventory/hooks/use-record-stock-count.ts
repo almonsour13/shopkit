@@ -7,7 +7,7 @@ type StockCountInput = {
     id: string;
     countedStock: number;
     expectedStock: number;
-    note?: string;
+    note: string;
 };
 
 export function useRecordStockCount() {
