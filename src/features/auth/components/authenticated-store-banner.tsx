@@ -1,10 +1,10 @@
 "use client";
 
 import { useAuth } from "@/features/auth/components/auth-provider";
-import { ADMIN_NAV_ITEMS } from "@/shared/lib/admin-navigation";
 import { ContentContainer } from "@/shared/components/content-container";
 import { ScrollAreaEdgeFade } from "@/shared/components/scroll-area-edge-fade";
-import { Button } from "@/shared/components/ui/button";
+import { Button, buttonVariants } from "@/shared/components/ui/button";
+import { ADMIN_NAV_ITEMS } from "@/shared/lib/admin-navigation";
 import { cn } from "@/shared/lib/utils";
 import { Loader2, LogOut, ShieldCheck } from "lucide-react";
 import Link from "next/link";
@@ -33,59 +33,60 @@ export default function AuthenticatedStoreBanner() {
             ? pathname === href
             : pathname === href || pathname.startsWith(`${href}/`);
 
+    const logoutLabel = isLoggingOut ? "Logging out..." : "Log out";
+    const LogoutIcon = isLoggingOut ? Loader2 : LogOut;
+
     return (
         <div className="w-full border-b bg-secondary px-4 text-secondary-foreground">
-            <ContentContainer className="flex min-h-11 items-center justify-between gap-3 py-1">
-                <div className="flex min-w-0 items-center gap-3">
-                    <span className="flex shrink-0 items-center gap-1.5 rounded-full bg-secondary-foreground px-2.5 py-1 text-xs font-semibold uppercase tracking-wide text-secondary">
-                        <ShieldCheck className="size-3.5" aria-hidden />
-                        <span className="hidden md:block">Admin</span>
-                    </span>
-                    <ScrollAreaEdgeFade
-                        wrapperClassName="min-w-0 flex-1"
-                        fadeClassName="from-secondary"
-                        contentClassName="gap-2"
+            <ContentContainer className="flex min-h-12 items-center gap-3 py-1.5">
+                <span className="flex shrink-0 items-center gap-1.5 border-r border-secondary-foreground/20 pr-3 text-sm font-semibold">
+                    <ShieldCheck className="size-4" aria-hidden="true" />
+                    <span className="sr-only md:not-sr-only">Admin</span>
+                </span>
+
+                <ScrollAreaEdgeFade
+                    wrapperClassName="min-w-0 flex-1"
+                    fadeClassName="from-secondary"
+                    contentClassName="gap-2"
+                >
+                    <nav
+                        aria-label="Admin quick navigation"
+                        className="flex w-max shrink-0 items-center gap-1"
                     >
-                        <nav
-                            aria-label="Admin quick navigation"
-                            className="flex w-max shrink-0 items-center gap-1"
-                        >
-                            {ADMIN_NAV_ITEMS.map((item) => {
-                                const Icon = item.icon;
-                                const active = isActive(item.href, item.exact);
+                        {ADMIN_NAV_ITEMS.map((item) => {
+                            const active = isActive(item.href, item.exact);
 
-                                return (
-                                    <Link
-                                        key={item.href}
-                                        href={item.href}
-                                        prefetch
-                                        aria-current={
-                                            active ? "page" : undefined
-                                        }
-                                        className={cn(
-                                            "flex shrink-0 items-center gap-1.5 rounded-md px-2.5 py-1 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                                            active
-                                                ? "bg-secondary-foreground/10 font-semibold"
-                                                : "text-secondary-foreground/75 hover:bg-secondary-foreground/10 hover:text-secondary-foreground",
-                                        )}
-                                    >
-                                        <Icon
-                                            className="size-3.5"
-                                            aria-hidden
-                                        />
-                                        {item.label}
-                                    </Link>
-                                );
-                            })}
-                        </nav>
-                    </ScrollAreaEdgeFade>
-                </div>
+                            return (
+                                <Link
+                                    key={item.href}
+                                    href={item.href}
+                                    prefetch
+                                    aria-current={active ? "page" : undefined}
+                                    className={cn(
+                                        buttonVariants({
+                                            variant: "ghost",
+                                            size: "sm",
+                                        }),
+                                        "h-8 gap-1.5 px-2.5 text-sm hover:bg-secondary-foreground/10",
+                                        active &&
+                                            "bg-background font-semibold shadow-xs",
+                                    )}
+                                >
+                                    <item.icon
+                                        className="size-3.5"
+                                        aria-hidden="true"
+                                    />
+                                    {item.label}
+                                </Link>
+                            );
+                        })}
+                    </nav>
+                </ScrollAreaEdgeFade>
 
-                <div className="flex shrink-0 items-center gap-2">
-                    <span className="hidden max-w-32 truncate text-sm font-medium sm:inline">
+                <div className="flex shrink-0 items-center gap-2 border-l border-secondary-foreground/20 pl-3">
+                    <span className="hidden max-w-32 truncate text-sm lg:inline">
                         {user.name}
                     </span>
-
                     <Button
                         type="button"
                         variant="ghost"
@@ -93,19 +94,16 @@ export default function AuthenticatedStoreBanner() {
                         className="h-8 gap-1.5 px-2.5 text-sm hover:bg-secondary-foreground/10"
                         disabled={isLoggingOut}
                         onClick={handleLogout}
-                        aria-label="Log out"
+                        aria-label={logoutLabel}
                     >
-                        {isLoggingOut ? (
-                            <Loader2
-                                className="size-3.5 animate-spin"
-                                aria-hidden
-                            />
-                        ) : (
-                            <LogOut className="size-3.5" aria-hidden />
-                        )}
-                        <span className="hidden sm:inline">
-                            {isLoggingOut ? "Logging out..." : "Log out"}
-                        </span>
+                        <LogoutIcon
+                            className={cn(
+                                "size-3.5",
+                                isLoggingOut && "animate-spin",
+                            )}
+                            aria-hidden="true"
+                        />
+                        <span className="hidden sm:inline">{logoutLabel}</span>
                     </Button>
                 </div>
             </ContentContainer>
