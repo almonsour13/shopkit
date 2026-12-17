@@ -1,6 +1,7 @@
 import { requireAdmin } from "@/features/auth/session";
 import { json } from "@/server/infrastructure/http";
 import { prisma } from "@/server/infrastructure/prisma";
+import { returnedOrderWhere } from "@/server/order-filters"; // CHANGED: shared revenue filter
 import { NextRequest } from "next/server";
 
 const RANGES = [7, 30, 90];
@@ -47,12 +48,11 @@ export async function GET(request?: NextRequest) {
                 _count: { _all: true },
                 _sum: { total: true },
             }),
-            // CHANGED: total of approved/completed orders in range that have a RETURN stock movement
+            // CHANGED: total of returned orders in range, found through Order.returnedAt
             prisma.order.aggregate({
                 where: {
+                    ...returnedOrderWhere(),
                     createdAt: { gte: since, lt: until },
-                    status: { in: ["APPROVED", "COMPLETED"] },
-                    stockMovements: { some: { type: "RETURN" } },
                 },
                 _sum: { total: true },
             }),

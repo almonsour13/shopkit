@@ -1,5 +1,6 @@
 import "server-only";
 
+import { VOIDABLE_STATUSES } from "@/features/admin/orders/constants"; // CHANGED: shared rule
 import type { SaleAction } from "@/features/admin/sales/types";
 import { prisma } from "@/server/infrastructure/prisma";
 
@@ -44,7 +45,8 @@ export async function applySaleAction(
         if (!order || order.source !== "WALK_IN") {
             throw new SaleActionError("Sale not found", 404);
         }
-        if (order.status !== "COMPLETED") {
+        // CHANGED: uses VOIDABLE_STATUSES instead of a hard-coded status
+        if (!VOIDABLE_STATUSES.includes(order.status)) {
             throw new SaleActionError(
                 "Only completed sales can be voided or returned",
                 409,
@@ -127,6 +129,21 @@ export async function applySaleAction(
                     createdById: adminId,
                 },
             });
+        }
+
+        // CHANGED: a return stamps Order.returnedAt so revenue queries can exclude it.
+        // The status stays COMPLETED. `returnedAt: null` makes a second return fail.
+        if (action === "RETURN") {
+            const returned = await tx.order.updateMany({
+                where: { id: order.id, returnedAt: null },
+                data: { returnedAt: new Date() },
+            });
+            if (returned.count !== 1) {
+                throw new SaleActionError(
+                    "This sale has already been returned",
+                    409,
+                );
+            }
         }
 
         if (action === "VOID") {

@@ -5,6 +5,7 @@ import {
     firstProductImage,
     firstProductImageUrl,
 } from "@/server/infrastructure/prisma/selects";
+import { countedOrderWhere } from "@/server/order-filters"; // CHANGED: shared revenue filter
 import "server-only";
 
 const publicListSelect = {
@@ -66,9 +67,8 @@ export async function findBestSellingProducts(since: Date, limit: number) {
         where: {
             productId: { not: null },
             order: {
-                status: { in: ["APPROVED", "COMPLETED"] },
+                ...countedOrderWhere(), // CHANGED: approved/completed and not returned
                 createdAt: { gte: since },
-                stockMovements: { none: { type: "RETURN" } }, // CHANGED: exclude returned orders
             },
             // only products the storefront can actually show
             product: { status: "ACTIVE", deletedAt: null },

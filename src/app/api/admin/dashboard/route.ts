@@ -1,6 +1,7 @@
 import { requireAdmin } from "@/features/auth/session";
 import { json } from "@/server/infrastructure/http";
 import { prisma } from "@/server/infrastructure/prisma";
+import { returnedOrderWhere } from "@/server/order-filters"; // CHANGED: shared revenue filter
 const NO_STORE = { "Cache-Control": "private, no-store" };
 
 export async function GET() {
@@ -40,12 +41,9 @@ export async function GET() {
                 _count: { _all: true },
                 _sum: { total: true },
             }),
-            // CHANGED: sum of approved/completed orders that have a RETURN stock movement
+            // CHANGED: total of returned orders, found through Order.returnedAt
             prisma.order.aggregate({
-                where: {
-                    status: { in: ["APPROVED", "COMPLETED"] },
-                    stockMovements: { some: { type: "RETURN" } },
-                },
+                where: returnedOrderWhere(),
                 _sum: { total: true },
             }),
             prisma.product.findMany({

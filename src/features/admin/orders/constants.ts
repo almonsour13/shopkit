@@ -45,8 +45,10 @@ export const ORDER_TRANSITIONS: Record<OrderStatus, OrderStatus[]> = {
     VOIDED: [],
 };
 
-// Statuses a sale can be voided from (used by the void action).
-export const VOIDABLE_STATUSES: OrderStatus[] = ["APPROVED", "COMPLETED"];
+// Statuses a sale can be voided or returned from. The sales action reads this
+// list, so the rule lives in one place. CHANGED: was ["APPROVED", "COMPLETED"],
+// which the action never honored (it only accepted COMPLETED).
+export const VOIDABLE_STATUSES: OrderStatus[] = ["COMPLETED"];
 
 export const ORDER_ACTIONS: Partial<
     Record<

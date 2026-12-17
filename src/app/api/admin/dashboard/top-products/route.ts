@@ -2,6 +2,7 @@ import { requireAdmin } from "@/features/auth/session";
 import { json } from "@/server/infrastructure/http";
 import { prisma } from "@/server/infrastructure/prisma";
 import { firstProductImage } from "@/server/infrastructure/prisma/selects";
+import { countedOrderWhere } from "@/server/order-filters"; // CHANGED: shared revenue filter
 
 const RANGES = [7, 30, 90];
 
@@ -25,8 +26,7 @@ export async function GET(request?: Request) {
             where: {
                 productId: { not: null }, // removed products can't be linked
                 order: {
-                    status: { in: ["APPROVED", "COMPLETED"] },
-                    stockMovements: { none: { type: "RETURN" } }, // CHANGED: exclude returned orders
+                    ...countedOrderWhere(), // CHANGED: approved/completed and not returned
                     createdAt: { gte: since, lt: until },
                 },
             },

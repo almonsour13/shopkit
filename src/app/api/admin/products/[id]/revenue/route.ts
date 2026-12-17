@@ -46,11 +46,7 @@ export async function GET(
             JOIN "Order" o ON o.id = oi."orderId"
             WHERE oi."productId" = ${product.id}
               AND o.status IN ('APPROVED', 'COMPLETED')
-              -- CHANGED: exclude orders that have a RETURN stock movement
-              AND NOT EXISTS (
-                  SELECT 1 FROM "StockMovement" sm
-                  WHERE sm."orderId" = o.id AND sm.type = 'RETURN'
-              )
+              AND o."returnedAt" IS NULL -- CHANGED: exclude returned orders
         `);
 
         return json({

@@ -125,7 +125,10 @@ describe("POST /api/admin/sales/:number/actions", () => {
                 orderId: "order-1",
             }),
         });
-        expect(tx.order.updateMany).not.toHaveBeenCalled();
+        expect(tx.order.updateMany).toHaveBeenCalledWith({
+            where: { id: "order-1", returnedAt: null },
+            data: { returnedAt: expect.any(Date) },
+        });
     });
 
     it("rejects a second return without restoring inventory again", async () => {

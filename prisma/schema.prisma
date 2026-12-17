@@ -253,6 +253,10 @@ model Order {
   completedAt     DateTime?
   cancelledAt     DateTime?
 
+  // Set once when a completed sale is returned. Revenue and best-seller
+  // queries filter on this column instead of searching StockMovement rows.
+  returnedAt DateTime?
+
   voidedAt    DateTime?
   voidedById  String?
   voidedBy    User?     @relation("OrderVoidedBy", fields: [voidedById], references: [id], onDelete: SetNull)
@@ -262,6 +266,7 @@ model Order {
   updatedAt DateTime @updatedAt
 
   @@index([status, createdAt(sort: Desc)])
+  @@index([status, returnedAt])
   @@index([createdAt(sort: Desc)])
   @@index([reviewedById])
 }

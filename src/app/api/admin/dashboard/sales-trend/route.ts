@@ -1,6 +1,7 @@
 import { requireAdmin } from "@/features/auth/session";
 import { json } from "@/server/infrastructure/http";
 import { prisma } from "@/server/infrastructure/prisma";
+import { countedOrderWhere } from "@/server/order-filters"; // CHANGED: shared revenue filter
 
 const RANGES = [7, 30, 90];
 
@@ -21,8 +22,7 @@ export async function GET(req: Request) {
     try {
         const orders = await prisma.order.findMany({
             where: {
-                status: { in: ["APPROVED", "COMPLETED"] },
-                stockMovements: { none: { type: "RETURN" } }, // CHANGED: exclude returned orders
+                ...countedOrderWhere(), // CHANGED: approved/completed and not returned
                 createdAt: { gte: since, lt: until },
             },
             select: { createdAt: true, total: true },
