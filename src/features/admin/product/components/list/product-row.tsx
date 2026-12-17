@@ -58,9 +58,11 @@ export default function ProductRow({ product }: ProductRowProps) {
                                 {product.description}
                             </span>
                         )}
-                        {product.category?.name}
                     </div>
                 </div>
+            </TableCell>
+            <TableCell className="font-medium">
+                {product.category?.name}
             </TableCell>
 
             <TableCell className="font-medium tabular-nums">

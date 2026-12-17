@@ -1,3 +1,4 @@
+import ProductRow from "@/features/admin/product/components/list/product-row";
 import { TablePagination } from "@/shared/components/table-pagination";
 import { Card } from "@/shared/components/ui/card";
 import {
@@ -9,7 +10,6 @@ import {
 } from "@/shared/components/ui/table";
 import { cn } from "@/shared/lib/utils";
 import type { AdminProduct } from "@/shared/types";
-import ProductRow from "@/features/admin/product/components/list/product-row";
 
 export default function ProductsTable({
     products,
@@ -37,6 +37,7 @@ export default function ProductsTable({
                     <TableHeader>
                         <TableRow>
                             <TableHead>Product</TableHead>
+                            <TableHead>Category</TableHead>
                             <TableHead>Price</TableHead>
                             <TableHead>Cost price</TableHead>
                             <TableHead>Stocks</TableHead>
