@@ -303,7 +303,7 @@ describe("admin inventory API response contracts", () => {
                     request("/api/admin/products/product-1/stock", {
                         method: "PATCH",
                         headers: { "content-type": "application/json" },
-                        body: JSON.stringify({ amount: 3 }),
+                        body: JSON.stringify({ amount: 3, note: "Supplier delivery" }),
                     }),
                     { params: Promise.resolve({ id: "product-1" }) },
                 );
@@ -319,6 +319,54 @@ describe("admin inventory API response contracts", () => {
             expect(movements).toEqual([7, 10]);
         });
 
+
+        it("records a physical count variance with its reason and admin attribution", async () => {
+            prismaMock.product.findFirst.mockResolvedValue({ id: "product-1", stocks: 4 });
+            const transaction = {
+                product: { updateMany: vi.fn().mockResolvedValue({ count: 1 }) },
+                stockMovement: { create: vi.fn().mockResolvedValue(undefined) },
+            };
+            prismaMock.$transaction.mockImplementation((callback) => callback(transaction));
+
+            const response = await addProductStock(
+                request("/api/admin/products/product-1/stock", {
+                    method: "PATCH",
+                    headers: { "content-type": "application/json" },
+                    body: JSON.stringify({
+                        countedStock: 2,
+                        expectedStock: 4,
+                        note: "Two units damaged",
+                    }),
+                }),
+                { params: Promise.resolve({ id: "product-1" }) },
+            );
+
+            expect(response.status).toBe(200);
+            expect(transaction.stockMovement.create).toHaveBeenCalledWith({
+                data: expect.objectContaining({
+                    type: "ADJUSTMENT",
+                    delta: -2,
+                    stockAfter: 2,
+                    note: "Two units damaged",
+                    createdById: admin.id,
+                }),
+            });
+        });
+
+        it("rejects stock adjustments without a reason", async () => {
+            const response = await addProductStock(
+                request("/api/admin/products/product-1/stock", {
+                    method: "PATCH",
+                    headers: { "content-type": "application/json" },
+                    body: JSON.stringify({ amount: 2 }),
+                }),
+                { params: Promise.resolve({ id: "product-1" }) },
+            );
+
+            expect(response.status).toBe(400);
+            expect(prismaMock.$transaction).not.toHaveBeenCalled();
+        });
+
         it("returns 404 when the product does not exist", async () => {
             prismaMock.product.findFirst.mockResolvedValue(null);
 
@@ -326,7 +374,7 @@ describe("admin inventory API response contracts", () => {
                 request("/api/admin/products/missing/stock", {
                     method: "PATCH",
                     headers: { "content-type": "application/json" },
-                    body: JSON.stringify({ amount: 3 }),
+                    body: JSON.stringify({ amount: 3, note: "Supplier delivery" }),
                 }),
                 { params: Promise.resolve({ id: "missing" }) },
             );
