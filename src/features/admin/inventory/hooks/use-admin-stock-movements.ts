@@ -54,7 +54,7 @@ export function useAdminStockMovements(pageSize = 20) {
     const reset = useCallback(() => {
         setSearch("");
         clearParams(URL_KEYS);
-    }, [clearParams]);
+    }, [clearParams, setSearch]);
 
     const query = useQuery({
         queryKey: inventoryKeys.movements({ type, search: debouncedSearch, page, pageSize }),
