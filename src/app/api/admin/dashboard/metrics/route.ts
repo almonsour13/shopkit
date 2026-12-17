@@ -22,31 +22,53 @@ export async function GET(request?: NextRequest) {
     const base = { deletedAt: null };
 
     try {
-        const [products, active, categories, attention, out, orderGroups] =
-            await Promise.all([
-                prisma.product.count({ where: base }),
-                prisma.product.count({ where: { ...base, status: "ACTIVE" } }),
-                prisma.category.count(),
-                prisma.product.count({
-                    where: { ...base, stocks: { lte: lowStockAt } },
-                }),
-                prisma.product.count({
-                    where: { ...base, stocks: { lte: 0 } },
-                }),
-                prisma.order.groupBy({
-                    by: ["status"],
-                    where: { createdAt: { gte: since, lt: until } },
-                    _count: { _all: true },
-                    _sum: { total: true },
-                }),
-            ]);
+        // CHANGED: added `returned` to the destructured results
+        const [
+            products,
+            active,
+            categories,
+            attention,
+            out,
+            orderGroups,
+            returned,
+        ] = await Promise.all([
+            prisma.product.count({ where: base }),
+            prisma.product.count({ where: { ...base, status: "ACTIVE" } }),
+            prisma.category.count(),
+            prisma.product.count({
+                where: { ...base, stocks: { lte: lowStockAt } },
+            }),
+            prisma.product.count({
+                where: { ...base, stocks: { lte: 0 } },
+            }),
+            prisma.order.groupBy({
+                by: ["status"],
+                where: { createdAt: { gte: since, lt: until } },
+                _count: { _all: true },
+                _sum: { total: true },
+            }),
+            // CHANGED: total of approved/completed orders in range that have a RETURN stock movement
+            prisma.order.aggregate({
+                where: {
+                    createdAt: { gte: since, lt: until },
+                    status: { in: ["APPROVED", "COMPLETED"] },
+                    stockMovements: { some: { type: "RETURN" } },
+                },
+                _sum: { total: true },
+            }),
+        ]);
 
         const orders = orderGroups.reduce((n, g) => n + g._count._all, 0);
         const pendingOrders =
             orderGroups.find((g) => g.status === "PENDING")?._count._all ?? 0;
-        const revenue = orderGroups
-            .filter((g) => g.status === "APPROVED" || g.status === "COMPLETED")
-            .reduce((sum, g) => sum + Number(g._sum.total ?? 0), 0);
+        // CHANGED: revenue now subtracts returned orders
+        const revenue =
+            orderGroups
+                .filter(
+                    (g) => g.status === "APPROVED" || g.status === "COMPLETED",
+                )
+                .reduce((sum, g) => sum + Number(g._sum.total ?? 0), 0) -
+            Number(returned._sum.total ?? 0);
 
         return json({
             products,

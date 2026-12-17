@@ -68,6 +68,7 @@ export async function findBestSellingProducts(since: Date, limit: number) {
             order: {
                 status: { in: ["APPROVED", "COMPLETED"] },
                 createdAt: { gte: since },
+                stockMovements: { none: { type: "RETURN" } }, // CHANGED: exclude returned orders
             },
             // only products the storefront can actually show
             product: { status: "ACTIVE", deletedAt: null },
@@ -94,7 +95,9 @@ export async function findBestSellingProducts(since: Date, limit: number) {
             },
         },
     });
-    const productsById = new Map(products.map((product) => [product.id, product]));
+    const productsById = new Map(
+        products.map((product) => [product.id, product]),
+    );
 
     // keep the ranking order from the groupBy
     return groups.flatMap((group) => {

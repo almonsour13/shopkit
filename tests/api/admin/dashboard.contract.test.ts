@@ -9,7 +9,8 @@ const { authMock, prismaMock } = vi.hoisted(() => ({
             findMany: vi.fn(),
         },
         category: { count: vi.fn() },
-        order: { findMany: vi.fn(), groupBy: vi.fn() },
+        // CHANGED: added aggregate (used for the returned-orders total)
+        order: { findMany: vi.fn(), groupBy: vi.fn(), aggregate: vi.fn() },
         orderItem: { groupBy: vi.fn() },
         stockMovement: { findMany: vi.fn() },
     },
@@ -19,11 +20,11 @@ vi.mock("@/features/auth/session", () => authMock);
 vi.mock("@/server/infrastructure/prisma", () => ({ prisma: prismaMock }));
 vi.mock("server-only", () => ({}));
 
-import { GET as getDashboard } from "@/app/api/admin/dashboard/route";
-import { GET as getDashboardMetrics } from "@/app/api/admin/dashboard/metrics/route";
 import { GET as getInventoryAttention } from "@/app/api/admin/dashboard/inventory-attention/route";
+import { GET as getDashboardMetrics } from "@/app/api/admin/dashboard/metrics/route";
 import { GET as getRecentOrders } from "@/app/api/admin/dashboard/recent-orders/route";
 import { GET as getRecentStockActivity } from "@/app/api/admin/dashboard/recent-stock-activity/route";
+import { GET as getDashboard } from "@/app/api/admin/dashboard/route";
 import { GET as getSalesTrend } from "@/app/api/admin/dashboard/sales-trend/route";
 import { GET as getTopProducts } from "@/app/api/admin/dashboard/top-products/route";
 
@@ -32,6 +33,8 @@ const admin = { id: "admin-1", name: "Store Admin" };
 
 beforeEach(() => {
     vi.clearAllMocks();
+    // CHANGED: default returned-orders total is empty
+    prismaMock.order.aggregate.mockResolvedValue({ _sum: { total: null } });
     authMock.requireAdmin.mockResolvedValue(admin);
     vi.spyOn(console, "error").mockImplementation(() => undefined);
 });
@@ -39,24 +42,47 @@ beforeEach(() => {
 const dashboardRoutes = [
     ["dashboard", () => getDashboard(), "/api/admin/dashboard"],
     ["metrics", () => getDashboardMetrics(), "/api/admin/dashboard/metrics"],
-    ["sales trend", () => getSalesTrend(request("/api/admin/dashboard/sales-trend")), "/api/admin/dashboard/sales-trend"],
-    ["top products", () => getTopProducts(), "/api/admin/dashboard/top-products"],
-    ["recent orders", () => getRecentOrders(), "/api/admin/dashboard/recent-orders"],
-    ["inventory attention", () => getInventoryAttention(), "/api/admin/dashboard/inventory-attention"],
-    ["recent stock activity", () => getRecentStockActivity(), "/api/admin/dashboard/recent-stock-activity"],
+    [
+        "sales trend",
+        () => getSalesTrend(request("/api/admin/dashboard/sales-trend")),
+        "/api/admin/dashboard/sales-trend",
+    ],
+    [
+        "top products",
+        () => getTopProducts(),
+        "/api/admin/dashboard/top-products",
+    ],
+    [
+        "recent orders",
+        () => getRecentOrders(),
+        "/api/admin/dashboard/recent-orders",
+    ],
+    [
+        "inventory attention",
+        () => getInventoryAttention(),
+        "/api/admin/dashboard/inventory-attention",
+    ],
+    [
+        "recent stock activity",
+        () => getRecentStockActivity(),
+        "/api/admin/dashboard/recent-stock-activity",
+    ],
 ] as const;
 
 describe("admin dashboard API response contracts", () => {
-    it.each(dashboardRoutes)("requires admin access for %s", async (_name, handler) => {
-        authMock.requireAdmin.mockResolvedValue(null);
+    it.each(dashboardRoutes)(
+        "requires admin access for %s",
+        async (_name, handler) => {
+            authMock.requireAdmin.mockResolvedValue(null);
 
-        const response = await handler();
+            const response = await handler();
 
-        expect(response.status).toBe(401);
-        await expect(response.json()).resolves.toEqual({
-            message: "Unauthorized",
-        });
-    });
+            expect(response.status).toBe(401);
+            await expect(response.json()).resolves.toEqual({
+                message: "Unauthorized",
+            });
+        },
+    );
 
     it("returns consolidated dashboard metrics and recent activity", async () => {
         prismaMock.product.count
@@ -66,15 +92,27 @@ describe("admin dashboard API response contracts", () => {
             .mockResolvedValueOnce(1);
         prismaMock.category.count.mockResolvedValue(4);
         prismaMock.order.groupBy.mockResolvedValue([
-            { status: "PENDING", _count: { _all: 2 }, _sum: { total: "30.00" } },
-            { status: "APPROVED", _count: { _all: 3 }, _sum: { total: "120.50" } },
+            {
+                status: "PENDING",
+                _count: { _all: 2 },
+                _sum: { total: "30.00" },
+            },
+            {
+                status: "APPROVED",
+                _count: { _all: 3 },
+                _sum: { total: "120.50" },
+            },
             { status: "COMPLETED", _count: { _all: 1 }, _sum: { total: "20" } },
         ]);
-        prismaMock.product.findMany.mockResolvedValue([{ id: "product-1", stocks: 1 }]);
+        prismaMock.product.findMany.mockResolvedValue([
+            { id: "product-1", stocks: 1 },
+        ]);
         prismaMock.order.findMany.mockResolvedValue([
             { id: "order-1", total: "42.75", number: 1001 },
         ]);
-        prismaMock.stockMovement.findMany.mockResolvedValue([{ id: "movement-1" }]);
+        prismaMock.stockMovement.findMany.mockResolvedValue([
+            { id: "movement-1" },
+        ]);
 
         const response = await getDashboard();
 
@@ -106,7 +144,11 @@ describe("admin dashboard API response contracts", () => {
         prismaMock.category.count.mockResolvedValue(4);
         prismaMock.order.groupBy.mockResolvedValue([
             { status: "PENDING", _count: { _all: 2 }, _sum: { total: "80" } },
-            { status: "APPROVED", _count: { _all: 3 }, _sum: { total: "120.50" } },
+            {
+                status: "APPROVED",
+                _count: { _all: 3 },
+                _sum: { total: "120.50" },
+            },
             { status: "CANCELLED", _count: { _all: 1 }, _sum: { total: "25" } },
         ]);
 
@@ -129,42 +171,49 @@ describe("admin dashboard API response contracts", () => {
         { days: 7, startDate: "2026-12-09" },
         { days: 30, startDate: "2026-11-16" },
         { days: 90, startDate: "2026-09-17" },
-    ])("returns a zero-filled sales trend for $days days", async ({ days, startDate }) => {
-        vi.useFakeTimers();
-        vi.setSystemTime(new Date("2026-12-15T23:45:00.000Z"));
-        prismaMock.order.findMany.mockResolvedValue([]);
+    ])(
+        "returns a zero-filled sales trend for $days days",
+        async ({ days, startDate }) => {
+            vi.useFakeTimers();
+            vi.setSystemTime(new Date("2026-12-15T23:45:00.000Z"));
+            prismaMock.order.findMany.mockResolvedValue([]);
 
-        try {
-            const response = await getSalesTrend(
-                request(`/api/admin/dashboard/sales-trend?days=${days}`),
-            );
-            const body = await response.json();
+            try {
+                const response = await getSalesTrend(
+                    request(`/api/admin/dashboard/sales-trend?days=${days}`),
+                );
+                const body = await response.json();
 
-            expect(response.status).toBe(200);
-            expect(body.days).toBe(days);
-            expect(body.revenue).toBe(0);
-            expect(body.orders).toBe(0);
-            expect(body.points).toHaveLength(days);
-            expect(body.points.every((point: { revenue: number; orders: number }) =>
-                point.revenue === 0 && point.orders === 0,
-            )).toBe(true);
-            expect(body.points[0].date).toBe(startDate);
-            expect(body.points[days - 1].date).toBe("2026-12-15");
-            expect(prismaMock.order.findMany).toHaveBeenCalledWith(
-                expect.objectContaining({
-                    where: {
-                        status: { in: ["APPROVED", "COMPLETED"] },
-                        createdAt: {
-                            gte: new Date(`${startDate}T00:00:00.000Z`),
-                            lt: new Date("2026-12-16T00:00:00.000Z"),
+                expect(response.status).toBe(200);
+                expect(body.days).toBe(days);
+                expect(body.revenue).toBe(0);
+                expect(body.orders).toBe(0);
+                expect(body.points).toHaveLength(days);
+                expect(
+                    body.points.every(
+                        (point: { revenue: number; orders: number }) =>
+                            point.revenue === 0 && point.orders === 0,
+                    ),
+                ).toBe(true);
+                expect(body.points[0].date).toBe(startDate);
+                expect(body.points[days - 1].date).toBe("2026-12-15");
+                expect(prismaMock.order.findMany).toHaveBeenCalledWith(
+                    expect.objectContaining({
+                        where: {
+                            status: { in: ["APPROVED", "COMPLETED"] },
+                            stockMovements: { none: { type: "RETURN" } }, // CHANGED: returned orders excluded
+                            createdAt: {
+                                gte: new Date(`${startDate}T00:00:00.000Z`),
+                                lt: new Date("2026-12-16T00:00:00.000Z"),
+                            },
                         },
-                    },
-                }),
-            );
-        } finally {
-            vi.useRealTimers();
-        }
-    });
+                    }),
+                );
+            } finally {
+                vi.useRealTimers();
+            }
+        },
+    );
 
     it("includes orders at the UTC start boundary through the selected final day", async () => {
         vi.useFakeTimers();
@@ -185,6 +234,7 @@ describe("admin dashboard API response contracts", () => {
                 expect.objectContaining({
                     where: {
                         status: { in: ["APPROVED", "COMPLETED"] },
+                        stockMovements: { none: { type: "RETURN" } }, // CHANGED: returned orders excluded
                         createdAt: {
                             gte: new Date("2026-12-09T00:00:00.000Z"),
                             lt: new Date("2026-12-16T00:00:00.000Z"),
@@ -236,7 +286,9 @@ describe("admin dashboard API response contracts", () => {
                     }),
                 }),
             );
-            expect(body.points.map((point: { date: string }) => point.date)).toEqual([
+            expect(
+                body.points.map((point: { date: string }) => point.date),
+            ).toEqual([
                 "2025-12-26",
                 "2025-12-27",
                 "2025-12-28",
@@ -290,7 +342,9 @@ describe("admin dashboard API response contracts", () => {
                     }),
                 }),
             );
-            expect(body.points.map((point: { date: string }) => point.date)).toEqual([
+            expect(
+                body.points.map((point: { date: string }) => point.date),
+            ).toEqual([
                 "2024-02-24",
                 "2024-02-25",
                 "2024-02-26",
@@ -416,7 +470,9 @@ describe("admin dashboard API response contracts", () => {
     });
 
     it("returns inventory-attention products as an array", async () => {
-        const items = [{ id: "product-1", name: "Daily Pack", stocks: 1, lowStockAt: 3 }];
+        const items = [
+            { id: "product-1", name: "Daily Pack", stocks: 1, lowStockAt: 3 },
+        ];
         prismaMock.product.findMany.mockResolvedValue(items);
 
         const response = await getInventoryAttention();
@@ -437,20 +493,37 @@ describe("admin dashboard API response contracts", () => {
         await expect(response.json()).resolves.toEqual(movements);
     });
 
-    it.each(dashboardRoutes)("returns a 500 message envelope when %s fails", async (_name, handler) => {
-        prismaMock.product.count.mockRejectedValue(new Error("db unavailable"));
-        prismaMock.category.count.mockRejectedValue(new Error("db unavailable"));
-        prismaMock.order.groupBy.mockRejectedValue(new Error("db unavailable"));
-        prismaMock.order.findMany.mockRejectedValue(new Error("db unavailable"));
-        prismaMock.orderItem.groupBy.mockRejectedValue(new Error("db unavailable"));
-        prismaMock.product.findMany.mockRejectedValue(new Error("db unavailable"));
-        prismaMock.stockMovement.findMany.mockRejectedValue(new Error("db unavailable"));
+    it.each(dashboardRoutes)(
+        "returns a 500 message envelope when %s fails",
+        async (_name, handler) => {
+            prismaMock.product.count.mockRejectedValue(
+                new Error("db unavailable"),
+            );
+            prismaMock.category.count.mockRejectedValue(
+                new Error("db unavailable"),
+            );
+            prismaMock.order.groupBy.mockRejectedValue(
+                new Error("db unavailable"),
+            );
+            prismaMock.order.findMany.mockRejectedValue(
+                new Error("db unavailable"),
+            );
+            prismaMock.orderItem.groupBy.mockRejectedValue(
+                new Error("db unavailable"),
+            );
+            prismaMock.product.findMany.mockRejectedValue(
+                new Error("db unavailable"),
+            );
+            prismaMock.stockMovement.findMany.mockRejectedValue(
+                new Error("db unavailable"),
+            );
 
-        const response = await handler();
+            const response = await handler();
 
-        expect(response.status).toBe(500);
-        await expect(response.json()).resolves.toEqual({
-            message: "Something went wrong",
-        });
-    });
+            expect(response.status).toBe(500);
+            await expect(response.json()).resolves.toEqual({
+                message: "Something went wrong",
+            });
+        },
+    );
 });

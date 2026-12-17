@@ -9,7 +9,9 @@ export async function GET(request?: Request) {
     const admin = await requireAdmin();
     if (!admin) return json({ message: "Unauthorized" }, 401);
 
-    const rawDays = Number(request ? new URL(request.url).searchParams.get("days") : 30);
+    const rawDays = Number(
+        request ? new URL(request.url).searchParams.get("days") : 30,
+    );
     const days = RANGES.includes(rawDays) ? rawDays : 30;
     const since = new Date();
     since.setUTCHours(0, 0, 0, 0);
@@ -24,6 +26,7 @@ export async function GET(request?: Request) {
                 productId: { not: null }, // removed products can't be linked
                 order: {
                     status: { in: ["APPROVED", "COMPLETED"] },
+                    stockMovements: { none: { type: "RETURN" } }, // CHANGED: exclude returned orders
                     createdAt: { gte: since, lt: until },
                 },
             },

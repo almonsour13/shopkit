@@ -22,6 +22,7 @@ export async function GET(req: Request) {
         const orders = await prisma.order.findMany({
             where: {
                 status: { in: ["APPROVED", "COMPLETED"] },
+                stockMovements: { none: { type: "RETURN" } }, // CHANGED: exclude returned orders
                 createdAt: { gte: since, lt: until },
             },
             select: { createdAt: true, total: true },

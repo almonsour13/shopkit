@@ -25,6 +25,7 @@ export async function GET() {
             attentionCount,
             outCount,
             orderGroups,
+            returned, // CHANGED: total of returned orders
             attentionItems,
             recentOrders,
             recentMovements,
@@ -37,6 +38,14 @@ export async function GET() {
             prisma.order.groupBy({
                 by: ["status"],
                 _count: { _all: true },
+                _sum: { total: true },
+            }),
+            // CHANGED: sum of approved/completed orders that have a RETURN stock movement
+            prisma.order.aggregate({
+                where: {
+                    status: { in: ["APPROVED", "COMPLETED"] },
+                    stockMovements: { some: { type: "RETURN" } },
+                },
                 _sum: { total: true },
             }),
             prisma.product.findMany({
@@ -82,9 +91,14 @@ export async function GET() {
         ) as Record<string, number>;
 
         const orderCount = orderGroups.reduce((n, g) => n + g._count._all, 0);
-        const revenue = orderGroups
-            .filter((g) => g.status === "APPROVED" || g.status === "COMPLETED")
-            .reduce((sum, g) => sum + Number(g._sum.total ?? 0), 0);
+        // CHANGED: revenue now subtracts returned orders
+        const revenue =
+            orderGroups
+                .filter(
+                    (g) => g.status === "APPROVED" || g.status === "COMPLETED",
+                )
+                .reduce((sum, g) => sum + Number(g._sum.total ?? 0), 0) -
+            Number(returned._sum.total ?? 0);
 
         return json({
             metrics: {
@@ -107,9 +121,6 @@ export async function GET() {
         });
     } catch (e) {
         console.error("[GET /dashboard]", e);
-        return json(
-            { message: "Something went wrong" },
-            { status: 500 },
-        );
+        return json({ message: "Something went wrong" }, { status: 500 });
     }
 }
