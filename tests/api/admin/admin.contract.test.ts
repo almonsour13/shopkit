@@ -6,6 +6,7 @@ const { authMock, prismaMock, productServerMock } = vi.hoisted(() => ({
     prismaMock: {
         product: { count: vi.fn(), findMany: vi.fn() },
         order: { count: vi.fn(), findMany: vi.fn() },
+        orderItem: { groupBy: vi.fn() },
         $transaction: vi.fn(),
     },
     productServerMock: {
@@ -36,6 +37,7 @@ const admin = { id: "admin-1", name: "Store Admin" };
 beforeEach(() => {
     vi.clearAllMocks();
     authMock.requireAdmin.mockResolvedValue(admin);
+    prismaMock.orderItem.groupBy.mockResolvedValue([]);
     vi.spyOn(console, "error").mockImplementation(() => undefined);
 });
 
@@ -65,6 +67,12 @@ describe("admin API response contracts", () => {
                 costPrice: 20,
             };
             prismaMock.$transaction.mockResolvedValue([[row], 11]);
+            prismaMock.orderItem.groupBy.mockResolvedValue([
+                {
+                    productId: "product-1",
+                    _sum: { lineTotal: { toNumber: () => 125.5 } },
+                },
+            ]);
 
             const response = await getAdminProducts(
                 request("/api/admin/products?page=2&limit=5"),
@@ -75,7 +83,7 @@ describe("admin API response contracts", () => {
                 "private, no-store",
             );
             await expect(response.json()).resolves.toEqual({
-                items: [row],
+                items: [{ ...row, revenue: 125.5 }],
                 meta: { page: 2, limit: 5, total: 11, totalPages: 3 },
             });
         });
