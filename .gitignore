@@ -54,3 +54,6 @@ next-env.d.ts
 .copilot/
 .augment/
 .trae/
+
+# local development uploads
+/public/uploads/

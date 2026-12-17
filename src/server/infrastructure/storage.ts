@@ -1,5 +1,7 @@
 import { put } from "@vercel/blob";
 import { randomUUID } from "node:crypto";
+import { mkdir, writeFile } from "node:fs/promises";
+import path from "node:path";
 import "server-only";
 
 const EXTENSIONS: Record<string, string> = {
@@ -32,21 +34,37 @@ export function matchesImageSignature(bytes: Uint8Array, type: string) {
     }
 }
 
-export async function saveImage(bytes: Uint8Array, type: string) {
-    if (!process.env.BLOB_READ_WRITE_TOKEN) {
-        throw new Error("BLOB_READ_WRITE_TOKEN is not configured.");
-    }
+/** Development only: serverless hosts can't persist files in public/. */
+async function saveLocally(bytes: Uint8Array, key: string) {
+    const filePath = path.join(process.cwd(), "public", "uploads", key);
+    await mkdir(path.dirname(filePath), { recursive: true });
+    await writeFile(filePath, bytes, { flag: "wx" });
 
+    return { url: `/uploads/${key}`, storageKey: `uploads/${key}` };
+}
+
+export async function saveImage(bytes: Uint8Array, type: string) {
     const now = new Date();
     const folder = `${now.getFullYear()}/${String(now.getMonth() + 1).padStart(2, "0")}`;
     const name = `${randomUUID()}.${EXTENSIONS[type]}`;
     const storageKey = `${folder}/${name}`;
+
+    if (process.env.NODE_ENV === "development") {
+        return saveLocally(bytes, storageKey);
+    }
+
+    const token = process.env.BLOB_READ_WRITE_TOKEN;
+    if (!token) {
+        throw new Error("BLOB_READ_WRITE_TOKEN is not configured.");
+    }
 
     const blob = await put(`uploads/${storageKey}`, Buffer.from(bytes), {
         access: "public",
         contentType: type,
         addRandomSuffix: false,
         allowOverwrite: false,
+        // Without this, VERCEL_OIDC_TOKEN + BLOB_STORE_ID take precedence.
+        token,
     });
 
     return { url: blob.url, storageKey: blob.pathname };
