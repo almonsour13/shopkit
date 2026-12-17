@@ -1,6 +1,6 @@
 import { STOCK_MOVEMENT_TYPES } from "@/features/admin/inventory/constants";
 import { requireAdmin } from "@/features/auth/session";
-import type { Prisma } from "@/generated/prisma/client"; // adjust to your generator output
+import type { Prisma } from "@/generated/prisma/client";
 import { json } from "@/server/infrastructure/http";
 import { prisma } from "@/server/infrastructure/prisma";
 import { z } from "zod";
@@ -16,25 +16,18 @@ export async function GET(req: Request) {
     const admin = await requireAdmin();
     if (!admin) return json({ message: "Unauthorized" }, 401);
 
-    const parsed = querySchema.safeParse(
-        Object.fromEntries(new URL(req.url).searchParams),
-    );
-    if (!parsed.success) {
-        return json({ message: parsed.error.issues[0].message }, 400);
-    }
+    const parsed = querySchema.safeParse(Object.fromEntries(new URL(req.url).searchParams));
+    if (!parsed.success) return json({ message: parsed.error.issues[0].message }, 400);
     const { type, search, page, pageSize } = parsed.data;
 
     const where: Prisma.StockMovementWhereInput = {
         ...(type && { type }),
         ...(search && {
             OR: [
-                {
-                    product: {
-                        name: { contains: search, mode: "insensitive" },
-                    },
-                },
+                { product: { name: { contains: search, mode: "insensitive" } } },
                 { product: { sku: { contains: search, mode: "insensitive" } } },
                 { note: { contains: search, mode: "insensitive" } },
+                { order: { number: Number.isInteger(Number(search.replace(/^#/, ""))) ? Number(search.replace(/^#/, "")) : -1 } },
             ],
         }),
     };
@@ -54,18 +47,13 @@ export async function GET(req: Request) {
                     note: true,
                     createdAt: true,
                     product: {
-                        select: {
-                            name: true,
-                            slug: true,
-                            sku: true,
-                            deletedAt: true,
-                        },
+                        select: { name: true, slug: true, sku: true, deletedAt: true },
                     },
+                    order: { select: { number: true } },
                     createdBy: { select: { name: true } },
                 },
             }),
             prisma.stockMovement.count({ where }),
-            // summary ignores the search and the selected type
             prisma.stockMovement.groupBy({
                 by: ["type"],
                 _count: { _all: true },
@@ -73,21 +61,21 @@ export async function GET(req: Request) {
         ]);
 
         const counts = Object.fromEntries(
-            STOCK_MOVEMENT_TYPES.map((t) => [
-                t,
-                groups.find((g) => g.type === t)?._count._all ?? 0,
+            STOCK_MOVEMENT_TYPES.map((movementType) => [
+                movementType,
+                groups.find((group) => group.type === movementType)?._count._all ?? 0,
             ]),
         ) as Record<(typeof STOCK_MOVEMENT_TYPES)[number], number>;
 
         return json({
-            data: rows.map(({ product, ...m }) => ({
-                ...m,
+            data: rows.map(({ product, order, ...movement }) => ({
+                ...movement,
                 product: {
                     name: product.name,
                     sku: product.sku,
-                    // soft-deleted products are shown but not linked
                     slug: product.deletedAt ? null : product.slug,
                 },
+                order: order ? { number: order.number } : null,
             })),
             meta: {
                 page,
@@ -100,8 +88,8 @@ export async function GET(req: Request) {
                 ...counts,
             },
         });
-    } catch (e) {
-        console.error("[GET /admin/stock-movements]", e);
+    } catch (error) {
+        console.error("[GET /admin/stock-movements]", error);
         return json({ message: "Something went wrong" }, 500);
     }
 }
