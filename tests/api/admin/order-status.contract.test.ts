@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { Prisma } from "@/generated/prisma/client";
 
 const { authMock, prismaMock } = vi.hoisted(() => ({
     authMock: { requireAdmin: vi.fn() },
@@ -13,9 +14,11 @@ import { PATCH } from "@/app/api/admin/orders/[number]/status/route";
 const makeTransaction = ({
     status = "PENDING",
     updateCount = 1,
+    insufficientStock = false,
 }: {
     status?: string;
     updateCount?: number;
+    insufficientStock?: boolean;
 } = {}) => ({
     order: {
         findUnique: vi.fn().mockResolvedValue({
@@ -32,7 +35,9 @@ const makeTransaction = ({
         updateMany: vi.fn().mockResolvedValue({ count: updateCount }),
     },
     product: {
-        update: vi.fn().mockResolvedValue({ stocks: 8 }),
+        update: insufficientStock
+            ? vi.fn().mockRejectedValue(new Prisma.PrismaClientKnownRequestError("Record not found", { code: "P2025", clientVersion: "test" }))
+            : vi.fn().mockResolvedValue({ stocks: 8 }),
     },
     stockMovement: { create: vi.fn().mockResolvedValue({}) },
 });
@@ -72,6 +77,31 @@ describe("PATCH /api/admin/orders/:number/status", () => {
                 createdById: "admin-1",
             }),
         });
+    });
+
+
+    it("does not approve an order when inventory is insufficient", async () => {
+        const transaction = makeTransaction({ insufficientStock: true });
+        prismaMock.$transaction.mockImplementation((callback) => callback(transaction));
+
+        const response = await patchStatus("APPROVED");
+
+        expect(response.status).toBe(409);
+        await expect(response.json()).resolves.toEqual({
+            message: "Not enough stock for Fishing rod",
+        });
+        expect(transaction.stockMovement.create).not.toHaveBeenCalled();
+    });
+
+    it("does not change inventory when an order is cancelled before approval", async () => {
+        const transaction = makeTransaction();
+        prismaMock.$transaction.mockImplementation((callback) => callback(transaction));
+
+        const response = await patchStatus("CANCELLED");
+
+        expect(response.status).toBe(200);
+        expect(transaction.product.update).not.toHaveBeenCalled();
+        expect(transaction.stockMovement.create).not.toHaveBeenCalled();
     });
 
     it("persists an optional rejection reason with the reviewing admin", async () => {
