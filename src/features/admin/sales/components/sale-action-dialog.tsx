@@ -11,20 +11,18 @@ import {
     DialogHeader,
     DialogTitle,
 } from "@/shared/components/ui/dialog";
+import { Field, FieldLabel } from "@/shared/components/ui/field";
+import { Textarea } from "@/shared/components/ui/textarea";
 import { errorMessage } from "@/shared/lib/api";
 import { useSaleAction } from "@/features/admin/sales/hooks/use-sale-action";
 import type { SaleAction } from "@/features/admin/sales/types";
 
-type SaleActionDialogProps = {
-    number: number;
-    action: SaleAction | null;
-    onClose: () => void;
-};
+type SaleActionDialogProps = { number: number; action: SaleAction | null; onClose: () => void };
 
 const ACTION_COPY: Record<SaleAction, { title: string; description: string; confirm: string }> = {
     VOID: {
         title: "Void this sale?",
-        description: "This sale will be marked void. All items will be restored to inventory and logged as a void adjustment.",
+        description: "This sale will be marked void. All items will be restored to inventory and the reason will be saved in its audit history.",
         confirm: "Void sale",
     },
     RETURN: {
@@ -36,17 +34,23 @@ const ACTION_COPY: Record<SaleAction, { title: string; description: string; conf
 
 export default function SaleActionDialog({ number, action, onClose }: SaleActionDialogProps) {
     const mutation = useSaleAction();
+    const [reason, setReason] = useState("");
     const [error, setError] = useState<string | null>(null);
     if (!action) return null;
-
     const copy = ACTION_COPY[action];
+
     const confirm = async () => {
+        if (action === "VOID" && !reason.trim()) {
+            setError("Enter a reason before voiding this sale.");
+            return;
+        }
         setError(null);
         try {
-            await mutation.mutateAsync({ number, action });
+            await mutation.mutateAsync({ number, action, ...(action === "VOID" ? { reason: reason.trim() } : {}) });
+            setReason("");
             onClose();
-        } catch (reason) {
-            setError(errorMessage(reason));
+        } catch (cause) {
+            setError(errorMessage(cause));
         }
     };
 
@@ -59,6 +63,19 @@ export default function SaleActionDialog({ number, action, onClose }: SaleAction
                         <span className="font-medium tabular-nums text-foreground">Sale #{number}</span>. {copy.description}
                     </DialogDescription>
                 </DialogHeader>
+                {action === "VOID" && (
+                    <Field>
+                        <FieldLabel htmlFor="sale-void-reason">Reason for voiding</FieldLabel>
+                        <Textarea
+                            id="sale-void-reason"
+                            value={reason}
+                            onChange={(event) => setReason(event.target.value.slice(0, 300))}
+                            maxLength={300}
+                            placeholder="e.g. Duplicate transaction, incorrect sale entry"
+                            aria-invalid={Boolean(error)}
+                        />
+                    </Field>
+                )}
                 {error && (
                     <div role="alert" className="flex items-start gap-3 rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">
                         <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden />
@@ -66,9 +83,7 @@ export default function SaleActionDialog({ number, action, onClose }: SaleAction
                     </div>
                 )}
                 <DialogFooter>
-                    <Button type="button" variant="outline" disabled={mutation.isPending} onClick={onClose} size="xl">
-                        Keep sale
-                    </Button>
+                    <Button type="button" variant="outline" disabled={mutation.isPending} onClick={onClose} size="xl">Keep sale</Button>
                     <Button type="button" variant={action === "VOID" ? "destructive" : "default"} disabled={mutation.isPending} onClick={confirm} size="xl">
                         {mutation.isPending && <Loader2 className="size-4 animate-spin" aria-hidden />}
                         {mutation.isPending ? "Saving..." : copy.confirm}
