@@ -40,6 +40,9 @@ export function GET(request: Request) {
                 id: `${origin}/admin`,
             },
         ],
+        protocol_handlers: [
+            { protocol: "web+adminapp", url: "/admin?launch=%s" },
+        ],
     };
 
     return Response.json(manifest, {

@@ -15,9 +15,6 @@ type NavigatorWithPwa = Navigator & {
     getInstalledRelatedApps?: () => Promise<{ platform: string }[]>;
 };
 
-// Must be inside the manifest scope. Use your manifest's start_url if different.
-const APP_URL = "/admin";
-
 function getBrowserInstallGuidance(userAgent: string, isIos: boolean) {
     if (isIos) {
         return "Tap your browser’s Share button, then choose Add to Home Screen.";
@@ -118,13 +115,18 @@ export default function AdminPwaInstallButton() {
     if (isStandalone) return null;
 
     const openApp = () => {
-        // A new context with noopener lets Chrome route the URL to the installed app.
-        window.open(APP_URL, "_blank", "noopener");
-        toast.info("Opening the app", {
-            description:
-                "If it opened in a tab instead, select Open in app in the address bar or launch it from your home screen.",
-            duration: 10000,
-        });
+        const isAndroid = /Android/i.test(navigator.userAgent);
+        // Desktop Chrome and Edge launch the installed app for this link type.
+        if (!isAndroid) window.location.href = "web+adminapp://open";
+        toast.info(
+            isAndroid ? "Open from your home screen" : "Opening the app",
+            {
+                description: isAndroid
+                    ? "Tap the Admin icon on your home screen or app list."
+                    : "If nothing happens, open Admin from your desktop or app list.",
+                duration: 10000,
+            },
+        );
     };
 
     const installApp = async () => {
@@ -155,7 +157,7 @@ export default function AdminPwaInstallButton() {
     return (
         <Button
             type="button"
-            variant="outline"
+            variant="ghost"
             size="2xl"
             className="w-full justify-start gap-3 px-3 text-muted-foreground hover:text-foreground"
             onClick={isInstalled ? openApp : installApp}
