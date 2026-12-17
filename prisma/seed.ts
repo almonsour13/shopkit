@@ -605,34 +605,45 @@ async function seedOrders(adminId: string) {
             };
         });
 
-        const source = faker.helpers.weightedArrayElement([
-            { weight: 6, value: OrderSource.ONLINE },
-            { weight: 4, value: OrderSource.WALK_IN },
-        ]);
-        const walkIn = source === OrderSource.WALK_IN;
+        // Guarantee one example of every supported status before adding
+        // randomized examples. This keeps the default seed useful for testing
+        // every admin order filter and detail state.
+        const requiredStatuses = [
+            OrderStatus.PENDING,
+            OrderStatus.APPROVED,
+            OrderStatus.COMPLETED,
+            OrderStatus.REJECTED,
+            OrderStatus.CANCELLED,
+            OrderStatus.VOIDED,
+        ] as const;
 
-        // A walk-in sale is paid and handed over at the counter, so it is
-        // completed straight away and never waits for approval. Only
-        // completed walk-in sales can later be voided or returned.
-        const walkInOutcome = walkIn
-            ? faker.helpers.weightedArrayElement([
-                  { weight: 8, value: "completed" as const },
-                  { weight: 1, value: "voided" as const },
-                  { weight: 1, value: "returned" as const },
-              ])
-            : null;
+        const status =
+            i < requiredStatuses.length
+                ? requiredStatuses[i]!
+                : faker.helpers.weightedArrayElement([
+                      { weight: 3, value: OrderStatus.PENDING },
+                      { weight: 2, value: OrderStatus.APPROVED },
+                      { weight: 5, value: OrderStatus.COMPLETED },
+                      { weight: 1, value: OrderStatus.REJECTED },
+                      { weight: 2, value: OrderStatus.CANCELLED },
+                      { weight: 1, value: OrderStatus.VOIDED },
+                  ]);
 
-        const status = walkIn
-            ? walkInOutcome === "voided"
-                ? OrderStatus.VOIDED
-                : OrderStatus.COMPLETED
-            : faker.helpers.weightedArrayElement([
-                  { weight: 3, value: OrderStatus.PENDING },
-                  { weight: 2, value: OrderStatus.APPROVED },
-                  { weight: 5, value: OrderStatus.COMPLETED },
-                  { weight: 1, value: OrderStatus.REJECTED },
-                  { weight: 2, value: OrderStatus.CANCELLED },
-              ]);
+        // Walk-in sales are completed immediately. A void is only valid for
+        // a completed walk-in sale, while online orders follow admin review.
+        const walkIn =
+            status === OrderStatus.VOIDED ||
+            (status === OrderStatus.COMPLETED &&
+                faker.datatype.boolean({ probability: 0.5 }));
+        const source = walkIn ? OrderSource.WALK_IN : OrderSource.ONLINE;
+
+        const walkInOutcome = !walkIn
+            ? null
+            : status === OrderStatus.VOIDED
+              ? "voided"
+              : faker.datatype.boolean({ probability: 0.25 })
+                ? "returned"
+                : "completed";
 
         const isVoided = status === OrderStatus.VOIDED;
         const isReturned = walkInOutcome === "returned";
