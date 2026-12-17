@@ -67,6 +67,11 @@ export default function OrderReviewDialog({
             })),
         );
 
+    function handleOpenChange(nextOpen: boolean) {
+        if (!nextOpen && !isSaving) setSavedMessage(null);
+        onOpenChange(nextOpen);
+    }
+
     async function openMessenger() {
         if (!MESSENGER_URL) {
             toast.error("Messenger is not configured.");
@@ -138,7 +143,7 @@ export default function OrderReviewDialog({
     }
 
     return (
-        <Dialog open={open} onOpenChange={isSaving ? undefined : onOpenChange}>
+        <Dialog open={open} onOpenChange={isSaving ? undefined : handleOpenChange}>
             <DialogContent className="gap-4 md:max-w-xl">
                 <DialogHeader>
                     <DialogTitle className="text-lg tracking-tight">
@@ -188,7 +193,7 @@ export default function OrderReviewDialog({
                         variant="outline"
                         size="2xl"
                         disabled={isSaving}
-                        onClick={() => onOpenChange(false)}
+                        onClick={() => handleOpenChange(false)}
                     >
                         Back
                     </Button>
