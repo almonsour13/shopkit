@@ -11,8 +11,6 @@ export async function GET(
 
     const { number: raw } = await params;
     const number = Number(raw);
-
-    // must be a valid Int column value, or Prisma throws
     if (!Number.isInteger(number) || number < 1 || number > 2_147_483_647) {
         return json({ message: "Order not found" }, 404);
     }
@@ -26,10 +24,16 @@ export async function GET(
                 status: true,
                 total: true,
                 createdAt: true,
-                returnedAt: true,
                 updatedAt: true,
                 reviewedAt: true,
                 reviewedBy: { select: { name: true } },
+                rejectionReason: true,
+                completedAt: true,
+                cancelledAt: true,
+                voidedAt: true,
+                voidReason: true,
+                voidedBy: { select: { name: true } },
+                returnedAt: true,
                 items: {
                     orderBy: { productName: "asc" },
                     select: {
@@ -39,11 +43,11 @@ export async function GET(
                         unitPrice: true,
                         quantity: true,
                         lineTotal: true,
-                        // null when the product was deleted
                         product: {
                             select: {
                                 slug: true,
                                 deletedAt: true,
+                                stocks: true,
                                 images: {
                                     orderBy: { position: "asc" },
                                     take: 1,
@@ -60,25 +64,23 @@ export async function GET(
 
         return json({
             ...order,
-            total: Number(order.total), // Decimal -> number
-            items: order.items.map(
-                ({ product, unitPrice, lineTotal, ...item }) => ({
-                    ...item,
-                    unitPrice: Number(unitPrice),
-                    lineTotal: Number(lineTotal),
-                    // soft-deleted products are treated as removed
-                    product:
-                        product && !product.deletedAt
-                            ? {
-                                  slug: product.slug,
-                                  imageUrl: product.images[0]?.url ?? null,
-                              }
-                            : null,
-                }),
-            ),
+            total: Number(order.total),
+            items: order.items.map(({ product, unitPrice, lineTotal, ...item }) => ({
+                ...item,
+                unitPrice: Number(unitPrice),
+                lineTotal: Number(lineTotal),
+                product:
+                    product && !product.deletedAt
+                        ? {
+                              slug: product.slug,
+                              stocks: product.stocks,
+                              imageUrl: product.images[0]?.url ?? null,
+                          }
+                        : null,
+            })),
         });
-    } catch (e) {
-        console.error("[GET /admin/orders/:number]", e);
+    } catch (error) {
+        console.error("[GET /admin/orders/:number]", error);
         return json({ message: "Something went wrong" }, 500);
     }
 }

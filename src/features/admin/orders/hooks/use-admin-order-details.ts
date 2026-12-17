@@ -4,6 +4,7 @@ import { api } from "@/shared/lib/api";
 import { useQuery } from "@tanstack/react-query";
 import { isAxiosError } from "axios";
 import { useParams } from "next/navigation";
+
 export type AdminOrderItem = {
     id: string;
     productName: string;
@@ -17,6 +18,7 @@ export type AdminOrderItem = {
         imageUrl: string | null;
     } | null;
 };
+
 export type AdminOrderDetails = {
     id: string;
     number: number;
@@ -26,26 +28,29 @@ export type AdminOrderDetails = {
     updatedAt: string;
     reviewedAt: string | null;
     reviewedBy: { name: string } | null;
+    rejectionReason: string | null;
+    completedAt: string | null;
+    cancelledAt: string | null;
+    voidedAt: string | null;
+    voidReason: string | null;
+    voidedBy: { name: string } | null;
     returnedAt: string | null;
     items: AdminOrderItem[];
 };
 
-const is404 = (e: unknown) => isAxiosError(e) && e.response?.status === 404;
+const is404 = (error: unknown) =>
+    isAxiosError(error) && error.response?.status === 404;
 
 export function useAdminOrderDetails() {
     const { number } = useParams<{ number: string }>();
 
     const query = useQuery({
-        // "orders" prefix: invalidating ["orders"] refreshes list, summary and this
         queryKey: orderKeys.detail(number),
         queryFn: async ({ signal }) =>
             (
-                await api.get<AdminOrderDetails>(
-                    `/api/admin/orders/${number}`,
-                    {
-                        signal,
-                    },
-                )
+                await api.get<AdminOrderDetails>(`/api/admin/orders/${number}`, {
+                    signal,
+                })
             ).data,
         enabled: Boolean(number),
         retry: (count, error) => !is404(error) && count < 2,

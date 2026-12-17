@@ -17,7 +17,10 @@ class HttpError extends Error {
     }
 }
 
-const bodySchema = z.object({ status: z.enum(ORDER_STATUSES) });
+const bodySchema = z.object({
+    status: z.enum(ORDER_STATUSES),
+    rejectionReason: z.string().trim().max(300).optional(),
+});
 
 export async function PATCH(
     req: Request,
@@ -33,7 +36,7 @@ export async function PATCH(
 
     const parsed = bodySchema.safeParse(await req.json().catch(() => null));
     if (!parsed.success) return json({ message: "Invalid status" }, 400);
-    const target = parsed.data.status;
+    const { status: target, rejectionReason } = parsed.data;
 
     // adjust to whatever requireAdmin returns (e.g. admin.user.id)
     const reviewerId = admin.id;
@@ -73,6 +76,15 @@ export async function PATCH(
                     ...(isReview && {
                         reviewedById: reviewerId,
                         reviewedAt: new Date(),
+                    }),
+                    ...(target === "REJECTED" && {
+                        rejectionReason: rejectionReason?.trim() || null,
+                    }),
+                    ...(target === "COMPLETED" && {
+                        completedAt: new Date(),
+                    }),
+                    ...(target === "CANCELLED" && {
+                        cancelledAt: new Date(),
                     }),
                 },
             });

@@ -10,6 +10,43 @@ vi.mock("@/server/infrastructure/prisma", () => ({ prisma: prismaMock }));
 
 import { PATCH } from "@/app/api/admin/orders/[number]/status/route";
 
+const makeTransaction = ({
+    status = "PENDING",
+    updateCount = 1,
+}: {
+    status?: string;
+    updateCount?: number;
+} = {}) => ({
+    order: {
+        findUnique: vi.fn().mockResolvedValue({
+            id: "order-id-204",
+            status,
+            items: [
+                {
+                    productId: "product-1",
+                    productName: "Fishing rod",
+                    quantity: 2,
+                },
+            ],
+        }),
+        updateMany: vi.fn().mockResolvedValue({ count: updateCount }),
+    },
+    product: {
+        update: vi.fn().mockResolvedValue({ stocks: 8 }),
+    },
+    stockMovement: { create: vi.fn().mockResolvedValue({}) },
+});
+
+const patchStatus = (status: string, extra: Record<string, unknown> = {}) =>
+    PATCH(
+        new Request("http://localhost/api/admin/orders/204/status", {
+            method: "PATCH",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ status, ...extra }),
+        }),
+        { params: Promise.resolve({ number: "204" }) },
+    );
+
 beforeEach(() => {
     vi.clearAllMocks();
     authMock.requireAdmin.mockResolvedValue({ id: "admin-1", name: "Admin" });
@@ -17,39 +54,11 @@ beforeEach(() => {
 });
 
 describe("PATCH /api/admin/orders/:number/status", () => {
-    it("links the sale stock movement to the approved order", async () => {
-        const transaction = {
-            order: {
-                findUnique: vi.fn().mockResolvedValue({
-                    id: "order-id-204",
-                    status: "PENDING",
-                    items: [
-                        {
-                            productId: "product-1",
-                            productName: "Fishing rod",
-                            quantity: 2,
-                        },
-                    ],
-                }),
-                updateMany: vi.fn().mockResolvedValue({ count: 1 }),
-            },
-            product: {
-                update: vi.fn().mockResolvedValue({ stocks: 8 }),
-            },
-            stockMovement: { create: vi.fn().mockResolvedValue({}) },
-        };
-        prismaMock.$transaction.mockImplementation((callback) =>
-            callback(transaction),
-        );
+    it("links the stock movement to the approved order", async () => {
+        const transaction = makeTransaction();
+        prismaMock.$transaction.mockImplementation((callback) => callback(transaction));
 
-        const response = await PATCH(
-            new Request("http://localhost/api/admin/orders/204/status", {
-                method: "PATCH",
-                headers: { "content-type": "application/json" },
-                body: JSON.stringify({ status: "APPROVED" }),
-            }),
-            { params: Promise.resolve({ number: "204" }) },
-        );
+        const response = await patchStatus("APPROVED");
 
         expect(response.status).toBe(200);
         expect(transaction.stockMovement.create).toHaveBeenCalledWith({
@@ -63,5 +72,77 @@ describe("PATCH /api/admin/orders/:number/status", () => {
                 createdById: "admin-1",
             }),
         });
+    });
+
+    it("persists an optional rejection reason with the reviewing admin", async () => {
+        const transaction = makeTransaction();
+        prismaMock.$transaction.mockImplementation((callback) => callback(transaction));
+
+        const response = await patchStatus("REJECTED", {
+            rejectionReason: "  Customer could not be reached.  ",
+        });
+
+        expect(response.status).toBe(200);
+        expect(transaction.order.updateMany).toHaveBeenCalledWith({
+            where: { id: "order-id-204", status: "PENDING" },
+            data: expect.objectContaining({
+                status: "REJECTED",
+                reviewedById: "admin-1",
+                rejectionReason: "Customer could not be reached.",
+            }),
+        });
+        expect(transaction.product.update).not.toHaveBeenCalled();
+        expect(transaction.stockMovement.create).not.toHaveBeenCalled();
+    });
+
+    it("allows rejection without a reason", async () => {
+        const transaction = makeTransaction();
+        prismaMock.$transaction.mockImplementation((callback) => callback(transaction));
+
+        const response = await patchStatus("REJECTED");
+
+        expect(response.status).toBe(200);
+        expect(transaction.order.updateMany).toHaveBeenCalledWith(
+            expect.objectContaining({
+                data: expect.objectContaining({
+                    status: "REJECTED",
+                    rejectionReason: null,
+                }),
+            }),
+        );
+    });
+
+    it("rejects invalid status transitions without changing the order", async () => {
+        const transaction = makeTransaction({ status: "COMPLETED" });
+        prismaMock.$transaction.mockImplementation((callback) => callback(transaction));
+
+        const response = await patchStatus("APPROVED");
+
+        expect(response.status).toBe(409);
+        expect(transaction.order.updateMany).not.toHaveBeenCalled();
+        expect(transaction.product.update).not.toHaveBeenCalled();
+    });
+
+    it("returns a conflict if another admin changed the order first", async () => {
+        const transaction = makeTransaction({ updateCount: 0 });
+        prismaMock.$transaction.mockImplementation((callback) => callback(transaction));
+
+        const response = await patchStatus("APPROVED");
+
+        expect(response.status).toBe(409);
+        expect(transaction.product.update).not.toHaveBeenCalled();
+        expect(transaction.stockMovement.create).not.toHaveBeenCalled();
+    });
+
+    it("rejects a rejection reason longer than 300 characters", async () => {
+        const transaction = makeTransaction();
+        prismaMock.$transaction.mockImplementation((callback) => callback(transaction));
+
+        const response = await patchStatus("REJECTED", {
+            rejectionReason: "x".repeat(301),
+        });
+
+        expect(response.status).toBe(400);
+        expect(transaction.order.updateMany).not.toHaveBeenCalled();
     });
 });

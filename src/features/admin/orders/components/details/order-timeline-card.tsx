@@ -1,4 +1,3 @@
-// order-timeline-card.tsx
 import { ORDER_STATUS_LABELS } from "@/features/admin/orders/constants";
 import type { AdminOrderDetails } from "@/features/admin/orders/hooks/use-admin-order-details";
 import { DateText } from "@/shared/components/date-text";
@@ -11,21 +10,21 @@ import {
 import { cn } from "@/shared/lib/utils";
 import type { ReactNode } from "react";
 
-type Step = { title: string; detail?: ReactNode; dot: string };
+type TimelineStep = {
+    title: string;
+    detail?: ReactNode;
+    dot: string;
+};
 
-function buildTimeline(order: AdminOrderDetails): Step[] {
-    const steps: Step[] = [
+function buildTimeline(order: AdminOrderDetails): TimelineStep[] {
+    const steps: TimelineStep[] = [
         {
             title: "Order placed",
             detail: <DateText value={order.createdAt} />,
             dot: "bg-primary",
         },
     ];
-
     const reviewer = order.reviewedBy ? ` by ${order.reviewedBy.name}` : "";
-    const reviewedAt = order.reviewedAt ? (
-        <DateText value={order.reviewedAt} />
-    ) : null;
 
     switch (order.status) {
         case "PENDING":
@@ -34,21 +33,35 @@ function buildTimeline(order: AdminOrderDetails): Step[] {
         case "CANCELLED":
             steps.push({
                 title: "Cancelled before approval",
-                detail: <DateText value={order.updatedAt} />,
+                detail: order.cancelledAt ? <DateText value={order.cancelledAt} /> : undefined,
                 dot: "bg-muted-foreground",
             });
             break;
         case "VOIDED":
             steps.push({
-                title: ORDER_STATUS_LABELS.VOIDED,
-                detail: <DateText value={order.updatedAt} />,
+                title: `Voided${order.voidedBy ? ` by ${order.voidedBy.name}` : ""}`,
+                detail: (
+                    <div className="flex flex-col gap-1">
+                        {order.voidedAt && <DateText value={order.voidedAt} />}
+                        {order.voidReason && <span>{order.voidReason}</span>}
+                    </div>
+                ),
                 dot: "bg-destructive",
             });
             break;
         case "REJECTED":
             steps.push({
                 title: `Rejected${reviewer}`,
-                detail: reviewedAt,
+                detail: (
+                    <div className="flex flex-col gap-1">
+                        {order.reviewedAt && <DateText value={order.reviewedAt} />}
+                        {order.rejectionReason && (
+                            <span className="max-w-prose text-foreground">
+                                Reason: {order.rejectionReason}
+                            </span>
+                        )}
+                    </div>
+                ),
                 dot: "bg-destructive",
             });
             break;
@@ -56,13 +69,13 @@ function buildTimeline(order: AdminOrderDetails): Step[] {
         case "COMPLETED":
             steps.push({
                 title: `Approved${reviewer}`,
-                detail: reviewedAt,
+                detail: order.reviewedAt ? <DateText value={order.reviewedAt} /> : undefined,
                 dot: "bg-primary",
             });
             if (order.status === "COMPLETED") {
                 steps.push({
                     title: ORDER_STATUS_LABELS.COMPLETED,
-                    detail: <DateText value={order.updatedAt} />,
+                    detail: order.completedAt ? <DateText value={order.completedAt} /> : undefined,
                     dot: "bg-primary",
                 });
             }
@@ -75,14 +88,11 @@ function buildTimeline(order: AdminOrderDetails): Step[] {
             }
             break;
     }
+
     return steps;
 }
 
-export default function OrderTimelineCard({
-    order,
-}: {
-    order: AdminOrderDetails;
-}) {
+export default function OrderTimelineCard({ order }: { order: AdminOrderDetails }) {
     const steps = buildTimeline(order);
 
     return (
@@ -92,16 +102,12 @@ export default function OrderTimelineCard({
             </CardHeader>
             <CardContent>
                 <ol className="text-sm">
-                    {steps.map((step, i) => {
-                        const last = i === steps.length - 1;
-
+                    {steps.map((step, index) => {
+                        const last = index === steps.length - 1;
                         return (
                             <li
                                 key={step.title}
-                                className={cn(
-                                    "relative flex gap-3",
-                                    !last && "pb-5",
-                                )}
+                                className={cn("relative flex gap-3", !last && "pb-5")}
                             >
                                 {!last && (
                                     <span
@@ -116,7 +122,7 @@ export default function OrderTimelineCard({
                                     )}
                                     aria-hidden
                                 />
-                                <div className="flex flex-col gap-1">
+                                <div className="flex min-w-0 flex-col gap-1">
                                     <p
                                         className={cn(
                                             last
@@ -127,9 +133,9 @@ export default function OrderTimelineCard({
                                         {step.title}
                                     </p>
                                     {step.detail && (
-                                        <p className="text-xs text-muted-foreground">
+                                        <div className="text-xs text-muted-foreground">
                                             {step.detail}
-                                        </p>
+                                        </div>
                                     )}
                                 </div>
                             </li>
