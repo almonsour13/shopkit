@@ -1,6 +1,7 @@
 import { Providers } from "@/app/providers";
 import "@/app/style.css";
 import { APP_CONFIG } from "@/config/app-config";
+import { SITE_URL } from "@/config/site-url";
 import type { Metadata } from "next";
 
 import { Geist_Mono, Plus_Jakarta_Sans } from "next/font/google";
@@ -16,14 +17,23 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+    metadataBase: new URL(SITE_URL),
+    applicationName: APP_CONFIG.name,
     title: {
         default: APP_CONFIG.name,
         template: `%s | ${APP_CONFIG.name}`,
     },
     icons: {
-        icon: "/image-placeholder-abstract.svg",
+        icon: "/logo-icon.svg",
     },
     description: APP_CONFIG.description,
+    openGraph: {
+        type: "website",
+        siteName: APP_CONFIG.name,
+        title: APP_CONFIG.name,
+        description: APP_CONFIG.description,
+    },
+    twitter: { card: "summary" },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
