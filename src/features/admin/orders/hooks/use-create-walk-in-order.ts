@@ -27,5 +27,9 @@ export function useCreateWalkInOrder() {
                 queryClient.invalidateQueries({ queryKey: orderKeys.all }),
                 queryClient.invalidateQueries({ queryKey: productKeys.all }),
             ]),
+        // New: a stock conflict means the product list on screen is stale, so
+        // refresh it and the picker shows the real quantities again.
+        onError: () =>
+            queryClient.invalidateQueries({ queryKey: productKeys.all }),
     });
 }
