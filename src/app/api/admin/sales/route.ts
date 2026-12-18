@@ -102,11 +102,8 @@ export async function GET(request: NextRequest) {
                     completedAt: true,
                     customerName: true,
                     items: { select: { quantity: true, unitCost: true } },
-                    stockMovements: {
-                        where: { type: "RETURN" },
-                        take: 1,
-                        select: { id: true },
-                    },
+                    // Read the column instead of joining RETURN stock movements.
+                    returnedAt: true,
                 },
             }),
             prisma.order.count({ where }),
@@ -114,7 +111,7 @@ export async function GET(request: NextRequest) {
 
         return json({
             items: rows.map(
-                ({ total: orderTotal, items, stockMovements, ...order }) => {
+                ({ total: orderTotal, items, returnedAt, ...order }) => { // returnedAt is used for saleState only, so the response shape is unchanged
                     const saleTotal = Number(orderTotal);
                     // unitCost is a snapshot taken at order time
                     const cost = items.reduce(
@@ -129,12 +126,12 @@ export async function GET(request: NextRequest) {
                         cost: money(cost),
                         profit: money(saleTotal - cost),
                         itemCount: items.length,
-                        // VOIDED is checked first: a void also writes RETURN
-                        // movements, but it is not a partial return.
+                        // VOIDED is checked first; a void is not a return.
+                        // Uses Order.returnedAt, the same column revenue queries use.
                         saleState:
                             order.status === "VOIDED"
                                 ? "VOIDED"
-                                : stockMovements.length > 0
+                                : returnedAt
                                   ? "RETURNED"
                                   : "COMPLETED",
                     };

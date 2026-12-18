@@ -30,6 +30,7 @@ export async function GET(
                 customerContact: true,
                 note: true,
                 voidReason: true,
+                returnedAt: true, // saleState now reads this column
                 reviewedAt: true,
                 reviewedBy: { select: { name: true } },
                 items: {
@@ -73,7 +74,7 @@ export async function GET(
 
         if (!sale) return json({ message: "Sale not found" }, 404);
 
-        const { stockMovements, total, items, ...details } = sale;
+        const { stockMovements, total, items, returnedAt, ...details } = sale; // returnedAt kept out of the response
         const saleTotal = Number(total);
         const cost =
             Math.round(
@@ -90,12 +91,10 @@ export async function GET(
             cost,
             profit,
             saleState:
-                // CHANGED: voids now use the VOIDED status (CANCELLED kept for legacy rows)
+                // voids now use the VOIDED status (CANCELLED kept for legacy rows)
                 sale.status === "VOIDED" || sale.status === "CANCELLED"
                     ? "VOIDED"
-                    : stockMovements.some(
-                            (movement) => movement.type === "RETURN",
-                        )
+                    : returnedAt // same source of truth as revenue queries
                       ? "RETURNED"
                       : "COMPLETED",
             auditEvent: stockMovements[0]

@@ -39,6 +39,7 @@ describe("GET /api/admin/sales/:number", () => {
             expect.objectContaining({
                 select: expect.objectContaining({
                     voidReason: true,
+                    returnedAt: true, // saleState reads Order.returnedAt
                     stockMovements: expect.objectContaining({
                         where: { OR: [{ type: "RETURN" }, { type: "ADJUSTMENT" }] },
                     }),

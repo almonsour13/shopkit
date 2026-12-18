@@ -207,7 +207,7 @@ describe("admin API response contracts", () => {
                         createdAt: "2026-12-15T12:00:00.000Z",
                         customerName: "A. Customer",
                         items: [{ id: "item-1" }, { id: "item-2" }],
-                        stockMovements: [],
+                        returnedAt: null, // sale state now comes from Order.returnedAt
                     },
                 ],
                 1,
@@ -235,6 +235,32 @@ describe("admin API response contracts", () => {
                 ],
                 meta: { total: 1 },
             });
+        });
+
+        // New: a completed sale with returnedAt set is reported as RETURNED.
+        it("marks a completed sale with returnedAt as returned", async () => {
+            prismaMock.$transaction.mockResolvedValue([
+                [
+                    {
+                        id: "order-2",
+                        number: 1043,
+                        status: "COMPLETED",
+                        source: "WALK_IN",
+                        total: "20.00",
+                        createdAt: "2026-12-15T12:00:00.000Z",
+                        customerName: null,
+                        items: [{ id: "item-3" }],
+                        returnedAt: "2026-12-16T09:00:00.000Z",
+                    },
+                ],
+                1,
+            ]);
+
+            const response = await getAdminSales(request("/api/admin/sales"));
+            const body = await response.json();
+
+            expect(body.items[0].saleState).toBe("RETURNED");
+            expect(body.items[0]).not.toHaveProperty("returnedAt");
         });
     });
 
