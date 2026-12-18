@@ -55,8 +55,8 @@ describe("GET /api/admin/reports", () => {
             { source: "WALK_IN", total: "50.00", createdAt: new Date("2026-12-02T12:00:00.000Z") },
         ]);
         prismaMock.orderItem.findMany.mockResolvedValue([
-            { productId: "p1", productName: "Rod", productSku: "ROD-1", quantity: 2, lineTotal: "100.00", unitCost: "30.00" },
-            { productId: "p2", productName: "Reel", productSku: "REL-1", quantity: 1, lineTotal: "50.00", unitCost: "20.00" },
+            { productId: "p1", productName: "Rod", productSku: "ROD-1", quantity: 2, lineTotal: "100.00", unitCost: "30.00", order: { createdAt: new Date("2026-12-01T12:00:00.000Z") } },
+            { productId: "p2", productName: "Reel", productSku: "REL-1", quantity: 1, lineTotal: "50.00", unitCost: "20.00", order: { createdAt: new Date("2026-12-02T12:00:00.000Z") } },
         ]);
         prismaMock.stockMovement.groupBy.mockResolvedValue([
             { type: "RESTOCK", _count: { _all: 2 }, _sum: { delta: 15 } },
@@ -80,8 +80,8 @@ describe("GET /api/admin/reports", () => {
             inventoryValue: 130,
         });
         expect(body.daily).toEqual([
-            { date: "2026-12-01", revenue: 100, orders: 1 },
-            { date: "2026-12-02", revenue: 50, orders: 1 },
+            { date: "2026-12-01", revenue: 100, profit: 40, orders: 1 },
+            { date: "2026-12-02", revenue: 50, profit: 30, orders: 1 },
         ]);
         expect(body.sources).toEqual([
             { source: "ONLINE", orders: 1, revenue: 100 },

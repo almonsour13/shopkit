@@ -42,6 +42,7 @@ export async function GET(request: Request) {
                 select: {
                     productId: true, productName: true, productSku: true,
                     quantity: true, lineTotal: true, unitCost: true,
+                    order: { select: { createdAt: true } },
                 },
             }),
             prisma.stockMovement.groupBy({
@@ -56,11 +57,11 @@ export async function GET(request: Request) {
             }),
         ]);
 
-        const dailyMap = new Map<string, { revenue: number; orders: number }>();
+        const dailyMap = new Map<string, { revenue: number; cost: number; orders: number }>();
         const sourceMap = new Map<string, { revenue: number; orders: number }>();
         for (const order of orders) {
             const day = order.createdAt.toISOString().slice(0, 10);
-            const daily = dailyMap.get(day) ?? { revenue: 0, orders: 0 };
+            const daily = dailyMap.get(day) ?? { revenue: 0, cost: 0, orders: 0 };
             daily.revenue += Number(order.total);
             daily.orders += 1;
             dailyMap.set(day, daily);
@@ -80,6 +81,9 @@ export async function GET(request: Request) {
             const lineCost = Number(item.unitCost) * item.quantity;
             revenue += lineRevenue;
             cost += lineCost;
+            const itemDay = item.order.createdAt.toISOString().slice(0, 10);
+            const itemDaily = dailyMap.get(itemDay);
+            if (itemDaily) itemDaily.cost += lineCost;
             const key = item.productId ?? `removed:${item.productSku}`;
             const product = productMap.get(key) ?? {
                 name: item.productName, sku: item.productSku, unitsSold: 0, revenue: 0, cost: 0,
@@ -95,7 +99,7 @@ export async function GET(request: Request) {
             const date = new Date(since);
             date.setUTCDate(date.getUTCDate() + index);
             const key = date.toISOString().slice(0, 10);
-            return { date: key, ...(dailyMap.get(key) ?? { revenue: 0, orders: 0 }) };
+            return { date: key, ...(dailyMap.get(key) ?? { revenue: 0, cost: 0, orders: 0 }) };
         });
         const inventoryValue = products.reduce((sum, product) => sum + product.stocks * Number(product.costPrice), 0);
         const topProducts = [...productMap.values()]
@@ -118,7 +122,11 @@ export async function GET(request: Request) {
                 averageOrderValue: orders.length ? roundMoney(revenue / orders.length) : 0,
                 inventoryValue: roundMoney(inventoryValue),
             },
-            daily: daily.map((point) => ({ ...point, revenue: roundMoney(point.revenue) })),
+            daily: daily.map(({ cost: dayCost, ...point }) => ({
+                ...point,
+                revenue: roundMoney(point.revenue),
+                profit: roundMoney(point.revenue - dayCost),
+            })),
             sources: [...sourceMap.entries()].map(([source, value]) => ({
                 source, orders: value.orders, revenue: roundMoney(value.revenue),
             })),
