@@ -24,13 +24,24 @@ type Props = {
     onClose: () => void;
 };
 
-export default function OrderStatusDialog({ order, target, onClose }: Props) {
+export default function OrderStatusDialog(props: Props) {
+    if (!props.target) return null;
+
+    // Remount when the target changes so the reason and error start empty.
+    return <OrderStatusDialogContent key={props.target} {...props} target={props.target} />;
+}
+
+function OrderStatusDialogContent({
+    order,
+    target,
+    onClose,
+}: Omit<Props, "target"> & { target: OrderStatus }) {
     const update = useUpdateOrderStatus();
     const [error, setError] = useState<string | null>(null);
     const [rejectionReason, setRejectionReason] = useState("");
 
-    const action = target ? ORDER_ACTIONS[target] : undefined;
-    if (!target || !action) return null;
+    const action = ORDER_ACTIONS[target];
+    if (!action) return null;
 
     const items = order.items ?? [];
     const shortages =
