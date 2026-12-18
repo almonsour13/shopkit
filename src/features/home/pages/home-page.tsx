@@ -1,5 +1,3 @@
-"use client";
-
 import BestSellers from "@/features/home/components/best-sellers";
 import Categories from "@/features/home/components/categories";
 import ContactCta from "@/features/home/components/contact-cta";
