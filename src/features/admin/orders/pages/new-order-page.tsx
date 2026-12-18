@@ -2,22 +2,17 @@
 
 import { AdminPage, AdminPageContent, AdminPageHeader } from "@/features/admin";
 import PosCart from "@/features/admin/orders/components/pos/pos-cart";
-import PosSaleSuccessDialog from "@/features/admin/orders/components/pos/pos-sale-success-dialog";
+import PosSaleSuccess from "@/features/admin/orders/components/pos/pos-sale-success-dialog";
 import ProductPicker from "@/features/admin/orders/components/pos/product-picker";
 import { useCreateWalkInOrder } from "@/features/admin/orders/hooks/use-create-walk-in-order";
 import { usePosCart } from "@/features/admin/orders/hooks/use-pos-cart";
+import { lineTotal } from "@/features/admin/orders/lib/pos-cart";
 import { evaluateCash } from "@/features/admin/orders/lib/pos-payment";
+import type { SaleReceipt } from "@/features/admin/orders/lib/pos-receipt";
+import { STORE_INFO } from "@/config/store-info";
+import { dateFormat } from "@/shared/lib/format";
 import { errorMessage } from "@/shared/lib/api";
 import { useState } from "react";
-
-type CompletedSale = {
-    number: number;
-    total: number;
-    itemCount: number;
-    customerName: string;
-    cashReceived: number | null;
-    change: number;
-};
 
 export default function NewOrderPage() {
     const cart = usePosCart();
@@ -25,7 +20,7 @@ export default function NewOrderPage() {
     const [customerName, setCustomerName] = useState("");
     const [note, setNote] = useState("");
     const [cashReceived, setCashReceived] = useState(""); // new: counter cash calculator
-    const [completedOrder, setCompletedOrder] = useState<CompletedSale | null>(
+    const [completedOrder, setCompletedOrder] = useState<SaleReceipt | null>(
         null,
     );
 
@@ -39,7 +34,13 @@ export default function NewOrderPage() {
     };
 
     const completeSale = () => {
-        const itemCount = cart.count;
+        // snapshot of the items at the moment of sale, for the success dialog
+        const items = cart.lines.map(({ product, quantity }) => ({
+            name: product.name,
+            quantity,
+            unitPrice: product.price,
+            total: lineTotal(product, quantity),
+        }));
         createOrder.mutate(
             {
                 items: cart.lines.map(({ product, quantity }) => ({
@@ -54,9 +55,11 @@ export default function NewOrderPage() {
                     // change is worked out from the total the server recorded
                     const cash = evaluateCash(order.total, cashReceived);
                     setCompletedOrder({
+                        storeName: STORE_INFO.name,
                         number: order.number,
+                        dateLabel: dateFormat.format(new Date()),
+                        items,
                         total: order.total,
-                        itemCount,
                         customerName: customerName.trim(),
                         cashReceived: cash.received,
                         change: cash.state === "change" ? cash.amount : 0,
@@ -79,8 +82,8 @@ export default function NewOrderPage() {
             <AdminPageContent contentClassName="pb-24 lg:pb-8">
                 {completedOrder ? (
                     <div className="flex flex-1 items-center justify-center p-4">
-                        <PosSaleSuccessDialog
-                            {...completedOrder}
+                        <PosSaleSuccess
+                            receipt={completedOrder}
                             onNewSale={newSale}
                         />
                     </div>
