@@ -1,6 +1,6 @@
 "use client";
 
-import DashboardCard from "@/features/admin/dashboard/components/dashboard-card";
+import DashboardCard from "@/shared/components/dashboard-card"; // moved to shared
 import { useRecentStockActivity } from "@/features/admin/dashboard/hooks/use-recent-stock-activity";
 import { DateText } from "@/shared/components/date-text";
 import { IconBadge } from "@/shared/components/icon-badge";

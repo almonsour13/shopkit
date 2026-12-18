@@ -1,3 +1,4 @@
+// Moved from features/admin/dashboard so reports and inventory can use it without importing another feature.
 import { ErrorState } from "@/shared/components/error-state";
 import {
     Card,

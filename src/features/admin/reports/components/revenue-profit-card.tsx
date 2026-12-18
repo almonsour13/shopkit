@@ -1,6 +1,6 @@
 "use client";
 
-import DashboardCard from "@/features/admin/dashboard/components/dashboard-card";
+import DashboardCard from "@/shared/components/dashboard-card"; // moved to shared
 import { useAdminReports } from "@/features/admin/reports/hooks/use-admin-reports";
 import {
     ChartContainer,

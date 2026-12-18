@@ -1,6 +1,6 @@
 "use client";
 
-import DashboardCard from "@/features/admin/dashboard/components/dashboard-card";
+import DashboardCard from "@/shared/components/dashboard-card"; // moved to shared
 import { useInventoryIntelligence } from "@/features/admin/inventory/hooks/use-inventory-intelligence";
 import { Badge } from "@/shared/components/ui/badge";
 

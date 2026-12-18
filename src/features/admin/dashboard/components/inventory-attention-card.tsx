@@ -12,7 +12,7 @@ import {
     useInventoryAttention,
     type AttentionItem,
 } from "@/features/admin/dashboard/hooks/use-inventory-attention";
-import DashboardCard from "@/features/admin/dashboard/components/dashboard-card";
+import DashboardCard from "@/shared/components/dashboard-card"; // moved to shared
 
 export default function InventoryAttentionCard() {
     const query = useInventoryAttention();

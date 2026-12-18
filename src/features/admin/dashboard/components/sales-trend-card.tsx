@@ -1,6 +1,6 @@
 "use client";
 
-import DashboardCard from "@/features/admin/dashboard/components/dashboard-card";
+import DashboardCard from "@/shared/components/dashboard-card"; // moved to shared
 import SalesTrendChart from "@/features/admin/dashboard/components/sales-trend-chart";
 import {
     useSalesTrend,
