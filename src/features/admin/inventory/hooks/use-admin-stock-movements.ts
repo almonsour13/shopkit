@@ -59,7 +59,7 @@ export function useAdminStockMovements(pageSize = 20) {
     const query = useQuery({
         queryKey: inventoryKeys.movements({ type, search: debouncedSearch, page, pageSize }),
         queryFn: async ({ signal }) =>
-            (await api.get<MovementsResponse>("/admin/stock-movements", {
+            (await api.get<MovementsResponse>("/api/admin/stock-movements", {
                 params: {
                     type: type === "ALL" ? undefined : type,
                     search: debouncedSearch || undefined,

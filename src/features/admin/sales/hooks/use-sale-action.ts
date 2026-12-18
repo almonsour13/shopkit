@@ -12,7 +12,7 @@ export function useSaleAction() {
     return useMutation({
         mutationFn: async ({ number, action, reason }: { number: number; action: SaleAction; reason?: string }) =>
             (await api.post<{ number: number; action: SaleAction }>(
-                `/admin/sales/${number}/actions`,
+                `/api/admin/sales/${number}/actions`,
                 { action, ...(action === "VOID" ? { reason } : {}) },
             )).data,
         onSuccess: () => Promise.all([
