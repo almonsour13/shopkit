@@ -14,3 +14,26 @@ export const dateFormat = new Intl.DateTimeFormat(undefined, {
 export const longDateFormat = new Intl.DateTimeFormat(undefined, {
     dateStyle: "long",
 });
+
+// Shared by the dashboard and reports charts (previously copied in each file).
+// Day keys from the report APIs are UTC dates (YYYY-MM-DD), so they are parsed
+// and formatted in UTC to avoid shifting a day in other time zones.
+export const parseDayKey = (value: string) => new Date(`${value}T00:00:00Z`);
+
+export const dayLabelFormat = new Intl.DateTimeFormat(undefined, {
+    month: "short",
+    day: "numeric",
+    timeZone: "UTC",
+});
+
+export const longDayLabelFormat = new Intl.DateTimeFormat(undefined, {
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+    timeZone: "UTC",
+});
+
+export const compactNumberFormat = new Intl.NumberFormat(undefined, {
+    notation: "compact",
+    maximumFractionDigits: 1,
+});

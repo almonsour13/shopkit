@@ -10,7 +10,13 @@ import {
     ChartTooltipContent,
     type ChartConfig,
 } from "@/shared/components/ui/chart";
-import { formatMoney } from "@/shared/lib/format";
+// Day and compact-number formatters are shared now (were local copies).
+import {
+    compactNumberFormat,
+    dayLabelFormat,
+    formatMoney,
+    parseDayKey,
+} from "@/shared/lib/format";
 import {
     Bar,
     CartesianGrid,
@@ -24,17 +30,6 @@ const config = {
     revenue: { label: "Revenue", color: "var(--chart-4)" },
     profit: { label: "Gross profit", color: "var(--chart-1)" },
 } satisfies ChartConfig;
-
-const compact = new Intl.NumberFormat(undefined, {
-    notation: "compact",
-    maximumFractionDigits: 1,
-});
-const dateLabel = new Intl.DateTimeFormat(undefined, {
-    month: "short",
-    day: "numeric",
-    timeZone: "UTC",
-});
-const toDate = (value: string) => new Date(`${value}T00:00:00Z`);
 
 export default function RevenueProfitCard({
     from,
@@ -67,14 +62,14 @@ export default function RevenueProfitCard({
                         tickMargin={8}
                         minTickGap={24}
                         tickFormatter={(value: string) =>
-                            dateLabel.format(toDate(value))
+                            dayLabelFormat.format(parseDayKey(value))
                         }
                     />
                     <YAxis
                         width={44}
                         tickLine={false}
                         axisLine={false}
-                        tickFormatter={(value: number) => compact.format(value)}
+                        tickFormatter={(value: number) => compactNumberFormat.format(value)}
                     />
                     <ChartTooltip
                         cursor={{ fill: "var(--muted)", opacity: 0.45 }}
@@ -82,8 +77,8 @@ export default function RevenueProfitCard({
                             <ChartTooltipContent
                                 labelFormatter={(_, payload) =>
                                     payload?.[0]
-                                        ? dateLabel.format(
-                                              toDate(payload[0].payload.date),
+                                        ? dayLabelFormat.format(
+                                              parseDayKey(payload[0].payload.date),
                                           )
                                         : ""
                                 }

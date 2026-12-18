@@ -6,7 +6,13 @@ import {
     ChartTooltipContent,
     type ChartConfig,
 } from "@/shared/components/ui/chart";
-import { formatMoney } from "@/shared/lib/format";
+import {
+    compactNumberFormat,
+    dayLabelFormat,
+    formatMoney,
+    longDayLabelFormat,
+    parseDayKey,
+} from "@/shared/lib/format";
 import { cn } from "@/shared/lib/utils";
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
 import { useRouter } from "next/navigation";
@@ -17,12 +23,9 @@ type SalesTrendChartProps = {
     isPlaceholderData: boolean;
 };
 
-const dayFormat = new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric", timeZone: "UTC" });
-const longDayFormat = new Intl.DateTimeFormat(undefined, { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" });
-const compact = new Intl.NumberFormat(undefined, { notation: "compact", maximumFractionDigits: 1 });
-const toDate = (date: string) => new Date(`${date}T00:00:00Z`);
-const label = (date: string) => dayFormat.format(toDate(date));
-const longLabel = (date: string) => longDayFormat.format(toDate(date));
+// Shared UTC day and compact-number formatters replace the local copies.
+const label = (date: string) => dayLabelFormat.format(parseDayKey(date));
+const longLabel = (date: string) => longDayLabelFormat.format(parseDayKey(date));
 const chartConfig = { revenue: { label: "Revenue", color: "var(--chart-4)" } } satisfies ChartConfig;
 
 export default function SalesTrendChart({ data, isPlaceholderData }: SalesTrendChartProps) {
@@ -48,7 +51,7 @@ export default function SalesTrendChart({ data, isPlaceholderData }: SalesTrendC
                     width={40}
                     tickLine={false}
                     axisLine={false}
-                    tickFormatter={(value: number) => compact.format(value)}
+                    tickFormatter={(value: number) => compactNumberFormat.format(value)}
                 />
                 <ChartTooltip
                     cursor={{ fill: "var(--muted)", opacity: 0.5 }}

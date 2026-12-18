@@ -7,16 +7,11 @@ import {
     type SalesRange,
 } from "@/features/admin/dashboard/hooks/use-sales-trend";
 import { MoneyText } from "@/shared/components/money-text";
+import { dayLabelFormat, parseDayKey } from "@/shared/lib/format";
 import { useMemo } from "react";
 
-// dates are UTC day keys, so format them in UTC to avoid shifting a day
-const dayFormat = new Intl.DateTimeFormat(undefined, {
-    month: "short",
-    day: "numeric",
-    timeZone: "UTC",
-});
-const toDate = (date: string) => new Date(`${date}T00:00:00Z`);
-const label = (date: string) => dayFormat.format(toDate(date));
+// Uses the shared UTC day formatter instead of a local copy.
+const label = (date: string) => dayLabelFormat.format(parseDayKey(date));
 
 export default function SalesTrendCard({ days }: { days: SalesRange }) {
     const query = useSalesTrend(days);
