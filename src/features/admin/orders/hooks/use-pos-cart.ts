@@ -1,65 +1,36 @@
 "use client";
 
+import {
+    addProduct,
+    setLineQuantity,
+    summarizeCart,
+    type PosCartLine,
+} from "@/features/admin/orders/lib/pos-cart";
 import type { Product } from "@/shared/types";
 import { useCallback, useMemo, useState } from "react";
 
-export type PosCartLine = {
-    product: Product;
-    quantity: number;
-};
+// The type moved to lib/pos-cart; re-exported so existing imports keep working.
+export type { PosCartLine };
 
 export function usePosCart() {
     const [lines, setLines] = useState<PosCartLine[]>([]);
 
-    const add = useCallback((product: Product) => {
-        if (product.stocks < 1) return;
-        setLines((current) => {
-            const existing = current.find((line) => line.product.id === product.id);
-            if (!existing) return [...current, { product, quantity: 1 }];
-            if (existing.quantity >= product.stocks) return current;
-            return current.map((line) =>
-                line.product.id === product.id
-                    ? {
-                          product,
-                          quantity: Math.min(line.quantity + 1, product.stocks, 99),
-                      }
-                    : line,
-            );
-        });
-    }, []);
+    const add = useCallback(
+        (product: Product) =>
+            setLines((current) => addProduct(current, product)),
+        [],
+    );
 
-    const setQuantity = useCallback((productId: string, nextQuantity: number) => {
-        setLines((current) =>
-            current.flatMap((line) => {
-                if (line.product.id !== productId) return [line];
-                if (nextQuantity < 1) return [];
-                return [
-                    {
-                        ...line,
-                        quantity: Math.min(
-                            Math.floor(nextQuantity),
-                            line.product.stocks,
-                            99,
-                        ),
-                    },
-                ];
-            }),
-        );
-    }, []);
+    const setQuantity = useCallback(
+        (productId: string, nextQuantity: number) =>
+            setLines((current) =>
+                setLineQuantity(current, productId, nextQuantity),
+            ),
+        [],
+    );
 
     const clear = useCallback(() => setLines([]), []);
-    const summary = useMemo(() => {
-        const totalCents = lines.reduce(
-            (sum, line) =>
-                sum + Math.round(Number(line.product.price) * 100) * line.quantity,
-            0,
-        );
-        return {
-            count: lines.reduce((sum, line) => sum + line.quantity, 0),
-            total: totalCents / 100,
-            items: lines.length,
-        };
-    }, [lines]);
+    const summary = useMemo(() => summarizeCart(lines), [lines]);
 
     return { lines, add, setQuantity, clear, ...summary };
 }
