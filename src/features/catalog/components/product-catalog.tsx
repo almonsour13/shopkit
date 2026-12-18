@@ -116,7 +116,7 @@ export default function ProductCatalog() {
     return (
         <Suspense
             fallback={
-                <div className="py-8 md:py-12">
+                <div className="px-4 py-8 md:py-12">
                     <ContentContainer>
                         <ProductGridSkeleton />
                     </ContentContainer>

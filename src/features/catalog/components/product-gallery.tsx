@@ -20,7 +20,7 @@ export default function ProductGallery({ product, soldOut }: ProductGalleryProps
     const mainImage = images[activeImage] ?? images[0] ?? null;
 
     return (
-        <div className="flex min-w-0 flex-1 flex-col gap-3 md:sticky md:top-4">
+        <div className="flex min-w-0 flex-1 flex-col gap-3 md:sticky md:top-24">
             {/* The gallery image and overlays fill the frame, so Card spacing and its default ring are intentionally suppressed. */}
             <Card className="relative aspect-square gap-0 overflow-hidden p-0 ring-0">
                 <Image
