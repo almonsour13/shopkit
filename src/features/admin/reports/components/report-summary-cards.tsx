@@ -25,7 +25,7 @@ export default function ReportSummaryCards({
         return (
             <div className={GRID} aria-busy="true" aria-live="polite">
                 {Array.from({ length: 4 }).map((_, index) => (
-                    <Skeleton key={index} className="h-32" />
+                    <Skeleton key={index} className="h-28" />
                 ))}
                 <span className="sr-only">Loading report summary...</span>
             </div>

@@ -60,7 +60,7 @@ export default function RecentOrdersCard() {
             query={query}
             empty={isEmpty && COMMON_COPY.noOrdersYet}
         >
-            <div className="flex flex-col gap-5">
+            <div className="flex flex-col gap-4">
                 <section aria-labelledby="pending-review-heading">
                     <div className="mb-2 flex items-center justify-between gap-2">
                         <h3
@@ -91,9 +91,9 @@ export default function RecentOrdersCard() {
                                 return (
                                     <li
                                         key={order.id}
-                                        className="flex items-center justify-between gap-3 py-2.5 first:pt-0"
+                                        className="flex items-center justify-between gap-3 py-2 first:pt-0 last:pb-0"
                                     >
-                                        <div className="flex min-w-0 flex-col gap-1">
+                                        <div className="flex min-w-0 flex-col gap-0.5">
                                             <Link
                                                 href={`/admin/orders/${order.number}`}
                                                 className="font-medium hover:underline"
@@ -136,9 +136,9 @@ export default function RecentOrdersCard() {
                             {orders.map((order) => (
                                 <li
                                     key={order.id}
-                                    className="flex items-center justify-between gap-4 py-2.5 first:pt-0"
+                                    className="flex items-center justify-between gap-4 py-2 first:pt-0 last:pb-0"
                                 >
-                                    <div className="flex min-w-0 flex-col gap-1">
+                                    <div className="flex min-w-0 flex-col gap-0.5">
                                         <Link
                                             href={`/admin/orders/${order.number}`}
                                             className="font-medium hover:underline"

@@ -23,7 +23,9 @@ export default function AdminDashboardPage() {
                 <h1>Dashboard</h1>
                 <Tabs
                     value={String(days)}
-                    onValueChange={(value) => setDays(Number(value) as SalesRange)}
+                    onValueChange={(value) =>
+                        setDays(Number(value) as SalesRange)
+                    }
                     className="ml-auto shrink-0"
                 >
                     <TabsList aria-label="Sales period in days">
@@ -39,12 +41,12 @@ export default function AdminDashboardPage() {
             <AdminPageContent contentClassName="gap-4 py-6 sm:py-8">
                 <MetricsGrid days={days} />
 
-                <div className="grid items-stretch gap-4 xl:grid-cols-2">
+                <div className="grid items-start gap-4 xl:grid-cols-2">
                     <RecentOrdersCard />
                     <InventoryAttentionCard />
                 </div>
 
-                <div className="grid items-stretch gap-4 xl:grid-cols-12">
+                <div className="grid items-start gap-4 xl:grid-cols-12">
                     <section
                         className="min-w-0 xl:col-span-8"
                         aria-label="Sales trend"

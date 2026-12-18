@@ -26,7 +26,7 @@ export default function MetricsGrid({ days }: { days: 7 | 30 | 90 }) {
         return (
             <div className={GRID} aria-busy="true" aria-live="polite">
                 {Array.from({ length: 4 }).map((_, i) => (
-                    <Skeleton key={i} className="h-32" />
+                    <Skeleton key={i} className="h-28" />
                 ))}
                 <span className="sr-only">Loading metrics...</span>
             </div>

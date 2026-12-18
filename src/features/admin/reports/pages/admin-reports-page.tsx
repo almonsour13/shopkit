@@ -72,7 +72,7 @@ export default function AdminReportsPage() {
                     <>
                         <ReportSummaryCards from={from} to={to} />
 
-                        <div className="grid items-stretch gap-4 xl:grid-cols-12">
+                        <div className="grid items-start gap-4 xl:grid-cols-12">
                             <section
                                 className="min-w-0 xl:col-span-8"
                                 aria-label="Revenue and profit"

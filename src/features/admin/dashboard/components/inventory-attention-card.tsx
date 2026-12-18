@@ -42,7 +42,7 @@ export default function InventoryAttentionCard() {
                     )
                 }
             >
-                <div className="flex flex-col gap-4">
+                <div className="flex flex-col gap-3">
                     <div className="flex flex-wrap gap-2">
                         {counts.out > 0 && (
                             <Badge variant="destructive">
@@ -62,9 +62,9 @@ export default function InventoryAttentionCard() {
                             return (
                                 <li
                                     key={p.id}
-                                    className="flex items-center gap-4 py-3"
+                                    className="flex items-center gap-4 py-2.5 first:pt-0 last:pb-0"
                                 >
-                                    <div className="flex min-w-0 flex-1 flex-col gap-2">
+                                    <div className="flex min-w-0 flex-1 flex-col gap-1.5">
                                         <div className="flex items-baseline justify-between gap-2">
                                             <Link
                                                 href={`/admin/products/${p.slug}`}

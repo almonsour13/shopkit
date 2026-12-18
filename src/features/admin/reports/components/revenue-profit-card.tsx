@@ -53,7 +53,7 @@ export default function RevenueProfitCard({
             query={query}
             empty={query.data && !hasSales && "No sales in this period."}
         >
-            <ChartContainer config={config} className="aspect-auto h-72 w-full">
+            <ChartContainer config={config} className="aspect-auto h-64 w-full">
                 <ComposedChart
                     accessibilityLayer
                     data={points}

@@ -35,7 +35,7 @@ export default function DashboardCard({
     children: ReactNode;
 }) {
     return (
-        <Card className="h-full overflow-hidden">
+        <Card className="overflow-hidden">
             <CardHeader className="border-b bg-transparent">
                 <CardTitle>{title}</CardTitle>
                 {(controls || action) && (
@@ -52,7 +52,7 @@ export default function DashboardCard({
                     </CardAction>
                 )}
             </CardHeader>
-            <CardContent className="">
+            <CardContent>
                 {query.isPending ? (
                     <div
                         className="flex flex-col gap-3"
