@@ -7,10 +7,19 @@ import { useOrderStore } from "@/features/order/store/order-store";
 import OrderLineItem from "@/features/order/components/order-line-item";
 import { Button } from "@/shared/components/ui/button";
 import { Card } from "@/shared/components/ui/card";
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+} from "@/shared/components/ui/dialog";
 import { MoneyText } from "@/shared/components/money-text";
 import { StatusPanel } from "@/shared/components/status-panel";
 import { cn } from "@/shared/lib/utils";
 import { ShoppingCart, Trash2 } from "lucide-react";
+import { useState } from "react";
 
 type OrderPanelProps = {
     className?: string;
@@ -20,8 +29,10 @@ type OrderPanelProps = {
 export default function OrderPanel({ className, onNavigate }: OrderPanelProps) {
     const setQuantity = useOrderStore((s) => s.setQuantity);
     const clearOrder = useOrderStore((s) => s.clear);
-    const { lines, total } = useOrderSummary();
+    const { lines, itemCount, total } = useOrderSummary();
+    const [confirmingClear, setConfirmingClear] = useState(false);
     const empty = lines.length === 0;
+    const itemLabel = `${itemCount} ${itemCount === 1 ? "item" : "items"}`;
 
     return (
         // The panel's list and footer provide their own spacing; suppress Card's default gap and padding.
@@ -29,22 +40,14 @@ export default function OrderPanel({ className, onNavigate }: OrderPanelProps) {
             {!empty && (
                 <div className="flex shrink-0 items-center justify-between border-b px-4 py-2">
                     <p className="text-sm text-muted-foreground tabular-nums">
-                        {lines.length} {lines.length === 1 ? "item" : "items"}
+                        {itemLabel}
                     </p>
                     <Button
                         type="button"
                         variant="ghost"
                         size="sm"
                         className="h-8 text-destructive hover:text-destructive"
-                        onClick={() => {
-                            if (
-                                window.confirm(
-                                    "Clear all items from your order? This cannot be undone.",
-                                )
-                            ) {
-                                clearOrder();
-                            }
-                        }}
+                        onClick={() => setConfirmingClear(true)}
                     >
                         <Trash2 className="size-4" aria-hidden />
                         Clear order
@@ -77,15 +80,9 @@ export default function OrderPanel({ className, onNavigate }: OrderPanelProps) {
             {!empty && (
                 <div className="flex shrink-0 flex-col gap-4 border-t bg-muted/30 p-4">
                     <div className="flex items-end justify-between gap-4">
-                        <div className="flex flex-col gap-1">
-                            <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                                Total
-                            </p>
-                            <p className="text-xs text-muted-foreground">
-                                {lines.length}{" "}
-                                {lines.length === 1 ? "item" : "items"}
-                            </p>
-                        </div>
+                        <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                            Total
+                        </p>
                         <p className="text-3xl font-semibold tabular-nums tracking-tight">
                             <MoneyText value={total} />
                         </p>
@@ -97,6 +94,37 @@ export default function OrderPanel({ className, onNavigate }: OrderPanelProps) {
                     </p>
                 </div>
             )}
+
+            <Dialog open={confirmingClear} onOpenChange={setConfirmingClear}>
+                <DialogContent className="md:max-w-sm">
+                    <DialogHeader>
+                        <DialogTitle>Clear your order?</DialogTitle>
+                        <DialogDescription>
+                            All {itemLabel} will be removed. This can&apos;t be
+                            undone.
+                        </DialogDescription>
+                    </DialogHeader>
+                    <DialogFooter className="gap-2 sm:gap-3">
+                        <Button
+                            type="button"
+                            variant="outline"
+                            onClick={() => setConfirmingClear(false)}
+                        >
+                            Keep items
+                        </Button>
+                        <Button
+                            type="button"
+                            variant="destructive"
+                            onClick={() => {
+                                clearOrder();
+                                setConfirmingClear(false);
+                            }}
+                        >
+                            Clear order
+                        </Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
         </Card>
     );
 }
