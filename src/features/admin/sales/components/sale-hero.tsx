@@ -1,19 +1,17 @@
 import type {
     AdminSaleDetails,
     SaleAction,
-    SaleState,
 } from "@/features/admin/sales/types";
 import { DateText } from "@/shared/components/date-text";
 import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
 import { cn } from "@/shared/lib/utils";
-import { SALE_ACTION_ORDER, SALE_ACTIONS } from "../constants";
-
-const SALE_STATE_LABELS: Record<SaleState, string> = {
-    COMPLETED: "Completed",
-    RETURNED: "Returned",
-    VOIDED: "Voided",
-};
+// Labels now come from the shared sales constants instead of a local copy.
+import {
+    SALE_ACTION_ORDER,
+    SALE_ACTIONS,
+    SALE_STATE_LABELS,
+} from "../constants";
 
 type SaleHeroProps = {
     sale: AdminSaleDetails;
