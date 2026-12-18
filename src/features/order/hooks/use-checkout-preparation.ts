@@ -1,4 +1,5 @@
 import { useOrderStore } from "@/features/order/store/order-store";
+import { lineAmount, sumAmounts } from "@/shared/lib/money";
 import { api } from "@/shared/lib/api";
 import { useMutation } from "@tanstack/react-query";
 import { isAxiosError } from "axios";
@@ -95,9 +96,9 @@ export function useCheckoutPreparation({
             }
 
             onPrepared(items, {
-                total: items.reduce(
-                    (sum, item) => sum + item.price * item.quantity,
-                    0,
+                // cents-based, same as the order panel total
+                total: sumAmounts(
+                    items.map((item) => lineAmount(item.price, item.quantity)),
                 ),
                 units: items.reduce((sum, item) => sum + item.quantity, 0),
             });

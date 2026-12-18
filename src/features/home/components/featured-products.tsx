@@ -1,6 +1,10 @@
 "use client";
 
-import { ProductTile, useFeaturedProducts } from "@/features/catalog";
+import {
+    ProductTile,
+    ProductTileSkeleton,
+    useFeaturedProducts,
+} from "@/features/catalog";
 import { ContentContainer } from "@/shared/components/content-container";
 import { StatusPanel } from "@/shared/components/status-panel";
 import { ProductGrid } from "@/shared/components/product-grid";
@@ -50,19 +54,7 @@ export default function FeaturedProducts() {
                 {isPending ? (
                     <ProductGrid className={TILE_GRID} ariaBusy>
                         {Array.from({ length: SKELETON_COUNT }, (_, i) => (
-                            <div
-                                key={i}
-                                aria-hidden
-                                className="flex flex-col gap-3"
-                            >
-                                <div className="aspect-square animate-pulse rounded-lg bg-muted" />
-                                <div className="flex flex-col gap-2">
-                                    <div className="h-4 w-1/3 animate-pulse rounded-md bg-muted" />
-                                    <div className="h-4 w-4/5 animate-pulse rounded-md bg-muted" />
-                                    <div className="h-6 w-1/4 animate-pulse rounded-md bg-muted" />
-                                </div>
-                                <div className="h-12 animate-pulse rounded-md bg-muted" />
-                            </div>
+                            <ProductTileSkeleton key={i} />
                         ))}
                         <span className="sr-only">
                             Loading featured products...

@@ -7,6 +7,7 @@ import { COMMON_COPY } from "@/shared/lib/copy";
 import { cn } from "@/shared/lib/utils";
 import { PackageSearch, TriangleAlert } from "lucide-react";
 import ProductGridSkeleton from "@/features/catalog/components/product-grid-skeleton";
+import { CATALOG_GRID } from "@/features/catalog/constants";
 
 type ProductCatalogResultsProps = {
     data: Product[] | undefined;
@@ -17,8 +18,6 @@ type ProductCatalogResultsProps = {
     onResetFilters: () => void;
     onRetry: () => void;
 };
-
-const GRID = "grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 xl:grid-cols-5";
 
 export default function ProductCatalogResults({
     data,
@@ -65,7 +64,7 @@ export default function ProductCatalogResults({
     return (
         <ProductGrid
             ariaBusy={isFetching}
-            className={cn(GRID, "transition-opacity", isFetching && "opacity-60")}
+            className={cn(CATALOG_GRID, "transition-opacity", isFetching && "opacity-60")}
         >
             {data.map((product) => (
                 <ProductTile key={product.id} product={product} />

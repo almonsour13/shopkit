@@ -1,6 +1,6 @@
 "use client";
 
-import { useAdminCategories } from "@/features/admin/category";
+import { useCategories } from "@/features/catalog/hooks/use-categories";
 import { ScrollAreaEdgeFade } from "@/shared/components/scroll-area-edge-fade";
 import { Button, buttonVariants } from "@/shared/components/ui/button";
 import { Skeleton } from "@/shared/components/ui/skeleton";
@@ -15,7 +15,9 @@ export default function CategoryTabs({
     value: string;
     onChange: (slug: string) => void;
 }) {
-    const { data: categories, isPending } = useAdminCategories();
+    // Public list: the storefront used the admin endpoint here, which visitors
+    // are not allowed to call, so the filter showed "No categories yet."
+    const { data: categories, isPending } = useCategories();
     const hasCategories = Boolean(categories && categories.length > 0);
 
     return (
@@ -59,9 +61,11 @@ export default function CategoryTabs({
                                 onClick={() => onChange(active ? "" : c.slug)}
                             >
                                 {c.name}
-                                <span className="tabular-nums opacity-70">
-                                    ({c.productCount})
-                                </span>
+                                {typeof c.productCount === "number" && (
+                                    <span className="tabular-nums opacity-70">
+                                        ({c.productCount})
+                                    </span>
+                                )}
                             </Button>
                         );
                     })}

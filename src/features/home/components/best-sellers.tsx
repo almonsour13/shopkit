@@ -1,6 +1,10 @@
 "use client";
 
-import { ProductTile, useBestSellers } from "@/features/catalog";
+import {
+    ProductTile,
+    ProductTileSkeleton,
+    useBestSellers,
+} from "@/features/catalog";
 import { TILE_GRID } from "@/features/home/constants";
 import { ContentContainer } from "@/shared/components/content-container";
 import { ProductGrid } from "@/shared/components/product-grid";
@@ -44,22 +48,10 @@ export default function BestSellers() {
                 {isPending ? (
                     <ProductGrid className={TILE_GRID} ariaBusy>
                         {Array.from({ length: LIMIT }, (_, i) => (
-                            <div
+                            <ProductTileSkeleton
                                 key={i}
-                                aria-hidden
-                                className={cn(
-                                    "flex flex-col gap-3",
-                                    i === 4 && "hidden md:flex",
-                                )}
-                            >
-                                <div className="aspect-square animate-pulse rounded-lg bg-muted" />
-                                <div className="flex flex-col gap-2">
-                                    <div className="h-4 w-1/3 animate-pulse rounded-md bg-muted" />
-                                    <div className="h-4 w-4/5 animate-pulse rounded-md bg-muted" />
-                                    <div className="h-6 w-1/4 animate-pulse rounded-md bg-muted" />
-                                </div>
-                                <div className="h-12 animate-pulse rounded-md bg-muted" />
-                            </div>
+                                className={i === 4 ? "hidden md:flex" : undefined}
+                            />
                         ))}
                         <span className="sr-only">Loading best sellers...</span>
                     </ProductGrid>

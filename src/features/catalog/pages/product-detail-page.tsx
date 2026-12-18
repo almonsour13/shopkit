@@ -3,6 +3,8 @@
 import ProductDetailSkeleton from "@/features/catalog/components/product-detail-skeleton";
 import ProductGallery from "@/features/catalog/components/product-gallery";
 import ProductPurchasePanel from "@/features/catalog/components/product-purchase-panel";
+import ProductSpecs from "@/features/catalog/components/product-specs";
+import RelatedProducts from "@/features/catalog/components/related-products";
 import { useProductDetails } from "@/features/catalog/hooks/use-product-details";
 import { ContentContainer } from "@/shared/components/content-container";
 import { PageHeader } from "@/shared/components/page-header";
@@ -37,8 +39,10 @@ function ProductView({ product }: ProductViewProps) {
                         ) : undefined
                     }
                 />
+                {/* New: on a phone the price and Add to order come right after the
+                    title; the long text follows instead of pushing them off screen. */}
                 {product.description && (
-                    <div className="flex flex-col gap-2">
+                    <div className="flex flex-col gap-2 max-md:order-last">
                         <h2 className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
                             About this product
                         </h2>
@@ -48,6 +52,9 @@ function ProductView({ product }: ProductViewProps) {
                     </div>
                 )}
                 <ProductPurchasePanel product={product} />
+                <div className="max-md:order-last">
+                    <ProductSpecs product={product} />
+                </div>
             </div>
         </div>
     );
@@ -123,7 +130,10 @@ export default function ProductDetailPage() {
                         </Button>
                     </StatusPanel>
                 ) : (
-                    <ProductView key={data.id} product={data} />
+                    <>
+                        <ProductView key={data.id} product={data} />
+                        <RelatedProducts product={data} />
+                    </>
                 )}
             </ContentContainer>
         </div>

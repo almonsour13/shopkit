@@ -1,13 +1,17 @@
 "use client";
 
-import { useOrderStore, useOrderSummary } from "@/features/order";
-import { ProductImage } from "@/shared/components/product-image";
+import {
+    LOW_STOCK_THRESHOLD,
+    TILE_IMAGE_SIZES,
+} from "@/features/catalog/constants";
+import { useOrderStore, useProductInOrder } from "@/features/order";
 import { MoneyText } from "@/shared/components/money-text";
+import { ProductImage } from "@/shared/components/product-image";
 import { Button } from "@/shared/components/ui/button";
 import { formatMoney } from "@/shared/lib/format";
 import { imageSrc } from "@/shared/lib/image";
+import { lineAmount } from "@/shared/lib/money";
 import { cn } from "@/shared/lib/utils";
-import { LOW_STOCK_THRESHOLD } from "@/features/catalog/constants";
 import type { Product } from "@/shared/types";
 import { Check, Plus } from "lucide-react";
 import Link from "next/link";
@@ -17,6 +21,7 @@ export type StoreProduct = Product;
 
 export type ProductTileProps = {
     product: StoreProduct;
+    className?: string;
 };
 
 type ProductCardContentProps = {
@@ -25,26 +30,37 @@ type ProductCardContentProps = {
     className?: string;
 };
 
-function ProductCardContent({ product, quantity, className }: ProductCardContentProps) {
+function ProductCardContent({
+    product,
+    quantity,
+    className,
+}: ProductCardContentProps) {
     const src = imageSrc(product.images?.[0]);
     const soldOut = product.stocks <= 0;
     const lowStock = !soldOut && product.stocks <= LOW_STOCK_THRESHOLD;
 
     return (
         <>
-            <div className={cn("relative overflow-hidden rounded-lg", className)}>
+            <div
+                className={cn("relative overflow-hidden rounded-lg", className)}
+            >
                 <ProductImage
                     className={cn(
                         "aspect-3/4 transition-transform duration-300 group-hover:scale-105",
                         soldOut && "opacity-50",
                     )}
                     src={src}
+                    sizes={TILE_IMAGE_SIZES}
                 />
                 {soldOut && (
-                    <span className="absolute left-2 top-2 rounded-md bg-destructive/10 px-2 py-1 text-xs font-semibold text-destructive">Sold out</span>
+                    <span className="absolute left-2 top-2 rounded-md bg-destructive/10 px-2 py-1 text-xs font-semibold text-destructive">
+                        Sold out
+                    </span>
                 )}
                 {lowStock && (
-                    <span className="absolute left-2 top-2 rounded-md bg-secondary px-2 py-1 text-xs font-semibold text-secondary-foreground">Only {product.stocks} left</span>
+                    <span className="absolute left-2 top-2 rounded-md bg-secondary px-2 py-1 text-xs font-semibold text-secondary-foreground">
+                        Only {product.stocks} left
+                    </span>
                 )}
                 {quantity > 0 && (
                     <span className="absolute right-2 top-2 inline-flex items-center gap-1 rounded-full bg-background/95 px-2 py-1 text-xs font-medium tabular-nums shadow">
@@ -55,34 +71,39 @@ function ProductCardContent({ product, quantity, className }: ProductCardContent
             </div>
             <div className="flex flex-1 flex-col gap-1 text-left">
                 {product.category && (
-                    <span className="truncate text-xs font-medium uppercase tracking-wide text-muted-foreground">{product.category.name}</span>
+                    <span className="truncate text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                        {product.category.name}
+                    </span>
                 )}
-                <span className="line-clamp-2 text-sm font-medium leading-snug sm:text-base">{product.name}</span>
-                <span className="mt-auto pt-1 text-lg font-semibold tabular-nums tracking-tight"><MoneyText value={Number(product.price)} /></span>
+                <span className="line-clamp-2 text-sm font-medium leading-snug sm:text-base">
+                    {product.name}
+                </span>
+                <span className="mt-auto pt-1 text-lg font-semibold tabular-nums tracking-tight">
+                    <MoneyText value={Number(product.price)} />
+                </span>
             </div>
         </>
     );
 }
 
-export default function ProductTile({ product }: ProductTileProps) {
+export default function ProductTile({ product, className }: ProductTileProps) {
     const addToOrder = useOrderStore((state) => state.add);
-    const { lines } = useOrderSummary();
-    const inOrder = lines.find((line) => line.product.id === product.id)?.quantity ?? 0;
+    // only this product's quantity, so other lines changing don't re-render the tile
+    const inOrder = useProductInOrder(product.id);
     const soldOut = product.stocks <= 0;
     const atMax = !soldOut && inOrder >= product.stocks;
-    const price = Number(product.price);
 
     const handleAdd = () => {
         addToOrder(product);
         const quantity = inOrder + 1;
         toast.success(`${product.name} added to your order`, {
             id: `order-add-${product.id}`,
-            description: `${quantity} ${quantity === 1 ? "item" : "items"} in your order · ${formatMoney(price * quantity)}`,
+            description: `${quantity} ${quantity === 1 ? "item" : "items"} in your order · ${formatMoney(lineAmount(product.price, quantity))}`,
         });
     };
 
     return (
-        <div className="flex h-full flex-col gap-3">
+        <div className={cn("flex h-full flex-col gap-3", className)}>
             <Link
                 href={`/products/${product.slug ?? product.id}`}
                 className="group flex flex-1 flex-col gap-3 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
@@ -96,9 +117,27 @@ export default function ProductTile({ product }: ProductTileProps) {
                 variant={atMax ? "outline" : "default"}
                 disabled={soldOut || atMax}
                 onClick={handleAdd}
-                aria-label={soldOut ? `${product.name} is sold out` : atMax ? `Maximum of ${product.name} already in your order` : `Add ${product.name} to your order`}
+                aria-label={
+                    soldOut
+                        ? `${product.name} is sold out`
+                        : atMax
+                          ? `Maximum of ${product.name} already in your order`
+                          : `Add ${product.name} to your order`
+                }
             >
-                {soldOut ? "Sold out" : atMax ? <><Check aria-hidden />Maximum in your order</> : <><Plus aria-hidden />Add to order</>}
+                {soldOut ? (
+                    "Sold out"
+                ) : atMax ? (
+                    <>
+                        <Check aria-hidden />
+                        Maximum in your order
+                    </>
+                ) : (
+                    <>
+                        <Plus aria-hidden />
+                        Add to order
+                    </>
+                )}
             </Button>
         </div>
     );
@@ -110,7 +149,11 @@ export type ProductPickerTileProps = {
     onSelect: (product: Product) => void;
 };
 
-export function ProductPickerTile({ product, quantity, onSelect }: ProductPickerTileProps) {
+export function ProductPickerTile({
+    product,
+    quantity,
+    onSelect,
+}: ProductPickerTileProps) {
     const atMax = quantity >= Math.min(product.stocks, 99);
 
     return (
@@ -119,13 +162,21 @@ export function ProductPickerTile({ product, quantity, onSelect }: ProductPicker
             className="group flex h-full flex-col gap-3 rounded-lg text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
             onClick={() => onSelect(product)}
             disabled={atMax}
-            aria-label={atMax ? `Maximum quantity for ${product.name} is already in the order` : `Add ${product.name} to the order`}
+            aria-label={
+                atMax
+                    ? `Maximum quantity for ${product.name} is already in the order`
+                    : `Add ${product.name} to the order`
+            }
         >
             <ProductCardContent product={product} quantity={quantity} />
-            <span className={cn(
-                "inline-flex h-11 w-full items-center justify-center gap-2 rounded-md px-4 text-sm font-medium",
-                atMax ? "border border-input text-muted-foreground" : "bg-primary text-primary-foreground",
-            )}>
+            <span
+                className={cn(
+                    "inline-flex h-11 w-full items-center justify-center gap-2 rounded-md px-4 text-sm font-medium",
+                    atMax
+                        ? "border border-input text-muted-foreground"
+                        : "bg-primary text-primary-foreground",
+                )}
+            >
                 {atMax ? <Check aria-hidden /> : <Plus aria-hidden />}
                 {atMax ? "Maximum in your order" : "Add to order"}
             </span>

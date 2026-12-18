@@ -24,6 +24,8 @@ export const productKeys = {
     list: (filters: ProductListFilters) =>
         [...productKeys.lists(), filters] as const,
     detail: (id: string) => [...productKeys.all, "detail", id] as const,
+    related: (categorySlug: string) =>
+        [...productKeys.all, "related", categorySlug] as const,
     featured: (limit: number) =>
         [...productKeys.all, "featured", limit] as const,
     bestSellers: (limit: number) =>

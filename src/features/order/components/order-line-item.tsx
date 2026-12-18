@@ -8,6 +8,7 @@ import {
     ButtonGroupText,
 } from "@/shared/components/ui/button-group";
 import { imageSrc } from "@/shared/lib/image";
+import { lineAmount } from "@/shared/lib/money";
 import type { PublicProduct } from "@/shared/types";
 import { Minus, Plus, Trash2 } from "lucide-react";
 import Link from "next/link";
@@ -107,7 +108,7 @@ export default function OrderLineItem({
                             </Button>
                         </ButtonGroup>
                         <span className="text-lg font-semibold tabular-nums">
-                            <MoneyText value={price * quantity} />
+                            <MoneyText value={lineAmount(price, quantity)} />
                         </span>
                     </div>
                     {atMax && (

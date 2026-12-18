@@ -1,28 +1,72 @@
 "use client";
 
 import { Image } from "@/shared/components/image";
+import { Button } from "@/shared/components/ui/button";
 import { Card } from "@/shared/components/ui/card";
 import { imageSrc } from "@/shared/lib/image";
 import { cn } from "@/shared/lib/utils";
 import { Product } from "@/shared/types";
-import { useState } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useRef, useState, type KeyboardEvent, type TouchEvent } from "react";
 
 type ProductGalleryProps = {
     product: Product;
     soldOut: boolean;
 };
 
+const SWIPE_DISTANCE = 40;
+
 export default function ProductGallery({ product, soldOut }: ProductGalleryProps) {
     const [activeImage, setActiveImage] = useState(0);
+    const touchStartX = useRef<number | null>(null);
     const images = (product.images ?? [])
         .map((img) => imageSrc(img))
         .filter((src): src is string => Boolean(src));
     const mainImage = images[activeImage] ?? images[0] ?? null;
+    const multiple = images.length > 1;
+
+    // New: previous / next, arrow keys and swipe. Thumbnails were the only way
+    // to change the photo, which is awkward on a phone.
+    const step = (direction: 1 | -1) =>
+        setActiveImage((current) => (current + direction + images.length) % images.length);
+
+    const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+        if (!multiple) return;
+        if (event.key === "ArrowLeft") {
+            event.preventDefault();
+            step(-1);
+        }
+        if (event.key === "ArrowRight") {
+            event.preventDefault();
+            step(1);
+        }
+    };
+
+    const onTouchEnd = (event: TouchEvent<HTMLDivElement>) => {
+        const start = touchStartX.current;
+        touchStartX.current = null;
+        if (!multiple || start === null) return;
+
+        const distance = event.changedTouches[0].clientX - start;
+        if (Math.abs(distance) >= SWIPE_DISTANCE) step(distance < 0 ? 1 : -1);
+    };
 
     return (
-        <div className="flex min-w-0 flex-1 flex-col gap-3 md:sticky md:top-24">
+        <div className="flex min-w-0 flex-1 flex-col gap-3 md:sticky md:top-4">
             {/* The gallery image and overlays fill the frame, so Card spacing and its default ring are intentionally suppressed. */}
-            <Card className="relative aspect-square gap-0 overflow-hidden p-0 ring-0">
+            <Card
+                className="relative aspect-square gap-0 overflow-hidden p-0 ring-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                // keyboard focus only when there is more than one photo to move through
+                tabIndex={multiple ? 0 : undefined}
+                role={multiple ? "group" : undefined}
+                aria-roledescription={multiple ? "carousel" : undefined}
+                aria-label={multiple ? `${product.name} photos` : undefined}
+                onKeyDown={onKeyDown}
+                onTouchStart={(event) => {
+                    touchStartX.current = event.touches[0].clientX;
+                }}
+                onTouchEnd={onTouchEnd}
+            >
                 <Image
                     src={mainImage}
                     alt={product.name}
@@ -35,14 +79,39 @@ export default function ProductGallery({ product, soldOut }: ProductGalleryProps
                         Sold out
                     </span>
                 )}
-                {images.length > 1 && (
-                    <span className="absolute bottom-3 right-3 rounded-full bg-background/90 px-3 py-1 text-xs font-medium tabular-nums shadow">
-                        {activeImage + 1} / {images.length}
-                    </span>
+                {multiple && (
+                    <>
+                        <Button
+                            type="button"
+                            variant="outline"
+                            size="icon-lg"
+                            className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full bg-background/90 shadow"
+                            aria-label="Previous photo"
+                            onClick={() => step(-1)}
+                        >
+                            <ChevronLeft aria-hidden />
+                        </Button>
+                        <Button
+                            type="button"
+                            variant="outline"
+                            size="icon-lg"
+                            className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-background/90 shadow"
+                            aria-label="Next photo"
+                            onClick={() => step(1)}
+                        >
+                            <ChevronRight aria-hidden />
+                        </Button>
+                        <span
+                            className="absolute bottom-3 right-3 rounded-full bg-background/90 px-3 py-1 text-xs font-medium tabular-nums shadow"
+                            aria-live="polite"
+                        >
+                            {activeImage + 1} / {images.length}
+                        </span>
+                    </>
                 )}
             </Card>
 
-            {images.length > 1 && (
+            {multiple && (
                 <div className="flex gap-2 overflow-x-auto pb-1">
                     {images.map((src, index) => (
                         <button

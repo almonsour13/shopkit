@@ -1,7 +1,7 @@
 "use client";
 
 import ProductStockStatus from "@/features/catalog/components/product-stock-status";
-import { useOrderStore, useOrderSummary } from "@/features/order";
+import { useOrderStore, useProductInOrder } from "@/features/order";
 import { MoneyText } from "@/shared/components/money-text";
 import { Button } from "@/shared/components/ui/button";
 import {
@@ -9,6 +9,7 @@ import {
     ButtonGroupText,
 } from "@/shared/components/ui/button-group";
 import { Card } from "@/shared/components/ui/card";
+import { lineAmount } from "@/shared/lib/money";
 import { Product } from "@/shared/types";
 import { Check, Minus, Plus, ShoppingCart } from "lucide-react";
 import { useState } from "react";
@@ -22,12 +23,10 @@ export default function ProductPurchasePanel({
     product,
 }: ProductPurchasePanelProps) {
     const addToOrder = useOrderStore((state) => state.add);
-    const { lines } = useOrderSummary();
+    const inOrder = useProductInOrder(product.id); // this product only, not the whole order
     const [qty, setQty] = useState(1);
 
     const price = Number(product.price);
-    const inOrder =
-        lines.find((line) => line.product.id === product.id)?.quantity ?? 0;
     const soldOut = product.stocks <= 0;
     const remaining = Math.max(0, product.stocks - inOrder);
     const maxedOut = !soldOut && remaining === 0;
@@ -115,7 +114,7 @@ export default function ProductPurchasePanel({
                     ) : (
                         <>
                             <ShoppingCart className="size-4" aria-hidden />
-                            Add to order · <MoneyText value={price * safeQty} />
+                            Add to order · <MoneyText value={lineAmount(price, safeQty)} />
                         </>
                     )}
                 </Button>
