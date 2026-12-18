@@ -1,60 +1,70 @@
 "use client";
 
-import { useState } from "react";
 import { AdminPage, AdminPageContent, AdminPageHeader } from "@/features/admin";
-import DailyRevenueCard from "@/features/admin/reports/components/daily-revenue-card";
-import InventoryValuationCard from "@/features/admin/reports/components/inventory-valuation-card";
+import InventoryReportCard from "@/features/admin/reports/components/inventory-report-card";
+import ProductPerformanceCard from "@/features/admin/reports/components/product-performance-card";
 import ReportDateFilter from "@/features/admin/reports/components/report-date-filter";
 import ReportSummaryCards from "@/features/admin/reports/components/report-summary-cards";
+import RevenueProfitCard from "@/features/admin/reports/components/revenue-profit-card";
 import SalesBySourceCard from "@/features/admin/reports/components/sales-by-source-card";
-import StockMovementCard from "@/features/admin/reports/components/stock-movement-card";
-import TopProductsCard from "@/features/admin/reports/components/top-products-card";
-import { useReportProducts } from "@/features/admin/reports/hooks/use-report-products";
+import { useAdminReports } from "@/features/admin/reports/hooks/use-admin-reports";
+import {
+    lastDays,
+    marginPercent,
+    type ReportRange,
+} from "@/features/admin/reports/report-range";
 import { ErrorState } from "@/shared/components/error-state";
 import { Button } from "@/shared/components/ui/button";
 import { downloadCsv } from "@/shared/lib/download-csv";
 import { Download } from "lucide-react";
+import { useState } from "react";
 
-const today = () => new Date().toISOString().slice(0, 10);
-const daysAgo = (days: number) => {
-    const date = new Date();
-    date.setDate(date.getDate() - days);
-    return date.toISOString().slice(0, 10);
-};
-
+// Reports answer "how did the business do over this period?". Day-to-day
+// work (orders to review, stock to restock) lives on the Dashboard.
 export default function AdminReportsPage() {
-    const [from, setFrom] = useState(daysAgo(29));
-    const [to, setTo] = useState(today());
-    const productsQuery = useReportProducts(from, to);
-    const invalidRange = from > to;
+    const [range, setRange] = useState<ReportRange>(() => lastDays(30));
+    const { from, to } = range;
+    const invalidRange = !from || !to || from > to;
+    const report = useAdminReports(from, to);
 
     const exportProducts = () => {
-        const products = productsQuery.data;
+        const products = report.data?.topProducts;
         if (!products) return;
 
-        downloadCsv("product-performance", [
-            "Product", "SKU", "Units sold", "Revenue", "Cost", "Profit",
-        ], products.map((item) => [
-            item.name, item.sku, item.unitsSold, item.revenue, item.cost, item.profit,
-        ]));
+        downloadCsv(
+            `product-performance-${from}-to-${to}`,
+            ["Product", "SKU", "Units sold", "Revenue", "Cost", "Profit", "Margin %"],
+            products.map((item) => [
+                item.name,
+                item.sku,
+                item.unitsSold,
+                item.revenue,
+                item.cost,
+                item.profit,
+                marginPercent(item.profit, item.revenue),
+            ]),
+        );
     };
 
     return (
         <AdminPage>
             <AdminPageHeader title="Reports">
                 <h1>Reports</h1>
-                <Button type="button" variant="outline" size="xl" onClick={exportProducts} disabled={!productsQuery.data}>
+                <Button
+                    type="button"
+                    variant="outline"
+                    size="xl"
+                    className="ml-auto shrink-0"
+                    onClick={exportProducts}
+                    disabled={!report.data || invalidRange}
+                >
                     <Download data-icon="inline-start" aria-hidden />
-                    Export products CSV
+                    Export CSV
                 </Button>
             </AdminPageHeader>
-            <AdminPageContent>
-                <ReportDateFilter
-                    from={from}
-                    to={to}
-                    onFromChange={setFrom}
-                    onToChange={setTo}
-                />
+
+            <AdminPageContent contentClassName="gap-4 py-6 sm:py-8">
+                <ReportDateFilter range={range} onChange={setRange} />
 
                 {invalidRange ? (
                     <ErrorState message="The start date must be on or before the end date." />
@@ -63,20 +73,22 @@ export default function AdminReportsPage() {
                         <ReportSummaryCards from={from} to={to} />
 
                         <div className="grid items-stretch gap-4 xl:grid-cols-12">
-                            <section className="min-w-0 xl:col-span-8" aria-label="Daily revenue report">
-                                <DailyRevenueCard from={from} to={to} />
+                            <section
+                                className="min-w-0 xl:col-span-8"
+                                aria-label="Revenue and profit"
+                            >
+                                <RevenueProfitCard from={from} to={to} />
                             </section>
-                            <section className="min-w-0 xl:col-span-4" aria-label="Sales by source report">
+                            <section
+                                className="min-w-0 xl:col-span-4"
+                                aria-label="Sales by source"
+                            >
                                 <SalesBySourceCard from={from} to={to} />
                             </section>
                         </div>
 
-                        <TopProductsCard from={from} to={to} />
-
-                        <div className="grid items-stretch gap-4 md:grid-cols-2">
-                            <InventoryValuationCard from={from} to={to} />
-                            <StockMovementCard from={from} to={to} />
-                        </div>
+                        <ProductPerformanceCard from={from} to={to} />
+                        <InventoryReportCard from={from} to={to} />
                     </>
                 )}
             </AdminPageContent>

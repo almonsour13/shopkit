@@ -1,45 +1,86 @@
 "use client";
 
 import DashboardCard from "@/features/admin/dashboard/components/dashboard-card";
-import { useReportSalesSources } from "@/features/admin/reports/hooks/use-report-sales-sources";
+import { useAdminReports } from "@/features/admin/reports/hooks/use-admin-reports";
 import { MoneyText } from "@/shared/components/money-text";
-import { ChartContainer, ChartLegend, ChartLegendContent, ChartTooltip, ChartTooltipContent, type ChartConfig } from "@/shared/components/ui/chart";
-import { Cell, Pie, PieChart } from "recharts";
 
-const config = {
-    ONLINE: { label: "Online", color: "var(--chart-2)" },
-    WALK_IN: { label: "Walk-in", color: "var(--chart-4)" },
-} satisfies ChartConfig;
+const SOURCES = {
+    ONLINE: { label: "Online", color: "bg-chart-2" },
+    WALK_IN: { label: "Walk-in", color: "bg-chart-4" },
+} as const;
 
-export default function SalesBySourceCard({ from, to }: { from: string; to: string }) {
-    const query = useReportSalesSources(from, to);
-    const sources = query.data ?? [];
+export default function SalesBySourceCard({
+    from,
+    to,
+}: {
+    from: string;
+    to: string;
+}) {
+    const query = useAdminReports(from, to);
+    const sources = query.data?.sources ?? [];
+    const total = sources.reduce((sum, source) => sum + source.revenue, 0);
+
     return (
-        <DashboardCard title="Sales by source" query={query} empty={sources.length === 0 && "No sales in this period."}>
-            {sources.length > 0 && (
-                <div className="flex flex-col gap-4">
-                    <ChartContainer config={config} className="mx-auto aspect-square max-h-56 w-full">
-                        <PieChart>
-                            <ChartTooltip content={<ChartTooltipContent formatter={(value, name) => <span className="font-semibold tabular-nums">{name}: {Number(value).toLocaleString()} orders</span>} />} />
-                            <Pie data={sources} dataKey="orders" nameKey="source" innerRadius={55} outerRadius={82} paddingAngle={3} strokeWidth={3}>
-                                {sources.map((source) => <Cell key={source.source} fill={`var(--color-${source.source})`} />)}
-                            </Pie>
-                            <ChartLegend content={<ChartLegendContent />} />
-                        </PieChart>
-                    </ChartContainer>
-                    <div className="flex flex-col gap-3 border-t pt-3">
-                        {sources.map((source) => (
-                            <div key={source.source} className="flex items-center justify-between gap-3 text-sm">
-                                <div className="flex items-center gap-2">
-                                    <span className={`size-2 rounded-full ${source.source === "ONLINE" ? "bg-[var(--chart-2)]" : "bg-[var(--chart-4)]"}`} />
-                                    <div><p className="font-medium">{source.source === "WALK_IN" ? "Walk-in" : "Online"}</p><p className="text-xs text-muted-foreground">{source.orders} orders</p></div>
-                                </div>
-                                <MoneyText value={source.revenue} />
-                            </div>
-                        ))}
-                    </div>
+        <DashboardCard
+            title="Sales by source"
+            query={query}
+            empty={query.data && sources.length === 0 && "No sales in this period."}
+        >
+            <div className="flex flex-col gap-4">
+                <div
+                    className="flex h-2 overflow-hidden rounded-full bg-muted"
+                    aria-hidden
+                >
+                    {sources.map((source) => (
+                        <div
+                            key={source.source}
+                            className={SOURCES[source.source].color}
+                            style={{
+                                width: `${total > 0 ? (source.revenue / total) * 100 : 0}%`,
+                            }}
+                        />
+                    ))}
                 </div>
-            )}
+
+                <ul className="divide-y">
+                    {sources.map((source) => {
+                        const { label, color } = SOURCES[source.source];
+                        const share =
+                            total > 0
+                                ? Math.round((source.revenue / total) * 100)
+                                : 0;
+
+                        return (
+                            <li
+                                key={source.source}
+                                className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0"
+                            >
+                                <div className="flex min-w-0 items-center gap-3">
+                                    <span
+                                        className={`size-2.5 shrink-0 rounded-full ${color}`}
+                                        aria-hidden
+                                    />
+                                    <div className="min-w-0">
+                                        <p className="text-sm font-medium">
+                                            {label}
+                                        </p>
+                                        <p className="text-xs text-muted-foreground">
+                                            {source.orders}{" "}
+                                            {source.orders === 1
+                                                ? "order"
+                                                : "orders"}{" "}
+                                            · {share}%
+                                        </p>
+                                    </div>
+                                </div>
+                                <span className="shrink-0 text-sm font-semibold tabular-nums">
+                                    <MoneyText value={source.revenue} />
+                                </span>
+                            </li>
+                        );
+                    })}
+                </ul>
+            </div>
         </DashboardCard>
     );
 }
