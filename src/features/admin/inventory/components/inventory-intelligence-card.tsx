@@ -18,13 +18,14 @@ export default function InventoryIntelligenceCard() {
         <DashboardCard
             title="Restock recommendations"
             query={query}
-            empty="No active products are projected to run low within the next 30 days."
         >
             <div className="flex flex-col gap-3">
                 <p className="text-xs text-muted-foreground">
                     Based on approved and completed sales over the last 30 days. Target stock coverage: 30 days.
                 </p>
-                {items.slice(0, 8).map((item) => {
+                {items.length === 0 ? (
+                    <p className="text-sm text-muted-foreground">No active products are projected to run low within the next 30 days.</p>
+                ) : items.slice(0, 8).map((item) => {
                     const urgent = item.daysOfStock <= 7;
                     return (
                         <div key={item.id} className="flex flex-col gap-2 rounded-md border p-3 sm:flex-row sm:items-center sm:justify-between">
