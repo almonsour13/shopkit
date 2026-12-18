@@ -2,6 +2,7 @@ import { Card } from "@/shared/components/ui/card";
 import { Input } from "@/shared/components/ui/input";
 import { cn } from "@/shared/lib/utils";
 import { Search } from "lucide-react";
+import type { KeyboardEventHandler } from "react";
 
 type SearchInputProps = {
     search: string;
@@ -9,6 +10,8 @@ type SearchInputProps = {
     label?: string;
     placeholder?: string;
     className?: string;
+    /** New, optional: lets a screen react to Enter (for example POS barcode entry). */
+    onKeyDown?: KeyboardEventHandler<HTMLInputElement>;
 };
 
 export function SearchInput({
@@ -17,6 +20,7 @@ export function SearchInput({
     label = "Search products",
     placeholder = "Search products...",
     className,
+    onKeyDown,
 }: SearchInputProps) {
     return (
         // Zero vertical padding keeps the 40px search control aligned; the input resets its own padding, border, and ring to sit cleanly inside the Card.
@@ -36,6 +40,7 @@ export function SearchInput({
                 className="border-none bg-transparent p-0 shadow-none outline-none ring-0 focus-visible:ring-0"
                 placeholder={placeholder}
                 value={search}
+                onKeyDown={onKeyDown}
                 onChange={(event) => onSearchChange(event.target.value)}
             />
         </Card>
