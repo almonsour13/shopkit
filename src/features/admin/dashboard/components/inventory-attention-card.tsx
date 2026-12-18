@@ -27,7 +27,7 @@ export default function InventoryAttentionCard() {
     return (
         <>
             <DashboardCard
-                title="Inventory attention"
+                title="Needs restocking"
                 action={{ href: "/admin/inventory", label: "View all" }}
                 query={query}
                 empty={
@@ -43,35 +43,20 @@ export default function InventoryAttentionCard() {
                 }
             >
                 <div className="flex flex-col gap-4">
-                    <div className="flex flex-wrap items-end justify-between gap-3">
-                        <div className="flex flex-col gap-1">
-                            <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                                Need restocking
-                            </p>
-                            <p className="text-3xl font-semibold tabular-nums tracking-tight">
-                                {items.length}
-                                <span className="ml-1.5 text-sm font-normal text-muted-foreground">
-                                    {items.length === 1
-                                        ? "product"
-                                        : "products"}
-                                </span>
-                            </p>
-                        </div>
-                        <div className="flex gap-2">
-                            {counts.out > 0 && (
-                                <Badge variant="destructive">
-                                    {counts.out} out
-                                </Badge>
-                            )}
-                            {counts.low > 0 && (
-                                <Badge variant="secondary">
-                                    {counts.low} low
-                                </Badge>
-                            )}
-                        </div>
+                    <div className="flex flex-wrap gap-2">
+                        {counts.out > 0 && (
+                            <Badge variant="destructive">
+                                {counts.out} out of stock
+                            </Badge>
+                        )}
+                        {counts.low > 0 && (
+                            <Badge variant="secondary">
+                                {counts.low} running low
+                            </Badge>
+                        )}
                     </div>
 
-                    <ul className="divide-y border-t">
+                    <ul className="divide-y">
                         {items.map((p) => {
                             const out = p.stocks <= 0;
                             return (

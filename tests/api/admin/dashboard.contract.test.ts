@@ -9,8 +9,12 @@ const { authMock, prismaMock } = vi.hoisted(() => ({
             findMany: vi.fn(),
         },
         category: { count: vi.fn() },
-        // CHANGED: added aggregate (used for the returned-orders total)
-        order: { findMany: vi.fn(), groupBy: vi.fn(), aggregate: vi.fn() },
+        order: {
+            findMany: vi.fn(),
+            groupBy: vi.fn(),
+            aggregate: vi.fn(),
+            count: vi.fn(),
+        },
         orderItem: { groupBy: vi.fn() },
         stockMovement: { findMany: vi.fn() },
     },
@@ -24,33 +28,25 @@ import { GET as getInventoryAttention } from "@/app/api/admin/dashboard/inventor
 import { GET as getDashboardMetrics } from "@/app/api/admin/dashboard/metrics/route";
 import { GET as getRecentOrders } from "@/app/api/admin/dashboard/recent-orders/route";
 import { GET as getRecentStockActivity } from "@/app/api/admin/dashboard/recent-stock-activity/route";
-import { GET as getDashboard } from "@/app/api/admin/dashboard/route";
 import { GET as getSalesTrend } from "@/app/api/admin/dashboard/sales-trend/route";
-import { GET as getTopProducts } from "@/app/api/admin/dashboard/top-products/route";
 
 const request = (url: string) => new Request(`http://localhost${url}`);
 const admin = { id: "admin-1", name: "Store Admin" };
 
 beforeEach(() => {
     vi.clearAllMocks();
-    // CHANGED: default returned-orders total is empty
     prismaMock.order.aggregate.mockResolvedValue({ _sum: { total: null } });
+    prismaMock.order.count.mockResolvedValue(0);
     authMock.requireAdmin.mockResolvedValue(admin);
     vi.spyOn(console, "error").mockImplementation(() => undefined);
 });
 
 const dashboardRoutes = [
-    ["dashboard", () => getDashboard(), "/api/admin/dashboard"],
     ["metrics", () => getDashboardMetrics(), "/api/admin/dashboard/metrics"],
     [
         "sales trend",
         () => getSalesTrend(request("/api/admin/dashboard/sales-trend")),
         "/api/admin/dashboard/sales-trend",
-    ],
-    [
-        "top products",
-        () => getTopProducts(),
-        "/api/admin/dashboard/top-products",
     ],
     [
         "recent orders",
@@ -84,58 +80,8 @@ describe("admin dashboard API response contracts", () => {
         },
     );
 
-    it("returns consolidated dashboard metrics and recent activity", async () => {
-        prismaMock.product.count
-            .mockResolvedValueOnce(10)
-            .mockResolvedValueOnce(8)
-            .mockResolvedValueOnce(3)
-            .mockResolvedValueOnce(1);
-        prismaMock.category.count.mockResolvedValue(4);
-        prismaMock.order.groupBy.mockResolvedValue([
-            {
-                status: "PENDING",
-                _count: { _all: 2 },
-                _sum: { total: "30.00" },
-            },
-            {
-                status: "APPROVED",
-                _count: { _all: 3 },
-                _sum: { total: "120.50" },
-            },
-            { status: "COMPLETED", _count: { _all: 1 }, _sum: { total: "20" } },
-        ]);
-        prismaMock.product.findMany.mockResolvedValue([
-            { id: "product-1", stocks: 1 },
-        ]);
-        prismaMock.order.findMany.mockResolvedValue([
-            { id: "order-1", total: "42.75", number: 1001 },
-        ]);
-        prismaMock.stockMovement.findMany.mockResolvedValue([
-            { id: "movement-1" },
-        ]);
-
-        const response = await getDashboard();
-
-        expect(response.status).toBe(200);
-        await expect(response.json()).resolves.toEqual({
-            metrics: {
-                products: 10,
-                activeProducts: 8,
-                categories: 4,
-                orders: 6,
-                pendingOrders: 2,
-                revenue: 140.5,
-                attention: 3,
-                out: 1,
-            },
-            ordersByStatus: { PENDING: 2, APPROVED: 3, COMPLETED: 1 },
-            attentionItems: [{ id: "product-1", stocks: 1 }],
-            recentOrders: [{ id: "order-1", total: 42.75, number: 1001 }],
-            recentMovements: [{ id: "movement-1" }],
-        });
-    });
-
-    it("returns standalone metrics with approved revenue and pending counts", async () => {
+    it("returns standalone metrics with net revenue and the live pending queue", async () => {
+        prismaMock.order.count.mockResolvedValue(7);
         prismaMock.product.count
             .mockResolvedValueOnce(10)
             .mockResolvedValueOnce(8)
@@ -160,7 +106,7 @@ describe("admin dashboard API response contracts", () => {
             activeProducts: 8,
             categories: 4,
             orders: 6,
-            pendingOrders: 2,
+            pendingOrders: 7,
             revenue: 120.5,
             attention: 3,
             out: 1,
@@ -397,63 +343,6 @@ describe("admin dashboard API response contracts", () => {
         } finally {
             vi.useRealTimers();
         }
-    });
-
-    it("uses the same inclusive UTC calendar window for top products", async () => {
-        vi.useFakeTimers();
-        vi.setSystemTime(new Date("2026-12-15T23:45:00.000Z"));
-        prismaMock.orderItem.groupBy.mockResolvedValue([]);
-        prismaMock.product.findMany.mockResolvedValue([]);
-
-        try {
-            const response = await getTopProducts();
-            const body = await response.json();
-
-            expect(response.status).toBe(200);
-            expect(body).toEqual({ days: 30, items: [] });
-            expect(prismaMock.orderItem.groupBy).toHaveBeenCalledWith(
-                expect.objectContaining({
-                    where: expect.objectContaining({
-                        order: expect.objectContaining({
-                            createdAt: {
-                                gte: new Date("2026-11-16T00:00:00.000Z"),
-                                lt: new Date("2026-12-16T00:00:00.000Z"),
-                            },
-                        }),
-                    }),
-                }),
-            );
-        } finally {
-            vi.useRealTimers();
-        }
-    });
-
-    it("returns top products with normalized aggregate values", async () => {
-        prismaMock.orderItem.groupBy.mockResolvedValue([
-            {
-                productId: "product-1",
-                _sum: { quantity: 6, lineTotal: "84.50" },
-            },
-        ]);
-        prismaMock.product.findMany.mockResolvedValue([
-            { id: "product-1", name: "Daily Pack", stocks: 12 },
-        ]);
-
-        const response = await getTopProducts();
-
-        expect(response.status).toBe(200);
-        await expect(response.json()).resolves.toEqual({
-            days: 30,
-            items: [
-                {
-                    id: "product-1",
-                    name: "Daily Pack",
-                    stocks: 12,
-                    unitsSold: 6,
-                    revenue: 84.5,
-                },
-            ],
-        });
     });
 
     it("returns recent orders and the oldest pending orders with numeric totals", async () => {

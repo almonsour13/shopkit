@@ -10,7 +10,7 @@ import type { ReactNode } from "react";
 import {
     AlertTriangle,
     Banknote,
-    Package,
+    ClipboardCheck,
     ShoppingBag,
 } from "lucide-react";
 import { useDashboardMetrics } from "@/features/admin/dashboard/hooks/use-dashboard-metrics";
@@ -51,45 +51,54 @@ export default function MetricsGrid({ days }: { days: 7 | 30 | 90 }) {
         label: string;
         value: ReactNode;
         detail: string;
-        icon: typeof Package;
-        href?: string;
-        state?: MetricState;
+        icon: typeof Banknote;
+        href: string;
+        tone: "default" | "warning" | "destructive";
     }[] = [
         {
             label: "Revenue",
             value: <MoneyText value={data.revenue} />,
-            detail: `${days}-day approved/completed orders; voids excluded, returns not netted`,
+            detail: `Net of returns · last ${days} days`,
             href: "/admin/sales",
             icon: Banknote,
+            tone: "default",
         },
         {
             label: "Orders",
             value: data.orders,
-            detail: `${data.pendingOrders} pending`,
-            icon: ShoppingBag,
+            detail: `Placed in the last ${days} days`,
             href: "/admin/orders",
+            icon: ShoppingBag,
+            tone: "default",
         },
         {
-            label: "Products",
-            value: data.products,
-            detail: `${data.activeProducts} active`,
-            icon: Package,
-            href: "/admin/products",
+            label: "Awaiting review",
+            value: data.pendingOrders,
+            detail:
+                data.pendingOrders > 0 ? "Needs a decision" : "All caught up",
+            href: "/admin/orders?status=PENDING",
+            icon: ClipboardCheck,
+            tone: data.pendingOrders > 0 ? "warning" : "default",
         },
         {
             label: "Low stock",
             value: data.attention,
             detail:
-                data.out > 0 ? `${data.out} out of stock` : "Needs attention",
-            icon: AlertTriangle,
+                data.out > 0 ? `${data.out} out of stock` : "Running low",
             href: "/admin/inventory",
-            state: lowStockState,
+            icon: AlertTriangle,
+            tone:
+                lowStockState === "out"
+                    ? "destructive"
+                    : lowStockState === "low"
+                      ? "warning"
+                      : "default",
         },
     ];
 
     return (
         <div className={GRID}>
-            {metrics.map(({ label, value, detail, icon, href, state }) => (
+            {metrics.map(({ label, value, detail, icon, href, tone }) => (
                 <StatBlock
                     key={label}
                     label={label}
@@ -97,13 +106,7 @@ export default function MetricsGrid({ days }: { days: 7 | 30 | 90 }) {
                     detail={detail}
                     icon={icon}
                     href={href}
-                    tone={
-                        state === "out"
-                            ? "destructive"
-                            : state === "low"
-                              ? "warning"
-                              : "default"
-                    }
+                    tone={tone}
                 />
             ))}
         </div>

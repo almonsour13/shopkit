@@ -55,28 +55,35 @@ export default function RecentOrdersCard() {
 
     return (
         <DashboardCard
-            title="Order activity"
+            title="Orders"
             action={{ href: "/admin/orders", label: "View all" }}
             query={query}
             empty={isEmpty && COMMON_COPY.noOrdersYet}
         >
-            <div className="flex flex-col gap-4">
-                {pendingOrders.length > 0 && (
-                    <section aria-labelledby="pending-review-heading">
-                        <div className="mb-2 flex items-center justify-between gap-2">
-                            <h3
-                                id="pending-review-heading"
-                                className="text-sm font-semibold"
-                            >
-                                Awaiting review
-                            </h3>
+            <div className="flex flex-col gap-5">
+                <section aria-labelledby="pending-review-heading">
+                    <div className="mb-2 flex items-center justify-between gap-2">
+                        <h3
+                            id="pending-review-heading"
+                            className="text-sm font-semibold"
+                        >
+                            Awaiting review
+                        </h3>
+                        {pendingOrders.length > 0 && (
                             <Link
                                 href="/admin/orders?status=PENDING"
-                                className="text-xs text-primary hover:underline underline-offset-2"
+                                className="text-xs text-primary underline-offset-2 hover:underline"
                             >
                                 Review queue
                             </Link>
-                        </div>
+                        )}
+                    </div>
+
+                    {pendingOrders.length === 0 ? (
+                        <p className="text-sm text-muted-foreground">
+                            No orders are waiting for review.
+                        </p>
+                    ) : (
                         <ul className="divide-y">
                             {pendingOrders.map((order) => {
                                 const age = getPendingAge(order.createdAt);
@@ -94,7 +101,8 @@ export default function RecentOrdersCard() {
                                                 Order #{order.number}
                                             </Link>
                                             <span className="text-xs text-muted-foreground">
-                                                Placed <DateText value={order.createdAt} />
+                                                <MoneyText value={order.total} />{" "}
+                                                · <DateText value={order.createdAt} />
                                             </span>
                                         </div>
                                         <Badge
@@ -110,27 +118,25 @@ export default function RecentOrdersCard() {
                                 );
                             })}
                         </ul>
-                    </section>
-                )}
+                    )}
+                </section>
 
                 {orders.length > 0 && (
                     <section
                         aria-labelledby="recent-orders-heading"
-                        className={cn(
-                            pendingOrders.length > 0 && "border-t pt-3",
-                        )}
+                        className="border-t pt-4"
                     >
                         <h3
                             id="recent-orders-heading"
                             className="mb-2 text-sm font-semibold"
                         >
-                            Recent orders
+                            Latest processed
                         </h3>
                         <ul className="divide-y">
                             {orders.map((order) => (
                                 <li
                                     key={order.id}
-                                    className="flex items-center justify-between gap-4 py-3 first:pt-0"
+                                    className="flex items-center justify-between gap-4 py-2.5 first:pt-0"
                                 >
                                     <div className="flex min-w-0 flex-col gap-1">
                                         <Link

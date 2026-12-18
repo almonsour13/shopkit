@@ -23,14 +23,12 @@ export default function SalesTrendCard({ days }: { days: SalesRange }) {
     const data = query.data;
 
     const stats = useMemo(() => {
-        if (!data) return null;
-        const average = data.orders > 0 ? data.revenue / data.orders : 0;
-        const perDay = data.revenue / data.days;
+        if (!data || data.points.length === 0) return null;
         const best = data.points.reduce(
             (a, p) => (p.revenue > a.revenue ? p : a),
             data.points[0],
         );
-        return { average, perDay, best };
+        return { perDay: data.revenue / data.days, best };
     }, [data]);
 
     return (
@@ -38,6 +36,7 @@ export default function SalesTrendCard({ days }: { days: SalesRange }) {
             title="Sales trend"
             query={query}
             empty={data && data.orders === 0 && "No sales in this period."}
+            action={{ href: "/admin/reports", label: "Full report" }}
             controls={
                 <span className="text-sm text-muted-foreground">
                     Last {days} days
@@ -46,49 +45,11 @@ export default function SalesTrendCard({ days }: { days: SalesRange }) {
         >
             {data && stats && (
                 <div className="flex flex-col gap-4">
-                    <div className="flex flex-col gap-1">
-                        <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                            Revenue · last {data.days} days
-                        </p>
-                        <p className="text-3xl font-semibold tabular-nums tracking-tight">
-                            <MoneyText value={data.revenue} />
-                        </p>
-                        <p className="text-sm text-muted-foreground tabular-nums">
-                            <>
-                                <MoneyText value={stats.perDay} /> / day
-                            </>
-                        </p>
-                    </div>
-
-                    <dl className="grid grid-cols-2 gap-4 border-y py-3 md:grid-cols-3">
-                        <div>
-                            <dt className="text-xs text-muted-foreground">
-                                Orders
-                            </dt>
-                            <dd className="text-lg font-semibold tabular-nums">
-                                {data.orders}
-                            </dd>
-                        </div>
-                        <div>
-                            <dt className="text-xs text-muted-foreground">
-                                Average order
-                            </dt>
-                            <dd className="text-lg font-semibold tabular-nums">
-                                <MoneyText value={stats.average} />
-                            </dd>
-                        </div>
-                        <div className="col-span-2 md:col-span-1">
-                            <dt className="text-xs text-muted-foreground">
-                                Best day
-                            </dt>
-                            <dd className="text-lg font-semibold tabular-nums">
-                                <MoneyText value={stats.best.revenue} />
-                                <span className="ml-2 text-xs font-normal text-muted-foreground">
-                                    {label(stats.best.date)}
-                                </span>
-                            </dd>
-                        </div>
-                    </dl>
+                    <p className="text-sm text-muted-foreground tabular-nums">
+                        <MoneyText value={stats.perDay} /> per day · best day{" "}
+                        <MoneyText value={stats.best.revenue} /> on{" "}
+                        {label(stats.best.date)}
+                    </p>
 
                     <SalesTrendChart
                         data={data}

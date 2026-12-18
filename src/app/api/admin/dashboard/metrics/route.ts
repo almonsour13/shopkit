@@ -1,7 +1,7 @@
 import { requireAdmin } from "@/features/auth/session";
 import { json } from "@/server/infrastructure/http";
 import { prisma } from "@/server/infrastructure/prisma";
-import { returnedOrderWhere } from "@/server/order-filters"; // CHANGED: shared revenue filter
+import { returnedOrderWhere } from "@/server/order-filters";
 import { NextRequest } from "next/server";
 
 const RANGES = [7, 30, 90];
@@ -23,7 +23,6 @@ export async function GET(request?: NextRequest) {
     const base = { deletedAt: null };
 
     try {
-        // CHANGED: added `returned` to the destructured results
         const [
             products,
             active,
@@ -32,6 +31,7 @@ export async function GET(request?: NextRequest) {
             out,
             orderGroups,
             returned,
+            pendingOrders,
         ] = await Promise.all([
             prisma.product.count({ where: base }),
             prisma.product.count({ where: { ...base, status: "ACTIVE" } }),
@@ -48,7 +48,7 @@ export async function GET(request?: NextRequest) {
                 _count: { _all: true },
                 _sum: { total: true },
             }),
-            // CHANGED: total of returned orders in range, found through Order.returnedAt
+            // Total of returned orders in range, found through Order.returnedAt.
             prisma.order.aggregate({
                 where: {
                     ...returnedOrderWhere(),
@@ -56,12 +56,12 @@ export async function GET(request?: NextRequest) {
                 },
                 _sum: { total: true },
             }),
+            // The review queue is not limited to the selected period.
+            prisma.order.count({ where: { status: "PENDING" } }),
         ]);
 
         const orders = orderGroups.reduce((n, g) => n + g._count._all, 0);
-        const pendingOrders =
-            orderGroups.find((g) => g.status === "PENDING")?._count._all ?? 0;
-        // CHANGED: revenue now subtracts returned orders
+        // Net revenue: returned orders are subtracted.
         const revenue =
             orderGroups
                 .filter(

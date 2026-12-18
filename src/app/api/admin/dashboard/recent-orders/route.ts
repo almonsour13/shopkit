@@ -11,6 +11,8 @@ export async function GET() {
     try {
         const [recentOrders, pendingOrders] = await Promise.all([
             prisma.order.findMany({
+                // Pending orders are listed in the review queue instead.
+                where: { status: { not: "PENDING" } },
                 orderBy: [{ createdAt: "desc" }, { id: "desc" }],
                 take: 5,
                 select: {

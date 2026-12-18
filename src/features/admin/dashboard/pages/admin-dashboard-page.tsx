@@ -6,13 +6,14 @@ import MetricsGrid from "@/features/admin/dashboard/components/metrics-grid";
 import RecentOrdersCard from "@/features/admin/dashboard/components/recent-orders-card";
 import RecentStockActivityCard from "@/features/admin/dashboard/components/recent-stock-activity-card";
 import SalesTrendCard from "@/features/admin/dashboard/components/sales-trend-card";
-import TopProductsCard from "@/features/admin/dashboard/components/top-products-card";
 import type { SalesRange } from "@/features/admin/dashboard/hooks/use-sales-trend";
 import { Tabs, TabsList, TabsTrigger } from "@/shared/components/ui/tabs";
 import { useState } from "react";
 
 const RANGES: SalesRange[] = [7, 30, 90];
 
+// The dashboard answers "what needs my attention today?". Period analysis
+// (profit, margins, product performance) lives on the Reports page.
 export default function AdminDashboardPage() {
     const [days, setDays] = useState<SalesRange>(30);
 
@@ -20,66 +21,42 @@ export default function AdminDashboardPage() {
         <AdminPage>
             <AdminPageHeader title="Dashboard">
                 <h1>Dashboard</h1>
+                <Tabs
+                    value={String(days)}
+                    onValueChange={(value) => setDays(Number(value) as SalesRange)}
+                    className="ml-auto shrink-0"
+                >
+                    <TabsList aria-label="Sales period in days">
+                        {RANGES.map((range) => (
+                            <TabsTrigger key={range} value={String(range)}>
+                                {range}d
+                            </TabsTrigger>
+                        ))}
+                    </TabsList>
+                </Tabs>
             </AdminPageHeader>
 
             <AdminPageContent contentClassName="gap-4 py-6 sm:py-8">
-                <section
-                    className="flex flex-col gap-4 rounded-md border bg-card px-4 py-4  sm:flex-row sm:items-center sm:justify-between sm:px-5"
-                    aria-label="Dashboard reporting period"
-                >
-                    <div className="flex flex-col gap-1">
-                        <h2 className="text-sm font-semibold tracking-tight">
-                            Reporting period
-                        </h2>
-                        <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
-                            Sales and orders use this window. Product and stock
-                            counts show current totals.
-                        </p>
-                    </div>
-                    <Tabs
-                        value={String(days)}
-                        onValueChange={(value) =>
-                            setDays(Number(value) as SalesRange)
-                        }
-                    >
-                        <TabsList
-                            aria-label="Reporting period"
-                            className="w-full sm:w-auto"
-                        >
-                            {RANGES.map((range) => (
-                                <TabsTrigger
-                                    key={range}
-                                    value={String(range)}
-                                    className="flex-1 sm:flex-none"
-                                >
-                                    {range} days
-                                </TabsTrigger>
-                            ))}
-                        </TabsList>
-                    </Tabs>
-                </section>
-
                 <MetricsGrid days={days} />
+
+                <div className="grid items-stretch gap-4 xl:grid-cols-2">
+                    <RecentOrdersCard />
+                    <InventoryAttentionCard />
+                </div>
 
                 <div className="grid items-stretch gap-4 xl:grid-cols-12">
                     <section
                         className="min-w-0 xl:col-span-8"
-                        aria-label="Sales performance"
+                        aria-label="Sales trend"
                     >
                         <SalesTrendCard days={days} />
                     </section>
                     <section
                         className="min-w-0 xl:col-span-4"
-                        aria-label="Inventory requiring attention"
+                        aria-label="Recent stock activity"
                     >
-                        <InventoryAttentionCard />
+                        <RecentStockActivityCard />
                     </section>
-                </div>
-
-                <div className="grid gap-4 xl:grid-cols-3">
-                    <RecentOrdersCard />
-                    <TopProductsCard days={days} />
-                    <RecentStockActivityCard />
                 </div>
             </AdminPageContent>
         </AdminPage>

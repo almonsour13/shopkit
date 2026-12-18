@@ -22,7 +22,5 @@ export const orderKeys = {
         recent: () => [...orderKeys.all, "dashboard", "recent"] as const,
         salesTrend: (days: number) =>
             [...orderKeys.all, "dashboard", "sales-trend", days] as const,
-        topProducts: (days = 30) =>
-            [...orderKeys.all, "dashboard", "top-products", days] as const,
     },
 };
