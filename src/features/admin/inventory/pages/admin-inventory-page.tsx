@@ -1,6 +1,7 @@
 "use client";
 
 import InventoryEmptyState from "@/features/admin/inventory/components/stock/inventory-empty-state";
+import InventoryIntelligenceCard from "@/features/admin/inventory/components/inventory-intelligence-card";
 import InventoryFilterTabs from "@/features/admin/inventory/components/stock/inventory-filter-tabs";
 import InventoryTable from "@/features/admin/inventory/components/stock/inventory-table";
 import { useAdminInventory } from "@/features/admin/inventory/hooks/use-admin-inventory";
@@ -35,6 +36,7 @@ export default function AdminInventoryPage() {
 
     return (
         <div className="flex flex-1 flex-col gap-4">
+            <InventoryIntelligenceCard />
             <div className="flex flex-col gap-2">
                 <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                     <SearchInput search={search} onSearchChange={setSearch} />
