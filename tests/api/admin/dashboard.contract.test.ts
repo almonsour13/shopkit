@@ -147,7 +147,7 @@ describe("admin dashboard API response contracts", () => {
                     expect.objectContaining({
                         where: {
                             status: { in: ["APPROVED", "COMPLETED"] },
-                            returnedAt: null, // CHANGED: returned orders excluded
+                            returnedAt: null, // returned orders excluded
                             createdAt: {
                                 gte: new Date(`${startDate}T00:00:00.000Z`),
                                 lt: new Date("2026-12-16T00:00:00.000Z"),
@@ -180,7 +180,7 @@ describe("admin dashboard API response contracts", () => {
                 expect.objectContaining({
                     where: {
                         status: { in: ["APPROVED", "COMPLETED"] },
-                        returnedAt: null, // CHANGED: returned orders excluded
+                        returnedAt: null, // returned orders excluded
                         createdAt: {
                             gte: new Date("2026-12-09T00:00:00.000Z"),
                             lt: new Date("2026-12-16T00:00:00.000Z"),

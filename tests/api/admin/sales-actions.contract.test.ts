@@ -80,7 +80,7 @@ describe("POST /api/admin/sales/:number/actions", () => {
         await expect(response.json()).resolves.toEqual({
             number: 204,
             action: "VOID",
-            status: "VOIDED", // CHANGED: was CANCELLED
+            status: "VOIDED", // was CANCELLED
         });
         expect(tx.product.updateMany).toHaveBeenCalledWith({
             where: { id: "product-1" },
@@ -99,7 +99,7 @@ describe("POST /api/admin/sales/:number/actions", () => {
         });
         expect(tx.order.updateMany).toHaveBeenCalledWith({
             where: { id: "order-1", status: "COMPLETED" },
-            // CHANGED: void sets VOIDED + audit fields
+            // void sets VOIDED + audit fields
             data: {
                 status: "VOIDED",
                 voidedAt: expect.any(Date),

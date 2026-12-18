@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-// CHANGED: also mock writeFile for the local development fallback
+// also mock writeFile for the local development fallback
 const { putMock, writeFileMock } = vi.hoisted(() => ({
     putMock: vi.fn(),
     writeFileMock: vi.fn(),
@@ -8,7 +8,7 @@ const { putMock, writeFileMock } = vi.hoisted(() => ({
 
 vi.mock("@vercel/blob", () => ({ put: putMock }));
 vi.mock("server-only", () => ({}));
-// CHANGED: mock node:fs/promises so no real files are written
+// mock node:fs/promises so no real files are written
 vi.mock("node:fs/promises", () => {
     const fs = { mkdir: vi.fn(), writeFile: writeFileMock };
     return { ...fs, default: fs };
@@ -27,7 +27,7 @@ afterEach(() => {
 });
 
 describe("image storage", () => {
-    // CHANGED: development now saves to public/uploads when no Blob token is set
+    // development now saves to public/uploads when no Blob token is set
     // (replaces the "uses public Blob storage in development" and
     // "fails closed ... in development" tests)
     it("saves to public/uploads in development without a Blob token", async () => {
@@ -73,7 +73,7 @@ describe("image storage", () => {
                 contentType: "image/png",
                 addRandomSuffix: false,
                 allowOverwrite: false,
-                token: "test-blob-token", // CHANGED: token is now passed explicitly to put()
+                token: "test-blob-token", // token is now passed explicitly to put()
             },
         );
         expect(result).toEqual({
