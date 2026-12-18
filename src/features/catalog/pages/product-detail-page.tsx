@@ -36,7 +36,7 @@ function ProductView({ product }: ProductViewProps) {
                     eyebrow={
                         product.category ? (
                             <Link
-                                href={`/products?category=${product.category.slug}`}
+                                href={`/products?category=${encodeURIComponent(product.category.slug)}`}
                                 className="hover:text-foreground hover:underline"
                             >
                                 {product.category.name}
@@ -86,7 +86,7 @@ export default function ProductDetailPage() {
                         <>
                             <ChevronRight className="size-4" aria-hidden />
                             <Link
-                                href={`/products?category=${data.category.slug}`}
+                                href={`/products?category=${encodeURIComponent(data.category.slug)}`}
                                 className="hover:text-foreground hover:underline"
                             >
                                 {data.category.name}

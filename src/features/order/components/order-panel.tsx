@@ -2,9 +2,11 @@
 "use client";
 
 import CheckoutDialog from "@/features/order/components/checkout-dialog";
+import OrderLineItem from "@/features/order/components/order-line-item";
 import { useOrderSummary } from "@/features/order/hooks/use-order-summary";
 import { useOrderStore } from "@/features/order/store/order-store";
-import OrderLineItem from "@/features/order/components/order-line-item";
+import { MoneyText } from "@/shared/components/money-text";
+import { StatusPanel } from "@/shared/components/status-panel";
 import { Button } from "@/shared/components/ui/button";
 import { Card } from "@/shared/components/ui/card";
 import {
@@ -15,8 +17,6 @@ import {
     DialogHeader,
     DialogTitle,
 } from "@/shared/components/ui/dialog";
-import { MoneyText } from "@/shared/components/money-text";
-import { StatusPanel } from "@/shared/components/status-panel";
 import { cn } from "@/shared/lib/utils";
 import { ShoppingCart, Trash2 } from "lucide-react";
 import { useState } from "react";
@@ -77,8 +77,12 @@ export default function OrderPanel({ className, onNavigate }: OrderPanelProps) {
                 />
             )}
 
-            {!empty && (
-                <div className="flex shrink-0 flex-col gap-4 border-t bg-muted/30 p-4">
+            <div
+                className={cn(
+                    "flex shrink-0 flex-col gap-4 border-t bg-muted/30 p-4",
+                    empty && "hidden",
+                )}
+            >
                     <div className="flex items-end justify-between gap-4">
                         <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
                             Total
@@ -92,8 +96,7 @@ export default function OrderPanel({ className, onNavigate }: OrderPanelProps) {
                         No online payment. Confirm payment and delivery with us
                         on Messenger.
                     </p>
-                </div>
-            )}
+            </div>
 
             <Dialog open={confirmingClear} onOpenChange={setConfirmingClear}>
                 <DialogContent className="md:max-w-sm">
@@ -108,6 +111,7 @@ export default function OrderPanel({ className, onNavigate }: OrderPanelProps) {
                         <Button
                             type="button"
                             variant="outline"
+                            size="xl"
                             onClick={() => setConfirmingClear(false)}
                         >
                             Keep items
@@ -115,6 +119,7 @@ export default function OrderPanel({ className, onNavigate }: OrderPanelProps) {
                         <Button
                             type="button"
                             variant="destructive"
+                            size="xl"
                             onClick={() => {
                                 clearOrder();
                                 setConfirmingClear(false);

@@ -92,7 +92,12 @@ export default function OrderLineItem({
                             >
                                 <Minus className="size-4" aria-hidden />
                             </Button>
-                            <ButtonGroupText className="min-w-10 justify-center tabular-nums">
+                            {/* Announce updated quantities to assistive technology. */}
+                            <ButtonGroupText
+                                role="status"
+                                aria-atomic="true"
+                                className="min-w-10 justify-center tabular-nums"
+                            >
                                 {quantity}
                             </ButtonGroupText>
                             <Button

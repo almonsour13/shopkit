@@ -15,6 +15,7 @@ type ProductCatalogResultsProps = {
     isFetching: boolean;
     isError: boolean;
     hasFilters: boolean;
+    searchValue: string;
     onResetFilters: () => void;
     onRetry: () => void;
 };
@@ -25,6 +26,7 @@ export default function ProductCatalogResults({
     isFetching,
     isError,
     hasFilters,
+    searchValue,
     onResetFilters,
     onRetry,
 }: ProductCatalogResultsProps) {
@@ -46,11 +48,15 @@ export default function ProductCatalogResults({
     }
 
     if (!data || data.length === 0) {
+        // Echo the applied term so shoppers can tell what returned no matches.
+        const emptyDescription = searchValue
+            ? `No products match “${searchValue}”. Try another search or category.`
+            : "Try a different search or category.";
         return (
             <StatusPanel
                 icon={PackageSearch}
                 title="No products found"
-                description="Try a different search or category."
+                description={emptyDescription}
             >
                 {hasFilters && (
                     <Button variant="outline" onClick={onResetFilters}>

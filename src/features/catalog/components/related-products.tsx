@@ -18,8 +18,28 @@ export default function RelatedProducts({ product }: { product: Product }) {
     const { data, isPending, isError } = useRelatedProducts(product);
     const category = product.category;
 
-    if (!category || isError || (!isPending && (data?.length ?? 0) === 0)) {
+    if (!category || (!isPending && !isError && (data?.length ?? 0) === 0)) {
         return null;
+    }
+
+    if (isError) {
+        // Keep category discovery available when recommendations fail to load.
+        return (
+            <section
+                aria-label={`More in ${category.name}`}
+                className="flex flex-wrap items-center justify-between gap-4 border-t pt-8"
+            >
+                <p role="status" className="text-sm text-muted-foreground">
+                    Related products couldn&apos;t be loaded.
+                </p>
+                <Link
+                    href={`/products?category=${encodeURIComponent(category.slug)}`}
+                    className="rounded-md text-sm font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                    Browse {category.name}
+                </Link>
+            </section>
+        );
     }
 
     return (
@@ -31,7 +51,7 @@ export default function RelatedProducts({ product }: { product: Product }) {
                 title={`More in ${category.name}`}
                 action={
                     <Link
-                        href={`/products?category=${category.slug}`}
+                        href={`/products?category=${encodeURIComponent(category.slug)}`}
                         className="group inline-flex shrink-0 items-center gap-1 rounded-md text-sm font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                         View all

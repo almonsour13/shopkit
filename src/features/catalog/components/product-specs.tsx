@@ -12,7 +12,7 @@ export default function ProductSpecs({ product }: { product: Product }) {
                   label: "Category",
                   value: (
                       <Link
-                          href={`/products?category=${product.category.slug}`}
+                          href={`/products?category=${encodeURIComponent(product.category.slug)}`}
                           className="hover:underline"
                       >
                           {product.category.name}

@@ -9,7 +9,7 @@ import { cn } from "@/shared/lib/utils";
 import { Home, Menu, Package, ShoppingCart, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const STORE_NAV_ITEMS = [
     { href: "/", label: "Home", icon: Home },
@@ -20,6 +20,8 @@ export default function StoreHeader() {
     const pathname = usePathname();
     const { itemCount } = useOrderSummary();
     const [menuOpen, setMenuOpen] = useState(false);
+    const menuButtonRef = useRef<HTMLButtonElement>(null);
+    const mobileMenuRef = useRef<HTMLElement>(null);
 
     const isActive = (href: string) =>
         href === "/" ? pathname === "/" : pathname.startsWith(href);
@@ -27,8 +29,14 @@ export default function StoreHeader() {
     // close the mobile menu with Escape
     useEffect(() => {
         if (!menuOpen) return;
+        // Focus the revealed menu so keyboard users land on its first link.
+        mobileMenuRef.current?.querySelector<HTMLElement>("a")?.focus();
         const onKey = (e: KeyboardEvent) => {
-            if (e.key === "Escape") setMenuOpen(false);
+            if (e.key === "Escape") {
+                setMenuOpen(false);
+                // Return focus to the toggle after the menu closes.
+                menuButtonRef.current?.focus();
+            }
         };
         window.addEventListener("keydown", onKey);
         return () => window.removeEventListener("keydown", onKey);
@@ -42,6 +50,7 @@ export default function StoreHeader() {
                     <button
                         type="button"
                         className="-ml-2 inline-flex size-10 items-center justify-center rounded-md transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:hidden"
+                        ref={menuButtonRef}
                         aria-label={menuOpen ? "Close menu" : "Open menu"}
                         aria-expanded={menuOpen}
                         aria-controls="mobile-menu"
@@ -139,6 +148,7 @@ export default function StoreHeader() {
                     />
                     <nav
                         id="mobile-menu"
+                        ref={mobileMenuRef}
                         aria-label="Main"
                         className="absolute inset-x-0 top-full z-40 border-b bg-background shadow-lg md:hidden"
                     >

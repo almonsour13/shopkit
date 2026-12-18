@@ -4,6 +4,8 @@ import type {
     CheckoutItem,
     CheckoutSummary,
 } from "@/features/order/hooks/use-checkout-preparation";
+import { useOrderStore } from "@/features/order/store/order-store";
+import { MoneyText } from "@/shared/components/money-text";
 import { Button } from "@/shared/components/ui/button";
 import {
     Dialog,
@@ -13,9 +15,7 @@ import {
     DialogHeader,
     DialogTitle,
 } from "@/shared/components/ui/dialog";
-import { MoneyText } from "@/shared/components/money-text";
 import { Textarea } from "@/shared/components/ui/textarea";
-import { useOrderStore } from "@/features/order/store/order-store";
 import { api, errorMessage } from "@/shared/lib/api";
 import { buildOrderMessage, MESSENGER_URL } from "@/shared/lib/messenger";
 import { Loader2, MessageCircle } from "lucide-react";
@@ -143,7 +143,10 @@ export default function OrderReviewDialog({
     }
 
     return (
-        <Dialog open={open} onOpenChange={isSaving ? undefined : handleOpenChange}>
+        <Dialog
+            open={open}
+            onOpenChange={isSaving ? undefined : handleOpenChange}
+        >
             <DialogContent className="gap-4 md:max-w-xl">
                 <DialogHeader>
                     <DialogTitle className="text-lg tracking-tight">
@@ -163,7 +166,8 @@ export default function OrderReviewDialog({
                             Total
                         </p>
                         <p className="text-xs tabular-nums text-muted-foreground">
-                            {summary.units} {summary.units === 1 ? "unit" : "units"}
+                            {summary.units}{" "}
+                            {summary.units === 1 ? "unit" : "units"}
                         </p>
                     </div>
                     <p className="text-3xl font-semibold tabular-nums tracking-tight">
@@ -205,7 +209,10 @@ export default function OrderReviewDialog({
                         onClick={openMessenger}
                     >
                         {isSaving ? (
-                            <Loader2 className="size-4 animate-spin" aria-hidden />
+                            <Loader2
+                                className="size-4 animate-spin"
+                                aria-hidden
+                            />
                         ) : (
                             <MessageCircle className="size-4" aria-hidden />
                         )}

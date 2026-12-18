@@ -96,6 +96,7 @@ function ProductsPage() {
                     isFetching={isFetching}
                     isError={isError}
                     hasFilters={hasFilters}
+                    searchValue={searchValue}
                     onResetFilters={resetFilters}
                     onRetry={() => refetch()}
                 />
