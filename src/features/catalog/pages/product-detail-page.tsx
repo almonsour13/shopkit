@@ -1,13 +1,13 @@
 "use client";
 
 import ProductDetailSkeleton from "@/features/catalog/components/product-detail-skeleton";
-import ProductGallery from "@/features/catalog/components/product-gallery";
 import ProductPurchasePanel from "@/features/catalog/components/product-purchase-panel";
 import ProductSpecs from "@/features/catalog/components/product-specs";
 import RelatedProducts from "@/features/catalog/components/related-products";
 import { useProductDetails } from "@/features/catalog/hooks/use-product-details";
 import { ContentContainer } from "@/shared/components/content-container";
 import { PageHeader } from "@/shared/components/page-header";
+import { ProductGallery } from "@/shared/components/product-gallery";
 import { StatusPanel } from "@/shared/components/status-panel";
 import { Button, buttonVariants } from "@/shared/components/ui/button";
 import { COMMON_COPY } from "@/shared/lib/copy";
@@ -24,7 +24,12 @@ function ProductView({ product }: ProductViewProps) {
 
     return (
         <div className="flex flex-col gap-8 md:flex-row md:items-start md:gap-12">
-            <ProductGallery product={product} soldOut={soldOut} />
+            <ProductGallery
+                images={product.images}
+                alt={product.name}
+                soldOut={soldOut}
+                className="flex-1  min-w-0 md:sticky md:top-4"
+            />
             <div className="flex min-w-0 flex-1 flex-col gap-6">
                 <PageHeader
                     title={product.name}

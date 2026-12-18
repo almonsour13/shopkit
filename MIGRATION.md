@@ -135,3 +135,8 @@ API response payloads and inventory transaction behavior were preserved. The pro
 
 - `src/shared/components/ui/button.tsx`: replaced the custom `text-[15px]` size with `text-base` and the nonstandard `size-4.5` icon size with nearest Tailwind spacing utility `size-4` in the XL and icon-XL variants.
 - No API, interaction, route, or business behavior changed.
+
+## Step 19: Share the product gallery
+
+- `src/features/catalog/components/product-gallery.tsx` -> `src/shared/components/product-gallery.tsx` (merged into the existing shared gallery; used by the storefront product page and the admin product details page).
+- No route, API, or database changes.
