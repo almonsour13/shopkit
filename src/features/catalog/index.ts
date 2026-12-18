@@ -1,7 +1,5 @@
 export { default as CategoryTabs } from "@/features/catalog/components/category-tabs";
 export { default as ProductTile } from "@/features/catalog/components/product-tile";
-export { default as ProductFilters } from "@/features/catalog/components/product-filters";
-export type { ProductFiltersProps } from "@/features/catalog/components/product-filters";
 export type {
     ProductTileProps,
     ProductPickerTileProps,
