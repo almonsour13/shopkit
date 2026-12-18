@@ -2,24 +2,44 @@
 
 import { AdminPage, AdminPageContent, AdminPageHeader } from "@/features/admin";
 import PosCart from "@/features/admin/orders/components/pos/pos-cart";
-import PosSaleSuccess from "@/features/admin/orders/components/pos/pos-sale-success-dialog";
+import PosSaleSuccessDialog from "@/features/admin/orders/components/pos/pos-sale-success-dialog";
 import ProductPicker from "@/features/admin/orders/components/pos/product-picker";
 import { useCreateWalkInOrder } from "@/features/admin/orders/hooks/use-create-walk-in-order";
 import { usePosCart } from "@/features/admin/orders/hooks/use-pos-cart";
+import { evaluateCash } from "@/features/admin/orders/lib/pos-payment";
 import { errorMessage } from "@/shared/lib/api";
 import { useState } from "react";
+
+type CompletedSale = {
+    number: number;
+    total: number;
+    itemCount: number;
+    customerName: string;
+    cashReceived: number | null;
+    change: number;
+};
 
 export default function NewOrderPage() {
     const cart = usePosCart();
     const createOrder = useCreateWalkInOrder();
     const [customerName, setCustomerName] = useState("");
     const [note, setNote] = useState("");
-    const [completedOrder, setCompletedOrder] = useState<{
-        number: number;
-        total: number;
-    } | null>(null);
+    const [cashReceived, setCashReceived] = useState(""); // new: counter cash calculator
+    const [completedOrder, setCompletedOrder] = useState<CompletedSale | null>(
+        null,
+    );
+
+    // One reset for "New sale" and "Clear", which used to repeat these lines.
+    const resetSale = () => {
+        cart.clear();
+        setCustomerName("");
+        setNote("");
+        setCashReceived("");
+        createOrder.reset();
+    };
 
     const completeSale = () => {
+        const itemCount = cart.count;
         createOrder.mutate(
             {
                 items: cart.lines.map(({ product, quantity }) => ({
@@ -30,20 +50,24 @@ export default function NewOrderPage() {
                 note,
             },
             {
-                onSuccess: (order) =>
+                onSuccess: (order) => {
+                    // change is worked out from the total the server recorded
+                    const cash = evaluateCash(order.total, cashReceived);
                     setCompletedOrder({
                         number: order.number,
                         total: order.total,
-                    }),
+                        itemCount,
+                        customerName: customerName.trim(),
+                        cashReceived: cash.received,
+                        change: cash.state === "change" ? cash.amount : 0,
+                    });
+                },
             },
         );
     };
 
     const newSale = () => {
-        cart.clear();
-        setCustomerName("");
-        setNote("");
-        createOrder.reset();
+        resetSale();
         setCompletedOrder(null);
     };
 
@@ -55,7 +79,7 @@ export default function NewOrderPage() {
             <AdminPageContent contentClassName="pb-24 lg:pb-8">
                 {completedOrder ? (
                     <div className="flex flex-1 items-center justify-center p-4">
-                        <PosSaleSuccess
+                        <PosSaleSuccessDialog
                             {...completedOrder}
                             onNewSale={newSale}
                         />
@@ -69,6 +93,7 @@ export default function NewOrderPage() {
                             total={cart.total}
                             customerName={customerName}
                             note={note}
+                            cashReceived={cashReceived}
                             isPending={createOrder.isPending}
                             errorMessage={
                                 createOrder.isError
@@ -77,13 +102,9 @@ export default function NewOrderPage() {
                             }
                             onCustomerNameChange={setCustomerName}
                             onNoteChange={setNote}
+                            onCashReceivedChange={setCashReceived}
                             onQuantityChange={cart.setQuantity}
-                            onClear={() => {
-                                cart.clear();
-                                setCustomerName("");
-                                setNote("");
-                                createOrder.reset();
-                            }}
+                            onClear={resetSale}
                             onComplete={completeSale}
                         />
                     </div>

@@ -1,7 +1,8 @@
 "use client";
 
-import PosCartPanel from "@/features/admin/orders/components/pos/pos-cart-panel";
-import type { PosCartLine } from "@/features/admin/orders/hooks/use-pos-cart";
+import PosCartPanel, {
+    type PosCartPanelProps,
+} from "@/features/admin/orders/components/pos/pos-cart-panel";
 import { MoneyText } from "@/shared/components/money-text";
 import { Button, buttonVariants } from "@/shared/components/ui/button";
 import {
@@ -21,22 +22,8 @@ import {
 import { cn } from "@/shared/lib/utils";
 import { ShoppingBag } from "lucide-react";
 
-type PosCartProps = {
-    lines: PosCartLine[];
-    count: number;
-    total: number;
-    customerName: string;
-    note: string;
-    isPending: boolean;
-    errorMessage?: string;
-    onCustomerNameChange: (value: string) => void;
-    onNoteChange: (value: string) => void;
-    onQuantityChange: (productId: string, quantity: number) => void;
-    onClear: () => void;
-    onComplete: () => void;
-};
-
-export default function PosCart(props: PosCartProps) {
+// Props are shared with the panel (cash received was added in one place).
+export default function PosCart(props: PosCartPanelProps) {
     return (
         <>
             <aside className="sticky top-8 hidden h-[calc(100svh-6rem)] w-full shrink-0 lg:block lg:w-96">

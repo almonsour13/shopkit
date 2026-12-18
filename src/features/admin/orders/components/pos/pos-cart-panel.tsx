@@ -1,26 +1,34 @@
 "use client";
 
 import PosCartLineItem from "@/features/admin/orders/components/pos/pos-cart-line-item";
-import type { PosCartLine } from "@/features/admin/orders/hooks/use-pos-cart";
+import PosClearDialog from "@/features/admin/orders/components/pos/pos-clear-dialog";
+import PosConfirmSaleDialog from "@/features/admin/orders/components/pos/pos-confirm-sale-dialog";
+import PosOrderDetails from "@/features/admin/orders/components/pos/pos-order-details";
+import PosPayment from "@/features/admin/orders/components/pos/pos-payment";
+import type { PosCartLine } from "@/features/admin/orders/lib/pos-cart";
+import {
+    canCompleteWithCash,
+    evaluateCash,
+} from "@/features/admin/orders/lib/pos-payment";
 import { MoneyText } from "@/shared/components/money-text";
 import { StatusPanel } from "@/shared/components/status-panel";
 import { Button } from "@/shared/components/ui/button";
 import { CardContent, CardFooter } from "@/shared/components/ui/card";
-import { Field, FieldGroup, FieldLabel } from "@/shared/components/ui/field";
-import { Input } from "@/shared/components/ui/input";
-import { Textarea } from "@/shared/components/ui/textarea";
 import { ShoppingCart, Trash2 } from "lucide-react";
+import { useState } from "react";
 
-type PosCartPanelProps = {
+export type PosCartPanelProps = {
     lines: PosCartLine[];
     count: number;
     total: number;
     customerName: string;
     note: string;
+    cashReceived: string; // new: optional cash calculator input
     isPending: boolean;
     errorMessage?: string;
     onCustomerNameChange: (value: string) => void;
     onNoteChange: (value: string) => void;
+    onCashReceivedChange: (value: string) => void;
     onQuantityChange: (productId: string, quantity: number) => void;
     onClear: () => void;
     onComplete: () => void;
@@ -32,107 +40,84 @@ export default function PosCartPanel({
     total,
     customerName,
     note,
+    cashReceived,
     isPending,
     errorMessage,
     onCustomerNameChange,
     onNoteChange,
+    onCashReceivedChange,
     onQuantityChange,
     onClear,
     onComplete,
 }: PosCartPanelProps) {
-    const clearOrder = () => {
-        if (
-            window.confirm(
-                "Clear this order? This removes every item and cannot be undone.",
-            )
-        ) {
-            onClear();
-        }
-    };
+    const [confirmingClear, setConfirmingClear] = useState(false);
+    const [confirmingSale, setConfirmingSale] = useState(false); // new: review step before the sale is recorded
     const empty = lines.length === 0;
+
+    const cash = evaluateCash(total, cashReceived);
+    // cash is optional, but a typed amount that doesn't cover the total blocks the sale
+    const canComplete = !empty && !isPending && canCompleteWithCash(cash);
 
     return (
         <>
             {!empty && (
                 <div className="flex shrink-0 items-center justify-between border-b px-4 py-2">
+                    {/* units, to match the footer; lines are visible in the list */}
                     <p className="text-sm text-muted-foreground tabular-nums">
-                        {lines.length} {lines.length === 1 ? "item" : "items"}
+                        {count} {count === 1 ? "item" : "items"}
                     </p>
-                    <button
+                    <Button
                         type="button"
-                        className="flex gap-2 text-destructive hover:text-destructive"
-                        onClick={() => {
-                            if (window.confirm("Clear the whole order?"))
-                                clearOrder();
-                        }}
+                        variant="ghost"
+                        size="sm"
+                        className="text-destructive hover:text-destructive"
+                        onClick={() => setConfirmingClear(true)}
                     >
-                        <Trash2 className="size-4" aria-hidden />
+                        <Trash2 aria-hidden />
                         Clear
-                    </button>
+                    </Button>
                 </div>
             )}
             <CardContent className="flex min-h-0 flex-1 flex-col gap-0 overflow-y-auto p-0">
-                {lines.length > 0 ? (
-                    <ul className="divide-y">
-                        {lines.map((line) => (
-                            <PosCartLineItem
-                                key={line.product.id}
-                                line={line}
-                                onQuantityChange={onQuantityChange}
-                            />
-                        ))}
-                    </ul>
-                ) : (
+                {empty ? (
                     <StatusPanel
                         icon={ShoppingCart}
                         title="Your order is empty"
-                        description="Select an in-stock product to start a sale."
+                        description="Tap a product, or type a SKU and press Enter, to start a sale."
                         variant="plain"
                         className="min-h-48 flex-1 justify-center p-6"
                     />
+                ) : (
+                    <>
+                        <ul className="divide-y">
+                            {lines.map((line) => (
+                                <PosCartLineItem
+                                    key={line.product.id}
+                                    line={line}
+                                    onQuantityChange={onQuantityChange}
+                                />
+                            ))}
+                        </ul>
+                        <PosOrderDetails
+                            customerName={customerName}
+                            note={note}
+                            onCustomerNameChange={onCustomerNameChange}
+                            onNoteChange={onNoteChange}
+                        />
+                    </>
                 )}
-
-                <div className="hidden p-4">
-                    <FieldGroup className="gap-3">
-                        <Field>
-                            <FieldLabel htmlFor="pos-customer-name">
-                                Customer name{" "}
-                                <span className="font-normal text-muted-foreground">
-                                    (optional)
-                                </span>
-                            </FieldLabel>
-                            <Input
-                                id="pos-customer-name"
-                                autoComplete="off"
-                                maxLength={100}
-                                value={customerName}
-                                onChange={(event) =>
-                                    onCustomerNameChange(event.target.value)
-                                }
-                            />
-                        </Field>
-                        <Field>
-                            <FieldLabel htmlFor="pos-order-note">
-                                Note{" "}
-                                <span className="font-normal text-muted-foreground">
-                                    (optional)
-                                </span>
-                            </FieldLabel>
-                            <Textarea
-                                id="pos-order-note"
-                                rows={2}
-                                maxLength={500}
-                                value={note}
-                                onChange={(event) =>
-                                    onNoteChange(event.target.value)
-                                }
-                            />
-                        </Field>
-                    </FieldGroup>
-                </div>
             </CardContent>
             <CardFooter className="flex shrink-0 flex-col gap-3 border-t bg-muted/30 p-4">
-                {errorMessage && (
+                {!empty && (
+                    <PosPayment
+                        total={total}
+                        cashReceived={cashReceived}
+                        evaluation={cash}
+                        onCashReceivedChange={onCashReceivedChange}
+                    />
+                )}
+                {/* shown here only while the review dialog is closed; the dialog shows its own copy */}
+                {errorMessage && !confirmingSale && (
                     <p role="alert" className="w-full text-sm text-destructive">
                         {errorMessage}
                     </p>
@@ -154,15 +139,35 @@ export default function PosCartPanel({
                     type="button"
                     className="w-full"
                     size="2xl"
-                    disabled={lines.length === 0 || isPending}
-                    onClick={onComplete}
+                    disabled={!canComplete}
+                    // opens the review dialog; the sale is only recorded from there
+                    onClick={() => setConfirmingSale(true)}
                 >
-                    {isPending ? "Completing sale..." : "Complete sale"}
+                    Complete sale
                 </Button>
                 <p className="text-center text-xs text-muted-foreground">
                     Record the sale after payment is received in store.
                 </p>
             </CardFooter>
+            <PosConfirmSaleDialog
+                open={confirmingSale}
+                lines={lines}
+                count={count}
+                total={total}
+                customerName={customerName}
+                note={note}
+                cash={cash}
+                isPending={isPending}
+                errorMessage={errorMessage}
+                onOpenChange={setConfirmingSale}
+                onConfirm={onComplete}
+            />
+            <PosClearDialog
+                open={confirmingClear}
+                itemCount={count}
+                onOpenChange={setConfirmingClear}
+                onConfirm={onClear}
+            />
         </>
     );
 }
