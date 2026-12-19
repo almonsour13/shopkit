@@ -26,7 +26,7 @@ export function SearchInput({
         // Zero vertical padding keeps the 40px search control aligned; the input resets its own padding, border, and ring to sit cleanly inside the Card.
         <Card
             className={cn(
-                "h-11 flex-row items-center gap-2 px-3 py-0 focus-within:ring-2 focus-within:ring-ring md:w-80 md:shrink-0",
+                "h-11 flex-row items-center gap-2 px-3 py-0 focus-within:ring-2 focus-within:ring-ring w-full max-w-md  md:shrink-0",
                 className,
             )}
         >
