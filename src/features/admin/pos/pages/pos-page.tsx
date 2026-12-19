@@ -3,7 +3,6 @@
 import { STORE_INFO } from "@/config/store-info";
 import { AdminPage, AdminPageContent, AdminPageHeader } from "@/features/admin";
 import PosCart from "@/features/admin/pos/components/pos-cart";
-import PosSaleSuccess from "@/features/admin/pos/components/pos-sale-success-dialog";
 import ProductPicker from "@/features/admin/pos/components/product-picker";
 import { useCreateWalkInOrder } from "@/features/admin/pos/hooks/use-create-walk-in-order";
 import { usePosCart } from "@/features/admin/pos/hooks/use-pos-cart";
@@ -13,6 +12,7 @@ import type { SaleReceipt } from "@/features/admin/pos/lib/pos-receipt";
 import { errorMessage } from "@/shared/lib/api";
 import { dateFormat } from "@/shared/lib/format";
 import { useState } from "react";
+import PosSaleSuccess from "../components/pos-sale-success-dialog";
 
 export default function PosPage() {
     const cart = usePosCart();
@@ -75,44 +75,43 @@ export default function PosPage() {
     };
 
     return (
-        <AdminPage>
+        <AdminPage className="">
             <AdminPageHeader title="POS" className="">
                 <h1>Point of sale</h1>
             </AdminPageHeader>
-            <AdminPageContent contentClassName="pb-24 lg:pb-8">
-                {completedOrder ? (
-                    <div className="flex flex-1 items-center justify-center p-4">
-                        <PosSaleSuccess
-                            receipt={completedOrder}
-                            onNewSale={newSale}
-                        />
-                    </div>
-                ) : (
-                    <div className="flex min-h-0 flex-1 flex-col gap-5 lg:flex-row lg:items-start">
-                        <ProductPicker cart={cart} />
-                        <PosCart
-                            lines={cart.lines}
-                            count={cart.count}
-                            total={cart.total}
-                            customerName={customerName}
-                            note={note}
-                            cashReceived={cashReceived}
-                            isPending={createOrder.isPending}
-                            errorMessage={
-                                createOrder.isError
-                                    ? errorMessage(createOrder.error)
-                                    : undefined
-                            }
-                            onCustomerNameChange={setCustomerName}
-                            onNoteChange={setNote}
-                            onCashReceivedChange={setCashReceived}
-                            onQuantityChange={cart.setQuantity}
-                            onClear={resetSale}
-                            onComplete={completeSale}
-                        />
-                    </div>
-                )}
-            </AdminPageContent>
+            <div className="relative min-h-0 flex flex-col lg:flex-row flex-1">
+                <AdminPageContent contentClassName="pb-24 lg:pb-8">
+                    {completedOrder && (
+                        <div className="flex flex-1 items-center justify-center p-4">
+                            <PosSaleSuccess
+                                receipt={completedOrder}
+                                onNewSale={newSale}
+                            />
+                        </div>
+                    )}
+                    <ProductPicker cart={cart} />
+                </AdminPageContent>
+                <PosCart
+                    lines={cart.lines}
+                    count={cart.count}
+                    total={cart.total}
+                    customerName={customerName}
+                    note={note}
+                    cashReceived={cashReceived}
+                    isPending={createOrder.isPending}
+                    errorMessage={
+                        createOrder.isError
+                            ? errorMessage(createOrder.error)
+                            : undefined
+                    }
+                    onCustomerNameChange={setCustomerName}
+                    onNoteChange={setNote}
+                    onCashReceivedChange={setCashReceived}
+                    onQuantityChange={cart.setQuantity}
+                    onClear={resetSale}
+                    onComplete={completeSale}
+                />
+            </div>
         </AdminPage>
     );
 }

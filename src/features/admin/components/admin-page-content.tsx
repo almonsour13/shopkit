@@ -23,10 +23,7 @@ export default function AdminPageContent({
     // Keep the right desktop edge square against the sidebar.
     return (
         <ScrollAreaPrimitive.Root
-            className={cn(
-                "relative min-h-0 flex-1 overflow-hidden bg-background",
-                className,
-            )}
+            className={cn("relative min-h-0 flex-1 overflow-hidden", className)}
             {...props}
         >
             <ScrollAreaPrimitive.Viewport className="size-full rounded-[inherit]">

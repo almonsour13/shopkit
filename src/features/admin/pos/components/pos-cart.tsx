@@ -26,8 +26,8 @@ import { ShoppingBag } from "lucide-react";
 export default function PosCart(props: PosCartPanelProps) {
     return (
         <>
-            <aside className="sticky top-8 hidden h-[calc(100svh-6rem)] w-full shrink-0 lg:block lg:w-96">
-                <Card className="flex h-full min-h-0 flex-col gap-0 overflow-hidden p-0 border-0 sm:border">
+            <aside className="sticky top-8 hidden h-full w-full shrink-0 lg:block lg:w-96">
+                <Card className="flex h-full min-h-0 flex-col gap-0 overflow-hidden p-0 border-0 rounded-none border-l">
                     <CardHeader className="border-b p-4">
                         <CardTitle className="text-base">
                             Current order
@@ -39,15 +39,14 @@ export default function PosCart(props: PosCartPanelProps) {
                     <PosCartPanel {...props} />
                 </Card>
             </aside>
-
-            <div className="fixed inset-x-0 bottom-0 z-20 border-t bg-sidebar p-4 pb-[max(1rem,env(safe-area-inset-bottom))] lg:hidden">
+            <div className="h-16 sticky inset-x-0 bottom-0 z-20 border-t bg-sidebar  py-2 xl:py-4 p-4  lg:hidden">
                 <Sheet>
                     <SheetTrigger
                         render={
                             <Button
                                 className={cn(
-                                    buttonVariants({ size: "2xl" }),
-                                    "w-full",
+                                    buttonVariants({ size: "xl" }),
+                                    "w-full size",
                                 )}
                             />
                         }

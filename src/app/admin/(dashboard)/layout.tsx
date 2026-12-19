@@ -1,9 +1,9 @@
+import { AdminSidebarProvider } from "@/features/admin";
 import { getCurrentAdmin } from "@/features/auth/session";
 import AdminSidebar from "@/layouts/admin/admin-sidebar";
-import { AdminSidebarProvider } from "@/features/admin";
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
-import type { Metadata } from "next";
 
 export const metadata: Metadata = {
     manifest: "/admin/manifest.webmanifest",
@@ -26,7 +26,7 @@ async function ProtectedDashboard({ children }: ProtectedDashboardProps) {
         <AdminSidebarProvider>
             <div className="flex h-svh bg-sidebar">
                 <AdminSidebar />
-                <main className="flex min-h-0 min-w-0 flex-1 flex-col">
+                <main className="flex min-h-0 min-w-0 flex-1 flex-col bg-background">
                     {children}
                 </main>
             </div>
