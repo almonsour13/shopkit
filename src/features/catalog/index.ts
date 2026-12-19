@@ -1,4 +1,6 @@
 export { default as CategoryTabs } from "@/features/catalog/components/category-tabs";
+export { default as ProductCatalogPagination } from "@/features/catalog/components/product-catalog-pagination";
+export { default as ProductGridSkeleton } from "@/features/catalog/components/product-grid-skeleton";
 export { ProductPickerTile, default as ProductTile } from "@/features/catalog/components/product-tile";
 export type {
     ProductPickerTileProps, ProductTileProps, StoreProduct

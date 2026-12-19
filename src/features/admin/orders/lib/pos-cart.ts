@@ -1,3 +1,7 @@
+import {
+    lineTotalFromPrice,
+    summarizeLines,
+} from "@/features/admin/orders/lib/order-lines";
 import type { Product } from "@/shared/types";
 
 // New: cart rules live in plain functions so they can be unit tested and
@@ -11,7 +15,7 @@ export type PosCartLine = {
 };
 
 /** Most of a product one sale can hold: limited by stock and by the API cap. */
-export const maxLineQuantity = (product: Product) =>
+export const maxLineQuantity = (product: Pick<Product, "stocks">) =>
     Math.max(0, Math.min(product.stocks, MAX_LINE_QUANTITY));
 
 export function addProduct(lines: PosCartLine[], product: Product) {
@@ -56,18 +60,13 @@ export function setLineQuantity(
 
 /** Line total in pesos, rounded per cent so 3 x 19.99 is exactly 59.97. */
 export const lineTotal = (product: Product, quantity: number) =>
-    (Math.round(Number(product.price) * 100) * quantity) / 100;
+    lineTotalFromPrice(Number(product.price), quantity);
 
 export function summarizeCart(lines: PosCartLine[]) {
-    const totalCents = lines.reduce(
-        (sum, line) =>
-            sum + Math.round(Number(line.product.price) * 100) * line.quantity,
-        0,
+    return summarizeLines(
+        lines.map((line) => ({
+            unitPrice: Number(line.product.price),
+            quantity: line.quantity,
+        })),
     );
-
-    return {
-        count: lines.reduce((sum, line) => sum + line.quantity, 0),
-        total: totalCents / 100,
-        items: lines.length,
-    };
 }

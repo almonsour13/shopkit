@@ -28,6 +28,7 @@ export default function ProductCatalogPagination({
             className="flex w-full items-center justify-between gap-4 border-t pt-6"
         >
             <Button
+                type="button"
                 variant="outline"
                 size="xl"
                 disabled={page <= 1 || isFetching}
@@ -41,6 +42,7 @@ export default function ProductCatalogPagination({
                 Page <span className="font-semibold text-foreground">{meta.page}</span> of {meta.totalPages}
             </span>
             <Button
+                type="button"
                 variant="outline"
                 size="xl"
                 disabled={page >= meta.totalPages || isFetching}

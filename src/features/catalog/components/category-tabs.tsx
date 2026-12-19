@@ -41,6 +41,7 @@ export default function CategoryTabs({
             ) : hasCategories ? (
                 <>
                     <Button
+                        type="button"
                         className="shrink-0"
                         size="lg"
                         variant={value ? "outline" : "default"}
@@ -54,6 +55,7 @@ export default function CategoryTabs({
                         return (
                             <Button
                                 key={c.id}
+                                type="button"
                                 className="shrink-0"
                                 size="lg"
                                 variant={active ? "default" : "outline"}

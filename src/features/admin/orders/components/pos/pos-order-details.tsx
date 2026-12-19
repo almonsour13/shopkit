@@ -1,9 +1,7 @@
 "use client";
 
+import OrderCustomerFields from "@/features/admin/orders/components/shared/order-customer-fields";
 import { Button } from "@/shared/components/ui/button";
-import { Field, FieldGroup, FieldLabel } from "@/shared/components/ui/field";
-import { Input } from "@/shared/components/ui/input";
-import { Textarea } from "@/shared/components/ui/textarea";
 import { ChevronDown, UserRound } from "lucide-react";
 import { useState } from "react";
 
@@ -14,9 +12,7 @@ type PosOrderDetailsProps = {
     onNoteChange: (value: string) => void;
 };
 
-// New: the customer name and note fields used to be rendered inside a
-// container that was always hidden, so a cashier could not reach them even
-// though the sale API accepts both. They sit behind a toggle so the cart stays
+// The customer name and note fields sit behind a toggle so the cart stays
 // short, and open by default when a value is already filled in.
 export default function PosOrderDetails({
     customerName,
@@ -51,38 +47,24 @@ export default function PosOrderDetails({
                 </span>
                 <ChevronDown
                     aria-hidden
-                    className={open ? "rotate-180 transition-transform" : "transition-transform"}
+                    className={
+                        open
+                            ? "rotate-180 transition-transform"
+                            : "transition-transform"
+                    }
                 />
             </Button>
             {open && (
-                <FieldGroup id="pos-order-details" className="mt-3 gap-3">
-                    <Field>
-                        <FieldLabel htmlFor="pos-customer-name">
-                            Customer name
-                        </FieldLabel>
-                        <Input
-                            id="pos-customer-name"
-                            autoComplete="off"
-                            maxLength={100}
-                            value={customerName}
-                            onChange={(event) =>
-                                onCustomerNameChange(event.target.value)
-                            }
-                        />
-                    </Field>
-                    <Field>
-                        <FieldLabel htmlFor="pos-order-note">Note</FieldLabel>
-                        <Textarea
-                            id="pos-order-note"
-                            rows={2}
-                            maxLength={500}
-                            value={note}
-                            onChange={(event) =>
-                                onNoteChange(event.target.value)
-                            }
-                        />
-                    </Field>
-                </FieldGroup>
+                <OrderCustomerFields
+                    id="pos-order-details"
+                    idPrefix="pos"
+                    className="mt-3 gap-3"
+                    customerName={customerName}
+                    note={note}
+                    noteRows={2}
+                    onCustomerNameChange={onCustomerNameChange}
+                    onNoteChange={onNoteChange}
+                />
             )}
         </div>
     );
