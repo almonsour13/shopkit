@@ -10,7 +10,7 @@ import { TableSkeleton } from "@/shared/components/table-skeleton";
 import { ErrorState } from "@/shared/components/error-state";
 import { errorMessage } from "@/shared/lib/api";
 import { COMMON_COPY } from "@/shared/lib/copy";
-import { CategoryTabs } from "@/features/catalog";
+import ProductCategoryTabs from "@/features/admin/product/components/list/product-category-tabs";
 import NewProductLink from "@/features/admin/product/components/list/new-product-link";
 import ProductsEmptyState from "@/features/admin/product/components/list/products-empty-state";
 import ProductsTable from "@/features/admin/product/components/list/products-table";
@@ -64,7 +64,7 @@ export default function AdminProductsPage() {
                         </div>
                         <NewProductLink className="hidden md:flex" />
                     </div>
-                    <CategoryTabs value={category} onChange={setCategory} />
+                    <ProductCategoryTabs value={category} onChange={setCategory} />
                 </div>
 
                 {isPending ? (

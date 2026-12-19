@@ -8,16 +8,29 @@ import { cn } from "@/shared/lib/utils";
 
 const SKELETON_WIDTHS = ["w-16", "w-24", "w-20", "w-28", "w-24"];
 
-export default function CategoryTabs({
-    value,
-    onChange,
-}: {
+export type CategoryTabItem = {
+    id: string;
+    slug: string;
+    name: string;
+    productCount?: number;
+};
+
+type CategoryTabsViewProps = {
+    categories: CategoryTabItem[] | undefined;
+    isPending: boolean;
     value: string;
     onChange: (slug: string) => void;
-}) {
-    // Public list: the storefront used the admin endpoint here, which visitors
-    // are not allowed to call, so the filter showed "No categories yet."
-    const { data: categories, isPending } = useCategories();
+    /** Extra filters shown after the categories, such as products without one. */
+    extraOptions?: { value: string; label: string }[];
+};
+
+export function CategoryTabsView({
+    categories,
+    isPending,
+    value,
+    onChange,
+    extraOptions = [],
+}: CategoryTabsViewProps) {
     const hasCategories = Boolean(categories && categories.length > 0);
 
     return (
@@ -71,6 +84,24 @@ export default function CategoryTabs({
                             </Button>
                         );
                     })}
+                    {extraOptions.map((option) => {
+                        const active = value === option.value;
+                        return (
+                            <Button
+                                key={option.value}
+                                type="button"
+                                className="shrink-0"
+                                size="lg"
+                                variant={active ? "default" : "outline"}
+                                aria-pressed={active}
+                                onClick={() =>
+                                    onChange(active ? "" : option.value)
+                                }
+                            >
+                                {option.label}
+                            </Button>
+                        );
+                    })}
                 </>
             ) : (
                 <p className="text-sm text-muted-foreground">
@@ -78,5 +109,26 @@ export default function CategoryTabs({
                 </p>
             )}
         </ScrollAreaEdgeFade>
+    );
+}
+
+export default function CategoryTabs({
+    value,
+    onChange,
+}: {
+    value: string;
+    onChange: (slug: string) => void;
+}) {
+    // Public list: the storefront used the admin endpoint here, which visitors
+    // are not allowed to call, so the filter showed "No categories yet."
+    const { data, isPending } = useCategories();
+
+    return (
+        <CategoryTabsView
+            categories={data}
+            isPending={isPending}
+            value={value}
+            onChange={onChange}
+        />
     );
 }

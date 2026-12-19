@@ -1,5 +1,8 @@
 import { type ProductStatus } from "@/shared/types";
 
+/** Value of the category filter that means "products without a category". */
+export const UNCATEGORIZED_FILTER = "_none";
+
 export const STATUS_LABELS: Record<ProductStatus, string> = {
     ACTIVE: "Active",
     DRAFT: "Draft",

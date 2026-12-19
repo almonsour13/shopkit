@@ -13,8 +13,8 @@ export default function NewProductLink({ className }: NewProductLinkProps) {
             href="/admin/products/new"
             className={cn(buttonVariants({ size: "xl" }), className)}
         >
-            <span className="hidden sm:block">New Product</span>
-            <Plus className="size-5" />
+            <span className="hidden sm:block">New product</span>
+            <Plus className="size-5" aria-hidden />
         </Link>
     );
 }

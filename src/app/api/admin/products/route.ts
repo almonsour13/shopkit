@@ -3,6 +3,7 @@ import {
     createAdminProduct,
     serializeAdminProduct,
 } from "@/features/admin/product/server";
+import { UNCATEGORIZED_FILTER } from "@/features/admin/product/constants";
 import { requireAdmin } from "@/features/auth/session";
 import { Prisma } from "@/generated/prisma/client";
 import { json } from "@/server/infrastructure/http";
@@ -43,16 +44,18 @@ export async function GET(request: NextRequest) {
         ...(status ? { status } : {}),
         ...(featured ? { featured: true } : {}),
 
-        ...(categoryIdentifier
-            ? {
-                  category: {
-                      is: {
-                          OR: [
-                              { id: categoryIdentifier },
-                              { slug: categoryIdentifier },
-                          ],
-                      },
-                  },
+        ...(categoryIdentifier === UNCATEGORIZED_FILTER
+            ? { categoryId: null }
+            : categoryIdentifier
+              ? {
+                    category: {
+                        is: {
+                            OR: [
+                                { id: categoryIdentifier },
+                                { slug: categoryIdentifier },
+                            ],
+                        },
+                    },
               }
             : {}),
         ...(search

@@ -92,6 +92,30 @@ describe("admin API response contracts", () => {
             });
         });
 
+        it.each([
+            ["_none", { categoryId: null }],
+            [
+                "rods",
+                {
+                    category: {
+                        is: { OR: [{ id: "rods" }, { slug: "rods" }] },
+                    },
+                },
+            ],
+        ])("filters by category=%s", async (category, expected) => {
+            prismaMock.$transaction.mockResolvedValue([[], 0]);
+
+            await getAdminProducts(
+                request(`/api/admin/products?category=${category}`),
+            );
+
+            expect(prismaMock.product.findMany).toHaveBeenCalledWith(
+                expect.objectContaining({
+                    where: expect.objectContaining(expected),
+                }),
+            );
+        });
+
         it("returns a message error envelope when loading fails", async () => {
             prismaMock.$transaction.mockRejectedValue(
                 new Error("db unavailable"),
