@@ -7,7 +7,7 @@ import {
     setLineQuantity,
     summarizeCart,
     type PosCartLine,
-} from "@/features/admin/orders/lib/pos-cart";
+} from "@/features/admin/pos/lib/pos-cart";
 import type { Product } from "@/shared/types";
 
 const product = (overrides: Partial<Product> = {}): Product => ({

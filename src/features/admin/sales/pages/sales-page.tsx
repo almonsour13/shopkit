@@ -71,7 +71,7 @@ export default function SalesPage() {
                         {isExporting ? "Preparing CSV..." : "Export CSV"}
                     </Button>
                     <Link
-                        href="/admin/orders/new"
+                        href="/admin/pos"
                         className={cn(buttonVariants({ size: "xl" }), "shrink-0")}
                     >
                         <span className="hidden sm:block">New Order</span>

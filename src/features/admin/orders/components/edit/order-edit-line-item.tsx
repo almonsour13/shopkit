@@ -5,7 +5,7 @@ import {
     orderEditLineTotal,
     type OrderEditLine,
 } from "@/features/admin/orders/lib/order-edit";
-import { maxLineQuantity } from "@/features/admin/orders/lib/pos-cart";
+import { maxLineQuantity } from "@/features/admin/orders/lib/order-lines";
 import { MoneyText } from "@/shared/components/money-text";
 import { TriangleAlert } from "lucide-react";
 

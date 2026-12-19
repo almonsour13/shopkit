@@ -1,4 +1,4 @@
-import type { SaleReceipt } from "@/features/admin/orders/lib/pos-receipt";
+import type { SaleReceipt } from "@/features/admin/pos/lib/pos-receipt";
 import { formatMoney } from "@/shared/lib/format";
 
 // New, not wired into the UI yet: prints a sale receipt on a receipt (thermal)

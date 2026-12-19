@@ -3,7 +3,7 @@
 import {
     quickCashAmounts,
     type CashEvaluation,
-} from "@/features/admin/orders/lib/pos-payment";
+} from "@/features/admin/pos/lib/pos-payment";
 import { MoneyText } from "@/shared/components/money-text";
 import { Button } from "@/shared/components/ui/button";
 import { Input } from "@/shared/components/ui/input";

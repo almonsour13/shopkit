@@ -10,8 +10,8 @@ type PosOrderDetailsProps = {
     onNoteChange: (value: string) => void;
 };
 
-// The customer name and note fields sit behind a toggle so the cart stays
-// short, and open by default when a value is already filled in.
+// The customer name and note fields open in a dialog so the cart stays short;
+// the button shows what has been filled in so far.
 export default function PosOrderDetails({
     customerName,
     note,
@@ -24,8 +24,9 @@ export default function PosOrderDetails({
         <OrderDetailsDisclosure
             id="pos-order-details"
             label={summary || "Customer name or note"}
+            title="Customer name or note"
             hint={summary ? undefined : "(optional)"}
-            defaultOpen={Boolean(customerName || note)}
+            description="Add a customer name and a note for this sale."
         >
             <OrderCustomerFields
                 idPrefix="pos"

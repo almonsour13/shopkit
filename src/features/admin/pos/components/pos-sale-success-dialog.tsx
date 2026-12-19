@@ -3,7 +3,7 @@
 import {
     buildReceiptText,
     type SaleReceipt,
-} from "@/features/admin/orders/lib/pos-receipt";
+} from "@/features/admin/pos/lib/pos-receipt";
 import { MoneyText } from "@/shared/components/money-text";
 import { Button } from "@/shared/components/ui/button";
 import {

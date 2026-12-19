@@ -72,9 +72,6 @@ export default function OrderEditPanel({
         ]
             .filter(Boolean)
             .join(" · ") || "None yet";
-    const hasDetails = Boolean(
-        customerName.trim() || customerContact.trim() || note.trim(),
-    );
 
     return (
         <Card className="flex max-h-[70svh] flex-col gap-0 overflow-hidden p-0 lg:h-full lg:max-h-none">
@@ -124,12 +121,21 @@ export default function OrderEditPanel({
                         ))}
                     </ul>
                 )}
+            </CardContent>
 
+            <OrderEditFooter
+                summary={summary}
+                changes={changes}
+                hasChanges={hasChanges}
+                isSaving={isSaving}
+                error={error}
+                onCancel={onCancel}
+            >
                 <OrderDetailsDisclosure
                     id="edit-order-details"
                     label="Customer details"
                     summary={detailsSummary}
-                    defaultOpen={hasDetails}
+                    description="Update the customer name, contact, and note for this order."
                 >
                     <OrderCustomerFields
                         idPrefix="edit-order"
@@ -143,16 +149,7 @@ export default function OrderEditPanel({
                         onNoteChange={onNoteChange}
                     />
                 </OrderDetailsDisclosure>
-            </CardContent>
-
-            <OrderEditFooter
-                summary={summary}
-                changes={changes}
-                hasChanges={hasChanges}
-                isSaving={isSaving}
-                error={error}
-                onCancel={onCancel}
-            />
+            </OrderEditFooter>
         </Card>
     );
 }

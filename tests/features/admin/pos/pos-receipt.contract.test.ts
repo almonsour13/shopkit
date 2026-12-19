@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
     buildReceiptText,
     type SaleReceipt,
-} from "@/features/admin/orders/lib/pos-receipt";
+} from "@/features/admin/pos/lib/pos-receipt";
 
 const receipt = (overrides: Partial<SaleReceipt> = {}): SaleReceipt => ({
     storeName: "Test Store",

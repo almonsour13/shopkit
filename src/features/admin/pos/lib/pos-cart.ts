@@ -1,5 +1,6 @@
 import {
     lineTotalFromPrice,
+    maxLineQuantity,
     summarizeLines,
 } from "@/features/admin/orders/lib/order-lines";
 import type { Product } from "@/shared/types";
@@ -7,16 +8,12 @@ import type { Product } from "@/shared/types";
 // New: cart rules live in plain functions so they can be unit tested and
 // shared by the hook, the line items and the tiles.
 
-export const MAX_LINE_QUANTITY = 99;
+export { maxLineQuantity };
 
 export type PosCartLine = {
     product: Product;
     quantity: number;
 };
-
-/** Most of a product one sale can hold: limited by stock and by the API cap. */
-export const maxLineQuantity = (product: Pick<Product, "stocks">) =>
-    Math.max(0, Math.min(product.stocks, MAX_LINE_QUANTITY));
 
 export function addProduct(lines: PosCartLine[], product: Product) {
     if (product.stocks < 1) return lines;

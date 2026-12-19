@@ -1,15 +1,15 @@
 "use client";
 
-import PosCartLineItem from "@/features/admin/orders/components/pos/pos-cart-line-item";
-import PosClearDialog from "@/features/admin/orders/components/pos/pos-clear-dialog";
-import PosConfirmSaleDialog from "@/features/admin/orders/components/pos/pos-confirm-sale-dialog";
-import PosOrderDetails from "@/features/admin/orders/components/pos/pos-order-details";
-import PosPayment from "@/features/admin/orders/components/pos/pos-payment";
-import type { PosCartLine } from "@/features/admin/orders/lib/pos-cart";
+import PosCartLineItem from "@/features/admin/pos/components/pos-cart-line-item";
+import PosClearDialog from "@/features/admin/pos/components/pos-clear-dialog";
+import PosConfirmSaleDialog from "@/features/admin/pos/components/pos-confirm-sale-dialog";
+import PosOrderDetails from "@/features/admin/pos/components/pos-order-details";
+import PosPayment from "@/features/admin/pos/components/pos-payment";
+import type { PosCartLine } from "@/features/admin/pos/lib/pos-cart";
 import {
     canCompleteWithCash,
     evaluateCash,
-} from "@/features/admin/orders/lib/pos-payment";
+} from "@/features/admin/pos/lib/pos-payment";
 import { MoneyText } from "@/shared/components/money-text";
 import { StatusPanel } from "@/shared/components/status-panel";
 import { Button } from "@/shared/components/ui/button";
@@ -89,26 +89,26 @@ export default function PosCartPanel({
                         className="min-h-48 flex-1 justify-center p-6"
                     />
                 ) : (
-                    <>
-                        <ul className="divide-y">
-                            {lines.map((line) => (
-                                <PosCartLineItem
-                                    key={line.product.id}
-                                    line={line}
-                                    onQuantityChange={onQuantityChange}
-                                />
-                            ))}
-                        </ul>
-                        <PosOrderDetails
-                            customerName={customerName}
-                            note={note}
-                            onCustomerNameChange={onCustomerNameChange}
-                            onNoteChange={onNoteChange}
-                        />
-                    </>
+                    <ul className="divide-y">
+                        {lines.map((line) => (
+                            <PosCartLineItem
+                                key={line.product.id}
+                                line={line}
+                                onQuantityChange={onQuantityChange}
+                            />
+                        ))}
+                    </ul>
                 )}
             </CardContent>
             <CardFooter className="flex shrink-0 flex-col gap-3 border-t bg-muted/30 p-4">
+                {!empty && (
+                    <PosOrderDetails
+                        customerName={customerName}
+                        note={note}
+                        onCustomerNameChange={onCustomerNameChange}
+                        onNoteChange={onNoteChange}
+                    />
+                )}
                 {/* Total first, then the cash calculator that works from it. */}
                 <div className="flex w-full items-baseline justify-between gap-4">
                     <p className="text-sm font-medium text-muted-foreground">

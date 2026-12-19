@@ -23,7 +23,7 @@ export default function OrdersEmptyState({
                     </Button>
                 ) : (
                     <Link
-                        href="/admin/orders/new"
+                        href="/admin/pos"
                         className={buttonVariants({ variant: "outline" })}
                     >
                         Create an order

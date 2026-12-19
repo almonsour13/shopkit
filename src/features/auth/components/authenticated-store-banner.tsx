@@ -4,7 +4,10 @@ import { useAuth } from "@/features/auth/components/auth-provider";
 import { ContentContainer } from "@/shared/components/content-container";
 import { ScrollAreaEdgeFade } from "@/shared/components/scroll-area-edge-fade";
 import { Button, buttonVariants } from "@/shared/components/ui/button";
-import { ADMIN_NAV_ITEMS } from "@/shared/lib/admin-navigation";
+import {
+    STORE_BANNER_NAV_ITEMS,
+    isAdminNavItemActive,
+} from "@/shared/lib/admin-navigation";
 import { cn } from "@/shared/lib/utils";
 import { Loader2, LogOut, ShieldCheck } from "lucide-react";
 import Link from "next/link";
@@ -28,11 +31,6 @@ export default function AuthenticatedStoreBanner() {
             }
         });
 
-    const isActive = (href: string, exact?: boolean) =>
-        exact
-            ? pathname === href
-            : pathname === href || pathname.startsWith(`${href}/`);
-
     const logoutLabel = isLoggingOut ? "Logging out..." : "Log out";
     const LogoutIcon = isLoggingOut ? Loader2 : LogOut;
 
@@ -53,8 +51,11 @@ export default function AuthenticatedStoreBanner() {
                         aria-label="Admin quick navigation"
                         className="flex w-max shrink-0 items-center gap-1"
                     >
-                        {ADMIN_NAV_ITEMS.map((item) => {
-                            const active = isActive(item.href, item.exact);
+                        {STORE_BANNER_NAV_ITEMS.map((item) => {
+                            const active = isAdminNavItemActive(
+                                pathname,
+                                item,
+                            );
 
                             return (
                                 <Link

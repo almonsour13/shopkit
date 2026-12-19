@@ -1,9 +1,9 @@
 import type { AdminOrderDetails } from "@/features/admin/orders/hooks/use-admin-order-details";
 import {
     lineTotalFromPrice,
+    maxLineQuantity,
     summarizeLines,
 } from "@/features/admin/orders/lib/order-lines";
-import { maxLineQuantity } from "@/features/admin/orders/lib/pos-cart";
 import type { Product, ProductStatus } from "@/shared/types";
 
 export type OrderEditProduct = {

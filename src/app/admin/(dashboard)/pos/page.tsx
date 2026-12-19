@@ -1,11 +1,11 @@
-import NewOrderPage from "@/features/admin/orders/pages/new-order-page";
+import { PosPage } from "@/features/admin/pos";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-    title: "New order",
+    title: "POS",
     robots: { index: false, follow: false },
 };
 
 export default function Page() {
-    return <NewOrderPage />;
+    return <PosPage />;
 }

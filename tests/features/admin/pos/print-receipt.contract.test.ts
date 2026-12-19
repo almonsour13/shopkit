@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import type { SaleReceipt } from "@/features/admin/orders/lib/pos-receipt";
+import type { SaleReceipt } from "@/features/admin/pos/lib/pos-receipt";
 import {
     buildReceiptHtml,
     escapeHtml,
-} from "@/features/admin/orders/lib/print-receipt";
+} from "@/features/admin/pos/lib/print-receipt";
 
 const receipt = (overrides: Partial<SaleReceipt> = {}): SaleReceipt => ({
     storeName: "Test Store",

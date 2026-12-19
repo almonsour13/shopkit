@@ -1,49 +1,64 @@
 "use client";
 
 import { Button } from "@/shared/components/ui/button";
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+} from "@/shared/components/ui/dialog";
 import { cn } from "@/shared/lib/utils";
-import { ChevronDown, UserRound } from "lucide-react";
+import { ChevronRight, UserRound } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
 type OrderDetailsDisclosureProps = {
     id: string;
     label: string;
+    title?: string;
     summary?: string;
     hint?: string;
-    defaultOpen?: boolean;
+    description?: string;
     className?: string;
     children: ReactNode;
 };
 
-// Collapsible customer/note section shared by the POS cart and the edit panel.
-// The fields only mount while open; the values live in the parent form state.
+// Customer/note section shared by the POS cart and the edit panel. The trigger
+// sits in the panel footer; the fields open in a dialog so the order list keeps
+// its height. The values live in the parent form state, so closing the dialog
+// keeps whatever was typed.
 export default function OrderDetailsDisclosure({
     id,
     label,
+    title,
     summary,
     hint,
-    defaultOpen = false,
+    description = "Add a customer name and a note for this order.",
     className,
     children,
 }: OrderDetailsDisclosureProps) {
-    const [open, setOpen] = useState(defaultOpen);
+    const [open, setOpen] = useState(false);
 
     return (
-        <div className={cn("border-t", className)}>
+        <>
             <Button
                 type="button"
-                variant="ghost"
-                size="default"
-                className="mx-2 my-1.5 w-[calc(100%-1rem)] justify-between px-2"
+                variant="outline"
+                size="lg"
+                className={cn("w-full justify-between", className)}
+                aria-haspopup="dialog"
                 aria-expanded={open}
                 aria-controls={id}
-                onClick={() => setOpen((value) => !value)}
+                onClick={() => setOpen(true)}
             >
                 <span className="flex min-w-0 items-center gap-2">
                     <UserRound aria-hidden />
-                    <span className="truncate">{label}</span>
+                    <span className="max-w-full shrink-0 truncate">
+                        {label}
+                    </span>
                     {summary && (
-                        <span className="truncate font-normal text-muted-foreground">
+                        <span className="min-w-0 truncate font-normal text-muted-foreground">
                             {summary}
                         </span>
                     )}
@@ -53,19 +68,22 @@ export default function OrderDetailsDisclosure({
                         </span>
                     )}
                 </span>
-                <ChevronDown
-                    aria-hidden
-                    className={cn(
-                        "transition-transform",
-                        open && "rotate-180",
-                    )}
-                />
+                <ChevronRight aria-hidden className="shrink-0" />
             </Button>
-            {open && (
-                <div id={id} className="px-4 pb-4 pt-1">
+            <Dialog open={open} onOpenChange={setOpen}>
+                <DialogContent id={id} className="sm:max-w-md">
+                    <DialogHeader>
+                        <DialogTitle>{title ?? label}</DialogTitle>
+                        <DialogDescription>{description}</DialogDescription>
+                    </DialogHeader>
                     {children}
-                </div>
-            )}
-        </div>
+                    <DialogFooter>
+                        <Button type="button" onClick={() => setOpen(false)}>
+                            Done
+                        </Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
+        </>
     );
 }

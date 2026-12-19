@@ -1,6 +1,6 @@
 "use client";
 
-import { maxLineQuantity } from "@/features/admin/orders/lib/pos-cart";
+import { maxLineQuantity } from "@/features/admin/pos/lib/pos-cart";
 import { MoneyText } from "@/shared/components/money-text";
 import { ProductImage } from "@/shared/components/product-image";
 import { imageSrc } from "@/shared/lib/image";

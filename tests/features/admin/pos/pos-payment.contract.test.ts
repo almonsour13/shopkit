@@ -5,7 +5,7 @@ import {
     evaluateCash,
     parseCash,
     quickCashAmounts,
-} from "@/features/admin/orders/lib/pos-payment";
+} from "@/features/admin/pos/lib/pos-payment";
 
 describe("POS cash helpers", () => {
     it("parses typed amounts", () => {

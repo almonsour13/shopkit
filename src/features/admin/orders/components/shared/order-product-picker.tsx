@@ -1,6 +1,6 @@
 "use client";
 
-import PosProductTile from "@/features/admin/orders/components/pos/pos-product-tile";
+import PosProductTile from "@/features/admin/pos/components/pos-product-tile";
 import { ORDER_PICKER_GRID } from "@/features/admin/orders/constants";
 import {
     CategoryTabs,

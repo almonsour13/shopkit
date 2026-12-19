@@ -2,7 +2,7 @@
 
 import PosCartPanel, {
     type PosCartPanelProps,
-} from "@/features/admin/orders/components/pos/pos-cart-panel";
+} from "@/features/admin/pos/components/pos-cart-panel";
 import { MoneyText } from "@/shared/components/money-text";
 import { Button, buttonVariants } from "@/shared/components/ui/button";
 import {

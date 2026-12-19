@@ -39,7 +39,7 @@ export default function OrdersPage() {
             <AdminPageHeader title="Orders">
                 <h1>Orders</h1>
                 <Link
-                    href="/admin/orders/new"
+                    href="/admin/pos"
                     className={cn(
                         buttonVariants({ size: "xl" }),
                         "ml-auto shrink-0",

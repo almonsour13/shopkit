@@ -1,7 +1,7 @@
 "use client";
 
-import { printReceipt } from "@/features/admin/orders/lib/print-receipt";
-import type { SaleReceipt } from "@/features/admin/orders/lib/pos-receipt";
+import { printReceipt } from "@/features/admin/pos/lib/print-receipt";
+import type { SaleReceipt } from "@/features/admin/pos/lib/pos-receipt";
 import { Button } from "@/shared/components/ui/button";
 import { Printer } from "lucide-react";
 import { toast } from "sonner";

@@ -8,6 +8,7 @@ import { MoneyText } from "@/shared/components/money-text";
 import { Button } from "@/shared/components/ui/button";
 import { CardFooter } from "@/shared/components/ui/card";
 import { AlertCircle, Loader2 } from "lucide-react";
+import type { ReactNode } from "react";
 
 type OrderEditFooterProps = {
     summary: { count: number; total: number; items: number };
@@ -16,6 +17,7 @@ type OrderEditFooterProps = {
     isSaving: boolean;
     error: string | null;
     onCancel: () => void;
+    children?: ReactNode;
 };
 
 export default function OrderEditFooter({
@@ -25,11 +27,13 @@ export default function OrderEditFooter({
     isSaving,
     error,
     onCancel,
+    children,
 }: OrderEditFooterProps) {
     const changeText = describeOrderEditChanges(changes);
 
     return (
         <CardFooter className="flex shrink-0 flex-col gap-3 border-t bg-muted/30 p-4">
+            {children}
             {error && (
                 <div
                     role="alert"

@@ -1,7 +1,7 @@
 "use client";
 
 import OrderProductPicker from "@/features/admin/orders/components/shared/order-product-picker";
-import { usePosCart } from "@/features/admin/orders/hooks/use-pos-cart";
+import { usePosCart } from "@/features/admin/pos/hooks/use-pos-cart";
 import { useProducts } from "@/features/catalog/hooks/use-products";
 import { api } from "@/shared/lib/api";
 import type { Paginated, Product } from "@/shared/types";

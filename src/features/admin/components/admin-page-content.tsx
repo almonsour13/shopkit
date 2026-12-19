@@ -16,8 +16,8 @@ const ADMIN_PAGE_DESCRIPTIONS: Record<string, string> = {
         "Create a product and set its details, pricing, images, and inventory.",
     "/admin/orders":
         "Review and manage customer orders across their current statuses.",
-    "/admin/orders/new":
-        "Create a customer order by selecting products and entering order details.",
+    "/admin/pos":
+        "Ring up an in-store sale by selecting products, entering customer details, and taking payment.",
     "/admin/sales": "Review completed sales and the revenue they generated.",
     "/admin/inventory":
         "Monitor stock levels and review recent inventory activity.",

@@ -5,7 +5,7 @@ import {
     lineTotal,
     maxLineQuantity,
     type PosCartLine,
-} from "@/features/admin/orders/lib/pos-cart";
+} from "@/features/admin/pos/lib/pos-cart";
 
 type PosCartLineItemProps = {
     line: PosCartLine;

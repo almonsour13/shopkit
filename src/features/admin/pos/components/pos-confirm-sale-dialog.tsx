@@ -1,8 +1,8 @@
 "use client";
 
-import type { PosCartLine } from "@/features/admin/orders/lib/pos-cart";
-import { lineTotal } from "@/features/admin/orders/lib/pos-cart";
-import type { CashEvaluation } from "@/features/admin/orders/lib/pos-payment";
+import type { PosCartLine } from "@/features/admin/pos/lib/pos-cart";
+import { lineTotal } from "@/features/admin/pos/lib/pos-cart";
+import type { CashEvaluation } from "@/features/admin/pos/lib/pos-payment";
 import { MoneyText } from "@/shared/components/money-text";
 import { Button } from "@/shared/components/ui/button";
 import {
