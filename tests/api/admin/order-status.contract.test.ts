@@ -11,6 +11,8 @@ vi.mock("@/server/infrastructure/prisma", () => ({ prisma: prismaMock }));
 
 import { PATCH } from "@/app/api/admin/orders/[number]/status/route";
 
+const ORDER_UPDATED_AT = new Date("2026-12-19T08:00:00.000Z");
+
 const makeTransaction = ({
     status = "PENDING",
     updateCount = 1,
@@ -24,6 +26,7 @@ const makeTransaction = ({
         findUnique: vi.fn().mockResolvedValue({
             id: "order-id-204",
             status,
+            updatedAt: ORDER_UPDATED_AT,
             items: [
                 {
                     productId: "product-1",
@@ -59,6 +62,18 @@ beforeEach(() => {
 });
 
 describe("PATCH /api/admin/orders/:number/status", () => {
+    it("refuses to approve an order whose items were edited after they were read", async () => {
+        // updateMany matches nothing because updatedAt moved on.
+        const transaction = makeTransaction({ updateCount: 0 });
+        prismaMock.$transaction.mockImplementation((callback) => callback(transaction));
+
+        const response = await patchStatus("APPROVED");
+
+        expect(response.status).toBe(409);
+        expect(transaction.product.update).not.toHaveBeenCalled();
+        expect(transaction.stockMovement.create).not.toHaveBeenCalled();
+    });
+
     it("links the stock movement to the approved order", async () => {
         const transaction = makeTransaction();
         prismaMock.$transaction.mockImplementation((callback) => callback(transaction));
@@ -114,7 +129,11 @@ describe("PATCH /api/admin/orders/:number/status", () => {
 
         expect(response.status).toBe(200);
         expect(transaction.order.updateMany).toHaveBeenCalledWith({
-            where: { id: "order-id-204", status: "PENDING" },
+            where: {
+                id: "order-id-204",
+                status: "PENDING",
+                updatedAt: ORDER_UPDATED_AT,
+            },
             data: expect.objectContaining({
                 status: "REJECTED",
                 reviewedById: "admin-1",

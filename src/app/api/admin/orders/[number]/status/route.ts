@@ -48,6 +48,7 @@ export async function PATCH(
                 select: {
                     id: true,
                     status: true,
+                    updatedAt: true,
                     items: {
                         select: {
                             productId: true,
@@ -66,11 +67,17 @@ export async function PATCH(
                 );
             }
 
-            // Only approve/reject are reviews. The status in `where` makes this
-            // fail if someone else changed the order a moment ago.
+            // Only approve/reject are reviews. The status and updatedAt in `where`
+            // make this fail if someone else changed the order after it was read
+            // above, including editing its items, so stock is never deducted for
+            // items that are out of date.
             const isReview = target === "APPROVED" || target === "REJECTED";
             const { count } = await tx.order.updateMany({
-                where: { id: order.id, status: order.status },
+                where: {
+                    id: order.id,
+                    status: order.status,
+                    updatedAt: order.updatedAt,
+                },
                 data: {
                     status: target,
                     ...(isReview && {
