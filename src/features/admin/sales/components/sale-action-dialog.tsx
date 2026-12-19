@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { AlertCircle, Loader2 } from "lucide-react";
+import { FormAlert } from "@/shared/components/form-alert";
 import { Button } from "@/shared/components/ui/button";
 import {
     Dialog,
@@ -95,10 +96,17 @@ function SaleActionDialogContent({
                     </Field>
                 )}
                 {error && (
-                    <div role="alert" className="flex items-start gap-3 rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">
-                        <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden />
+                    <FormAlert
+                        className="flex items-start gap-3 rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive"
+                        icon={
+                            <AlertCircle
+                                className="mt-0.5 size-4 shrink-0"
+                                aria-hidden
+                            />
+                        }
+                    >
                         <p className="font-medium">{error}</p>
-                    </div>
+                    </FormAlert>
                 )}
                 <DialogFooter>
                     <Button type="button" variant="outline" disabled={mutation.isPending} onClick={onClose} size="xl">

@@ -1,5 +1,6 @@
 "use client";
 
+import { EmptyState } from "@/shared/components/empty-state";
 import { ErrorState } from "@/shared/components/error-state";
 import {
     Card,
@@ -65,9 +66,10 @@ export default function RevenueCard() {
                         className="gap-2 p-0 text-sm"
                     />
                 ) : data.allTime.orders === 0 ? (
-                    <p className="text-sm text-muted-foreground">
-                        No approved orders for this product yet.
-                    </p>
+                    <EmptyState
+                        title="No approved orders for this product yet."
+                        className="rounded-none border-0 px-0 py-6"
+                    />
                 ) : (
                     <div className="flex flex-col gap-5">
                         <section

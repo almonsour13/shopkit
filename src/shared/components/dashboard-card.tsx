@@ -1,4 +1,5 @@
 // Moved from features/admin/dashboard so reports and inventory can use it without importing another feature.
+import { EmptyState } from "@/shared/components/empty-state";
 import { ErrorState } from "@/shared/components/error-state";
 import {
     Card,
@@ -77,7 +78,10 @@ export default function DashboardCard({
                         className="gap-2 p-0 text-sm"
                     />
                 ) : empty ? (
-                    <div className="text-sm text-muted-foreground">{empty}</div>
+                    <EmptyState
+                        title={empty}
+                        className="rounded-none border-0 px-0 py-6"
+                    />
                 ) : (
                     children
                 )}

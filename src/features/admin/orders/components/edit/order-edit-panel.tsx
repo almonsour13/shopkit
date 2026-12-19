@@ -13,7 +13,7 @@ import type {
     OrderEditChangeSummary,
     OrderEditLine,
 } from "@/features/admin/orders/lib/order-edit";
-import { StatusPanel } from "@/shared/components/status-panel";
+import { EmptyState } from "@/shared/components/empty-state";
 import { Badge } from "@/shared/components/ui/badge";
 import {
     Card,
@@ -23,7 +23,6 @@ import {
     CardTitle,
 } from "@/shared/components/ui/card";
 import { cn } from "@/shared/lib/utils";
-import { ShoppingCart } from "lucide-react";
 
 type OrderEditPanelProps = {
     order: AdminOrderDetails;
@@ -98,12 +97,10 @@ export default function OrderEditPanel({
 
             <CardContent className="flex min-h-0 flex-1 flex-col gap-0 overflow-y-auto p-0">
                 {lines.length === 0 ? (
-                    <StatusPanel
-                        icon={ShoppingCart}
+                    <EmptyState
                         title="No items in this order"
                         description="Add at least one product from the catalog to save changes."
-                        variant="plain"
-                        className="min-h-48 p-6"
+                        className="min-h-48 border-0 p-6"
                     />
                 ) : (
                     <ul className="divide-y">

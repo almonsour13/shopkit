@@ -6,12 +6,12 @@ import { DateText } from "@/shared/components/date-text";
 import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
 import { cn } from "@/shared/lib/utils";
-// Labels now come from the shared sales constants instead of a local copy.
 import {
     SALE_ACTION_ORDER,
     SALE_ACTIONS,
+    SALE_STATE_BADGE_VARIANT,
     SALE_STATE_LABELS,
-} from "../constants";
+} from "@/features/admin/sales/constants";
 
 type SaleHeroProps = {
     sale: AdminSaleDetails;
@@ -26,13 +26,7 @@ export default function SaleHero({ sale, onAction }: SaleHeroProps) {
     return (
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
             <div className="flex flex-col items-start gap-2">
-                <Badge
-                    variant={
-                        sale.saleState === "VOIDED"
-                            ? "destructive"
-                            : "secondary"
-                    }
-                >
+                <Badge variant={SALE_STATE_BADGE_VARIANT[sale.saleState]}>
                     {SALE_STATE_LABELS[sale.saleState]}
                 </Badge>
                 <h2 className="text-3xl font-semibold tabular-nums tracking-tight">

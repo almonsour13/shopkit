@@ -51,7 +51,7 @@ export default function ChangePasswordForm() {
 
     return (
         <form
-            className="flex flex-col gap-5"
+            className="flex flex-col gap-4"
             onSubmit={handleSubmit(onSubmit)}
             noValidate
         >
@@ -102,7 +102,12 @@ export default function ChangePasswordForm() {
                 <FieldError>{errors.confirmPassword?.message}</FieldError>
             </Field>
 
-            <Button type="submit" size="xl" disabled={isSubmitting}>
+            <Button
+                type="submit"
+                size="xl"
+                disabled={isSubmitting}
+                className="self-start"
+            >
                 {isSubmitting ? "Changing password..." : "Change password"}
             </Button>
         </form>

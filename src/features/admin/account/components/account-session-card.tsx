@@ -13,8 +13,6 @@ import { LogOut } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
-// New: sign out from the Account page, with a plain explanation of how
-// sessions behave (12 hour cookie; a name or password change ends the others).
 export default function AccountSessionCard() {
     const { logout } = useAuth();
     const [isSigningOut, setIsSigningOut] = useState(false);

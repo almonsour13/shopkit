@@ -47,7 +47,7 @@ export default function InventoryFilterTabs({
                               variant={active ? "default" : "outline"}
                               aria-pressed={active}
                               onClick={() => onChange(card.key)}
-                              className={cn("shrink-0")}
+                              className="shrink-0"
                           >
                               {card.label}
                               <span className="tabular-nums opacity-70">

@@ -9,6 +9,7 @@ import {
 } from "@/features/admin/orders/constants";
 import { useAdminOrderDetails } from "@/features/admin/orders/hooks/use-admin-order-details";
 import { BackButton } from "@/shared/components/back-button";
+import { EmptyState } from "@/shared/components/empty-state";
 import { ErrorState } from "@/shared/components/error-state";
 import { StatusPanel } from "@/shared/components/status-panel";
 import { buttonVariants } from "@/shared/components/ui/button";
@@ -39,17 +40,17 @@ export default function OrderEditPage() {
                 {isPending ? (
                     <OrderEditSkeleton />
                 ) : isNotFound ? (
-                    <div className="flex flex-col items-start gap-3">
-                        <p className="text-muted-foreground">
-                            Order not found.
-                        </p>
-                        <Link
-                            href="/admin/orders"
-                            className={buttonVariants({ variant: "outline" })}
-                        >
-                            Back to orders
-                        </Link>
-                    </div>
+                    <EmptyState
+                        title="Order not found."
+                        action={
+                            <Link
+                                href="/admin/orders"
+                                className={buttonVariants({ variant: "outline" })}
+                            >
+                                Back to orders
+                            </Link>
+                        }
+                    />
                 ) : isError || !order ? (
                     <ErrorState
                         message={

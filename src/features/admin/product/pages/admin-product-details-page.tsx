@@ -10,6 +10,7 @@ import RevenueCard from "@/features/admin/product/components/details/revenue-car
 import StockHistoryCard from "@/features/admin/product/components/details/stock-history-card";
 import { useAdminProductDetails } from "@/features/admin/product/hooks/use-admin-product-details";
 import { BackButton } from "@/shared/components/back-button";
+import { EmptyState } from "@/shared/components/empty-state";
 import { ErrorState } from "@/shared/components/error-state";
 import { ProductGallery } from "@/shared/components/product-gallery";
 import { buttonVariants } from "@/shared/components/ui/button";
@@ -54,17 +55,17 @@ export default function AdminProductDetailsPage() {
                 {isPending ? (
                     <p className="text-muted-foreground">Loading product...</p>
                 ) : isNotFound ? (
-                    <div className="flex flex-col items-start gap-3">
-                        <p className="text-muted-foreground">
-                            We couldn&apos;t find this product.
-                        </p>
-                        <Link
-                            href="/admin/products"
-                            className={buttonVariants({ variant: "outline" })}
-                        >
-                            Back to products
-                        </Link>
-                    </div>
+                    <EmptyState
+                        title="We couldn't find this product."
+                        action={
+                            <Link
+                                href="/admin/products"
+                                className={buttonVariants({ variant: "outline" })}
+                            >
+                                Back to products
+                            </Link>
+                        }
+                    />
                 ) : isError || !product ? (
                     <ErrorState
                         message="Couldn't load this product."

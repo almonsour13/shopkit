@@ -44,6 +44,7 @@ export default function AdminInventoryPage() {
                         type="button"
                         variant="outline"
                         size="xl"
+                        title="Download the inventory list for the current filters as a CSV file"
                         disabled={isExporting}
                         onClick={() => exportInventory({ filter, search })}
                         className="shrink-0"

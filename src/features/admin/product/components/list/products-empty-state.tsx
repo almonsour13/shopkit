@@ -16,6 +16,13 @@ export default function ProductsEmptyState({
 }: ProductsEmptyStateProps) {
     return (
         <EmptyState
+            title={
+                hasFilters
+                    ? search
+                        ? `No products match "${search}"`
+                        : "No products match your filters"
+                    : COMMON_COPY.noProductsYet
+            }
             action={
                 hasFilters ? (
                     <Button variant="outline" onClick={onClear}>
@@ -25,14 +32,6 @@ export default function ProductsEmptyState({
                     <NewProductLink />
                 )
             }
-        >
-            <p>
-                {hasFilters
-                    ? search
-                        ? `No products match "${search}"`
-                        : "No products match your filters"
-                    : COMMON_COPY.noProductsYet}
-            </p>
-        </EmptyState>
+        />
     );
 }

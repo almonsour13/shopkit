@@ -1,4 +1,3 @@
-// account-password-card.tsx
 import { ChangePasswordForm } from "@/features/auth";
 import {
     Card,

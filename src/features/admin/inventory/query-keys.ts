@@ -18,8 +18,12 @@ export type StockMovementFilters = {
 export const inventoryKeys = {
     all: ["products"] as const,
     summary: () => [...inventoryKeys.all, "inventory", "summary"] as const,
+    intelligence: () =>
+        [...inventoryKeys.all, "inventory", "intelligence"] as const,
     list: (filters: InventoryListFilters) =>
         [...inventoryKeys.all, "inventory", filters] as const,
     movements: (filters: StockMovementFilters) =>
         [...inventoryKeys.all, "movements", filters] as const,
+    movementsSummary: () =>
+        [...inventoryKeys.all, "movements", "summary"] as const,
 };

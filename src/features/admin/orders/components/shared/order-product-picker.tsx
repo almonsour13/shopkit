@@ -4,13 +4,14 @@ import { useAdminSidebar } from "@/features/admin/components/admin-sidebar-provi
 import { ORDER_PICKER_GRID } from "@/features/admin/orders/constants";
 import PosProductTile from "@/features/admin/pos/components/pos-product-tile";
 import { CategoryTabs, ProductCatalogPagination } from "@/features/catalog";
+import { EmptyState } from "@/shared/components/empty-state";
 import { ProductGrid } from "@/shared/components/product-grid";
 import { SearchInput } from "@/shared/components/search-input";
 import { StatusPanel } from "@/shared/components/status-panel";
 import { Button } from "@/shared/components/ui/button";
 import { cn } from "@/shared/lib/utils";
 import type { PageMeta, Product } from "@/shared/types";
-import { PackageSearch, TriangleAlert, X } from "lucide-react";
+import { TriangleAlert, X } from "lucide-react";
 import { useRef, useState, type KeyboardEvent } from "react";
 import { toast } from "sonner";
 
@@ -241,21 +242,21 @@ export default function OrderProductPicker({
                     )}
                 </>
             ) : (
-                <StatusPanel
-                    icon={PackageSearch}
+                <EmptyState
                     title="No products found"
                     description="Try a different search or category."
-                >
-                    {hasFilters && (
-                        <Button
-                            type="button"
-                            variant="outline"
-                            onClick={resetFilters}
-                        >
-                            Clear filters
-                        </Button>
-                    )}
-                </StatusPanel>
+                    action={
+                        hasFilters ? (
+                            <Button
+                                type="button"
+                                variant="outline"
+                                onClick={resetFilters}
+                            >
+                                Clear filters
+                            </Button>
+                        ) : undefined
+                    }
+                />
             )}
         </section>
     );

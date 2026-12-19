@@ -1,5 +1,6 @@
 import type { AdminCategory } from "@/features/admin/category/hooks/use-admin-categories";
 import { Button } from "@/shared/components/ui/button";
+import { Card } from "@/shared/components/ui/card";
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -31,10 +32,10 @@ export default function CategoriesList({
 }: CategoriesListProps) {
     return (
         <section aria-label="Category list">
-            <div className="overflow-hidden rounded-lg border bg-card">
+            <Card className="overflow-hidden p-0">
                 <Table>
                     <TableHeader>
-                        <TableRow>
+                        <TableRow className="hover:bg-transparent">
                             <TableHead>Category</TableHead>
                             <TableHead>Slug</TableHead>
                             <TableHead>Products</TableHead>
@@ -100,7 +101,7 @@ export default function CategoriesList({
                         })}
                     </TableBody>
                 </Table>
-            </div>
+            </Card>
         </section>
     );
 }

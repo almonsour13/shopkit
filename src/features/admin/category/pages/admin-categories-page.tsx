@@ -7,11 +7,11 @@ import DeleteCategoryDialog from "@/features/admin/category/components/delete-ca
 import EditCategoryDialog from "@/features/admin/category/components/edit-category-dialog";
 import type { AdminCategory } from "@/features/admin/category/hooks/use-admin-categories";
 import { useAdminCategories } from "@/features/admin/category/hooks/use-admin-categories";
+import { EmptyState } from "@/shared/components/empty-state";
 import { ErrorState } from "@/shared/components/error-state";
 import { SearchInput } from "@/shared/components/search-input";
 import { TableSkeleton } from "@/shared/components/table-skeleton";
 import { Button } from "@/shared/components/ui/button";
-import { Card, CardContent } from "@/shared/components/ui/card";
 import { errorMessage } from "@/shared/lib/api";
 import { Plus } from "lucide-react";
 import { useMemo, useState } from "react";
@@ -43,20 +43,22 @@ export default function AdminCategoriesPage() {
     return (
         <AdminPage>
             <AdminPageHeader title="Categories">
-                <div className="flex flex-1 items-center justify-between gap-3">
-                    <h1>Categories</h1>
-                    <AddCategoryDialog
-                        trigger={
-                            <Button type="button" size="lg">
-                                <Plus data-icon="inline-start" aria-hidden />
-                                <span className="hidden sm:inline">
-                                    Add category
-                                </span>
-                                <span className="sm:hidden">Add</span>
-                            </Button>
-                        }
-                    />
-                </div>
+                <h1>Categories</h1>
+                <AddCategoryDialog
+                    trigger={
+                        <Button
+                            type="button"
+                            size="xl"
+                            className="ml-auto shrink-0"
+                            aria-label="Add category"
+                        >
+                            <span className="hidden sm:block">
+                                Add category
+                            </span>
+                            <Plus className="size-5" aria-hidden />
+                        </Button>
+                    }
+                />
             </AdminPageHeader>
             <AdminPageContent>
                 {isPending ? (
@@ -83,17 +85,10 @@ export default function AdminCategoriesPage() {
                         </div>
 
                         {rows.length === 0 ? (
-                            <Card>
-                                <CardContent className="flex flex-col items-center gap-2 py-12 text-center">
-                                    <h2 className="font-semibold">
-                                        No categories yet
-                                    </h2>
-                                    <p className="text-sm text-muted-foreground">
-                                        Add a category to organize your
-                                        products.
-                                    </p>
-                                </CardContent>
-                            </Card>
+                            <EmptyState
+                                title="No categories yet"
+                                description="Add a category to organize your products."
+                            />
                         ) : filteredRows.length > 0 ? (
                             <CategoriesList
                                 categories={filteredRows}
@@ -101,15 +96,10 @@ export default function AdminCategoriesPage() {
                                 onDelete={setDeleting}
                             />
                         ) : (
-                            <Card>
-                                <CardContent className="flex flex-col items-center gap-3 py-12 text-center">
-                                    <h2 className="font-semibold">
-                                        No matching categories
-                                    </h2>
-                                    <p className="text-sm text-muted-foreground">
-                                        Try another name or slug, or clear your
-                                        search.
-                                    </p>
+                            <EmptyState
+                                title="No matching categories"
+                                description="Try another name or slug, or clear your search."
+                                action={
                                     <Button
                                         type="button"
                                         variant="outline"
@@ -117,8 +107,8 @@ export default function AdminCategoriesPage() {
                                     >
                                         Clear search
                                     </Button>
-                                </CardContent>
-                            </Card>
+                                }
+                            />
                         )}
                     </>
                 )}

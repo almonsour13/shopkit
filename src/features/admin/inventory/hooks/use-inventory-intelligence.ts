@@ -27,7 +27,7 @@ type InventoryIntelligenceResponse = {
 
 export function useInventoryIntelligence() {
     return useQuery({
-        queryKey: [...inventoryKeys.all, "inventory", "intelligence"],
+        queryKey: inventoryKeys.intelligence(),
         queryFn: async ({ signal }) => (
             await api.get<InventoryIntelligenceResponse>(
                 "/api/admin/inventory/intelligence",

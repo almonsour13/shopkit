@@ -4,17 +4,14 @@ import {
     STOCK_MOVEMENT_LABELS,
     STOCK_MOVEMENT_TYPES,
 } from "@/features/admin/inventory/constants";
-import type {
-    MovementTypeFilter,
-    StockMovementType,
-} from "@/features/admin/inventory/hooks/use-admin-stock-movements";
+import type { MovementTypeFilter } from "@/features/admin/inventory/hooks/use-admin-stock-movements";
 import { ScrollAreaEdgeFade } from "@/shared/components/scroll-area-edge-fade";
 import { Button, buttonVariants } from "@/shared/components/ui/button";
 import { Skeleton } from "@/shared/components/ui/skeleton";
 import { cn } from "@/shared/lib/utils";
-import { useAdminStockMovementsSummary } from "../../hooks/use-admin-stock-movements-summary";
+import { useAdminStockMovementsSummary } from "@/features/admin/inventory/hooks/use-admin-stock-movements-summary";
 
-const SKELETON_WIDTHS = ["w-28", "w-32", "w-24", "w-28"];
+const SKELETON_WIDTHS = ["w-28", "w-32", "w-24", "w-28", "w-28"];
 const TABS: { key: MovementTypeFilter; label: string }[] = [
     { key: "ALL", label: "All" },
     ...STOCK_MOVEMENT_TYPES.map((t) => ({
@@ -23,14 +20,15 @@ const TABS: { key: MovementTypeFilter; label: string }[] = [
     })),
 ];
 
+type StockMovementTypeTabsProps = {
+    value: MovementTypeFilter;
+    onChange: (type: MovementTypeFilter) => void;
+};
+
 export default function StockMovementTypeTabs({
     value,
     onChange,
-}: {
-    value: MovementTypeFilter;
-    onChange: (type: MovementTypeFilter) => void;
-    summary?: { total: number } & Record<StockMovementType, number>;
-}) {
+}: StockMovementTypeTabsProps) {
     const { data: summary, isPending } = useAdminStockMovementsSummary();
     return (
         <ScrollAreaEdgeFade
@@ -42,7 +40,7 @@ export default function StockMovementTypeTabs({
                       <Skeleton
                           key={i}
                           className={cn(
-                              buttonVariants({ size: "xl" }),
+                              buttonVariants({ size: "lg" }),
                               "shrink-0 bg-card",
                               width,
                           )}

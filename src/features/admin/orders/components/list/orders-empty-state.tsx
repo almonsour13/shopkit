@@ -16,6 +16,18 @@ export default function OrdersEmptyState({
 }: OrdersEmptyStateProps) {
     return (
         <EmptyState
+            title={
+                hasFilters
+                    ? search
+                        ? `No orders match "${search}"`
+                        : "No orders match your filters"
+                    : COMMON_COPY.noOrdersYet
+            }
+            description={
+                !hasFilters
+                    ? "Orders sent from your online store will appear here."
+                    : undefined
+            }
             action={
                 hasFilters ? (
                     <Button variant="outline" onClick={onClear}>
@@ -30,19 +42,6 @@ export default function OrdersEmptyState({
                     </Link>
                 )
             }
-        >
-            <p>
-                {hasFilters
-                    ? search
-                        ? `No orders match "${search}"`
-                        : "No orders match your filters"
-                    : COMMON_COPY.noOrdersYet}
-            </p>
-            {!hasFilters && (
-                <p className="text-sm text-muted-foreground">
-                    Orders sent from your online store will appear here.
-                </p>
-            )}
-        </EmptyState>
+        />
     );
 }

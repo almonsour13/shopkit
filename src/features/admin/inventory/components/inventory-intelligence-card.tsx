@@ -1,6 +1,6 @@
 "use client";
 
-import DashboardCard from "@/shared/components/dashboard-card"; // moved to shared
+import DashboardCard from "@/shared/components/dashboard-card";
 import { useInventoryIntelligence } from "@/features/admin/inventory/hooks/use-inventory-intelligence";
 import { Badge } from "@/shared/components/ui/badge";
 
@@ -47,7 +47,8 @@ export default function InventoryIntelligenceCard() {
                             <div className="min-w-0">
                                 <p className="truncate font-medium">{item.name}</p>
                                 <p className="text-xs text-muted-foreground">
-                                    {item.sku} · {item.averageDailySales.toFixed(2)} sold per day
+                                    <span className="font-mono">{item.sku}</span>{" "}
+                                    · {item.averageDailySales.toFixed(2)} sold per day
                                 </p>
                             </div>
                             <div className="flex shrink-0 items-center gap-3 text-right">

@@ -2,6 +2,7 @@
 "use client";
 
 import { ErrorState } from "@/shared/components/error-state";
+import { EmptyState } from "@/shared/components/empty-state";
 import { IconBadge } from "@/shared/components/icon-badge";
 import {
     Card,
@@ -50,9 +51,10 @@ export default function StockHistoryCard() {
                         className="gap-2 p-0 text-sm"
                     />
                 ) : data.length === 0 ? (
-                    <p className="text-sm text-muted-foreground">
-                        No stock changes yet.
-                    </p>
+                    <EmptyState
+                        title="No stock changes yet."
+                        className="rounded-none border-0 px-0 py-6"
+                    />
                 ) : (
                     <ul className="divide-y">
                         {data.map((m) => {

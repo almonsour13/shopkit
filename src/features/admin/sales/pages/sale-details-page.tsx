@@ -11,6 +11,7 @@ import { useAdminSaleDetails } from "@/features/admin/sales/hooks/use-admin-sale
 import type { SaleAction } from "@/features/admin/sales/types";
 import { BackButton } from "@/shared/components/back-button";
 import { DateText } from "@/shared/components/date-text";
+import { EmptyState } from "@/shared/components/empty-state";
 import { ErrorState } from "@/shared/components/error-state";
 import { MoneyText } from "@/shared/components/money-text";
 import { buttonVariants } from "@/shared/components/ui/button";
@@ -68,15 +69,17 @@ export default function SaleDetailsPage() {
                 {isPending ? (
                     <OrderDetailsSkeleton />
                 ) : isNotFound ? (
-                    <div className="flex flex-col items-start gap-3">
-                        <p className="text-muted-foreground">Sale not found.</p>
-                        <Link
-                            href="/admin/sales"
-                            className={buttonVariants({ variant: "outline" })}
-                        >
-                            Back to sales
-                        </Link>
-                    </div>
+                    <EmptyState
+                        title="Sale not found."
+                        action={
+                            <Link
+                                href="/admin/sales"
+                                className={buttonVariants({ variant: "outline" })}
+                            >
+                                Back to sales
+                            </Link>
+                        }
+                    />
                 ) : isError || !sale ? (
                     <ErrorState
                         message={

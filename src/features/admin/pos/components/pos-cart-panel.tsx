@@ -10,11 +10,11 @@ import {
     canCompleteWithCash,
     evaluateCash,
 } from "@/features/admin/pos/lib/pos-payment";
+import { EmptyState } from "@/shared/components/empty-state";
 import { MoneyText } from "@/shared/components/money-text";
-import { StatusPanel } from "@/shared/components/status-panel";
 import { Button } from "@/shared/components/ui/button";
 import { CardContent, CardFooter } from "@/shared/components/ui/card";
-import { ShoppingCart, Trash2 } from "lucide-react";
+import { Trash2 } from "lucide-react";
 import { useState } from "react";
 
 export type PosCartPanelProps = {
@@ -81,12 +81,10 @@ export default function PosCartPanel({
             )}
             <CardContent className="flex min-h-0 flex-1 flex-col gap-0 overflow-y-auto p-0">
                 {empty ? (
-                    <StatusPanel
-                        icon={ShoppingCart}
+                    <EmptyState
                         title="Your order is empty"
                         description="Tap a product, or type a SKU and press Enter, to start a sale."
-                        variant="plain"
-                        className="min-h-48 flex-1 justify-center p-6"
+                        className="min-h-48 flex-1 justify-center border-0 p-6"
                     />
                 ) : (
                     <ul className="divide-y">

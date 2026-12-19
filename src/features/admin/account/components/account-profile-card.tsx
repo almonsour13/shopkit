@@ -1,4 +1,3 @@
-// account-profile-card.tsx
 import { Badge } from "@/shared/components/ui/badge";
 import { Card, CardContent, CardHeader } from "@/shared/components/ui/card";
 import { DateText } from "@/shared/components/date-text";

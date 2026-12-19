@@ -48,6 +48,7 @@ export default function SalesPage() {
                         type="button"
                         variant="outline"
                         size="xl"
+                        title="Download the sales list for the current filters as a CSV file"
                         disabled={isExporting}
                         onClick={() =>
                             exportSales({

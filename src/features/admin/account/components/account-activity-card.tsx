@@ -8,7 +8,6 @@ import {
     CardTitle,
 } from "@/shared/components/ui/card";
 
-// New: a 30 day summary of this admin's own work.
 export default function AccountActivityCard({
     activity,
 }: {
@@ -34,14 +33,14 @@ export default function AccountActivityCard({
                     {stats.map((stat) => (
                         <div
                             key={stat.label}
-                            className="flex flex-col gap-1 rounded-lg border bg-muted/30 p-3"
+                            className="flex flex-col-reverse gap-1 rounded-lg border bg-muted/30 p-3"
                         >
-                            <dd className="text-2xl font-semibold tabular-nums tracking-tight">
-                                {stat.value}
-                            </dd>
                             <dt className="text-xs text-muted-foreground">
                                 {stat.label}
                             </dt>
+                            <dd className="text-2xl font-semibold tabular-nums tracking-tight">
+                                {stat.value}
+                            </dd>
                         </div>
                     ))}
                 </dl>

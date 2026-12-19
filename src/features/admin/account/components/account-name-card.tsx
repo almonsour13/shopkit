@@ -7,7 +7,6 @@ import {
     CardTitle,
 } from "@/shared/components/ui/card";
 
-// New: edit the name shown in the admin sidebar and on audit trails.
 export default function AccountNameCard({ name }: { name: string }) {
     return (
         <Card>

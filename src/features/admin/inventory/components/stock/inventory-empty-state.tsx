@@ -26,10 +26,10 @@ export default function InventoryEmptyState({
 }: InventoryEmptyStateProps) {
     return (
         <EmptyState
-            className="rounded-lg border border-dashed px-6 py-16 text-foreground"
+            title={search ? `No products match "${search}"` : EMPTY_TEXT[filter]}
             action={
                 hasFilters ? (
-                    <Button variant="link" onClick={onClear}>
+                    <Button variant="outline" onClick={onClear}>
                         {COMMON_COPY.clearFilters}
                     </Button>
                 ) : filter === "all" ? (
@@ -41,10 +41,6 @@ export default function InventoryEmptyState({
                     </Link>
                 ) : null
             }
-        >
-            <p className="font-medium">
-                {search ? `No products match "${search}"` : EMPTY_TEXT[filter]}
-            </p>
-        </EmptyState>
+        />
     );
 }

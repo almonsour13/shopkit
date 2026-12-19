@@ -1,33 +1,38 @@
 import Link from "next/link";
+import { EmptyState } from "@/shared/components/empty-state";
 import { Button, buttonVariants } from "@/shared/components/ui/button";
 import { COMMON_COPY } from "@/shared/lib/copy";
+
+type FormLoadErrorProps = {
+    notFound: boolean;
+    onRetry: () => void;
+};
 
 export default function FormLoadError({
     notFound,
     onRetry,
-}: {
-    notFound: boolean;
-    onRetry: () => void;
-}) {
+}: FormLoadErrorProps) {
     return (
-        <div className="flex flex-col items-center gap-3 rounded-lg border border-dashed px-6 py-16 text-center">
-            <p className="text-lg font-semibold">
-                {notFound
+        <EmptyState
+            title={
+                notFound
                     ? "Product not found"
-                    : "We couldn't load this product"}
-            </p>
-            {notFound ? (
-                <Link
-                    href="/admin/products"
-                    className={buttonVariants({ variant: "outline" })}
-                >
-                    Back to products
-                </Link>
-            ) : (
-                <Button variant="outline" onClick={onRetry}>
-                    {COMMON_COPY.tryAgain}
-                </Button>
-            )}
-        </div>
+                    : "We couldn't load this product"
+            }
+            action={
+                notFound ? (
+                    <Link
+                        href="/admin/products"
+                        className={buttonVariants({ variant: "outline" })}
+                    >
+                        Back to products
+                    </Link>
+                ) : (
+                    <Button variant="outline" onClick={onRetry}>
+                        {COMMON_COPY.tryAgain}
+                    </Button>
+                )
+            }
+        />
     );
 }

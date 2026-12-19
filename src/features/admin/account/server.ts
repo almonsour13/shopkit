@@ -14,7 +14,7 @@ export type AdminActivity = {
     lastActiveAt: Date | null;
 };
 
-// New: what this admin has done recently, read from the audit columns the app
+// What this admin has done recently, read from the audit columns the app
 // already fills in (reviewedById, voidedById, createdById). Nothing new is stored.
 export async function getAdminActivity(
     adminId: string,

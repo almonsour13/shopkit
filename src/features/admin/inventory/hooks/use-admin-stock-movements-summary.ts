@@ -1,7 +1,7 @@
 import { inventoryKeys } from "@/features/admin/inventory/query-keys";
 import { api } from "@/shared/lib/api";
+import type { StockMovementType } from "@/shared/types/stock-movement";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { StockMovementType } from "../constants";
 
 export type AdminStockMovementsSummary = {
     total: number;
@@ -9,7 +9,7 @@ export type AdminStockMovementsSummary = {
 
 export function useAdminStockMovementsSummary() {
     const query = useQuery({
-        queryKey: inventoryKeys.summary(),
+        queryKey: inventoryKeys.movementsSummary(),
         queryFn: async () => {
             const response = await api.get<{
                 data: AdminStockMovementsSummary &

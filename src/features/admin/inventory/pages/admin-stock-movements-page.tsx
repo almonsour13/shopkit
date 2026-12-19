@@ -3,6 +3,7 @@
 import StockMovementTypeTabs from "@/features/admin/inventory/components/movements/stock-movement-type-tabs";
 import StockMovementsTable from "@/features/admin/inventory/components/movements/stock-movements-table";
 import { useAdminStockMovements } from "@/features/admin/inventory/hooks/use-admin-stock-movements";
+import { EmptyState } from "@/shared/components/empty-state";
 import { ErrorState } from "@/shared/components/error-state";
 import { SearchInput } from "@/shared/components/search-input";
 import { TableSkeleton } from "@/shared/components/table-skeleton";
@@ -54,27 +55,31 @@ export default function AdminStockMovementsPage() {
                     onPageChange={setPage}
                 />
             ) : (
-                <div className="flex flex-col items-center gap-3 p-10 text-center text-muted-foreground">
-                    <p>
-                        {hasFilters
+                <EmptyState
+                    title={
+                        hasFilters
                             ? search
                                 ? `No movements match "${search}"`
                                 : "No movements of this type"
-                            : "No stock movements yet"}
-                    </p>
-                    {hasFilters ? (
-                        <Button variant="outline" onClick={reset}>
-                            {COMMON_COPY.clearFilters}
-                        </Button>
-                    ) : (
-                        <Link
-                            href="/admin/inventory"
-                            className={buttonVariants({ variant: "outline" })}
-                        >
-                            Open inventory
-                        </Link>
-                    )}
-                </div>
+                            : "No stock movements yet"
+                    }
+                    action={
+                        hasFilters ? (
+                            <Button variant="outline" onClick={reset}>
+                                {COMMON_COPY.clearFilters}
+                            </Button>
+                        ) : (
+                            <Link
+                                href="/admin/inventory"
+                                className={buttonVariants({
+                                    variant: "outline",
+                                })}
+                            >
+                                Open inventory
+                            </Link>
+                        )
+                    }
+                />
             )}
         </div>
     );

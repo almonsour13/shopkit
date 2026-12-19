@@ -9,7 +9,7 @@ import {
     TableRow,
 } from "@/shared/components/ui/table";
 import { cn } from "@/shared/lib/utils";
-import SaleRow from "./sale-row";
+import SaleRow from "@/features/admin/sales/components/sale-row";
 
 export default function SalesTable({
     sales,
@@ -36,7 +36,7 @@ export default function SalesTable({
             <Card className="overflow-hidden p-0">
                 <Table>
                     <TableHeader>
-                        <TableRow>
+                        <TableRow className="hover:bg-transparent">
                             <TableHead>Sale</TableHead>
                             <TableHead>Date sold</TableHead>
                             <TableHead>Source</TableHead>
