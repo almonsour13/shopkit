@@ -7,7 +7,6 @@ import {
 import { MoneyText } from "@/shared/components/money-text";
 import { Button } from "@/shared/components/ui/button";
 import { Input } from "@/shared/components/ui/input";
-import { cn } from "@/shared/lib/utils";
 
 type PosPaymentProps = {
     total: number;
@@ -25,6 +24,8 @@ export default function PosPayment({
     onCashReceivedChange,
 }: PosPaymentProps) {
     const quick = quickCashAmounts(total);
+    const invalid =
+        evaluation.state === "invalid" || evaluation.state === "short";
 
     return (
         <div className="flex w-full flex-col gap-2">
@@ -44,14 +45,14 @@ export default function PosPayment({
                     autoComplete="off"
                     placeholder="0.00"
                     className="h-9 w-32 text-right tabular-nums"
-                    aria-invalid={evaluation.state === "invalid" || evaluation.state === "short"}
+                    aria-invalid={invalid}
                     value={cashReceived}
                     onChange={(event) =>
                         onCashReceivedChange(event.target.value)
                     }
                 />
             </div>
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-1.5">
                 <Button
                     type="button"
                     size="sm"
@@ -73,31 +74,35 @@ export default function PosPayment({
                     </Button>
                 ))}
             </div>
-            <p
-                role="status"
-                aria-live="polite"
-                className={cn(
-                    "min-h-5 text-sm tabular-nums",
-                    evaluation.state === "change" && "font-semibold text-primary",
-                    (evaluation.state === "short" || evaluation.state === "invalid") &&
-                        "text-destructive",
-                    (evaluation.state === "empty" || evaluation.state === "exact") &&
-                        "text-muted-foreground",
-                )}
-            >
+            {/* Fixed height so the button below doesn't jump while typing. */}
+            <div role="status" aria-live="polite" className="min-h-8">
                 {evaluation.state === "change" && (
-                    <>
-                        Change due: <MoneyText value={evaluation.amount} />
-                    </>
+                    <div className="flex items-center justify-between gap-3 rounded-md bg-primary/10 px-3 py-1.5 text-sm font-semibold text-primary">
+                        <span>Change due</span>
+                        <span className="tabular-nums">
+                            <MoneyText value={evaluation.amount} />
+                        </span>
+                    </div>
                 )}
                 {evaluation.state === "short" && (
-                    <>
-                        Short by <MoneyText value={evaluation.amount} />
-                    </>
+                    <p className="flex items-center justify-between gap-3 px-1 py-1.5 text-sm text-destructive">
+                        <span>Short by</span>
+                        <span className="font-semibold tabular-nums">
+                            <MoneyText value={evaluation.amount} />
+                        </span>
+                    </p>
                 )}
-                {evaluation.state === "invalid" && "Enter a valid amount"}
-                {evaluation.state === "exact" && "Exact amount, no change"}
-            </p>
+                {evaluation.state === "invalid" && (
+                    <p className="px-1 py-1.5 text-sm text-destructive">
+                        Enter a valid amount
+                    </p>
+                )}
+                {evaluation.state === "exact" && (
+                    <p className="px-1 py-1.5 text-sm text-muted-foreground">
+                        Exact amount — no change
+                    </p>
+                )}
+            </div>
         </div>
     );
 }

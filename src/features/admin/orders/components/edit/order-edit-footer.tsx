@@ -1,5 +1,9 @@
 "use client";
 
+import {
+    describeOrderEditChanges,
+    type OrderEditChangeSummary,
+} from "@/features/admin/orders/lib/order-edit";
 import { MoneyText } from "@/shared/components/money-text";
 import { Button } from "@/shared/components/ui/button";
 import { CardFooter } from "@/shared/components/ui/card";
@@ -7,6 +11,7 @@ import { AlertCircle, Loader2 } from "lucide-react";
 
 type OrderEditFooterProps = {
     summary: { count: number; total: number; items: number };
+    changes: OrderEditChangeSummary;
     hasChanges: boolean;
     isSaving: boolean;
     error: string | null;
@@ -15,13 +20,16 @@ type OrderEditFooterProps = {
 
 export default function OrderEditFooter({
     summary,
+    changes,
     hasChanges,
     isSaving,
     error,
     onCancel,
 }: OrderEditFooterProps) {
+    const changeText = describeOrderEditChanges(changes);
+
     return (
-        <CardFooter className="flex flex-col gap-3 border-t bg-muted/30 p-4">
+        <CardFooter className="flex shrink-0 flex-col gap-3 border-t bg-muted/30 p-4">
             {error && (
                 <div
                     role="alert"
@@ -36,7 +44,7 @@ export default function OrderEditFooter({
             )}
 
             <div className="flex w-full items-end justify-between gap-4">
-                <div className="flex flex-col gap-1">
+                <div className="flex flex-col gap-0.5">
                     <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
                         Total
                     </p>
@@ -52,18 +60,28 @@ export default function OrderEditFooter({
                 </p>
             </div>
 
-            <div className="flex w-full items-center justify-between gap-3">
+            <div className="flex w-full flex-col gap-2">
                 <p
-                    className="min-h-5 text-sm font-medium text-muted-foreground"
+                    className="min-h-5 text-xs text-muted-foreground"
                     aria-live="polite"
                 >
-                    {hasChanges ? "Unsaved changes" : "No changes yet"}
+                    {hasChanges ? (
+                        <>
+                            <span className="font-medium text-foreground">
+                                Unsaved changes
+                            </span>
+                            {changeText && <> · {changeText}</>}
+                        </>
+                    ) : (
+                        "No changes yet"
+                    )}
                 </p>
-                <div className="flex shrink-0 gap-2">
+                <div className="flex w-full items-center gap-2">
                     <Button
                         type="button"
-                        variant="ghost"
+                        variant="outline"
                         size="xl"
+                        className="flex-1"
                         disabled={isSaving}
                         onClick={onCancel}
                     >
@@ -72,7 +90,7 @@ export default function OrderEditFooter({
                     <Button
                         type="submit"
                         size="xl"
-                        className="min-w-32"
+                        className="flex-1"
                         disabled={
                             !hasChanges || isSaving || summary.items === 0
                         }

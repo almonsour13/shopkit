@@ -40,7 +40,7 @@ export default function PosCart(props: PosCartPanelProps) {
                 </Card>
             </aside>
 
-            <div className="fixed inset-x-0 bottom-0 z-20 border-t bg-sidebar p-4 lg:hidden">
+            <div className="fixed inset-x-0 bottom-0 z-20 border-t bg-sidebar p-4 pb-[max(1rem,env(safe-area-inset-bottom))] lg:hidden">
                 <Sheet>
                     <SheetTrigger
                         render={

@@ -35,7 +35,7 @@ export default function OrderEditPage() {
                 <h1>{order ? `Edit order #${order.number}` : "Edit order"}</h1>
             </AdminPageHeader>
 
-            <AdminPageContent contentClassName="pb-24 lg:pb-8">
+            <AdminPageContent contentClassName="pb-8">
                 {isPending ? (
                     <OrderEditSkeleton />
                 ) : isNotFound ? (

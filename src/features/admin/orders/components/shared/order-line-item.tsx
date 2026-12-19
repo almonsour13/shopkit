@@ -39,7 +39,12 @@ export default function OrderLineItem({
     onRemove,
 }: OrderLineItemProps) {
     return (
-        <li className={cn("flex gap-3 p-4", disabled && "opacity-70")}>
+        <li
+            className={cn(
+                "flex gap-3 p-4 transition-colors",
+                disabled ? "opacity-70" : "hover:bg-muted/40",
+            )}
+        >
             <div className="relative flex aspect-square size-16 shrink-0 items-center justify-center overflow-hidden rounded-md bg-muted">
                 <Image
                     src={imageSrc(imageUrl)}

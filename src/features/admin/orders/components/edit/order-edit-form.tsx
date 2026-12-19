@@ -10,6 +10,7 @@ import {
     orderEditSnapshot,
     setOrderEditLineQuantity,
     summarizeOrderEdit,
+    summarizeOrderEditChanges,
     toUpdateOrderPayload,
     type OrderEditLine,
 } from "@/features/admin/orders/lib/order-edit";
@@ -41,18 +42,26 @@ export default function OrderEditForm({ order }: OrderEditFormProps) {
     const [note, setNote] = useState(initial.note);
     const [error, setError] = useState<string | null>(null);
 
+    const initialDetails = useMemo(
+        () => ({
+            customerName: initial.customerName,
+            customerContact: initial.customerContact,
+            note: initial.note,
+        }),
+        [initial],
+    );
+    const initialQuantities = useMemo(
+        () => new Map(initial.lines.map((line) => [line.key, line.quantity])),
+        [initial],
+    );
     const initialSnapshot = useMemo(
         () =>
             orderEditSnapshot(
                 initial.lines,
-                {
-                    customerName: initial.customerName,
-                    customerContact: initial.customerContact,
-                    note: initial.note,
-                },
+                initialDetails,
                 initial.expectedUpdatedAt,
             ),
-        [initial],
+        [initial, initialDetails],
     );
     const currentSnapshot = useMemo(
         () =>
@@ -65,6 +74,16 @@ export default function OrderEditForm({ order }: OrderEditFormProps) {
     );
     const hasChanges = currentSnapshot !== initialSnapshot;
     const summary = useMemo(() => summarizeOrderEdit(lines), [lines]);
+    const changes = useMemo(
+        () =>
+            summarizeOrderEditChanges(
+                initial.lines,
+                initialDetails,
+                lines,
+                { customerName, customerContact, note },
+            ),
+        [initial, initialDetails, lines, customerName, customerContact, note],
+    );
     const isSaving = updateOrder.isPending;
 
     useEffect(() => {
@@ -125,11 +144,15 @@ export default function OrderEditForm({ order }: OrderEditFormProps) {
             <div className="order-last min-w-0 flex-1 lg:order-first">
                 <OrderEditProductPicker lines={lines} onAdd={addProduct} />
             </div>
-            <div className="order-first w-full shrink-0 lg:order-last lg:sticky lg:top-8 lg:w-96">
+            {/* Same fixed-height workspace as the POS cart, so the save
+                footer stays on screen however many lines the order has. */}
+            <div className="order-first w-full shrink-0 lg:order-last lg:sticky lg:top-8 lg:h-[calc(100svh-6rem)] lg:w-96">
                 <OrderEditPanel
                     order={order}
                     lines={lines}
+                    originalQuantities={initialQuantities}
                     summary={summary}
+                    changes={changes}
                     customerName={customerName}
                     customerContact={customerContact}
                     note={note}

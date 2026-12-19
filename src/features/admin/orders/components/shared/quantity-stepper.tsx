@@ -3,7 +3,7 @@
 import { Button } from "@/shared/components/ui/button";
 import { ButtonGroup } from "@/shared/components/ui/button-group";
 import { Input } from "@/shared/components/ui/input";
-import { Minus, Plus } from "lucide-react";
+import { Minus, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 
 type OrderQuantityStepperProps = {
@@ -23,6 +23,8 @@ export default function OrderQuantityStepper({
 }: OrderQuantityStepperProps) {
     const [draft, setDraft] = useState<string | null>(null);
     const atMax = quantity >= max;
+    // At one, stepping down removes the line, so the button says so.
+    const removesLine = quantity <= 1;
 
     const commitDraft = () => {
         const next = Number(draft);
@@ -38,11 +40,13 @@ export default function OrderQuantityStepper({
                 type="button"
                 size="icon"
                 variant="outline"
-                aria-label={`Remove one ${label}`}
+                aria-label={
+                    removesLine ? `Remove ${label}` : `Remove one ${label}`
+                }
                 disabled={disabled}
                 onClick={() => onChange(quantity - 1)}
             >
-                <Minus aria-hidden />
+                {removesLine ? <Trash2 aria-hidden /> : <Minus aria-hidden />}
             </Button>
             <Input
                 inputMode="numeric"

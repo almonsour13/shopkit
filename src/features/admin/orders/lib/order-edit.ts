@@ -186,3 +186,57 @@ export function orderEditSnapshot(
         toUpdateOrderPayload(lines, details, expectedUpdatedAt),
     );
 }
+
+export type OrderEditChangeSummary = {
+    added: number;
+    removed: number;
+    updated: number;
+    detailsChanged: boolean;
+};
+
+/** What changed since the order was opened, for the footer summary. */
+export function summarizeOrderEditChanges(
+    initialLines: OrderEditLine[],
+    initialDetails: OrderEditDetails,
+    lines: OrderEditLine[],
+    details: OrderEditDetails,
+): OrderEditChangeSummary {
+    const initialByKey = new Map(initialLines.map((line) => [line.key, line]));
+    const currentKeys = new Set(lines.map((line) => line.key));
+
+    let added = 0;
+    let updated = 0;
+    for (const line of lines) {
+        const before = initialByKey.get(line.key);
+        if (!before) added += 1;
+        else if (before.quantity !== line.quantity) updated += 1;
+    }
+
+    const removed = initialLines.filter(
+        (line) => !currentKeys.has(line.key),
+    ).length;
+    const detailsChanged =
+        initialDetails.customerName.trim() !== details.customerName.trim() ||
+        initialDetails.customerContact.trim() !==
+            details.customerContact.trim() ||
+        initialDetails.note.trim() !== details.note.trim();
+
+    return { added, removed, updated, detailsChanged };
+}
+
+export function describeOrderEditChanges(
+    changes: OrderEditChangeSummary,
+): string {
+    const parts: string[] = [];
+    if (changes.added > 0) parts.push(`${changes.added} added`);
+    if (changes.removed > 0) parts.push(`${changes.removed} removed`);
+    if (changes.updated > 0) {
+        parts.push(
+            `${changes.updated} ${
+                changes.updated === 1 ? "quantity" : "quantities"
+            } changed`,
+        );
+    }
+    if (changes.detailsChanged) parts.push("details edited");
+    return parts.join(" · ");
+}

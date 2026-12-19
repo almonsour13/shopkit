@@ -3,12 +3,16 @@
 import OrderEditFooter from "@/features/admin/orders/components/edit/order-edit-footer";
 import OrderEditLineItem from "@/features/admin/orders/components/edit/order-edit-line-item";
 import OrderCustomerFields from "@/features/admin/orders/components/shared/order-customer-fields";
+import OrderDetailsDisclosure from "@/features/admin/orders/components/shared/order-details-disclosure";
 import {
     ORDER_STATUS_LABELS,
     ORDER_STATUS_STYLES,
 } from "@/features/admin/orders/constants";
 import type { AdminOrderDetails } from "@/features/admin/orders/hooks/use-admin-order-details";
-import type { OrderEditLine } from "@/features/admin/orders/lib/order-edit";
+import type {
+    OrderEditChangeSummary,
+    OrderEditLine,
+} from "@/features/admin/orders/lib/order-edit";
 import { StatusPanel } from "@/shared/components/status-panel";
 import { Badge } from "@/shared/components/ui/badge";
 import {
@@ -19,12 +23,14 @@ import {
     CardTitle,
 } from "@/shared/components/ui/card";
 import { cn } from "@/shared/lib/utils";
-import { ShoppingCart, UserRound } from "lucide-react";
+import { ShoppingCart } from "lucide-react";
 
 type OrderEditPanelProps = {
     order: AdminOrderDetails;
     lines: OrderEditLine[];
+    originalQuantities: Map<string, number>;
     summary: { count: number; total: number; items: number };
+    changes: OrderEditChangeSummary;
     customerName: string;
     customerContact: string;
     note: string;
@@ -42,7 +48,9 @@ type OrderEditPanelProps = {
 export default function OrderEditPanel({
     order,
     lines,
+    originalQuantities,
     summary,
+    changes,
     customerName,
     customerContact,
     note,
@@ -56,9 +64,21 @@ export default function OrderEditPanel({
     onRemoveLine,
     onCancel,
 }: OrderEditPanelProps) {
+    const detailsSummary =
+        [
+            customerName.trim(),
+            customerContact.trim(),
+            note.trim() ? "Note added" : "",
+        ]
+            .filter(Boolean)
+            .join(" · ") || "None yet";
+    const hasDetails = Boolean(
+        customerName.trim() || customerContact.trim() || note.trim(),
+    );
+
     return (
-        <Card className="gap-0 overflow-hidden p-0">
-            <CardHeader className="border-b p-4">
+        <Card className="flex max-h-[70svh] flex-col gap-0 overflow-hidden p-0 lg:h-full lg:max-h-none">
+            <CardHeader className="shrink-0 border-b p-4">
                 <div className="flex items-start justify-between gap-3">
                     <div className="flex min-w-0 flex-col gap-1">
                         <CardTitle className="text-base">
@@ -79,7 +99,7 @@ export default function OrderEditPanel({
                 </div>
             </CardHeader>
 
-            <CardContent className="flex flex-col gap-0 p-0">
+            <CardContent className="flex min-h-0 flex-1 flex-col gap-0 overflow-y-auto p-0">
                 {lines.length === 0 ? (
                     <StatusPanel
                         icon={ShoppingCart}
@@ -94,6 +114,9 @@ export default function OrderEditPanel({
                             <OrderEditLineItem
                                 key={line.key}
                                 line={line}
+                                originalQuantity={originalQuantities.get(
+                                    line.key,
+                                )}
                                 disabled={isSaving}
                                 onQuantityChange={onQuantityChange}
                                 onRemove={onRemoveLine}
@@ -102,11 +125,12 @@ export default function OrderEditPanel({
                     </ul>
                 )}
 
-                <div className="border-t p-4">
-                    <div className="mb-3 flex items-center gap-2 text-sm font-medium">
-                        <UserRound className="size-4" aria-hidden />
-                        Customer details
-                    </div>
+                <OrderDetailsDisclosure
+                    id="edit-order-details"
+                    label="Customer details"
+                    summary={detailsSummary}
+                    defaultOpen={hasDetails}
+                >
                     <OrderCustomerFields
                         idPrefix="edit-order"
                         customerName={customerName}
@@ -118,11 +142,12 @@ export default function OrderEditPanel({
                         onCustomerContactChange={onCustomerContactChange}
                         onNoteChange={onNoteChange}
                     />
-                </div>
+                </OrderDetailsDisclosure>
             </CardContent>
 
             <OrderEditFooter
                 summary={summary}
+                changes={changes}
                 hasChanges={hasChanges}
                 isSaving={isSaving}
                 error={error}

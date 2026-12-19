@@ -4,9 +4,11 @@ import type { AdminOrderDetails } from "@/features/admin/orders/hooks/use-admin-
 import {
     addProductToOrderEdit,
     buildOrderEditLines,
+    describeOrderEditChanges,
     orderEditSnapshot,
     setOrderEditLineQuantity,
     summarizeOrderEdit,
+    summarizeOrderEditChanges,
     toUpdateOrderPayload,
 } from "@/features/admin/orders/lib/order-edit";
 import type { Product } from "@/shared/types";
@@ -156,5 +158,64 @@ describe("order edit rules", () => {
             "2026-01-01T00:00:00.000Z",
         );
         expect(spaced).toBe(initial);
+    });
+
+    it("summarizes what changed for the footer", () => {
+        const initialLines = buildOrderEditLines(order());
+        const initialDetails = {
+            customerName: "Ana",
+            customerContact: "",
+            note: "",
+        };
+
+        const unchanged = summarizeOrderEditChanges(
+            initialLines,
+            initialDetails,
+            initialLines,
+            { customerName: " Ana ", customerContact: " ", note: "" },
+        );
+        expect(unchanged).toEqual({
+            added: 0,
+            removed: 0,
+            updated: 0,
+            detailsChanged: false,
+        });
+        expect(describeOrderEditChanges(unchanged)).toBe("");
+
+        const withNew = addProductToOrderEdit(
+            initialLines,
+            product({ id: "p2", name: "Reel", price: 25 }),
+        );
+        const changed = summarizeOrderEditChanges(
+            initialLines,
+            initialDetails,
+            withNew.map((line) =>
+                line.key === "item-1" ? { ...line, quantity: 3 } : line,
+            ),
+            { customerName: "Ana", customerContact: "", note: "Pickup" },
+        );
+        expect(changed).toEqual({
+            added: 1,
+            removed: 0,
+            updated: 1,
+            detailsChanged: true,
+        });
+        expect(describeOrderEditChanges(changed)).toBe(
+            "1 added · 1 quantity changed · details edited",
+        );
+
+        const removed = summarizeOrderEditChanges(
+            initialLines,
+            initialDetails,
+            [],
+            initialDetails,
+        );
+        expect(removed).toEqual({
+            added: 0,
+            removed: 1,
+            updated: 0,
+            detailsChanged: false,
+        });
+        expect(describeOrderEditChanges(removed)).toBe("1 removed");
     });
 });

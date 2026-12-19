@@ -11,6 +11,8 @@ import { TriangleAlert } from "lucide-react";
 
 type OrderEditLineItemProps = {
     line: OrderEditLine;
+    /** Quantity when the order was opened; undefined for a newly added line. */
+    originalQuantity?: number;
     disabled: boolean;
     onQuantityChange: (key: string, quantity: number) => void;
     onRemove: (key: string) => void;
@@ -18,6 +20,7 @@ type OrderEditLineItemProps = {
 
 export default function OrderEditLineItem({
     line,
+    originalQuantity,
     disabled,
     onQuantityChange,
     onRemove,
@@ -41,6 +44,27 @@ export default function OrderEditLineItem({
             Math.round(product.price * 100) !==
                 Math.round(line.unitPrice * 100),
     );
+    const isNew = originalQuantity === undefined;
+    const quantityChanged = !isNew && originalQuantity !== line.quantity;
+
+    const stockHint = !available ? (
+        <p className="inline-flex items-center gap-1 text-xs font-medium text-destructive">
+            <TriangleAlert className="size-3" aria-hidden />
+            No longer available — reduce or remove
+        </p>
+    ) : overStock ? (
+        <p className="text-xs text-secondary-foreground">
+            Only {product?.stocks} in stock — reduce or remove
+        </p>
+    ) : atMax ? (
+        <p className="text-xs text-secondary-foreground">
+            All {product?.stocks} in stock are in this order
+        </p>
+    ) : lowStock ? (
+        <p className="text-xs text-secondary-foreground">
+            Only {product?.stocks} left in stock
+        </p>
+    ) : null;
 
     return (
         <OrderLineItem
@@ -60,23 +84,20 @@ export default function OrderEditLineItem({
                 ) : null
             }
             hint={
-                !available ? (
-                    <p className="inline-flex items-center gap-1 text-xs font-medium text-destructive">
-                        <TriangleAlert className="size-3" aria-hidden />
-                        No longer available — reduce or remove
-                    </p>
-                ) : overStock ? (
-                    <p className="text-xs text-secondary-foreground">
-                        Only {product?.stocks} in stock — reduce or remove
-                    </p>
-                ) : atMax ? (
-                    <p className="text-xs text-secondary-foreground">
-                        All {product?.stocks} in stock are in this order
-                    </p>
-                ) : lowStock ? (
-                    <p className="text-xs text-secondary-foreground">
-                        Only {product?.stocks} left in stock
-                    </p>
+                isNew || quantityChanged || stockHint ? (
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                        {isNew && (
+                            <span className="rounded-sm bg-primary/10 px-1.5 py-0.5 text-xs font-medium text-primary">
+                                New
+                            </span>
+                        )}
+                        {quantityChanged && (
+                            <span className="text-xs text-muted-foreground">
+                                Was {originalQuantity}
+                            </span>
+                        )}
+                        {stockHint}
+                    </div>
                 ) : null
             }
             onQuantityChange={(quantity) => onQuantityChange(line.key, quantity)}

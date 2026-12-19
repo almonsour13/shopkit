@@ -1,10 +1,10 @@
 "use client";
 
 import PosProductTile from "@/features/admin/orders/components/pos/pos-product-tile";
+import { ORDER_PICKER_GRID } from "@/features/admin/orders/constants";
 import {
     CategoryTabs,
     ProductCatalogPagination,
-    ProductGridSkeleton,
 } from "@/features/catalog";
 import { ProductGrid } from "@/shared/components/product-grid";
 import { SearchInput } from "@/shared/components/search-input";
@@ -13,7 +13,7 @@ import { Button } from "@/shared/components/ui/button";
 import { cn } from "@/shared/lib/utils";
 import type { PageMeta, Product } from "@/shared/types";
 import { PackageSearch, TriangleAlert, X } from "lucide-react";
-import { useState, type KeyboardEvent } from "react";
+import { useRef, useState, type KeyboardEvent } from "react";
 import { toast } from "sonner";
 
 type OrderProductPickerProps = {
@@ -36,6 +36,31 @@ type OrderProductPickerProps = {
     lookupProducts: (term: string) => Promise<Product[]>;
 };
 
+// Matches the compact tile so the grid doesn't jump when products load.
+function OrderProductGridSkeleton() {
+    return (
+        <div className={ORDER_PICKER_GRID} aria-busy="true">
+            {Array.from({ length: 8 }).map((_, index) => (
+                <div
+                    key={index}
+                    className="overflow-hidden rounded-lg border bg-card"
+                >
+                    <div className="aspect-square animate-pulse bg-muted" />
+                    <div className="flex flex-col gap-2 p-3">
+                        <div className="h-4 w-4/5 animate-pulse rounded bg-muted" />
+                        <div className="h-3 w-1/2 animate-pulse rounded bg-muted" />
+                        <div className="mt-1 flex items-center justify-between">
+                            <div className="h-4 w-16 animate-pulse rounded bg-muted" />
+                            <div className="size-7 animate-pulse rounded-full bg-muted" />
+                        </div>
+                    </div>
+                </div>
+            ))}
+            <span className="sr-only">Loading products...</span>
+        </div>
+    );
+}
+
 export default function OrderProductPicker({
     data,
     meta,
@@ -56,11 +81,24 @@ export default function OrderProductPicker({
     lookupProducts,
 }: OrderProductPickerProps) {
     const [isLookingUp, setIsLookingUp] = useState(false);
+    const sectionRef = useRef<HTMLElement>(null);
     const hasFilters = Boolean(searchValue || category);
 
     const resetFilters = () => {
         onSearchChange("");
         onCategoryChange("");
+    };
+
+    // The admin content scrolls inside its own viewport, so the shared
+    // pagination's window.scrollTo does nothing here. Bring the picker back
+    // to the top instead, where the sticky search bar sits.
+    const changePage = (next: number) => {
+        onPageChange(next);
+        sectionRef.current?.scrollIntoView({
+            behavior: "smooth",
+            block: "start",
+            inline: "nearest",
+        });
     };
 
     // Press Enter in the search box to add a product without clicking. An
@@ -109,8 +147,13 @@ export default function OrderProductPicker({
     };
 
     return (
-        <section className="flex min-w-0 flex-1 flex-col gap-4">
-            <div className="flex flex-col gap-2">
+        <section
+            ref={sectionRef}
+            className="flex min-w-0 flex-1 flex-col gap-4"
+        >
+            {/* Stays at the top of the scroll area so search and categories
+                are always one tap away while browsing a long grid. */}
+            <div className="sticky top-0 z-10 -mx-4 flex flex-col gap-2 border-b bg-background px-4 pb-3 pt-1">
                 <SearchInput
                     search={search}
                     onSearchChange={onSearchChange}
@@ -158,7 +201,7 @@ export default function OrderProductPicker({
             </div>
 
             {isPending ? (
-                <ProductGridSkeleton />
+                <OrderProductGridSkeleton />
             ) : isError ? (
                 <StatusPanel
                     icon={TriangleAlert}
@@ -175,9 +218,7 @@ export default function OrderProductPicker({
                     <ProductGrid
                         ariaBusy={isFetching}
                         className={cn(
-                            // denser than the storefront grid: more products per screen at the counter
-                            // md and lg are set too because ProductGrid has its own defaults for them
-                            "grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4",
+                            ORDER_PICKER_GRID,
                             isFetching && "opacity-60",
                         )}
                     >
@@ -196,7 +237,7 @@ export default function OrderProductPicker({
                             meta={meta}
                             page={page}
                             isFetching={isFetching}
-                            onPageChange={onPageChange}
+                            onPageChange={changePage}
                         />
                     )}
                 </>

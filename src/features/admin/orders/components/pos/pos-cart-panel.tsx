@@ -61,16 +61,17 @@ export default function PosCartPanel({
     return (
         <>
             {!empty && (
-                <div className="flex shrink-0 items-center justify-between border-b px-4 py-2">
-                    {/* units, to match the footer; lines are visible in the list */}
-                    <p className="text-sm text-muted-foreground tabular-nums">
-                        {count} {count === 1 ? "item" : "items"}
+                <div className="flex shrink-0 items-center justify-between gap-2 border-b px-4 py-1.5">
+                    <p className="text-xs font-medium text-muted-foreground tabular-nums">
+                        {lines.length}{" "}
+                        {lines.length === 1 ? "product" : "products"} · {count}{" "}
+                        {count === 1 ? "unit" : "units"}
                     </p>
                     <Button
                         type="button"
                         variant="ghost"
                         size="sm"
-                        className="text-destructive hover:text-destructive"
+                        className="-mr-2 text-destructive hover:text-destructive"
                         onClick={() => setConfirmingClear(true)}
                     >
                         <Trash2 aria-hidden />
@@ -108,6 +109,15 @@ export default function PosCartPanel({
                 )}
             </CardContent>
             <CardFooter className="flex shrink-0 flex-col gap-3 border-t bg-muted/30 p-4">
+                {/* Total first, then the cash calculator that works from it. */}
+                <div className="flex w-full items-baseline justify-between gap-4">
+                    <p className="text-sm font-medium text-muted-foreground">
+                        Total
+                    </p>
+                    <p className="text-2xl font-semibold tabular-nums tracking-tight">
+                        <MoneyText value={total} />
+                    </p>
+                </div>
                 {!empty && (
                     <PosPayment
                         total={total}
@@ -122,19 +132,6 @@ export default function PosCartPanel({
                         {errorMessage}
                     </p>
                 )}
-                <div className="flex w-full items-end justify-between gap-4">
-                    <div className="flex flex-col gap-1">
-                        <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                            Total
-                        </p>
-                        <p className="text-sm text-muted-foreground">
-                            {count} {count === 1 ? "item" : "items"}
-                        </p>
-                    </div>
-                    <p className="text-2xl font-semibold tabular-nums tracking-tight">
-                        <MoneyText value={total} />
-                    </p>
-                </div>
                 <Button
                     type="button"
                     className="w-full"
@@ -145,9 +142,6 @@ export default function PosCartPanel({
                 >
                     Complete sale
                 </Button>
-                <p className="text-center text-xs text-muted-foreground">
-                    Record the sale after payment is received in store.
-                </p>
             </CardFooter>
             <PosConfirmSaleDialog
                 open={confirmingSale}
