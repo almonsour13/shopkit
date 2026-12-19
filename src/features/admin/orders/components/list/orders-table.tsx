@@ -1,3 +1,5 @@
+import OrderRow from "@/features/admin/orders/components/list/order-row";
+import type { AdminOrder } from "@/features/admin/orders/hooks/use-admin-orders";
 import { TablePagination } from "@/shared/components/table-pagination";
 import { Card } from "@/shared/components/ui/card";
 import {
@@ -8,8 +10,6 @@ import {
     TableRow,
 } from "@/shared/components/ui/table";
 import { cn } from "@/shared/lib/utils";
-import type { AdminOrder } from "@/features/admin/orders/hooks/use-admin-orders";
-import OrderRow from "@/features/admin/orders/components/list/order-row";
 
 export default function OrdersTable({
     orders,
@@ -44,7 +44,9 @@ export default function OrdersTable({
                             <TableHead>Total</TableHead>
                             <TableHead>Status</TableHead>
                             <TableHead>Reviewed by</TableHead>
-                            <TableHead className="text-right">Actions</TableHead>
+                            <TableHead className="text-right">
+                                Actions
+                            </TableHead>
                         </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -61,7 +63,6 @@ export default function OrdersTable({
                 isFetching={isFetching}
                 onPageChange={onPageChange}
                 total={total}
-                itemLabel="orders"
             />
         </div>
     );

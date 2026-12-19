@@ -105,7 +105,6 @@ export default function StockMovementsTable({
                 isFetching={isFetching}
                 onPageChange={onPageChange}
                 total={total}
-                itemLabel="movements"
             />
         </div>
     );

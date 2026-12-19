@@ -8,7 +8,6 @@ type TablePaginationProps = {
     isFetching: boolean;
     onPageChange: (page: number) => void;
     total?: number;
-    itemLabel?: string;
     className?: string;
 };
 
@@ -19,7 +18,6 @@ export function TablePagination({
     isFetching,
     onPageChange,
     total,
-    itemLabel = "items",
     className,
 }: TablePaginationProps) {
     const pageCount = Math.max(1, totalPages);
@@ -33,7 +31,7 @@ export function TablePagination({
         >
             <span className="text-sm tabular-nums text-muted-foreground">
                 Page {page} of {pageCount}
-                {total !== undefined && ` · ${total} ${itemLabel}`}
+                {total !== undefined && ` · ${total}`}
             </span>
             <div className="flex gap-2">
                 <Button

@@ -72,7 +72,6 @@ export default function InventoryTable({
                 isFetching={isFetching}
                 onPageChange={onPageChange}
                 total={total}
-                itemLabel="products"
             />
         </div>
     );

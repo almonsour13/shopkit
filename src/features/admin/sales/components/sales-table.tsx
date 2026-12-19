@@ -63,7 +63,6 @@ export default function SalesTable({
                 isFetching={isFetching}
                 onPageChange={onPageChange}
                 total={total}
-                itemLabel="sales"
             />
         </div>
     );
