@@ -29,7 +29,7 @@ export function useOrderProductOptions() {
     const lookupProduct = useCallback(async (term: string) => {
         const { data } = await api.get<Paginated<Product>>(
             "/api/admin/orders/product-options",
-            { params: { search: term, limit: 10 } },
+            { params: { search: term, limit: 15 } },
         );
         return data.items;
     }, []);

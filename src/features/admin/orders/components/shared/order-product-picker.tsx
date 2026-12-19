@@ -1,5 +1,6 @@
 "use client";
 
+import { useAdminSidebar } from "@/features/admin/components/admin-sidebar-provider";
 import { ORDER_PICKER_GRID } from "@/features/admin/orders/constants";
 import PosProductTile from "@/features/admin/pos/components/pos-product-tile";
 import { CategoryTabs, ProductCatalogPagination } from "@/features/catalog";
@@ -80,7 +81,7 @@ export default function OrderProductPicker({
     const [isLookingUp, setIsLookingUp] = useState(false);
     const sectionRef = useRef<HTMLElement>(null);
     const hasFilters = Boolean(searchValue || category);
-
+    const { isCollapsed } = useAdminSidebar();
     const resetFilters = () => {
         onSearchChange("");
         onCategoryChange("");
@@ -214,7 +215,11 @@ export default function OrderProductPicker({
                 <>
                     <ProductGrid
                         ariaBusy={isFetching}
-                        className={cn(isFetching && "opacity-60")}
+                        className={cn(
+                            ORDER_PICKER_GRID,
+                            isCollapsed && "2xl:grid-cols-5",
+                            isFetching && "opacity-60",
+                        )}
                     >
                         {data.map((product) => (
                             <PosProductTile

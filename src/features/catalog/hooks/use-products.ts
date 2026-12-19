@@ -1,14 +1,14 @@
 "use client";
 
+import { productKeys } from "@/features/catalog/query-keys";
 import { useDebounce } from "@/shared/hooks/use-debounce";
 import { useUpdateSearchParams } from "@/shared/hooks/use-update-search-params";
 import { api } from "@/shared/lib/api";
 import type { Paginated, Product } from "@/shared/types";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useCallback, useEffect, useState } from "react";
-import { productKeys } from "@/features/catalog/query-keys";
 
-const PAGE_SIZE = 12;
+const PAGE_SIZE = 15;
 
 // module-level so the object identity is stable across renders
 const URL_DEFAULTS = { page: 1, q: "", category: "" };
