@@ -280,7 +280,7 @@ export default function OrderReviewDialog({
                     <Button
                         type="button"
                         variant="outline"
-                        size="2xl"
+                        size="xl"
                         disabled={isSaving}
                         onClick={() => handleOpenChange(false)}
                     >
@@ -289,7 +289,7 @@ export default function OrderReviewDialog({
                     {saved ? (
                         <Button
                             type="button"
-                            size="2xl"
+                            size="xl"
                             className="sm:flex-1"
                             onClick={() => openMessengerTab()}
                         >
@@ -299,7 +299,7 @@ export default function OrderReviewDialog({
                     ) : (
                         <Button
                             type="button"
-                            size="2xl"
+                            size="xl"
                             className="sm:flex-1"
                             disabled={isSaving}
                             onClick={saveOrder}

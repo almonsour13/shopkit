@@ -1,9 +1,13 @@
 "use client";
 
-import { useCheckoutPreparation, type CheckoutItem, type CheckoutSummary } from "@/features/order/hooks/use-checkout-preparation";
 import OrderReviewDialog from "@/features/order/components/order-review-dialog";
+import {
+    useCheckoutPreparation,
+    type CheckoutItem,
+    type CheckoutSummary,
+} from "@/features/order/hooks/use-checkout-preparation";
 import { Button } from "@/shared/components/ui/button";
-import { MessageCircle, Loader2 } from "lucide-react";
+import { Loader2, MessageCircle } from "lucide-react";
 import { useState } from "react";
 
 type CheckoutDialogProps = {
@@ -28,7 +32,7 @@ export default function CheckoutDialog({ disabled }: CheckoutDialogProps) {
     return (
         <>
             <Button
-                size="2xl"
+                size="xl"
                 className="w-full"
                 disabled={disabled || isPending}
                 onClick={prepare}

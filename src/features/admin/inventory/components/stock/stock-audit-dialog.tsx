@@ -1,6 +1,5 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
 import { useRecordStockCount } from "@/features/admin/inventory/hooks/use-record-stock-count";
 import type { InventoryItem } from "@/features/admin/inventory/types";
 import { Button } from "@/shared/components/ui/button";
@@ -12,10 +11,16 @@ import {
     DialogHeader,
     DialogTitle,
 } from "@/shared/components/ui/dialog";
-import { Field, FieldDescription, FieldError, FieldLabel } from "@/shared/components/ui/field";
+import {
+    Field,
+    FieldDescription,
+    FieldError,
+    FieldLabel,
+} from "@/shared/components/ui/field";
 import { Input } from "@/shared/components/ui/input";
 import { Textarea } from "@/shared/components/ui/textarea";
 import { errorMessage } from "@/shared/lib/api";
+import { useState, type FormEvent } from "react";
 
 type StockAuditDialogProps = {
     product: InventoryItem;
@@ -23,7 +28,11 @@ type StockAuditDialogProps = {
     onOpenChange: (open: boolean) => void;
 };
 
-export default function StockAuditDialog({ product, open, onOpenChange }: StockAuditDialogProps) {
+export default function StockAuditDialog({
+    product,
+    open,
+    onOpenChange,
+}: StockAuditDialogProps) {
     const [counted, setCounted] = useState(String(product.stocks));
     const [note, setNote] = useState("");
     const [error, setError] = useState<string | null>(null);
@@ -75,14 +84,22 @@ export default function StockAuditDialog({ product, open, onOpenChange }: StockA
                 <form onSubmit={submit} className="flex flex-col gap-5">
                     <DialogHeader>
                         <DialogTitle>Record stock count</DialogTitle>
-                        <DialogDescription>{product.name} · SKU {product.sku}</DialogDescription>
+                        <DialogDescription>
+                            {product.name} · SKU {product.sku}
+                        </DialogDescription>
                     </DialogHeader>
                     <div className="rounded-lg border bg-muted/40 p-4">
-                        <p className="text-sm text-muted-foreground">Current system quantity</p>
-                        <p className="mt-1 text-2xl font-semibold tabular-nums">{product.stocks}</p>
+                        <p className="text-sm text-muted-foreground">
+                            Current system quantity
+                        </p>
+                        <p className="mt-1 text-2xl font-semibold tabular-nums">
+                            {product.stocks}
+                        </p>
                     </div>
                     <Field>
-                        <FieldLabel htmlFor={`stock-count-${product.id}`}>Physical quantity counted</FieldLabel>
+                        <FieldLabel htmlFor={`stock-count-${product.id}`}>
+                            Physical quantity counted
+                        </FieldLabel>
                         <Input
                             id={`stock-count-${product.id}`}
                             inputMode="numeric"
@@ -104,22 +121,37 @@ export default function StockAuditDialog({ product, open, onOpenChange }: StockA
                     </Field>
                     <Field>
                         <FieldLabel htmlFor={`stock-count-note-${product.id}`}>
-                            Reason {variance !== 0 && <span className="text-destructive">*</span>}
+                            Reason{" "}
+                            {variance !== 0 && (
+                                <span className="text-destructive">*</span>
+                            )}
                         </FieldLabel>
                         <Textarea
                             id={`stock-count-note-${product.id}`}
                             value={note}
-                            onChange={(event) => setNote(event.target.value.slice(0, 200))}
+                            onChange={(event) =>
+                                setNote(event.target.value.slice(0, 200))
+                            }
                             maxLength={200}
                             placeholder="Explain the stock difference, if any"
                         />
                     </Field>
                     {error && <FieldError>{error}</FieldError>}
                     <DialogFooter>
-                        <Button type="button" variant="outline" size="2xl" disabled={busy} onClick={() => onOpenChange(false)}>
+                        <Button
+                            type="button"
+                            variant="outline"
+                            size="xl"
+                            disabled={busy}
+                            onClick={() => onOpenChange(false)}
+                        >
                             Cancel
                         </Button>
-                        <Button type="submit" size="2xl" disabled={busy || !valid}>
+                        <Button
+                            type="submit"
+                            size="xl"
+                            disabled={busy || !valid}
+                        >
                             {busy ? "Saving count…" : "Save stock count"}
                         </Button>
                     </DialogFooter>

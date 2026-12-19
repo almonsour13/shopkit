@@ -133,7 +133,7 @@ export default function PosCartPanel({
                 <Button
                     type="button"
                     className="w-full"
-                    size="2xl"
+                    size="xl"
                     disabled={!canComplete}
                     // opens the review dialog; the sale is only recorded from there
                     onClick={() => setConfirmingSale(true)}

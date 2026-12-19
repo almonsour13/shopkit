@@ -1,7 +1,10 @@
 "use client";
 
 import OrderStockImpactList from "@/features/admin/orders/components/order-stock-impact-list";
-import { ORDER_ACTIONS, type OrderStatus } from "@/features/admin/orders/constants";
+import {
+    ORDER_ACTIONS,
+    type OrderStatus,
+} from "@/features/admin/orders/constants";
 import type { AdminOrderDetails } from "@/features/admin/orders/hooks/use-admin-order-details";
 import { useUpdateOrderStatus } from "@/features/admin/orders/hooks/use-update-order-status";
 import { Button } from "@/shared/components/ui/button";
@@ -28,7 +31,13 @@ export default function OrderStatusDialog(props: Props) {
     if (!props.target) return null;
 
     // Remount when the target changes so the reason and error start empty.
-    return <OrderStatusDialogContent key={props.target} {...props} target={props.target} />;
+    return (
+        <OrderStatusDialogContent
+            key={props.target}
+            {...props}
+            target={props.target}
+        />
+    );
 }
 
 function OrderStatusDialogContent({
@@ -46,7 +55,10 @@ function OrderStatusDialogContent({
     const items = order.items ?? [];
     const shortages =
         target === "APPROVED"
-            ? items.filter((item) => !item.product || item.product.stocks < item.quantity)
+            ? items.filter(
+                  (item) =>
+                      !item.product || item.product.stocks < item.quantity,
+              )
             : [];
     const blocked = shortages.length > 0;
 
@@ -67,10 +79,15 @@ function OrderStatusDialogContent({
     };
 
     return (
-        <Dialog open onOpenChange={(open) => !open && !update.isPending && onClose()}>
+        <Dialog
+            open
+            onOpenChange={(open) => !open && !update.isPending && onClose()}
+        >
             <DialogContent className="gap-5 sm:max-w-md">
                 <DialogHeader>
-                    <DialogTitle className="text-lg tracking-tight">{action.title}</DialogTitle>
+                    <DialogTitle className="text-lg tracking-tight">
+                        {action.title}
+                    </DialogTitle>
                     <DialogDescription>
                         <span className="font-medium tabular-nums text-foreground">
                             Order #{order.number}
@@ -79,17 +96,27 @@ function OrderStatusDialogContent({
                     </DialogDescription>
                 </DialogHeader>
 
-                {target === "APPROVED" && <OrderStockImpactList items={items} />}
+                {target === "APPROVED" && (
+                    <OrderStockImpactList items={items} />
+                )}
 
                 {target === "REJECTED" && (
                     <div className="flex flex-col gap-2">
-                        <label htmlFor="order-rejection-reason" className="text-sm font-medium">
-                            Rejection reason <span className="text-muted-foreground">(optional)</span>
+                        <label
+                            htmlFor="order-rejection-reason"
+                            className="text-sm font-medium"
+                        >
+                            Rejection reason{" "}
+                            <span className="text-muted-foreground">
+                                (optional)
+                            </span>
                         </label>
                         <Textarea
                             id="order-rejection-reason"
                             value={rejectionReason}
-                            onChange={(event) => setRejectionReason(event.target.value)}
+                            onChange={(event) =>
+                                setRejectionReason(event.target.value)
+                            }
                             maxLength={300}
                             placeholder="Explain why this order is being rejected..."
                             disabled={update.isPending}
@@ -105,13 +132,18 @@ function OrderStatusDialogContent({
                         role="alert"
                         className="flex items-start gap-3 rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive"
                     >
-                        <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden />
+                        <AlertCircle
+                            className="mt-0.5 size-4 shrink-0"
+                            aria-hidden
+                        />
                         <div className="flex flex-col gap-1 font-medium">
                             {blocked && (
                                 <p>
                                     Not enough stock for{" "}
-                                    {shortages.map((item) => item.productName).join(", ")}.
-                                    Add stock first, then approve.
+                                    {shortages
+                                        .map((item) => item.productName)
+                                        .join(", ")}
+                                    . Add stock first, then approve.
                                 </p>
                             )}
                             {error && <p>{error}</p>}
@@ -124,7 +156,7 @@ function OrderStatusDialogContent({
                         type="button"
                         variant="outline"
                         disabled={update.isPending}
-                        size="2xl"
+                        size="xl"
                         onClick={onClose}
                     >
                         Keep as is
@@ -134,9 +166,14 @@ function OrderStatusDialogContent({
                         variant={action.destructive ? "destructive" : "default"}
                         disabled={update.isPending || blocked}
                         onClick={onConfirm}
-                        size="2xl"
+                        size="xl"
                     >
-                        {update.isPending && <Loader2 className="size-4 animate-spin" aria-hidden />}
+                        {update.isPending && (
+                            <Loader2
+                                className="size-4 animate-spin"
+                                aria-hidden
+                            />
+                        )}
                         {update.isPending ? "Saving..." : action.confirm}
                     </Button>
                 </DialogFooter>

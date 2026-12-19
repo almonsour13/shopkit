@@ -146,7 +146,7 @@ export default function LoginForm() {
 
                                 <Button
                                     type="submit"
-                                    size="2xl"
+                                    size="xl"
                                     className="w-full"
                                     disabled={!canSubmit}
                                 >
