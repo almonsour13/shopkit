@@ -9,8 +9,6 @@ import type { Product } from "@/shared/types";
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 
-const GRID = "grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-4";
-
 // New: "More in <category>" under the product details, so a customer who
 // isn't sold on this item has somewhere to go next. Hidden when the product has
 // no category, the request fails or there is nothing else in stock.
@@ -64,7 +62,7 @@ export default function RelatedProducts({ product }: { product: Product }) {
                 titleClassName="text-xl"
             />
             {isPending ? (
-                <ProductGrid className={GRID} ariaBusy>
+                <ProductGrid ariaBusy>
                     {Array.from({ length: 5 }, (_, i) => (
                         <ProductTileSkeleton
                             key={i}
@@ -73,7 +71,7 @@ export default function RelatedProducts({ product }: { product: Product }) {
                     ))}
                 </ProductGrid>
             ) : (
-                <ProductGrid className={GRID}>
+                <ProductGrid>
                     {data?.map((item, i) => (
                         <ProductTile
                             key={item.id}

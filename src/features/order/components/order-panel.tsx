@@ -83,19 +83,19 @@ export default function OrderPanel({ className, onNavigate }: OrderPanelProps) {
                     empty && "hidden",
                 )}
             >
-                    <div className="flex items-end justify-between gap-4">
-                        <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                            Total
-                        </p>
-                        <p className="text-3xl font-semibold tabular-nums tracking-tight">
-                            <MoneyText value={total} />
-                        </p>
-                    </div>
-                    <CheckoutDialog disabled={empty} />
-                    <p className="text-center text-xs text-muted-foreground">
-                        No online payment. Confirm payment and delivery with us
-                        on Messenger.
+                <div className="flex items-end justify-between gap-4">
+                    <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                        Total
                     </p>
+                    <p className="text-3xl font-semibold tabular-nums tracking-tight">
+                        <MoneyText value={total} />
+                    </p>
+                </div>
+                <CheckoutDialog disabled={empty} />
+                <p className="text-center text-xs text-muted-foreground">
+                    No online payment. Confirm payment and delivery with us on
+                    Messenger.
+                </p>
             </div>
 
             <Dialog open={confirmingClear} onOpenChange={setConfirmingClear}>

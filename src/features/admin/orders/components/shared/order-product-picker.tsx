@@ -214,10 +214,7 @@ export default function OrderProductPicker({
                 <>
                     <ProductGrid
                         ariaBusy={isFetching}
-                        className={cn(
-                            ORDER_PICKER_GRID,
-                            isFetching && "opacity-60",
-                        )}
+                        className={cn(isFetching && "opacity-60")}
                     >
                         {data.map((product) => (
                             <PosProductTile

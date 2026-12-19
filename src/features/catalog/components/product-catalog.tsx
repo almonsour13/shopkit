@@ -42,7 +42,7 @@ function ProductsPage() {
     };
 
     return (
-        <Section className="py-8 md:py-12">
+        <Section className="py-8 sm:py-12">
             <ContentContainer className="flex flex-col gap-6">
                 <PageHeader
                     title={categoryName ?? "Products"}
@@ -118,11 +118,11 @@ export default function ProductCatalog() {
     return (
         <Suspense
             fallback={
-                <div className="px-4 py-8 md:py-12">
+                <Section className="px-4 py-8 md:py-12">
                     <ContentContainer>
                         <ProductGridSkeleton />
                     </ContentContainer>
-                </div>
+                </Section>
             }
         >
             <ProductsPage />

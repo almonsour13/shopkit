@@ -43,7 +43,7 @@ export default function StoreHeader() {
     }, [menuOpen]);
 
     return (
-        <header className="sticky top-0 px-2 md:px-4 z-40 h-16 w-full border-b bg-background/85 backdrop-blur md:h-20">
+        <header className="sticky top-0 px-2 sm:px-4 z-40 h-16 w-full border-b bg-background/85 backdrop-blur md:h-20">
             <ContentContainer className="relative grid h-full grid-cols-[1fr_auto_1fr] items-center gap-4 md:flex md:justify-between">
                 {/* left: menu button (mobile) / brand (desktop) */}
                 <div className="flex items-center">
@@ -152,7 +152,7 @@ export default function StoreHeader() {
                         aria-label="Main"
                         className="absolute inset-x-0 top-full z-40 border-b bg-background shadow-lg md:hidden"
                     >
-                        <ul className="mx-auto flex w-full max-w-7xl flex-col gap-1 px-4 py-2">
+                        <ul className="mx-auto flex w-full max-w-7xl flex-col gap-1 px-2 sm:px-4 py-2">
                             {STORE_NAV_ITEMS.map(
                                 ({ href, label, icon: Icon }) => {
                                     const active = isActive(href);

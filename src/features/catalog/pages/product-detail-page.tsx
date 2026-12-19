@@ -8,6 +8,7 @@ import { useProductDetails } from "@/features/catalog/hooks/use-product-details"
 import { ContentContainer } from "@/shared/components/content-container";
 import { PageHeader } from "@/shared/components/page-header";
 import { ProductGallery } from "@/shared/components/product-gallery";
+import { Section } from "@/shared/components/section";
 import { StatusPanel } from "@/shared/components/status-panel";
 import { Button, buttonVariants } from "@/shared/components/ui/button";
 import { COMMON_COPY } from "@/shared/lib/copy";
@@ -70,8 +71,8 @@ export default function ProductDetailPage() {
         useProductDetails();
 
     return (
-        <div className="px-4">
-            <ContentContainer className="flex flex-col gap-6 py-8 pb-16">
+        <Section className="py-0">
+            <ContentContainer className="flex flex-col gap-6 py-4 sm:py-8 pb-16">
                 <nav
                     aria-label="Breadcrumb"
                     className="flex flex-wrap items-center gap-1 text-sm text-muted-foreground"
@@ -141,6 +142,6 @@ export default function ProductDetailPage() {
                     </>
                 )}
             </ContentContainer>
-        </div>
+        </Section>
     );
 }

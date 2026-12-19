@@ -32,7 +32,7 @@ export default function OrderLineItem({
     const atMax = quantity >= product.stocks;
 
     return (
-        <li className="flex gap-4 p-4">
+        <li className="flex gap-4  p-4">
             <Link
                 href={href}
                 onClick={onNavigate}
