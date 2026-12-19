@@ -14,7 +14,15 @@ export const changePasswordSchema = z
             .max(256),
         confirmPassword: z.string().min(1, "Confirm your new password"),
     })
-    .superRefine(({ newPassword, confirmPassword }, context) => {
+    .superRefine(({ currentPassword, newPassword, confirmPassword }, context) => {
+        // New: reusing the current password is not a change.
+        if (newPassword === currentPassword) {
+            context.addIssue({
+                code: "custom",
+                path: ["newPassword"],
+                message: "New password must be different from the current one",
+            });
+        }
         if (newPassword !== confirmPassword) {
             context.addIssue({
                 code: "custom",
@@ -25,3 +33,15 @@ export const changePasswordSchema = z
     });
 
 export type ChangePasswordInput = z.input<typeof changePasswordSchema>;
+
+// New: the display name is the only profile field an admin can edit. The
+// username is fixed by the ADMIN_USERNAME setting.
+export const updateProfileSchema = z.object({
+    name: z
+        .string()
+        .trim()
+        .min(1, "Enter a display name")
+        .max(100, "Use 100 characters or fewer"),
+});
+
+export type UpdateProfileInput = z.input<typeof updateProfileSchema>;

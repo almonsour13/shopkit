@@ -16,6 +16,10 @@ export const authApi = {
             .get<{ user: AuthUser | null }>("/api/auth/session", { signal })
             .then((r) => r.data.user),
     logout: () => api.post("/api/auth/logout").then((r) => r.data),
+    updateProfile: (name: string) =>
+        api
+            .patch<{ user: AuthUser }>("/api/auth/profile", { name })
+            .then((r) => r.data.user),
     changePassword: (currentPassword: string, newPassword: string) =>
         api
             .post("/api/auth/password", {

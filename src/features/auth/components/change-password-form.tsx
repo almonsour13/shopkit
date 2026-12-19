@@ -1,8 +1,10 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm, type SubmitHandler } from "react-hook-form";
+import { useForm, useWatch, type SubmitHandler } from "react-hook-form";
 import { toast } from "sonner";
+import PasswordInput from "@/features/auth/components/password-input";
+import PasswordStrengthMeter from "@/features/auth/components/password-strength-meter";
 import { useChangePassword } from "@/features/auth/hooks/use-change-password";
 import {
     changePasswordSchema,
@@ -11,7 +13,6 @@ import {
 import { FormAlert } from "@/shared/components/form-alert";
 import { Button } from "@/shared/components/ui/button";
 import { Field, FieldError, FieldLabel } from "@/shared/components/ui/field";
-import { Input } from "@/shared/components/ui/input";
 import { errorMessage } from "@/shared/lib/api";
 
 export default function ChangePasswordForm() {
@@ -21,6 +22,7 @@ export default function ChangePasswordForm() {
         handleSubmit,
         reset,
         setError,
+        control,
         formState: { errors, isSubmitting },
     } = useForm<ChangePasswordInput>({
         resolver: zodResolver(changePasswordSchema),
@@ -30,6 +32,9 @@ export default function ChangePasswordForm() {
             confirmPassword: "",
         },
     });
+
+    // useWatch (not watch) so the strength meter updates without opting the form out of memoization
+    const newPassword = useWatch({ control, name: "newPassword" });
 
     const onSubmit: SubmitHandler<ChangePasswordInput> = async (values) => {
         try {
@@ -63,9 +68,8 @@ export default function ChangePasswordForm() {
                 <FieldLabel htmlFor="currentPassword">
                     Current password
                 </FieldLabel>
-                <Input
+                <PasswordInput
                     id="currentPassword"
-                    type="password"
                     autoComplete="current-password"
                     aria-invalid={Boolean(errors.currentPassword)}
                     {...register("currentPassword")}
@@ -75,13 +79,13 @@ export default function ChangePasswordForm() {
 
             <Field>
                 <FieldLabel htmlFor="newPassword">New password</FieldLabel>
-                <Input
+                <PasswordInput
                     id="newPassword"
-                    type="password"
                     autoComplete="new-password"
                     aria-invalid={Boolean(errors.newPassword)}
                     {...register("newPassword")}
                 />
+                <PasswordStrengthMeter password={newPassword} />
                 <FieldError>{errors.newPassword?.message}</FieldError>
             </Field>
 
@@ -89,9 +93,8 @@ export default function ChangePasswordForm() {
                 <FieldLabel htmlFor="confirmPassword">
                     Confirm new password
                 </FieldLabel>
-                <Input
+                <PasswordInput
                     id="confirmPassword"
-                    type="password"
                     autoComplete="new-password"
                     aria-invalid={Boolean(errors.confirmPassword)}
                     {...register("confirmPassword")}
