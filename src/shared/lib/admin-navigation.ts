@@ -17,6 +17,8 @@ export type AdminNavItem = {
     icon: LucideIcon;
     /** Heading shown above the item in the sidebar. Items with the same group sit together. */
     group: string;
+    /** Shows a count next to the label, for work that is waiting. */
+    badge?: "pendingOrders";
     /** Shown at the top of the page content for this route. */
     description?: string;
     exact?: boolean;
@@ -51,6 +53,7 @@ export const ADMIN_NAV_ITEMS: AdminNavItem[] = [
         href: "/admin/orders",
         icon: ClipboardList,
         group: "Selling",
+        badge: "pendingOrders",
         description:
             "Orders from your online store. Review pending orders, approve or reject them, and follow each one to completion.",
     },

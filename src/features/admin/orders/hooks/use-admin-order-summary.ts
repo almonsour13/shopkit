@@ -12,9 +12,15 @@ export type AdminOrderSummary = {
     VOIDED: number;
 };
 
-export function useAdminOrderSummary() {
+type Options = {
+    /** Refetch this often (ms) while the tab is open. Off by default. */
+    pollMs?: number;
+};
+
+export function useAdminOrderSummary({ pollMs }: Options = {}) {
     const query = useQuery({
         queryKey: orderKeys.summary(),
+        refetchInterval: pollMs,
         queryFn: async () => {
             const response = await api.get<{ data: AdminOrderSummary }>(
                 "/api/admin/orders/summary",

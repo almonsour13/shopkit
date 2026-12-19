@@ -61,8 +61,11 @@ export default function SaleDetailsPage() {
 
     return (
         <AdminPage>
-            <AdminPageHeader title="Sale details" hideMenu>
-                <BackButton />
+            <AdminPageHeader
+                title={sale ? `Sale #${sale.number}` : "Sale details"}
+                hideMenu
+            >
+                <BackButton fallbackUrl="/admin/sales" />
                 <h1>{sale ? `Sale #${sale.number}` : "Sale details"}</h1>
             </AdminPageHeader>
             <AdminPageContent>

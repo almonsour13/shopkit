@@ -6,11 +6,11 @@ import { NextRequest } from "next/server";
 
 const RANGES = [7, 30, 90];
 
-export async function GET(request?: NextRequest) {
+export async function GET(request: NextRequest) {
     const admin = await requireAdmin();
     if (!admin) return json({ message: "Unauthorized" }, 401);
 
-    const rawDays = Number(request?.nextUrl.searchParams.get("days"));
+    const rawDays = Number(request.nextUrl.searchParams.get("days"));
     const days = RANGES.includes(rawDays) ? rawDays : 30;
     const since = new Date();
     since.setUTCHours(0, 0, 0, 0);

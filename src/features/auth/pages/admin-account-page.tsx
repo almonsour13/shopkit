@@ -17,7 +17,7 @@ export default async function AdminAccountPage() {
     return (
         <section className="flex flex-col">
             <AdminPageHeader title="Account">
-                <BackButton />
+                <BackButton fallbackUrl="/admin" />
                 <h1>Account</h1>
             </AdminPageHeader>
 

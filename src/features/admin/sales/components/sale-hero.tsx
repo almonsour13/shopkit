@@ -8,8 +8,10 @@ import { Button } from "@/shared/components/ui/button";
 import { cn } from "@/shared/lib/utils";
 import {
     SALE_ACTION_ORDER,
+    ONLINE_SALE_ACTIONS_NOTE,
     SALE_ACTIONS,
     SALE_STATE_BADGE_VARIANT,
+    SALE_STATE_HINTS,
     SALE_STATE_LABELS,
 } from "@/features/admin/sales/constants";
 
@@ -32,6 +34,14 @@ export default function SaleHero({ sale, onAction }: SaleHeroProps) {
                 <h2 className="text-3xl font-semibold tabular-nums tracking-tight">
                     Sale #{sale.number}
                 </h2>
+                <p className="max-w-prose text-sm leading-relaxed text-foreground/80">
+                    {SALE_STATE_HINTS[sale.saleState]}
+                </p>
+                {sale.saleState === "COMPLETED" && sale.source === "ONLINE" && (
+                    <p className="max-w-prose text-sm leading-relaxed text-muted-foreground">
+                        {ONLINE_SALE_ACTIONS_NOTE}
+                    </p>
+                )}
                 <p className="text-sm text-muted-foreground">
                     Recorded <DateText value={sale.createdAt} />
                 </p>

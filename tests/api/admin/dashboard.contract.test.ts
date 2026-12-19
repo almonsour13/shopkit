@@ -26,6 +26,11 @@ vi.mock("server-only", () => ({}));
 
 import { GET as getInventoryAttention } from "@/app/api/admin/dashboard/inventory-attention/route";
 import { GET as getDashboardMetrics } from "@/app/api/admin/dashboard/metrics/route";
+import { NextRequest } from "next/server";
+
+// Next.js requires the request argument, so the tests pass one too.
+const metricsRequest = (query = "") =>
+    new NextRequest(`http://localhost/api/admin/dashboard/metrics${query}`);
 import { GET as getRecentOrders } from "@/app/api/admin/dashboard/recent-orders/route";
 import { GET as getRecentStockActivity } from "@/app/api/admin/dashboard/recent-stock-activity/route";
 import { GET as getSalesTrend } from "@/app/api/admin/dashboard/sales-trend/route";
@@ -42,7 +47,7 @@ beforeEach(() => {
 });
 
 const dashboardRoutes = [
-    ["metrics", () => getDashboardMetrics(), "/api/admin/dashboard/metrics"],
+    ["metrics", () => getDashboardMetrics(metricsRequest()), "/api/admin/dashboard/metrics"],
     [
         "sales trend",
         () => getSalesTrend(request("/api/admin/dashboard/sales-trend")),
@@ -98,7 +103,7 @@ describe("admin dashboard API response contracts", () => {
             { status: "CANCELLED", _count: { _all: 1 }, _sum: { total: "25" } },
         ]);
 
-        const response = await getDashboardMetrics();
+        const response = await getDashboardMetrics(metricsRequest());
 
         expect(response.status).toBe(200);
         await expect(response.json()).resolves.toEqual({

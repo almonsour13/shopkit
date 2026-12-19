@@ -4,6 +4,7 @@ import { useState } from "react";
 import { ORDER_SOURCE_LABELS } from "@/features/admin/orders/constants";
 import SaleActionDialog from "@/features/admin/sales/components/sale-action-dialog";
 import {
+    ONLINE_SALE_ACTIONS_NOTE,
     SALE_STATE_BADGE_VARIANT,
     SALE_STATE_LABELS,
 } from "@/features/admin/sales/constants";
@@ -20,6 +21,11 @@ export default function SaleRow({ sale }: { sale: AdminSale }) {
     const [action, setAction] = useState<SaleAction | null>(null);
     const voided = sale.saleState === "VOIDED";
     const canManage = sale.saleState === "COMPLETED" && sale.source === "WALK_IN";
+
+    const noActionReason =
+        sale.saleState !== "COMPLETED"
+            ? `This sale is already ${SALE_STATE_LABELS[sale.saleState].toLowerCase()}.`
+            : ONLINE_SALE_ACTIONS_NOTE;
 
     // A voided sale no longer counts, so its amounts are shown struck through.
     const amountClass = cn(
@@ -81,7 +87,14 @@ export default function SaleRow({ sale }: { sale: AdminSale }) {
                             </Button>
                         </div>
                     ) : (
-                        <span className="text-muted-foreground">—</span>
+                        // Say why there is nothing to click, instead of a bare dash.
+                        <span
+                            className="text-muted-foreground"
+                            title={noActionReason}
+                        >
+                            <span aria-hidden="true">—</span>
+                            <span className="sr-only">{noActionReason}</span>
+                        </span>
                     )}
                 </TableCell>
             </TableRow>

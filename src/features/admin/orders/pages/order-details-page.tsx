@@ -34,8 +34,13 @@ export default function OrderDetailsPage() {
 
     return (
         <AdminPage>
-            <AdminPageHeader title="Order details" hideMenu>
-                <BackButton />
+            <AdminPageHeader
+                title={order ? `Order #${order.number}` : "Order details"}
+                hideMenu
+            >
+                {/* Opened from a bookmark or a new tab there is nothing to go back to,
+                    so go to the order list instead of the storefront. */}
+                <BackButton fallbackUrl="/admin/orders" />
                 <h1>{order ? `Order #${order.number}` : "Order details"}</h1>
             </AdminPageHeader>
 

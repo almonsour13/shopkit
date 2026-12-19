@@ -45,4 +45,11 @@ describe("admin navigation", () => {
         expect(activeLabels("/admin")).toEqual(["Dashboard"]);
         expect(activeLabels("/admin/products/123")).toEqual(["Products"]);
     });
+
+    it("shows the pending-order count on Orders only", () => {
+        const withBadge = ADMIN_NAV_ITEMS.filter((item) => item.badge);
+
+        expect(withBadge.map((item) => item.label)).toEqual(["Orders"]);
+        expect(withBadge[0].badge).toBe("pendingOrders");
+    });
 });

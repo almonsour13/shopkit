@@ -2,6 +2,7 @@
 
 import { APP_CONFIG } from "@/config/app-config";
 import { AdminPwaInstallButton, useAdminSidebar } from "@/features/admin";
+import { useAdminOrderSummary } from "@/features/admin/orders/hooks/use-admin-order-summary";
 import { useAuth } from "@/features/auth";
 import { Logo } from "@/shared/components/logo";
 import { ModeToggle } from "@/shared/components/mode-toggle";
@@ -10,6 +11,7 @@ import { ScrollArea } from "@/shared/components/ui/scroll-area";
 import {
     ADMIN_NAV_GROUPS,
     isAdminNavItemActive,
+    type AdminNavItem,
 } from "@/shared/lib/admin-navigation";
 import { cn } from "@/shared/lib/utils";
 import { LogOut, PanelLeftClose, Store } from "lucide-react";
@@ -17,6 +19,36 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useTransition } from "react";
 import { toast } from "sonner";
+
+// Orders waiting for review, so new work is visible from every admin page.
+// It refreshes every minute and right after an order is approved or rejected.
+function NavBadge({
+    badge,
+    active,
+}: {
+    badge: NonNullable<AdminNavItem["badge"]>;
+    active: boolean;
+}) {
+    const { data } = useAdminOrderSummary({ pollMs: 60_000 });
+    const count = badge === "pendingOrders" ? (data?.PENDING ?? 0) : 0;
+    if (count < 1) return null;
+
+    return (
+        <span
+            className={cn(
+                "ml-auto inline-flex h-6 min-w-6 items-center justify-center rounded-full px-2 text-xs font-semibold tabular-nums",
+                active
+                    ? "bg-primary-foreground text-primary"
+                    : "bg-primary text-primary-foreground",
+            )}
+        >
+            <span aria-hidden="true">{count > 99 ? "99+" : count}</span>
+            <span className="sr-only">
+                {count} {count === 1 ? "order" : "orders"} waiting for review
+            </span>
+        </span>
+    );
+}
 
 export default function AdminSidebar() {
     const { isOpen, closeSidebar, isCollapsed, collapseSidebar } =
@@ -137,6 +169,12 @@ export default function AdminSidebar() {
                                                     aria-hidden="true"
                                                 />
                                                 {item.label}
+                                                {item.badge && (
+                                                    <NavBadge
+                                                        badge={item.badge}
+                                                        active={active}
+                                                    />
+                                                )}
                                             </Link>
                                         );
                                     })}

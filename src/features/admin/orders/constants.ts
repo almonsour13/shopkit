@@ -95,7 +95,8 @@ export const ORDER_ACTIONS: Partial<
     REJECTED: {
         label: "Reject",
         title: "Reject this order?",
-        description: "The order is closed. Stock is not changed.",
+        description:
+            "Use this when you can't or won't supply the order, for example when an item is unavailable. The order is closed and stock is not changed.",
         confirm: "Reject order",
         destructive: true,
     },
@@ -103,7 +104,7 @@ export const ORDER_ACTIONS: Partial<
         label: "Cancel order",
         title: "Cancel this order?",
         description:
-            "The order is cancelled before approval. Stock is not changed.",
+            "Use this when the customer no longer wants the order. It is closed before approval and stock is not changed.",
         confirm: "Cancel order",
         destructive: true,
     },
@@ -119,7 +120,7 @@ export const ORDER_ACTIONS: Partial<
         label: "Void sale",
         title: "Void this sale?",
         description:
-            "Stock is returned for every item and a return is recorded in each product's stock history. The sale no longer counts toward revenue. This can't be undone.",
+            "Stock is put back for every item and shown as an Adjustment in each product's stock history. The sale no longer counts toward revenue. This can't be undone.",
         confirm: "Void sale",
         destructive: true,
     },
