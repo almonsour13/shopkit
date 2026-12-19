@@ -55,6 +55,7 @@ export default function AdminReportsPage() {
                     variant="outline"
                     size="xl"
                     className="ml-auto shrink-0"
+                    title="Download the product performance table for these dates as a CSV file"
                     onClick={exportProducts}
                     disabled={!report.data || invalidRange}
                 >

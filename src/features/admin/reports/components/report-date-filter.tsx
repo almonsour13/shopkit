@@ -19,7 +19,7 @@ export default function ReportDateFilter({
     return (
         <section
             aria-label="Report period"
-            className="flex flex-col gap-3 rounded-md border bg-card p-4 lg:flex-row lg:items-end lg:justify-between"
+            className="flex flex-col gap-3 rounded-md border bg-card p-4 lg:flex-row lg:flex-wrap lg:items-end lg:justify-between"
         >
             <div className="flex flex-wrap gap-2">
                 {REPORT_PRESETS.map((preset) => {
@@ -66,8 +66,8 @@ export default function ReportDateFilter({
                     />
                 </label>
             </div>
-            <p className="text-xs text-muted-foreground lg:hidden">
-                Days follow the UTC calendar.
+            <p className="text-xs text-muted-foreground lg:basis-full">
+                Dates use the UTC calendar, the same as the Dashboard.
             </p>
         </section>
     );

@@ -48,13 +48,13 @@ export default function ReportSummaryCards({
             <StatBlock
                 label="Net revenue"
                 value={<MoneyText value={summary.revenue} />}
-                detail="Returns excluded"
+                detail="Sales minus returns"
                 icon={Banknote}
             />
             <StatBlock
                 label="Gross profit"
                 value={<MoneyText value={summary.profit} />}
-                detail={`${marginPercent(summary.profit, summary.revenue)}% margin`}
+                detail={`Revenue minus item cost · ${marginPercent(summary.profit, summary.revenue)}% margin`}
                 icon={TrendingUp}
             />
             <StatBlock
@@ -66,7 +66,7 @@ export default function ReportSummaryCards({
             <StatBlock
                 label="Average order"
                 value={<MoneyText value={summary.averageOrderValue} />}
-                detail="Revenue per order"
+                detail="Net revenue ÷ orders"
                 icon={ShoppingBasket}
             />
         </div>
