@@ -7,7 +7,10 @@ import RecentOrdersCard from "@/features/admin/dashboard/components/recent-order
 import RecentStockActivityCard from "@/features/admin/dashboard/components/recent-stock-activity-card";
 import SalesTrendCard from "@/features/admin/dashboard/components/sales-trend-card";
 import type { SalesRange } from "@/features/admin/dashboard/hooks/use-sales-trend";
+import { buttonVariants } from "@/shared/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/shared/components/ui/tabs";
+import { Plus } from "lucide-react";
+import Link from "next/link";
 import { useState } from "react";
 
 const RANGES: SalesRange[] = [7, 30, 90];
@@ -21,21 +24,30 @@ export default function AdminDashboardPage() {
         <AdminPage>
             <AdminPageHeader title="Dashboard">
                 <h1>Dashboard</h1>
-                <Tabs
-                    value={String(days)}
-                    onValueChange={(value) =>
-                        setDays(Number(value) as SalesRange)
-                    }
-                    className="ml-auto shrink-0"
-                >
-                    <TabsList aria-label="Sales period in days">
-                        {RANGES.map((range) => (
-                            <TabsTrigger key={range} value={String(range)}>
-                                {range}d
-                            </TabsTrigger>
-                        ))}
-                    </TabsList>
-                </Tabs>
+                <div className="ml-auto flex shrink-0 items-center gap-2">
+                    <Tabs
+                        value={String(days)}
+                        onValueChange={(value) =>
+                            setDays(Number(value) as SalesRange)
+                        }
+                    >
+                        <TabsList aria-label="Sales period in days">
+                            {RANGES.map((range) => (
+                                <TabsTrigger key={range} value={String(range)}>
+                                    {range}d
+                                </TabsTrigger>
+                            ))}
+                        </TabsList>
+                    </Tabs>
+                    <Link
+                        href="/admin/pos"
+                        aria-label="New sale"
+                        className={buttonVariants({ size: "xl" })}
+                    >
+                        <span className="hidden sm:block">New sale</span>
+                        <Plus className="size-5" aria-hidden />
+                    </Link>
+                </div>
             </AdminPageHeader>
 
             <AdminPageContent contentClassName="gap-4 py-6 sm:py-8">

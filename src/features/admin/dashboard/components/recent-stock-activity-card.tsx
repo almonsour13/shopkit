@@ -16,6 +16,7 @@ export default function RecentStockActivityCard() {
     return (
         <DashboardCard
             title="Recent stock activity"
+            action={{ href: "/admin/inventory/movements", label: "View all" }}
             query={query}
             empty={movements.length === 0 && "No stock changes yet."}
         >

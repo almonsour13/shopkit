@@ -28,7 +28,7 @@ export default function InventoryAttentionCard() {
         <>
             <DashboardCard
                 title="Needs restocking"
-                action={{ href: "/admin/inventory", label: "View all" }}
+                action={{ href: "/admin/inventory", label: "Open inventory" }}
                 query={query}
                 empty={
                     items.length === 0 && (
@@ -82,7 +82,7 @@ export default function InventoryAttentionCard() {
                                             >
                                                 {out
                                                     ? "Out of stock"
-                                                    : `${p.stocks} / ${p.lowStockAt}`}
+                                                    : `${p.stocks} left`}
                                             </span>
                                         </div>
                                         <StockBar
@@ -94,6 +94,7 @@ export default function InventoryAttentionCard() {
                                     <Button
                                         variant={out ? "default" : "outline"}
                                         size="sm"
+                                        className="shrink-0"
                                         onClick={() => setSelected(p)}
                                         aria-label={`Add stock for ${p.name}`}
                                     >
@@ -101,7 +102,7 @@ export default function InventoryAttentionCard() {
                                             className="size-4"
                                             aria-hidden
                                         />
-                                        Add
+                                        Add stock
                                     </Button>
                                 </li>
                             );
