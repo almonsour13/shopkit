@@ -15,6 +15,7 @@ import {
     DropdownMenuTrigger,
 } from "@/shared/components/ui/dropdown-menu";
 import { TableCell, TableRow } from "@/shared/components/ui/table";
+import { getStockState, STOCK_STATE_STYLES } from "@/shared/lib/stock-state";
 import { cn } from "@/shared/lib/utils";
 import type { AdminProductListItem } from "@/shared/types";
 import { Edit, Ellipsis, Eye, PackagePlus, Star } from "lucide-react";
@@ -24,6 +25,37 @@ import { useState } from "react";
 type ProductRowProps = {
     product: AdminProductListItem;
 };
+
+function StockCell({
+    stocks,
+    lowStockAt,
+}: {
+    stocks: number;
+    lowStockAt: number;
+}) {
+    const state = getStockState(stocks, lowStockAt);
+    const style = STOCK_STATE_STYLES[state];
+
+    return (
+        <div className="flex flex-col gap-0.5">
+            <span
+                className={cn(
+                    "tabular-nums",
+                    state === "ok"
+                        ? "text-muted-foreground"
+                        : cn("font-medium", style.text),
+                )}
+            >
+                {stocks}
+            </span>
+            {style.label && (
+                <span className={cn("text-xs font-medium", style.text)}>
+                    {style.label}
+                </span>
+            )}
+        </div>
+    );
+}
 
 export default function ProductRow({ product }: ProductRowProps) {
     const [stockOpen, setStockOpen] = useState(false);
@@ -79,28 +111,11 @@ export default function ProductRow({ product }: ProductRowProps) {
             <TableCell className="font-medium tabular-nums">
                 {product.sold.toLocaleString()}
             </TableCell>
-            <TableCell
-                className={cn(
-                    "tabular-nums",
-                    product.stocks <= 0
-                        ? "font-medium text-destructive"
-                        : "text-muted-foreground",
-                )}
-            >
-                {product.stocks <= 0 ? "Out of stock" : product.stocks}
-            </TableCell>
-            <TableCell className="hidden">
-                {product.featured ? (
-                    <span className="inline-flex items-center text-primary">
-                        <Star className="size-4 fill-current" aria-hidden />
-                        <span className="sr-only">Featured</span>
-                    </span>
-                ) : (
-                    <span className="text-muted-foreground">
-                        <span aria-hidden>—</span>
-                        <span className="sr-only">Not featured</span>
-                    </span>
-                )}
+            <TableCell>
+                <StockCell
+                    stocks={product.stocks}
+                    lowStockAt={product.lowStockAt}
+                />
             </TableCell>
             <TableCell>
                 <Badge className={cn(STATUS_STYLES[product.status])}>

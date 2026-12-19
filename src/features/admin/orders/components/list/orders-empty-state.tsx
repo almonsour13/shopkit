@@ -26,7 +26,7 @@ export default function OrdersEmptyState({
                         href="/admin/pos"
                         className={buttonVariants({ variant: "outline" })}
                     >
-                        Create an order
+                        Record an in-store sale
                     </Link>
                 )
             }
@@ -38,6 +38,11 @@ export default function OrdersEmptyState({
                         : "No orders match your filters"
                     : COMMON_COPY.noOrdersYet}
             </p>
+            {!hasFilters && (
+                <p className="text-sm text-muted-foreground">
+                    Orders sent from your online store will appear here.
+                </p>
+            )}
         </EmptyState>
     );
 }

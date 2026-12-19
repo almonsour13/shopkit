@@ -72,9 +72,10 @@ export default function SalesPage() {
                     </Button>
                     <Link
                         href="/admin/pos"
+                        aria-label="New sale"
                         className={cn(buttonVariants({ size: "xl" }), "shrink-0")}
                     >
-                        <span className="hidden sm:block">New Order</span>
+                        <span className="hidden sm:block">New sale</span>
                         <Plus className="size-5" aria-hidden />
                     </Link>
                 </div>

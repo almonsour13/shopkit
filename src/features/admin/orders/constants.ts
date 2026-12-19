@@ -25,6 +25,20 @@ export const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
     VOIDED: "Voided",
 };
 
+// Shown under the status on the order page, so nobody has to guess what a
+// status means or whether stock has moved.
+export const ORDER_STATUS_HINTS: Record<OrderStatus, string> = {
+    PENDING:
+        "Waiting for your review. Stock is not deducted until you approve it.",
+    APPROVED:
+        "Stock has been deducted. Mark it completed once the customer has paid and received the order.",
+    COMPLETED:
+        "The sale is recorded. If something went wrong, void or return it from Sales.",
+    REJECTED: "Declined. Stock was never deducted.",
+    CANCELLED: "Cancelled before approval. Stock was never deducted.",
+    VOIDED: "Cancelled after completion. The stock was put back.",
+};
+
 export const ORDER_STATUS_STYLES: Record<OrderStatus, string> = {
     PENDING: "bg-secondary/40 text-secondary-foreground",
     APPROVED: "bg-primary/10 text-primary",

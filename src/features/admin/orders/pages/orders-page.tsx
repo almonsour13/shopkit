@@ -40,13 +40,14 @@ export default function OrdersPage() {
                 <h1>Orders</h1>
                 <Link
                     href="/admin/pos"
+                    aria-label="New sale"
                     className={cn(
                         buttonVariants({ size: "xl" }),
                         "ml-auto shrink-0",
                     )}
                 >
-                    <span className="hidden sm:block">New Product</span>
-                    <Plus className="size-5" />
+                    <span className="hidden sm:block">New sale</span>
+                    <Plus className="size-5" aria-hidden />
                 </Link>
             </AdminPageHeader>
 

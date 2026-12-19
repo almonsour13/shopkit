@@ -6,6 +6,7 @@ import { cn } from "@/shared/lib/utils";
 import {
     isOrderEditable,
     ORDER_ACTIONS,
+    ORDER_STATUS_HINTS,
     ORDER_STATUS_LABELS,
     ORDER_STATUS_STYLES,
     ORDER_TRANSITIONS,
@@ -44,6 +45,9 @@ export default function OrderHero({
                         Last updated <DateText value={order.updatedAt} />
                     </p>
                 </div>
+                <p className="max-w-prose text-sm">
+                    {ORDER_STATUS_HINTS[order.status]}
+                </p>
             </div>
 
             {(actions.length > 0 || isOrderEditable(order.status)) && (

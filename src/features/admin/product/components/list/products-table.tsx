@@ -42,8 +42,7 @@ export default function ProductsTable({
                             <TableHead>Revenue</TableHead>
                             <TableHead>Profit</TableHead>
                             <TableHead>Sold</TableHead>
-                            <TableHead>Stocks</TableHead>
-                            <TableHead className="hidden">Featured</TableHead>
+                            <TableHead>Stock</TableHead>
                             <TableHead>Status</TableHead>
                             <TableHead className="w-16 text-right">
                                 <span className="sr-only">Actions</span>

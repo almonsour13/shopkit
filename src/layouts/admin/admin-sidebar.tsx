@@ -8,7 +8,7 @@ import { ModeToggle } from "@/shared/components/mode-toggle";
 import { Button, buttonVariants } from "@/shared/components/ui/button";
 import { ScrollArea } from "@/shared/components/ui/scroll-area";
 import {
-    ADMIN_NAV_ITEMS,
+    ADMIN_NAV_GROUPS,
     isAdminNavItemActive,
 } from "@/shared/lib/admin-navigation";
 import { cn } from "@/shared/lib/utils";
@@ -85,46 +85,63 @@ export default function AdminSidebar() {
                     <ScrollArea className="flex-1 min-h-0">
                         <nav
                             aria-label="Admin"
-                            className="flex flex-1 flex-col gap-1 p-3"
+                            className="flex flex-1 flex-col gap-4 p-3"
                         >
-                            {ADMIN_NAV_ITEMS.map((item) => {
-                                const active = isAdminNavItemActive(
-                                    pathname,
-                                    item,
-                                );
-
-                                return (
-                                    <Link
-                                        key={item.href}
-                                        href={item.href}
-                                        prefetch={true}
-                                        aria-current={
-                                            active ? "page" : undefined
-                                        }
-                                        onClick={() => {
-                                            closeSidebar();
-                                            if (item.collapsesSidebar) {
-                                                collapseSidebar();
-                                            }
-                                        }}
-                                        className={cn(
-                                            buttonVariants({
-                                                variant: active
-                                                    ? "default"
-                                                    : "ghost",
-                                                size: "xl",
-                                            }),
-                                            "w-full justify-start gap-4 px-3",
-                                        )}
+                            {ADMIN_NAV_GROUPS.map((group) => (
+                                <div
+                                    key={group.label}
+                                    role="group"
+                                    aria-label={group.label}
+                                    className="flex flex-col gap-1"
+                                >
+                                    <p
+                                        aria-hidden="true"
+                                        className="px-3 pb-1 text-xs font-medium text-muted-foreground"
                                     >
-                                        <item.icon
-                                            className="size-5 shrink-0"
-                                            aria-hidden="true"
-                                        />
-                                        {item.label}
-                                    </Link>
-                                );
-                            })}
+                                        {group.label}
+                                    </p>
+                                    {group.items.map((item) => {
+                                        const active = isAdminNavItemActive(
+                                            pathname,
+                                            item,
+                                        );
+
+                                        return (
+                                            <Link
+                                                key={item.href}
+                                                href={item.href}
+                                                prefetch={true}
+                                                aria-current={
+                                                    active ? "page" : undefined
+                                                }
+                                                onClick={() => {
+                                                    closeSidebar();
+                                                    if (
+                                                        item.collapsesSidebar
+                                                    ) {
+                                                        collapseSidebar();
+                                                    }
+                                                }}
+                                                className={cn(
+                                                    buttonVariants({
+                                                        variant: active
+                                                            ? "default"
+                                                            : "ghost",
+                                                        size: "xl",
+                                                    }),
+                                                    "w-full justify-start gap-4 px-3",
+                                                )}
+                                            >
+                                                <item.icon
+                                                    className="size-5 shrink-0"
+                                                    aria-hidden="true"
+                                                />
+                                                {item.label}
+                                            </Link>
+                                        );
+                                    })}
+                                </div>
+                            ))}
                         </nav>
                     </ScrollArea>
 
