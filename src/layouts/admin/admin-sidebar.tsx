@@ -9,25 +9,18 @@ import { Button, buttonVariants } from "@/shared/components/ui/button";
 import { ScrollArea } from "@/shared/components/ui/scroll-area";
 import {
     ADMIN_NAV_ITEMS,
-    type AdminNavItem,
+    isAdminNavItemActive,
 } from "@/shared/lib/admin-navigation";
 import { cn } from "@/shared/lib/utils";
-import { LogOut, Store } from "lucide-react";
+import { LogOut, PanelLeftClose, Store } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useTransition } from "react";
 import { toast } from "sonner";
 
-const isNavigationItemActive = (
-    pathname: string,
-    { href, exact }: AdminNavItem,
-) =>
-    exact
-        ? pathname === href
-        : pathname === href || pathname.startsWith(`${href}/`);
-
 export default function AdminSidebar() {
-    const { isOpen, closeSidebar } = useAdminSidebar();
+    const { isOpen, closeSidebar, isCollapsed, collapseSidebar } =
+        useAdminSidebar();
     const { user, logout } = useAuth();
     const pathname = usePathname();
     const [isLoggingOut, startTransition] = useTransition();
@@ -53,10 +46,13 @@ export default function AdminSidebar() {
             <aside
                 id="admin-sidebar"
                 className={cn(
-                    "fixed inset-y-0 left-0 z-50 h-svh w-72 shrink-0 border-r bg-sidebar transition-[translate,visibility] duration-300 md:visible md:static md:translate-x-0",
+                    "fixed inset-y-0 left-0 z-50 h-svh w-72 shrink-0 border-r bg-sidebar transition-[translate,visibility,margin-left] duration-300 md:static md:translate-x-0",
                     isOpen
                         ? "visible translate-x-0"
                         : "invisible -translate-x-full",
+                    isCollapsed
+                        ? "md:invisible md:-ml-72"
+                        : "md:visible md:ml-0",
                 )}
             >
                 <div className="flex h-full flex-col">
@@ -71,6 +67,20 @@ export default function AdminSidebar() {
                             </p>
                         </div>
                         <ModeToggle />
+                        <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon-lg"
+                            className="hidden shrink-0 md:inline-flex"
+                            onClick={collapseSidebar}
+                            aria-label="Hide admin sidebar"
+                            title="Hide sidebar"
+                        >
+                            <PanelLeftClose
+                                className="size-5"
+                                aria-hidden="true"
+                            />
+                        </Button>
                     </div>
                     <ScrollArea className="flex-1 min-h-0">
                         <nav
@@ -78,7 +88,7 @@ export default function AdminSidebar() {
                             className="flex flex-1 flex-col gap-1 p-3"
                         >
                             {ADMIN_NAV_ITEMS.map((item) => {
-                                const active = isNavigationItemActive(
+                                const active = isAdminNavItemActive(
                                     pathname,
                                     item,
                                 );
@@ -91,7 +101,12 @@ export default function AdminSidebar() {
                                         aria-current={
                                             active ? "page" : undefined
                                         }
-                                        onClick={closeSidebar}
+                                        onClick={() => {
+                                            closeSidebar();
+                                            if (item.collapsesSidebar) {
+                                                collapseSidebar();
+                                            }
+                                        }}
                                         className={cn(
                                             buttonVariants({
                                                 variant: active

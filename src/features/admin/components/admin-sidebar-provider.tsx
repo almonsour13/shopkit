@@ -12,6 +12,9 @@ type AdminSidebarContextValue = {
     openSidebar: () => void;
     closeSidebar: () => void;
     isOpen: boolean;
+    collapseSidebar: () => void;
+    expandSidebar: () => void;
+    isCollapsed: boolean;
 };
 
 const AdminSidebarContext = createContext<AdminSidebarContextValue | null>(
@@ -24,13 +27,23 @@ type AdminSidebarProviderProps = {
 
 export function AdminSidebarProvider({ children }: AdminSidebarProviderProps) {
     const [isOpen, setIsOpen] = useState(false);
+    const [isCollapsed, setIsCollapsed] = useState(false);
 
     const openSidebar = useCallback(() => setIsOpen(true), []);
     const closeSidebar = useCallback(() => setIsOpen(false), []);
+    const collapseSidebar = useCallback(() => setIsCollapsed(true), []);
+    const expandSidebar = useCallback(() => setIsCollapsed(false), []);
 
     return (
         <AdminSidebarContext.Provider
-            value={{ isOpen, openSidebar, closeSidebar }}
+            value={{
+                isOpen,
+                openSidebar,
+                closeSidebar,
+                isCollapsed,
+                collapseSidebar,
+                expandSidebar,
+            }}
         >
             {children}
         </AdminSidebarContext.Provider>
