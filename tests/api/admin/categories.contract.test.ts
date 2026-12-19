@@ -1,8 +1,9 @@
 import { NextRequest } from "next/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { authMock, categoryMock } = vi.hoisted(() => ({
+const { authMock, categoryMock, productMock } = vi.hoisted(() => ({
     authMock: { requireAdmin: vi.fn() },
+    productMock: { count: vi.fn() },
     categoryMock: {
         create: vi.fn(),
         findFirst: vi.fn(),
@@ -11,7 +12,9 @@ const { authMock, categoryMock } = vi.hoisted(() => ({
 }));
 
 vi.mock("@/features/auth/session", () => authMock);
-vi.mock("@/server/infrastructure/prisma", () => ({ prisma: { category: categoryMock } }));
+vi.mock("@/server/infrastructure/prisma", () => ({
+    prisma: { category: categoryMock, product: productMock },
+}));
 
 import {
     GET as getAdminCategories,
@@ -40,6 +43,7 @@ describe("admin category API response contracts", () => {
         });
 
         it("returns categories in an items envelope with product counts", async () => {
+            productMock.count.mockResolvedValue(3);
             categoryMock.findMany.mockResolvedValue([
                 {
                     id: "category-1",
@@ -63,6 +67,11 @@ describe("admin category API response contracts", () => {
                         productCount: 4,
                     },
                 ],
+                // products that currently have no category
+                uncategorizedCount: 3,
+            });
+            expect(productMock.count).toHaveBeenCalledWith({
+                where: { categoryId: null, deletedAt: null },
             });
         });
 

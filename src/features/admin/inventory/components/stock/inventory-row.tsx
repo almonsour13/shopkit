@@ -116,7 +116,7 @@ export default function InventoryRow({ product }: InventoryRowProps) {
                         aria-label={`Count stock for ${product.name}`}
                     >
                         <ClipboardCheck data-icon="inline-start" aria-hidden />
-                        Count
+                        Count stock
                     </Button>
                     <Button
                         size="sm"

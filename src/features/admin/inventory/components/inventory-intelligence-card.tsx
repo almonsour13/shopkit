@@ -2,7 +2,11 @@
 
 import DashboardCard from "@/shared/components/dashboard-card";
 import { useInventoryIntelligence } from "@/features/admin/inventory/hooks/use-inventory-intelligence";
+import AddStockDialog from "@/features/admin/product/components/add-stock-dialog";
 import { Badge } from "@/shared/components/ui/badge";
+import { Button } from "@/shared/components/ui/button";
+import { PackagePlus } from "lucide-react";
+import { useState } from "react";
 
 const VISIBLE = 5;
 const URGENT_DAYS = 7;
@@ -15,6 +19,9 @@ function formatCover(stocks: number, days: number) {
 
 export default function InventoryIntelligenceCard() {
     const query = useInventoryIntelligence();
+    const [selected, setSelected] = useState<
+        NonNullable<typeof query.data>["data"][number] | null
+    >(null);
     const items = query.data?.data ?? [];
     const meta = query.data?.meta;
 
@@ -63,6 +70,16 @@ export default function InventoryIntelligenceCard() {
                                 {urgent && (
                                     <Badge variant="destructive">Urgent</Badge>
                                 )}
+                                <Button
+                                    type="button"
+                                    size="sm"
+                                    variant={urgent ? "default" : "outline"}
+                                    onClick={() => setSelected(item)}
+                                    aria-label={`Add stock for ${item.name}`}
+                                >
+                                    <PackagePlus data-icon="inline-start" aria-hidden />
+                                    Add stock
+                                </Button>
                             </div>
                         </li>
                     );
@@ -73,6 +90,14 @@ export default function InventoryIntelligenceCard() {
                     Showing {VISIBLE} of {items.length} products. Suggested
                     quantities cover {meta?.targetCoverageDays ?? 30} days of sales.
                 </p>
+            )}
+            {selected && (
+                <AddStockDialog
+                    product={selected}
+                    suggestedQuantity={selected.recommendedRestock}
+                    open
+                    onOpenChange={(open) => !open && setSelected(null)}
+                />
             )}
         </DashboardCard>
     );

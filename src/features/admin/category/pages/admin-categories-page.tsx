@@ -6,7 +6,11 @@ import CategoriesList from "@/features/admin/category/components/categories-list
 import DeleteCategoryDialog from "@/features/admin/category/components/delete-category-dialog";
 import EditCategoryDialog from "@/features/admin/category/components/edit-category-dialog";
 import type { AdminCategory } from "@/features/admin/category/hooks/use-admin-categories";
-import { useAdminCategories } from "@/features/admin/category/hooks/use-admin-categories";
+import {
+    useAdminCategories,
+    useUncategorizedProductCount,
+} from "@/features/admin/category/hooks/use-admin-categories";
+import { UNCATEGORIZED_FILTER } from "@/features/admin/product/constants";
 import { EmptyState } from "@/shared/components/empty-state";
 import { ErrorState } from "@/shared/components/error-state";
 import { SearchInput } from "@/shared/components/search-input";
@@ -14,6 +18,7 @@ import { TableSkeleton } from "@/shared/components/table-skeleton";
 import { Button } from "@/shared/components/ui/button";
 import { errorMessage } from "@/shared/lib/api";
 import { Plus } from "lucide-react";
+import Link from "next/link";
 import { useMemo, useState } from "react";
 
 export default function AdminCategoriesPage() {
@@ -24,6 +29,7 @@ export default function AdminCategoriesPage() {
         error,
         refetch,
     } = useAdminCategories();
+    const { data: uncategorized = 0 } = useUncategorizedProductCount();
     const [editing, setEditing] = useState<AdminCategory | null>(null);
     const [deleting, setDeleting] = useState<AdminCategory | null>(null);
     const [search, setSearch] = useState("");
@@ -83,6 +89,28 @@ export default function AdminCategoriesPage() {
                                 {rows.length === 1 ? "category" : "categories"}
                             </p>
                         </div>
+
+                        {uncategorized > 0 && (
+                            <p className="rounded-lg border bg-card p-3 text-sm">
+                                <span className="font-medium tabular-nums">
+                                    {uncategorized}{" "}
+                                    {uncategorized === 1
+                                        ? "product has"
+                                        : "products have"}{" "}
+                                    no category.
+                                </span>{" "}
+                                <span className="text-muted-foreground">
+                                    They are missing from category filters in
+                                    your store.{" "}
+                                </span>
+                                <Link
+                                    href={`/admin/products?category=${UNCATEGORIZED_FILTER}`}
+                                    className="text-primary underline-offset-2 hover:underline"
+                                >
+                                    View {uncategorized === 1 ? "it" : "them"}
+                                </Link>
+                            </p>
+                        )}
 
                         {rows.length === 0 ? (
                             <EmptyState

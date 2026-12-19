@@ -33,12 +33,15 @@ import { useForm, useWatch, type SubmitHandler } from "react-hook-form";
 
 type AddStockDialogProps = {
     product: Pick<AdminProduct, "id" | "name" | "stocks" | "lowStockAt">;
+    /** Quantity filled in when the dialog opens, e.g. a restock suggestion. */
+    suggestedQuantity?: number;
     open: boolean;
     onOpenChange: (open: boolean) => void;
 };
 
 export default function AddStockDialog({
     product,
+    suggestedQuantity,
     open,
     onOpenChange,
 }: AddStockDialogProps) {
@@ -57,8 +60,13 @@ export default function AddStockDialog({
     });
 
     useEffect(() => {
-        if (open) reset({ quantity: "", note: "" });
-    }, [open, reset]);
+        if (open) {
+            reset({
+                quantity: suggestedQuantity ? String(suggestedQuantity) : "",
+                note: "",
+            });
+        }
+    }, [open, reset, suggestedQuantity]);
 
     const quantity = Number(useWatch({ control, name: "quantity" }));
     const isValidQuantity = Number.isInteger(quantity) && quantity > 0;
@@ -109,7 +117,11 @@ export default function AddStockDialog({
                         {errors.quantity ? (
                             <FieldError>{errors.quantity.message}</FieldError>
                         ) : (
-                            <FieldDescription>Added on top of the current stock.</FieldDescription>
+                            <FieldDescription>
+                                {suggestedQuantity
+                                    ? "Filled in from recent sales. Change it if you received a different amount."
+                                    : "Added on top of the current stock."}
+                            </FieldDescription>
                         )}
                         <QuickAddStockButtons disabled={isBusy} onSelect={addQuick} />
                     </Field>

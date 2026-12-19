@@ -6,7 +6,11 @@ import { z } from "zod";
 const actionSchema = z.discriminatedUnion("action", [
     z.object({
         action: z.literal("VOID"),
-        reason: z.string().trim().min(1, "Enter a reason for voiding this sale").max(300),
+        reason: z
+            .string({ error: "Enter a reason for voiding this sale" })
+            .trim()
+            .min(1, "Enter a reason for voiding this sale")
+            .max(300),
     }),
     z.object({ action: z.literal("RETURN") }),
 ]);

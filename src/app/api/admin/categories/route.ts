@@ -94,13 +94,19 @@ export async function GET() {
     if (!admin) return json({ message: "Unauthorized" }, 401);
 
     try {
-        const rows = await prisma.category.findMany({
-            select,
-            orderBy: [{ name: "asc" }, { id: "asc" }],
-        });
+        const [rows, uncategorizedCount] = await Promise.all([
+            prisma.category.findMany({
+                select,
+                orderBy: [{ name: "asc" }, { id: "asc" }],
+            }),
+            // Products left without a category, e.g. after deleting one.
+            prisma.product.count({
+                where: { categoryId: null, deletedAt: null },
+            }),
+        ]);
 
         // no CDN caching: admins must see new categories immediately
-        return json({ items: rows.map(toItem) });
+        return json({ items: rows.map(toItem), uncategorizedCount });
     } catch (e) {
         console.error("[GET /admin/categories]", e);
         return json({ message: "Something went wrong" }, 500);

@@ -119,6 +119,20 @@ describe("POST /api/admin/sales/:number/actions", () => {
         expect(prismaMock.$transaction).not.toHaveBeenCalled();
     });
 
+    it("explains what is missing when the reason is left out entirely", async () => {
+        const response = await POST(makeRequest({ action: "VOID" }), {
+            params: Promise.resolve({ number: "204" }),
+        });
+
+        expect(response.status).toBe(400);
+        await expect(response.json()).resolves.toEqual(
+            expect.objectContaining({
+                message: expect.stringContaining("Enter a reason for voiding this sale"),
+            }),
+        );
+        expect(prismaMock.$transaction).not.toHaveBeenCalled();
+    });
+
     it("records a whole-sale return as a separate movement without voiding the sale", async () => {
         const tx = makeTransaction();
         prismaMock.$transaction.mockImplementation((callback) => callback(tx));
