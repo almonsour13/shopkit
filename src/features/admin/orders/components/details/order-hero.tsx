@@ -1,9 +1,10 @@
 // order-hero.tsx
 import { Badge } from "@/shared/components/ui/badge";
-import { Button } from "@/shared/components/ui/button";
+import { Button, buttonVariants } from "@/shared/components/ui/button";
 import { DateText } from "@/shared/components/date-text";
 import { cn } from "@/shared/lib/utils";
 import {
+    isOrderEditable,
     ORDER_ACTIONS,
     ORDER_STATUS_LABELS,
     ORDER_STATUS_STYLES,
@@ -11,6 +12,8 @@ import {
     type OrderStatus,
 } from "@/features/admin/orders/constants";
 import type { AdminOrderDetails } from "@/features/admin/orders/hooks/use-admin-order-details";
+import { Pencil } from "lucide-react";
+import Link from "next/link";
 
 const PRIMARY: OrderStatus[] = ["APPROVED", "COMPLETED"];
 const NEGATIVE: OrderStatus[] = ["REJECTED", "CANCELLED"];
@@ -33,13 +36,30 @@ export default function OrderHero({
                 <h2 className="text-3xl font-semibold tabular-nums tracking-tight">
                     Order #{order.number}
                 </h2>
-                <p className="text-sm text-muted-foreground">
-                    Placed <DateText value={order.createdAt} />
-                </p>
+                <div className="flex flex-col gap-1 text-sm text-muted-foreground">
+                    <p>
+                        Placed <DateText value={order.createdAt} />
+                    </p>
+                    <p>
+                        Last updated <DateText value={order.updatedAt} />
+                    </p>
+                </div>
             </div>
 
-            {actions.length > 0 && (
+            {(actions.length > 0 || isOrderEditable(order.status)) && (
                 <div className="flex flex-wrap gap-2">
+                    {isOrderEditable(order.status) && (
+                        <Link
+                            href={`/admin/orders/${order.number}/edit`}
+                            className={buttonVariants({
+                                variant: "outline",
+                                size: "lg",
+                            })}
+                        >
+                            <Pencil className="size-4" aria-hidden />
+                            Edit order
+                        </Link>
+                    )}
                     {[...actions]
                         .sort(
                             (a, b) =>

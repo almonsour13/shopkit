@@ -37,6 +37,9 @@ function getAdminPageDescription(pathname: string) {
     if (/^\/admin\/products\/[^/]+$/.test(normalizedPath)) {
         return "Review product information, pricing, and inventory details.";
     }
+    if (/^\/admin\/orders\/[^/]+\/edit$/.test(normalizedPath)) {
+        return "Update items, customer details, and notes for a pending order.";
+    }
     if (/^\/admin\/orders\/[^/]+$/.test(normalizedPath)) {
         return "Review order items, customer details, payment status, and fulfillment information.";
     }

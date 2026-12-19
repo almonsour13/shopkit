@@ -1,6 +1,18 @@
+import { updateOrderSchema } from "@/features/admin/orders/schema";
+import {
+    getAdminOrderDetails,
+    OrderEditError,
+    updatePendingOrder,
+} from "@/features/admin/orders/server";
 import { requireAdmin } from "@/features/auth/session";
 import { json } from "@/server/infrastructure/http";
-import { prisma } from "@/server/infrastructure/prisma";
+
+const parseOrderNumber = (raw: string) => {
+    const number = Number(raw);
+    return Number.isInteger(number) && number >= 1 && number <= 2_147_483_647
+        ? number
+        : null;
+};
 
 export async function GET(
     _req: Request,
@@ -9,78 +21,57 @@ export async function GET(
     const admin = await requireAdmin();
     if (!admin) return json({ message: "Unauthorized" }, 401);
 
-    const { number: raw } = await params;
-    const number = Number(raw);
-    if (!Number.isInteger(number) || number < 1 || number > 2_147_483_647) {
-        return json({ message: "Order not found" }, 404);
+    const number = parseOrderNumber((await params).number);
+    if (!number) return json({ message: "Order not found" }, 404);
+
+    try {
+        const order = await getAdminOrderDetails(number);
+        if (!order) return json({ message: "Order not found" }, 404);
+        return json(order);
+    } catch (error) {
+        console.error("[GET /admin/orders/:number]", error);
+        return json({ message: "Something went wrong" }, 500);
+    }
+}
+
+export async function PATCH(
+    req: Request,
+    { params }: { params: Promise<{ number: string }> },
+) {
+    const admin = await requireAdmin();
+    if (!admin) return json({ message: "Unauthorized" }, 401);
+
+    const number = parseOrderNumber((await params).number);
+    if (!number) return json({ message: "Order not found" }, 404);
+
+    let body: unknown;
+    try {
+        body = await req.json();
+    } catch {
+        return json({ message: "Invalid JSON body" }, 400);
+    }
+
+    const parsed = updateOrderSchema.safeParse(body);
+    if (!parsed.success) {
+        return json(
+            {
+                message: "Invalid order data",
+                fieldErrors: parsed.error.flatten().fieldErrors,
+            },
+            400,
+        );
     }
 
     try {
-        const order = await prisma.order.findUnique({
-            where: { number },
-            select: {
-                id: true,
-                number: true,
-                status: true,
-                total: true,
-                createdAt: true,
-                updatedAt: true,
-                reviewedAt: true,
-                reviewedBy: { select: { name: true } },
-                rejectionReason: true,
-                completedAt: true,
-                cancelledAt: true,
-                voidedAt: true,
-                voidReason: true,
-                voidedBy: { select: { name: true } },
-                returnedAt: true,
-                items: {
-                    orderBy: { productName: "asc" },
-                    select: {
-                        id: true,
-                        productName: true,
-                        productSku: true,
-                        unitPrice: true,
-                        quantity: true,
-                        lineTotal: true,
-                        product: {
-                            select: {
-                                slug: true,
-                                deletedAt: true,
-                                stocks: true,
-                                images: {
-                                    orderBy: { position: "asc" },
-                                    take: 1,
-                                    select: { url: true },
-                                },
-                            },
-                        },
-                    },
-                },
-            },
-        });
-
+        await updatePendingOrder(number, parsed.data);
+        const order = await getAdminOrderDetails(number);
         if (!order) return json({ message: "Order not found" }, 404);
-
-        return json({
-            ...order,
-            total: Number(order.total),
-            items: order.items.map(({ product, unitPrice, lineTotal, ...item }) => ({
-                ...item,
-                unitPrice: Number(unitPrice),
-                lineTotal: Number(lineTotal),
-                product:
-                    product && !product.deletedAt
-                        ? {
-                              slug: product.slug,
-                              stocks: product.stocks,
-                              imageUrl: product.images[0]?.url ?? null,
-                          }
-                        : null,
-            })),
-        });
+        return json(order);
     } catch (error) {
-        console.error("[GET /admin/orders/:number]", error);
+        if (error instanceof OrderEditError) {
+            return json({ message: error.message }, error.status);
+        }
+        console.error("[PATCH /admin/orders/:number]", error);
         return json({ message: "Something went wrong" }, 500);
     }
 }

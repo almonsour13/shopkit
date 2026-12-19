@@ -14,6 +14,8 @@ export const ORDER_SOURCE_LABELS = {
     WALK_IN: "Walk-in",
 } as const;
 
+export type OrderSource = keyof typeof ORDER_SOURCE_LABELS;
+
 export const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
     PENDING: "Pending",
     APPROVED: "Approved",
@@ -44,6 +46,12 @@ export const ORDER_TRANSITIONS: Record<OrderStatus, OrderStatus[]> = {
     CANCELLED: [],
     VOIDED: [],
 };
+
+// Items and customer details can only change before the order is reviewed.
+export const ORDER_EDITABLE_STATUSES: OrderStatus[] = ["PENDING"];
+
+export const isOrderEditable = (status: OrderStatus) =>
+    ORDER_EDITABLE_STATUSES.includes(status);
 
 // Statuses a sale can be voided or returned from. The sales action reads this
 // list, so the rule lives in one place. CHANGED: was ["APPROVED", "COMPLETED"],

@@ -16,6 +16,12 @@ export const orderKeys = {
     summary: () => [...orderKeys.all, "summary"] as const,
     detail: (number: string | number) =>
         [...orderKeys.all, "detail", number] as const,
+    productOptions: (filters: {
+        search: string;
+        category: string;
+        page: number;
+        limit: number;
+    }) => [...orderKeys.all, "product-options", filters] as const,
     productRevenue: (id: string) =>
         [...orderKeys.all, "product-revenue", id] as const,
     dashboard: {

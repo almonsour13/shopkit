@@ -1,0 +1,63 @@
+import { findOrderProductOptions } from "@/features/admin/orders/server";
+import { requireAdmin } from "@/features/auth/session";
+import type { Prisma } from "@/generated/prisma/client";
+import { json } from "@/server/infrastructure/http";
+import { buildMeta, parsePagination } from "@/shared/lib/pagination";
+import { NextRequest } from "next/server";
+
+export async function GET(request: NextRequest) {
+    const admin = await requireAdmin();
+    if (!admin) return json({ message: "Unauthorized" }, 401);
+
+    const sp = request.nextUrl.searchParams;
+    const { page, limit, skip } = parsePagination(sp, {
+        defaultLimit: 12,
+        maxLimit: 48,
+    });
+    const search = sp.get("search")?.trim().slice(0, 100);
+    const categoryIdentifier = sp.get("category")?.trim() || undefined;
+
+    const where: Prisma.ProductWhereInput = {
+        status: "ACTIVE",
+        deletedAt: null,
+        stocks: { gt: 0 },
+        ...(categoryIdentifier
+            ? {
+                  category: {
+                      is: {
+                          OR: [
+                              { id: categoryIdentifier },
+                              { slug: categoryIdentifier },
+                          ],
+                      },
+                  },
+              }
+            : {}),
+        ...(search
+            ? {
+                  OR: [
+                      { name: { contains: search, mode: "insensitive" } },
+                      { sku: { contains: search, mode: "insensitive" } },
+                      {
+                          description: {
+                              contains: search,
+                              mode: "insensitive",
+                          },
+                      },
+                  ],
+              }
+            : {}),
+    };
+
+    try {
+        const { items, total } = await findOrderProductOptions(
+            where,
+            skip,
+            limit,
+        );
+        return json({ items, meta: buildMeta(page, limit, total) });
+    } catch (error) {
+        console.error("[GET /api/admin/orders/product-options]", error);
+        return json({ message: "Failed to load products" }, 500);
+    }
+}

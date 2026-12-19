@@ -1,20 +1,29 @@
-import type { OrderStatus } from "@/features/admin/orders/constants";
+import type {
+    OrderSource,
+    OrderStatus,
+} from "@/features/admin/orders/constants";
 import { orderKeys } from "@/features/admin/orders/query-keys";
 import { api } from "@/shared/lib/api";
+import type { ProductStatus } from "@/shared/types";
 import { useQuery } from "@tanstack/react-query";
 import { isAxiosError } from "axios";
 import { useParams } from "next/navigation";
 
 export type AdminOrderItem = {
     id: string;
+    productId: string | null;
     productName: string;
     productSku: string;
     unitPrice: number;
     quantity: number;
     lineTotal: number;
     product: {
+        id: string;
         slug: string;
+        status: ProductStatus;
         stocks: number;
+        lowStockAt: number;
+        price: number;
         imageUrl: string | null;
     } | null;
 };
@@ -23,7 +32,11 @@ export type AdminOrderDetails = {
     id: string;
     number: number;
     status: OrderStatus;
+    source: OrderSource;
     total: number;
+    customerName: string | null;
+    customerContact: string | null;
+    note: string | null;
     createdAt: string;
     updatedAt: string;
     reviewedAt: string | null;

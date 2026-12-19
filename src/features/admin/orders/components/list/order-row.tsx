@@ -1,4 +1,5 @@
 import {
+    isOrderEditable,
     ORDER_SOURCE_LABELS,
     ORDER_STATUS_LABELS,
     ORDER_STATUS_STYLES,
@@ -60,15 +61,28 @@ export default function OrderRow({ order }: OrderRowProps) {
                 {order.reviewedBy?.name ?? "—"}
             </TableCell>
             <TableCell className="text-right">
-                <Link
-                    href={`/admin/orders/${order.number}`}
-                    className={buttonVariants({
-                        variant: "outline",
-                        size: "sm",
-                    })}
-                >
-                    View
-                </Link>
+                <div className="flex justify-end gap-2">
+                    {isOrderEditable(order.status) && (
+                        <Link
+                            href={`/admin/orders/${order.number}/edit`}
+                            className={buttonVariants({
+                                variant: "outline",
+                                size: "sm",
+                            })}
+                        >
+                            Edit
+                        </Link>
+                    )}
+                    <Link
+                        href={`/admin/orders/${order.number}`}
+                        className={buttonVariants({
+                            variant: "outline",
+                            size: "sm",
+                        })}
+                    >
+                        View
+                    </Link>
+                </div>
             </TableCell>
         </TableRow>
     );

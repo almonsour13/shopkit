@@ -1,0 +1,188 @@
+import type { AdminOrderDetails } from "@/features/admin/orders/hooks/use-admin-order-details";
+import {
+    lineTotalFromPrice,
+    summarizeLines,
+} from "@/features/admin/orders/lib/order-lines";
+import { maxLineQuantity } from "@/features/admin/orders/lib/pos-cart";
+import type { Product, ProductStatus } from "@/shared/types";
+
+export type OrderEditProduct = {
+    id: string;
+    name: string;
+    sku: string;
+    price: number;
+    stocks: number;
+    lowStockAt: number;
+    status: ProductStatus;
+    imageUrl: string | null;
+};
+
+export type OrderEditLine = {
+    key: string;
+    orderItemId?: string;
+    productId: string | null;
+    productName: string;
+    productSku: string;
+    unitPrice: number;
+    quantity: number;
+    product: OrderEditProduct | null;
+    imageUrl: string | null;
+};
+
+export type OrderEditDetails = {
+    customerName: string;
+    customerContact: string;
+    note: string;
+};
+
+export type UpdateOrderPayload = {
+    items: Array<{
+        orderItemId?: string;
+        productId: string | null;
+        quantity: number;
+    }>;
+    customerName: string;
+    customerContact: string;
+    note: string;
+    expectedUpdatedAt: string;
+};
+
+const toEditProduct = (product: Product): OrderEditProduct => ({
+    id: product.id,
+    name: product.name,
+    sku: product.sku,
+    price: Number(product.price),
+    stocks: product.stocks,
+    lowStockAt: product.lowStockAt,
+    status: "ACTIVE",
+    imageUrl: product.images[0] ?? null,
+});
+
+export function buildOrderEditLines(
+    order: AdminOrderDetails,
+): OrderEditLine[] {
+    return order.items.map((item) => ({
+        key: item.id,
+        orderItemId: item.id,
+        productId: item.productId,
+        productName: item.productName,
+        productSku: item.productSku,
+        unitPrice: item.unitPrice,
+        quantity: item.quantity,
+        product: item.product
+            ? {
+                  id: item.product.id,
+                  name: item.productName,
+                  sku: item.productSku,
+                  price: item.product.price,
+                  stocks: item.product.stocks,
+                  lowStockAt: item.product.lowStockAt,
+                  status: item.product.status,
+                  imageUrl: item.product.imageUrl,
+              }
+            : null,
+        imageUrl: item.product?.imageUrl ?? null,
+    }));
+}
+
+export function addProductToOrderEdit(
+    lines: OrderEditLine[],
+    product: Product,
+) {
+    if (product.stocks < 1) return lines;
+
+    const existing = lines.find((line) => line.productId === product.id);
+    if (existing) {
+        const max = maxLineQuantity(product);
+        if (existing.quantity >= max) return lines;
+
+        return lines.map((line) =>
+            line.key === existing.key
+                ? {
+                      ...line,
+                      quantity: Math.min(line.quantity + 1, max),
+                      product: toEditProduct(product),
+                      imageUrl: product.images[0] ?? null,
+                  }
+                : line,
+        );
+    }
+
+    return [
+        ...lines,
+        {
+            key: product.id,
+            productId: product.id,
+            productName: product.name,
+            productSku: product.sku,
+            unitPrice: Number(product.price),
+            quantity: 1,
+            product: toEditProduct(product),
+            imageUrl: product.images[0] ?? null,
+        },
+    ];
+}
+
+export function setOrderEditLineQuantity(
+    lines: OrderEditLine[],
+    key: string,
+    nextQuantity: number,
+) {
+    if (!Number.isFinite(nextQuantity)) return lines;
+
+    return lines.flatMap((line) => {
+        if (line.key !== key) return [line];
+        if (nextQuantity < 1) return [];
+
+        const available = Boolean(
+            line.product && line.product.status === "ACTIVE",
+        );
+        const max =
+            available && line.product
+                ? Math.max(line.quantity, maxLineQuantity(line.product))
+                : line.quantity;
+
+        return [
+            {
+                ...line,
+                quantity: Math.min(Math.floor(nextQuantity), max),
+            },
+        ];
+    });
+}
+
+export const orderEditLineTotal = (
+    line: Pick<OrderEditLine, "unitPrice" | "quantity">,
+) => lineTotalFromPrice(line.unitPrice, line.quantity);
+
+export function summarizeOrderEdit(lines: OrderEditLine[]) {
+    return summarizeLines(lines);
+}
+
+export function toUpdateOrderPayload(
+    lines: OrderEditLine[],
+    details: OrderEditDetails,
+    expectedUpdatedAt: string,
+): UpdateOrderPayload {
+    return {
+        items: lines.map((line) => ({
+            ...(line.orderItemId ? { orderItemId: line.orderItemId } : {}),
+            productId: line.productId,
+            quantity: line.quantity,
+        })),
+        customerName: details.customerName.trim(),
+        customerContact: details.customerContact.trim(),
+        note: details.note.trim(),
+        expectedUpdatedAt,
+    };
+}
+
+export function orderEditSnapshot(
+    lines: OrderEditLine[],
+    details: OrderEditDetails,
+    expectedUpdatedAt: string,
+) {
+    return JSON.stringify(
+        toUpdateOrderPayload(lines, details, expectedUpdatedAt),
+    );
+}
