@@ -1,11 +1,8 @@
 "use client";
 
-import PosProductTile from "@/features/admin/pos/components/pos-product-tile";
 import { ORDER_PICKER_GRID } from "@/features/admin/orders/constants";
-import {
-    CategoryTabs,
-    ProductCatalogPagination,
-} from "@/features/catalog";
+import PosProductTile from "@/features/admin/pos/components/pos-product-tile";
+import { CategoryTabs, ProductCatalogPagination } from "@/features/catalog";
 import { ProductGrid } from "@/shared/components/product-grid";
 import { SearchInput } from "@/shared/components/search-input";
 import { StatusPanel } from "@/shared/components/status-panel";
@@ -153,7 +150,7 @@ export default function OrderProductPicker({
         >
             {/* Stays at the top of the scroll area so search and categories
                 are always one tap away while browsing a long grid. */}
-            <div className="sticky top-0 z-10 -mx-4 flex flex-col gap-2 border-b bg-background px-4 pb-3 pt-1">
+            <div className="-mx-4 flex flex-col gap-2 bg-background px-4">
                 <SearchInput
                     search={search}
                     onSearchChange={onSearchChange}

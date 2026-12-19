@@ -28,7 +28,7 @@ export default function PosPayment({
         evaluation.state === "invalid" || evaluation.state === "short";
 
     return (
-        <div className="flex w-full flex-col gap-2">
+        <div className="hidden lg:flex w-full flex-col gap-2">
             <div className="flex items-center justify-between gap-3">
                 <label
                     htmlFor="pos-cash-received"
@@ -75,32 +75,29 @@ export default function PosPayment({
                 ))}
             </div>
             {/* Fixed height so the button below doesn't jump while typing. */}
-            <div role="status" aria-live="polite" className="min-h-8">
-                {evaluation.state === "change" && (
-                    <div className="flex items-center justify-between gap-3 rounded-md bg-primary/10 px-3 py-1.5 text-sm font-semibold text-primary">
-                        <span>Change due</span>
-                        <span className="tabular-nums">
-                            <MoneyText value={evaluation.amount} />
-                        </span>
-                    </div>
-                )}
-                {evaluation.state === "short" && (
-                    <p className="flex items-center justify-between gap-3 px-1 py-1.5 text-sm text-destructive">
+            <div role="status" aria-live="polite">
+                {evaluation.state === "exact" ? (
+                    <p className="text-sm text-muted-foreground">
+                        Exact amount — no change
+                    </p>
+                ) : evaluation.state === "short" ? (
+                    <p className="flex items-center justify-between gap-3  text-sm text-destructive">
                         <span>Short by</span>
                         <span className="font-semibold tabular-nums">
                             <MoneyText value={evaluation.amount} />
                         </span>
                     </p>
-                )}
-                {evaluation.state === "invalid" && (
-                    <p className="px-1 py-1.5 text-sm text-destructive">
+                ) : evaluation.state === "invalid" ? (
+                    <p className="text-sm text-destructive">
                         Enter a valid amount
                     </p>
-                )}
-                {evaluation.state === "exact" && (
-                    <p className="px-1 py-1.5 text-sm text-muted-foreground">
-                        Exact amount — no change
-                    </p>
+                ) : (
+                    <div className="flex items-center justify-between gap-3 text-sm font-semibold">
+                        <span>Change due</span>
+                        <span className="tabular-nums text-primary">
+                            <MoneyText value={evaluation.amount} />
+                        </span>
+                    </div>
                 )}
             </div>
         </div>

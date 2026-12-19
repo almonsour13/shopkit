@@ -1,5 +1,6 @@
 "use client";
 
+import { STORE_INFO } from "@/config/store-info";
 import { AdminPage, AdminPageContent, AdminPageHeader } from "@/features/admin";
 import PosCart from "@/features/admin/pos/components/pos-cart";
 import PosSaleSuccess from "@/features/admin/pos/components/pos-sale-success-dialog";
@@ -9,9 +10,8 @@ import { usePosCart } from "@/features/admin/pos/hooks/use-pos-cart";
 import { lineTotal } from "@/features/admin/pos/lib/pos-cart";
 import { evaluateCash } from "@/features/admin/pos/lib/pos-payment";
 import type { SaleReceipt } from "@/features/admin/pos/lib/pos-receipt";
-import { STORE_INFO } from "@/config/store-info";
-import { dateFormat } from "@/shared/lib/format";
 import { errorMessage } from "@/shared/lib/api";
+import { dateFormat } from "@/shared/lib/format";
 import { useState } from "react";
 
 export default function PosPage() {
@@ -76,7 +76,7 @@ export default function PosPage() {
 
     return (
         <AdminPage>
-            <AdminPageHeader title="POS">
+            <AdminPageHeader title="POS" className="">
                 <h1>Point of sale</h1>
             </AdminPageHeader>
             <AdminPageContent contentClassName="pb-24 lg:pb-8">

@@ -115,7 +115,7 @@ export const ORDER_ACTIONS: Partial<
 // counter. lg drops to two columns because the order panel takes a third of
 // the width there. Shared with the edit page skeleton so loading matches.
 export const ORDER_PICKER_GRID =
-    "grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4";
+    "grid grid-cols-2 gap-y-2 md:gap-y-4 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4";
 
 export const ORDER_STATUS_BAR: Record<OrderStatus, string> = {
     PENDING: "bg-secondary",
