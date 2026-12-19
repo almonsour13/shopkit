@@ -1,13 +1,13 @@
-import type { Product } from "@/shared/types";
+import ProductGridSkeleton from "@/features/catalog/components/product-grid-skeleton";
 import ProductTile from "@/features/catalog/components/product-tile";
+import { CATALOG_GRID } from "@/features/catalog/constants";
 import { ProductGrid } from "@/shared/components/product-grid";
 import { StatusPanel } from "@/shared/components/status-panel";
 import { Button } from "@/shared/components/ui/button";
 import { COMMON_COPY } from "@/shared/lib/copy";
 import { cn } from "@/shared/lib/utils";
+import type { Product } from "@/shared/types";
 import { PackageSearch, TriangleAlert } from "lucide-react";
-import ProductGridSkeleton from "@/features/catalog/components/product-grid-skeleton";
-import { CATALOG_GRID } from "@/features/catalog/constants";
 
 type ProductCatalogResultsProps = {
     data: Product[] | undefined;
@@ -70,7 +70,11 @@ export default function ProductCatalogResults({
     return (
         <ProductGrid
             ariaBusy={isFetching}
-            className={cn(CATALOG_GRID, "transition-opacity", isFetching && "opacity-60")}
+            className={cn(
+                CATALOG_GRID,
+                "transition-opacity",
+                isFetching && "opacity-60",
+            )}
         >
             {data.map((product) => (
                 <ProductTile key={product.id} product={product} />

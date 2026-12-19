@@ -18,11 +18,11 @@ export default function Categories() {
 
     return (
         <Section id="categories" className="flex flex-col gap-6 px-0">
-            <div className="px-4">
+            <Section className="py-0">
                 <ContentContainer>
                     <SectionHeading title="Shop by category" />
                 </ContentContainer>
-            </div>
+            </Section>
             <ContentContainer className="px-0">
                 <ScrollAreaEdgeFade contentClassName="gap-2">
                     {isPending
@@ -30,7 +30,7 @@ export default function Categories() {
                               <div
                                   key={i}
                                   aria-hidden
-                                  className="h-20 w-52 shrink-0 animate-pulse rounded-xl bg-muted first:ml-4 md:first:ml-0"
+                                  className="h-20 w-52 shrink-0 animate-pulse rounded-xl bg-muted first:ml-2 md:first:ml-0"
                               />
                           ))
                         : categories?.map((c) => (
@@ -39,7 +39,7 @@ export default function Categories() {
                                   href={`/products?category=${c.slug}`}
                                   className={cn(
                                       "group flex shrink-0 items-center gap-3 rounded-md border bg-card p-2 pr-5 transition-colors",
-                                      "first:ml-4 last:mr-4 md:first:ml-0 md:last:mr-0",
+                                      "first:ml-2 last:mr-2 md:first:ml-0 md:last:mr-0",
                                       "hover:border-primary/40 hover:bg-muted/60",
                                       "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                                   )}

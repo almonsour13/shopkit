@@ -9,6 +9,7 @@ import { useProducts } from "@/features/catalog/hooks/use-products";
 import { ContentContainer } from "@/shared/components/content-container";
 import { PageHeader } from "@/shared/components/page-header";
 import { SearchInput } from "@/shared/components/search-input";
+import { Section } from "@/shared/components/section";
 import { Button } from "@/shared/components/ui/button";
 import { COMMON_COPY } from "@/shared/lib/copy";
 import { X } from "lucide-react";
@@ -41,7 +42,7 @@ function ProductsPage() {
     };
 
     return (
-        <div className="py-8 md:py-12 px-4">
+        <Section className="py-8 md:py-12">
             <ContentContainer className="flex flex-col gap-6">
                 <PageHeader
                     title={categoryName ?? "Products"}
@@ -109,7 +110,7 @@ function ProductsPage() {
                     />
                 )}
             </ContentContainer>
-        </div>
+        </Section>
     );
 }
 

@@ -43,7 +43,7 @@ export default function StoreHeader() {
     }, [menuOpen]);
 
     return (
-        <header className="sticky top-0 px-4 z-40 h-16 w-full border-b bg-background/85 backdrop-blur md:h-20">
+        <header className="sticky top-0 px-2 md:px-4 z-40 h-16 w-full border-b bg-background/85 backdrop-blur md:h-20">
             <ContentContainer className="relative grid h-full grid-cols-[1fr_auto_1fr] items-center gap-4 md:flex md:justify-between">
                 {/* left: menu button (mobile) / brand (desktop) */}
                 <div className="flex items-center">

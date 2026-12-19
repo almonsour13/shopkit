@@ -1,5 +1,5 @@
-import type { PageMeta } from "@/shared/types/pagination";
 import { Button } from "@/shared/components/ui/button";
+import type { PageMeta } from "@/shared/types/pagination";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
 type ProductCatalogPaginationProps = {
@@ -25,7 +25,7 @@ export default function ProductCatalogPagination({
     return (
         <nav
             aria-label="Pagination"
-            className="flex w-full items-center justify-between gap-4 border-t pt-6"
+            className="flex w-full items-center justify-between gap-4"
         >
             <Button
                 type="button"
@@ -39,7 +39,11 @@ export default function ProductCatalogPagination({
                 <span className="sr-only sm:hidden">Previous</span>
             </Button>
             <span className="text-sm tabular-nums text-muted-foreground">
-                Page <span className="font-semibold text-foreground">{meta.page}</span> of {meta.totalPages}
+                Page{" "}
+                <span className="font-semibold text-foreground">
+                    {meta.page}
+                </span>{" "}
+                of {meta.totalPages}
             </span>
             <Button
                 type="button"
