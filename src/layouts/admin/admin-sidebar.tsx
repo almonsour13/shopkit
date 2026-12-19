@@ -137,7 +137,7 @@ export default function AdminSidebar() {
                             className={cn(
                                 buttonVariants({
                                     variant: "ghost",
-                                    size: "2xl",
+                                    size: "xl",
                                 }),
                                 "w-full justify-start gap-3 px-3 text-muted-foreground hover:text-foreground",
                             )}

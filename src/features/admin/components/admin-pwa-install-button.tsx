@@ -158,7 +158,7 @@ export default function AdminPwaInstallButton() {
         <Button
             type="button"
             variant="ghost"
-            size="2xl"
+            size="xl"
             className="w-full justify-start gap-3 px-3 text-muted-foreground hover:text-foreground"
             onClick={isInstalled ? openApp : installApp}
         >
