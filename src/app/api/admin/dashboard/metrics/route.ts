@@ -1,5 +1,6 @@
 import { requirePermission } from "@/features/auth/session";
 import { json } from "@/server/infrastructure/http";
+import { logger } from "@/server/infrastructure/logger";
 import { prisma } from "@/server/infrastructure/prisma";
 import { returnedOrderWhere } from "@/server/order-filters";
 import { NextRequest } from "next/server";
@@ -7,6 +8,7 @@ import { NextRequest } from "next/server";
 const RANGES = [7, 30, 90];
 
 export async function GET(request: NextRequest) {
+    const log = logger.child({ route: "GET /api/admin/dashboard/metrics" });
     const access = await requirePermission("dashboard.view");
     if (!access.ok) return access.response;
 
@@ -81,7 +83,7 @@ export async function GET(request: NextRequest) {
             out,
         });
     } catch (e) {
-        console.error("[GET /admin/dashboard/metrics]", e);
+        log.error("Failed to load dashboard metrics", { error: e, days });
         return json({ message: "Something went wrong" }, 500);
     }
 }

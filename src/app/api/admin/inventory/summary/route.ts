@@ -1,11 +1,13 @@
 import { requirePermission } from "@/features/auth/session";
 import { Prisma } from "@/generated/prisma/client";
 import { json } from "@/server/infrastructure/http";
+import { logger } from "@/server/infrastructure/logger";
 import { prisma } from "@/server/infrastructure/prisma";
 
 const NO_STORE = { "Cache-Control": "private, no-store" };
 
 export async function GET() {
+    const log = logger.child({ route: "GET /api/admin/inventory/summary" });
     const access = await requirePermission("inventory.view");
     if (!access.ok) return access.response;
 
@@ -46,7 +48,7 @@ export async function GET() {
             { headers: NO_STORE },
         );
     } catch (error) {
-        console.error("[GET /admin/inventory/summary]", error);
+        log.error("Failed to load inventory summary", { error });
 
         return json(
             { message: "Something went wrong" },

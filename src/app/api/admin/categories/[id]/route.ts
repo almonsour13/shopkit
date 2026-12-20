@@ -3,6 +3,7 @@ import { categoryFormSchema } from "@/features/admin/category/schema";
 import { requirePermission } from "@/features/auth/session";
 import { Prisma } from "@/generated/prisma/client"; // adjust to your generator output
 import { json } from "@/server/infrastructure/http";
+import { logger } from "@/server/infrastructure/logger";
 import { prisma } from "@/server/infrastructure/prisma";
 
 type Ctx = { params: Promise<{ id: string }> };
@@ -19,6 +20,7 @@ const isCode = (e: unknown, code: string) =>
     e instanceof Prisma.PrismaClientKnownRequestError && e.code === code;
 
 export async function PATCH(req: Request, { params }: Ctx) {
+    const log = logger.child({ route: "PATCH /api/admin/categories/:id" });
     const access = await requirePermission("categories.manage");
     if (!access.ok) return access.response;
 
@@ -71,6 +73,7 @@ export async function PATCH(req: Request, { params }: Ctx) {
             metadata: { from: existing.name, to: category.name },
         });
 
+        log.info("Category updated", { categoryId: category.id });
         return json({ ...category, productCount: _count.products });
     } catch (e) {
         if (isCode(e, "P2025")) {
@@ -82,12 +85,13 @@ export async function PATCH(req: Request, { params }: Ctx) {
                 409,
             );
         }
-        console.error("[PATCH /admin/categories/:id]", e);
+        log.error("Failed to update category", { error: e, categoryId: id });
         return json({ message: "Something went wrong" }, 500);
     }
 }
 
 export async function DELETE(_req: Request, { params }: Ctx) {
+    const log = logger.child({ route: "DELETE /api/admin/categories/:id" });
     const access = await requirePermission("categories.manage");
     if (!access.ok) return access.response;
 
@@ -111,12 +115,13 @@ export async function DELETE(_req: Request, { params }: Ctx) {
             metadata: { slug: existing.slug },
         });
 
+        log.info("Category deleted", { categoryId: id });
         return json({ ok: true });
     } catch (e) {
         if (isCode(e, "P2025")) {
             return json({ message: "Category not found" }, 404);
         }
-        console.error("[DELETE /admin/categories/:id]", e);
+        log.error("Failed to delete category", { error: e, categoryId: id });
         return json({ message: "Something went wrong" }, 500);
     }
 }

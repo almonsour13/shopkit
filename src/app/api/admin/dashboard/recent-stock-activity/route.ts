@@ -1,8 +1,10 @@
 import { requirePermission } from "@/features/auth/session";
 import { json } from "@/server/infrastructure/http";
+import { logger } from "@/server/infrastructure/logger";
 import { prisma } from "@/server/infrastructure/prisma";
 
 export async function GET() {
+    const log = logger.child({ route: "GET /api/admin/dashboard/recent-stock-activity" });
     const access = await requirePermission("dashboard.view");
     if (!access.ok) return access.response;
 
@@ -23,7 +25,7 @@ export async function GET() {
 
         return json(movements);
     } catch (e) {
-        console.error("[GET /admin/dashboard/recent-stock-activity]", e);
+        log.error("Failed to load recent stock activity", { error: e });
         return json({ message: "Something went wrong" }, 500);
     }
 }

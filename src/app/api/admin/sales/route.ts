@@ -1,6 +1,7 @@
 import { requirePermission } from "@/features/auth/session";
 import { OrderSource, type Prisma } from "@/generated/prisma/client";
 import { json } from "@/server/infrastructure/http";
+import { logger } from "@/server/infrastructure/logger";
 import { prisma } from "@/server/infrastructure/prisma";
 import { buildMeta, parsePagination } from "@/shared/lib/pagination";
 import { NextRequest } from "next/server";
@@ -14,6 +15,7 @@ const parseDate = (value: string | null) => {
 };
 
 export async function GET(request: NextRequest) {
+    const log = logger.child({ route: "GET /api/admin/sales" });
     const access = await requirePermission("sales.view");
     if (!access.ok) return access.response;
 
@@ -140,7 +142,7 @@ export async function GET(request: NextRequest) {
             meta: buildMeta(page, limit, total),
         });
     } catch (error) {
-        console.error("[GET /api/admin/sales]", error);
+        log.error("Failed to load sales", { error, page, limit });
         return json({ message: "Failed to load sales" }, 500);
     }
 }

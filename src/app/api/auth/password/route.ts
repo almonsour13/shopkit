@@ -6,9 +6,11 @@ import {
     setAuthSessionCookie,
 } from "@/features/auth/session";
 import { json } from "@/server/infrastructure/http";
+import { logger } from "@/server/infrastructure/logger";
 import { prisma } from "@/server/infrastructure/prisma";
 
 export async function POST(request: Request) {
+    const log = logger.child({ route: "POST /api/auth/password" });
     const admin = await requireAdmin();
     if (!admin) {
         return json({ message: "Unauthorized" }, { status: 401 });
@@ -45,6 +47,9 @@ export async function POST(request: Request) {
             !user ||
             !(await bcrypt.compare(parsed.data.currentPassword, user.password))
         ) {
+            log.warn("Password change rejected: current password is incorrect", {
+                adminId: admin.id,
+            });
             return json(
                 { message: "Current password is incorrect" },
                 { status: 401 },
@@ -62,9 +67,10 @@ export async function POST(request: Request) {
         });
 
         const token = await createAuthSession(admin.id, updatedUser.sessionVersion);
+        log.info("Admin password changed", { adminId: admin.id });
         return setAuthSessionCookie(json({ success: true }), token);
     } catch (error) {
-        console.error("POST /api/auth/password:", error);
+        log.error("Failed to change password", { error, adminId: admin.id });
         return json(
             { message: "Unable to change your password" },
             { status: 500 },

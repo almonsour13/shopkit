@@ -1,10 +1,12 @@
 import { requirePermission } from "@/features/auth/session";
 import { json } from "@/server/infrastructure/http";
+import { logger } from "@/server/infrastructure/logger";
 import { prisma } from "@/server/infrastructure/prisma";
 
 const NO_STORE = { "Cache-Control": "private, no-store" };
 
 export async function GET() {
+    const log = logger.child({ route: "GET /api/admin/dashboard/recent-orders" });
     const access = await requirePermission("dashboard.view");
     if (!access.ok) return access.response;
 
@@ -49,7 +51,7 @@ export async function GET() {
             { headers: NO_STORE },
         );
     } catch (e) {
-        console.error("[GET /admin/dashboard/recent-orders]", e);
+        log.error("Failed to load recent orders", { error: e });
         return json({ message: "Something went wrong" }, 500);
     }
 }

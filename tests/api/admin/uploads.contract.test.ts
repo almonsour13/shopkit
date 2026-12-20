@@ -6,6 +6,7 @@ const { requirePermissionMock, saveImageMock, signatureMock } = vi.hoisted(() =>
     signatureMock: vi.fn(),
 }));
 
+vi.mock("server-only", () => ({}));
 vi.mock("@/features/auth/session", () => ({
     requirePermission: requirePermissionMock,
 }));

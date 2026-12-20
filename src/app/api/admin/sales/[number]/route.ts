@@ -1,11 +1,13 @@
 import { requirePermission } from "@/features/auth/session";
 import { json } from "@/server/infrastructure/http";
+import { logger } from "@/server/infrastructure/logger";
 import { prisma } from "@/server/infrastructure/prisma";
 
 export async function GET(
     _request: Request,
     { params }: { params: Promise<{ number: string }> },
 ) {
+    const log = logger.child({ route: "GET /api/admin/sales/:number" });
     const access = await requirePermission("sales.view");
     if (!access.ok) return access.response;
 
@@ -123,7 +125,7 @@ export async function GET(
             })),
         });
     } catch (error) {
-        console.error("[GET /api/admin/sales/:number]", error);
+        log.error("Failed to load sale", { error, saleNumber: number });
         return json({ message: "Failed to load sale" }, 500);
     }
 }

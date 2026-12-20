@@ -1,4 +1,5 @@
 import { json } from "@/server/infrastructure/http";
+import { logger } from "@/server/infrastructure/logger";
 import { prisma } from "@/server/infrastructure/prisma";
 import { z } from "zod";
 
@@ -15,6 +16,7 @@ const orderValidateSchema = z.object({
 });
 
 export async function POST(request: Request) {
+    const log = logger.child({ route: "POST /api/order/validate" });
     let body: unknown;
     try {
         body = await request.json();
@@ -41,7 +43,10 @@ export async function POST(request: Request) {
             products: rows.map((p) => ({ ...p, price: Number(p.price) })),
         });
     } catch (error) {
-        console.error("POST /api/order/validate:", error);
+        log.error("Failed to validate order", {
+            error,
+            itemCount: parsed.data.items.length,
+        });
         return json({ message: "Failed to verify order" }, 500);
     }
 }

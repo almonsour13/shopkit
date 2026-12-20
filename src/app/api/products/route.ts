@@ -4,9 +4,11 @@ import { findStoreProducts } from "@/features/catalog/server";
 import { buildMeta, parsePagination } from "@/shared/lib/pagination";
 import { escapeLikePattern } from "@/shared/lib/search";
 import { json } from "@/server/infrastructure/http";
+import { logger } from "@/server/infrastructure/logger";
 import { NextRequest } from "next/server";
 
 export async function GET(request: NextRequest) {
+    const log = logger.child({ route: "GET /api/products" });
     const sp = request.nextUrl.searchParams;
 
     const { page, limit, skip } = parsePagination(sp, {
@@ -70,7 +72,7 @@ export async function GET(request: NextRequest) {
             meta: buildMeta(page, limit, total),
         });
     } catch (e) {
-        console.error("[GET /api/products]", e);
+        log.error("Failed to load products", { error: e, page, limit });
         return json({ message: "Failed to load products" }, 500);
     }
 }

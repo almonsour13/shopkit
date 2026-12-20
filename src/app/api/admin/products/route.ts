@@ -8,6 +8,7 @@ import { recordAudit } from "@/features/admin/audit-log/server";
 import { requirePermission } from "@/features/auth/session";
 import { Prisma } from "@/generated/prisma/client";
 import { json } from "@/server/infrastructure/http";
+import { logger } from "@/server/infrastructure/logger";
 import { buildMeta, parsePagination } from "@/shared/lib/pagination";
 import { prisma } from "@/server/infrastructure/prisma";
 import {
@@ -21,6 +22,7 @@ const NO_STORE = { "Cache-Control": "private, no-store" };
 
 // Admin list: includes costPrice and unpublished products.
 export async function GET(request: NextRequest) {
+    const log = logger.child({ route: "GET /api/admin/products" });
     const access = await requirePermission("products.view");
     if (!access.ok) return access.response;
 
@@ -131,7 +133,7 @@ export async function GET(request: NextRequest) {
             { headers: NO_STORE },
         );
     } catch (e) {
-        console.error("[GET /api/admin/products]", e);
+        log.error("Failed to load products", { error: e, page, limit });
         return json(
             { message: "Failed to load products" },
             { status: 500, headers: NO_STORE },
@@ -140,6 +142,7 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
+    const log = logger.child({ route: "POST /api/admin/products" });
     const access = await requirePermission("products.manage");
     if (!access.ok) return access.response;
 
@@ -175,12 +178,13 @@ export async function POST(request: NextRequest) {
             metadata: { status: product.status, price: product.price },
         });
 
+        log.info("Product created", { productId: product.id, sku: product.sku });
         return json(product, {
             status: 201,
             headers: NO_STORE,
         });
     } catch (error) {
-        console.error("[POST /api/admin/products]", error);
+        log.error("Failed to create product", { error });
         return json(
             { message: "Failed to create product" },
             { status: 500, headers: NO_STORE },

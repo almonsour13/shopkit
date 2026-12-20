@@ -1,6 +1,7 @@
 import { recordAudit } from "@/features/admin/audit-log/server";
 import { requirePermission } from "@/features/auth/session";
 import { json } from "@/server/infrastructure/http";
+import { logger } from "@/server/infrastructure/logger";
 import { prisma } from "@/server/infrastructure/prisma";
 import { NextRequest } from "next/server";
 import { z } from "zod";
@@ -25,6 +26,7 @@ const stockSchema = z.union([
 const NO_STORE = { "Cache-Control": "private, no-store" };
 
 export async function PATCH(request: NextRequest, { params }: RouteContext) {
+    const log = logger.child({ route: "PATCH /api/admin/products/:id/stock" });
     const access = await requirePermission("inventory.manage");
     if (!access.ok) return access.response;
 
@@ -112,6 +114,10 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
         });
 
         if (!updated) {
+            log.warn("Stock update skipped", {
+                productId: product.id,
+                mode: auditData ? "count" : "restock",
+            });
             return json(
                 {
                     message: auditData
@@ -121,9 +127,14 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
                 { status: auditData ? 409 : 404, headers: NO_STORE },
             );
         }
+        log.info("Stock updated", {
+            productId: product.id,
+            mode: auditData ? "count" : "restock",
+            stocks: updated.stocks,
+        });
         return json(updated, { headers: NO_STORE });
     } catch (error) {
-        console.error("[PATCH /api/admin/products/[id]/stock]", error);
+        log.error("Failed to update stock", { error });
         return json({ message: "Failed to update stock" }, { status: 500, headers: NO_STORE });
     }
 }

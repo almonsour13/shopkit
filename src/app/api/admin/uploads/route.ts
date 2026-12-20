@@ -6,10 +6,12 @@ import {
     saveImage,
 } from "@/server/infrastructure/storage";
 import { json } from "@/server/infrastructure/http";
+import { logger } from "@/server/infrastructure/logger";
 
 const NO_STORE = { "Cache-Control": "private, no-store" };
 
 export async function POST(request: Request) {
+    const log = logger.child({ route: "POST /api/admin/uploads" });
     const access = await requirePermission("products.manage");
     if (!access.ok) return access.response;
 
@@ -55,9 +57,14 @@ export async function POST(request: Request) {
         }
 
         const stored = await saveImage(bytes, file.type);
+        log.info("Image uploaded", { storageKey: stored.storageKey });
         return json(stored, { headers: NO_STORE });
     } catch (error) {
-        console.error("[POST /api/admin/uploads]", error);
+        log.error("Failed to upload image", {
+            error,
+            fileType: file.type,
+            fileSize: file.size,
+        });
         return json(
             { message: "Failed to upload image" },
             { status: 500, headers: NO_STORE },

@@ -1,5 +1,6 @@
 import { requirePermission } from "@/features/auth/session";
 import { json } from "@/server/infrastructure/http";
+import { logger } from "@/server/infrastructure/logger";
 import { prisma } from "@/server/infrastructure/prisma";
 
 const DEFAULT_LIMIT = 20;
@@ -9,6 +10,9 @@ export async function GET(
     req: Request,
     { params }: { params: Promise<{ id: string }> },
 ) {
+    const log = logger.child({
+        route: "GET /api/admin/products/:id/stock-movements",
+    });
     const access = await requirePermission("inventory.view");
     if (!access.ok) return access.response;
 
@@ -49,7 +53,7 @@ export async function GET(
 
         return json(movements);
     } catch (e) {
-        console.error("[GET /products/:slug/stock-movements]", e);
+        log.error("Failed to load stock movements", { error: e, productKey: key });
         return json({ message: "Something went wrong" }, 500);
     }
 }

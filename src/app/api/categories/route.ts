@@ -1,5 +1,6 @@
 import type { Prisma } from "@/generated/prisma/client";
 import { json } from "@/server/infrastructure/http";
+import { logger } from "@/server/infrastructure/logger";
 import { prisma } from "@/server/infrastructure/prisma";
 
 // Only these fields ever leave the server on the public categories list.
@@ -16,6 +17,7 @@ const publicSelect = {
 
 // Public list of categories, used for the storefront filter and the home page.
 export async function GET() {
+    const log = logger.child({ route: "GET /api/categories" });
     try {
         const rows = await prisma.category.findMany({
             // hide categories with nothing to show customers
@@ -42,7 +44,7 @@ export async function GET() {
             },
         );
     } catch (error) {
-        console.error("GET /api/categories:", error);
+        log.error("Failed to load categories", { error });
 
         return json({ message: "Failed to load categories" }, 500);
     }

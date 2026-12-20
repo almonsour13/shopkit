@@ -1,8 +1,10 @@
 import { io } from "next/cache";
 import { getCurrentAdmin } from "@/features/auth/session";
 import { json } from "@/server/infrastructure/http";
+import { logger } from "@/server/infrastructure/logger";
 
 export async function GET() {
+    const log = logger.child({ route: "GET /api/auth/session" });
     await io();
 
     try {
@@ -20,7 +22,7 @@ export async function GET() {
             },
         });
     } catch (error) {
-        console.error("GET /api/auth/session:", error);
+        log.error("Failed to load session", { error });
         return json(
             { message: "Unable to load the current session." },
             { status: 500 },

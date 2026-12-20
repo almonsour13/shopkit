@@ -7,6 +7,7 @@ import {
 import { requirePermission } from "@/features/auth/session";
 import type { Prisma } from "@/generated/prisma/client";
 import { json } from "@/server/infrastructure/http";
+import { logger } from "@/server/infrastructure/logger";
 import { prisma } from "@/server/infrastructure/prisma";
 import { buildMeta, parsePagination } from "@/shared/lib/pagination";
 import { NextRequest } from "next/server";
@@ -14,6 +15,7 @@ import { NextRequest } from "next/server";
 const NO_STORE = { "Cache-Control": "private, no-store" };
 
 export async function GET(request: NextRequest) {
+    const log = logger.child({ route: "GET /api/admin/orders" });
     const access = await requirePermission("orders.view");
     if (!access.ok) return access.response;
 
@@ -107,12 +109,13 @@ export async function GET(request: NextRequest) {
             meta: buildMeta(page, limit, total),
         });
     } catch (e) {
-        console.error("[GET /api/admin/orders]", e);
+        log.error("Failed to load orders", { error: e, page, limit });
         return json({ message: "Failed to load orders" }, 500);
     }
 }
 
 export async function POST(request: Request) {
+    const log = logger.child({ route: "POST /api/admin/orders" });
     const access = await requirePermission("pos.use");
     if (!access.ok) return access.response;
 
@@ -139,15 +142,26 @@ export async function POST(request: Request) {
 
     try {
         const order = await createWalkInOrder(parsed.data, access.admin.id);
+        log.info("Walk-in sale completed", {
+            orderNumber: order.number,
+            itemCount: parsed.data.items.length,
+            total: order.total,
+        });
         return json(order, { status: 201, headers: NO_STORE });
     } catch (error) {
         if (error instanceof WalkInOrderStockConflict) {
+            log.warn("Walk-in sale rejected: insufficient stock", {
+                reason: error.message,
+            });
             return json(
                 { message: error.message },
                 { status: 409, headers: NO_STORE },
             );
         }
-        console.error("[POST /api/admin/orders]", error);
+        log.error("Failed to complete walk-in sale", {
+            error,
+            itemCount: parsed.data.items.length,
+        });
         return json(
             { message: "Unable to complete this sale. Please try again." },
             { status: 500, headers: NO_STORE },

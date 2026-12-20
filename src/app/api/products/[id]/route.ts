@@ -1,5 +1,6 @@
 import { findStoreProductByIdOrSlug } from "@/features/catalog/server";
 import { json } from "@/server/infrastructure/http";
+import { logger } from "@/server/infrastructure/logger";
 import { NextRequest } from "next/server";
 
 interface RouteContext {
@@ -10,6 +11,7 @@ interface RouteContext {
 
 // public product details
 export async function GET(_request: NextRequest, { params }: RouteContext) {
+    const log = logger.child({ route: "GET /api/products/:id" });
     try {
         const { id } = await params;
 
@@ -27,7 +29,7 @@ export async function GET(_request: NextRequest, { params }: RouteContext) {
             images: images.map((image) => image.url), // string[], as the UI expects
         });
     } catch (error) {
-        console.error("GET /api/products/[id]:", error);
+        log.error("Failed to load product", { error });
 
         return json({ message: "Failed to load product" }, 500);
     }

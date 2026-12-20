@@ -1,6 +1,7 @@
 import { createOrderSchema } from "@/features/order/schema";
 import { Prisma } from "@/generated/prisma/client";
 import { json } from "@/server/infrastructure/http";
+import { logger } from "@/server/infrastructure/logger";
 import { prisma } from "@/server/infrastructure/prisma";
 import {
     getClientAddress,
@@ -11,6 +12,7 @@ import {
 } from "@/server/order-rate-limit";
 
 export async function POST(request: Request) {
+    const log = logger.child({ route: "POST /api/order" });
     let body: unknown;
     try {
         body = await request.json();
@@ -142,6 +144,12 @@ export async function POST(request: Request) {
             );
         }
 
+        log.info("Online order placed", {
+            orderId: order.id,
+            orderNumber: order.number,
+            itemCount: order.items.length,
+            total: Number(order.total),
+        });
         return json(
             {
                 id: order.id,
@@ -163,9 +171,15 @@ export async function POST(request: Request) {
         );
     } catch (error) {
         if (error instanceof Prisma.PrismaClientKnownRequestError) {
-            console.error("POST /api/order database message:", error);
+            log.error("Database error while saving online order", {
+                error,
+                itemCount: parsed.data.items.length,
+            });
         } else {
-            console.error("POST /api/order:", error);
+            log.error("Failed to save online order", {
+                error,
+                itemCount: parsed.data.items.length,
+            });
         }
         return json(
             { message: "Unable to save the order. Please try again." },

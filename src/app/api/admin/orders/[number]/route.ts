@@ -7,6 +7,7 @@ import {
 } from "@/features/admin/orders/server";
 import { requirePermission } from "@/features/auth/session";
 import { json } from "@/server/infrastructure/http";
+import { logger } from "@/server/infrastructure/logger";
 import { prisma } from "@/server/infrastructure/prisma";
 
 const parseOrderNumber = (raw: string) => {
@@ -20,6 +21,7 @@ export async function GET(
     _req: Request,
     { params }: { params: Promise<{ number: string }> },
 ) {
+    const log = logger.child({ route: "GET /api/admin/orders/:number" });
     const access = await requirePermission("orders.view");
     if (!access.ok) return access.response;
 
@@ -31,7 +33,7 @@ export async function GET(
         if (!order) return json({ message: "Order not found" }, 404);
         return json(order);
     } catch (error) {
-        console.error("[GET /admin/orders/:number]", error);
+        log.error("Failed to load order", { error, orderNumber: number });
         return json({ message: "Something went wrong" }, 500);
     }
 }
@@ -40,6 +42,7 @@ export async function PATCH(
     req: Request,
     { params }: { params: Promise<{ number: string }> },
 ) {
+    const log = logger.child({ route: "PATCH /api/admin/orders/:number" });
     const access = await requirePermission("orders.manage");
     if (!access.ok) return access.response;
 
@@ -80,12 +83,20 @@ export async function PATCH(
             },
         });
 
+        log.info("Order updated", {
+            orderNumber: number,
+            itemCount: parsed.data.items.length,
+        });
         return json(order);
     } catch (error) {
         if (error instanceof OrderEditError) {
+            log.warn("Order update rejected", {
+                orderNumber: number,
+                reason: error.message,
+            });
             return json({ message: error.message }, error.status);
         }
-        console.error("[PATCH /admin/orders/:number]", error);
+        log.error("Failed to update order", { error, orderNumber: number });
         return json({ message: "Something went wrong" }, 500);
     }
 }

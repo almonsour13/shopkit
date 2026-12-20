@@ -1,6 +1,7 @@
 import { requirePermission } from "@/features/auth/session";
 import { Prisma } from "@/generated/prisma/client";
 import { json } from "@/server/infrastructure/http";
+import { logger } from "@/server/infrastructure/logger";
 import { prisma } from "@/server/infrastructure/prisma";
 import { z } from "zod";
 
@@ -12,6 +13,7 @@ const querySchema = z.object({
 });
 
 export async function GET(req: Request) {
+    const log = logger.child({ route: "GET /api/admin/inventory" });
     const access = await requirePermission("inventory.view");
     if (!access.ok) return access.response;
 
@@ -94,7 +96,7 @@ export async function GET(req: Request) {
             },
         });
     } catch (e) {
-        console.error("[GET /inventory]", e);
+        log.error("Failed to load inventory", { error: e, filter, page, pageSize });
         return json(
             { message: "Something went wrong" },
             { status: 500 },

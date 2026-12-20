@@ -6,6 +6,7 @@ import {
 } from "@/features/admin/product/server";
 import { requirePermission } from "@/features/auth/session";
 import { json } from "@/server/infrastructure/http";
+import { logger } from "@/server/infrastructure/logger";
 import { prisma } from "@/server/infrastructure/prisma";
 import { NextRequest } from "next/server";
 
@@ -17,6 +18,7 @@ interface RouteContext {
 // admin product details
 const NO_STORE = { "Cache-Control": "private, no-store" };
 export async function GET(_request: NextRequest, { params }: RouteContext) {
+    const log = logger.child({ route: "GET /api/admin/products/:id" });
     const access = await requirePermission("products.view");
     if (!access.ok) return access.response;
 
@@ -33,7 +35,7 @@ export async function GET(_request: NextRequest, { params }: RouteContext) {
 
         return json(product, { headers: NO_STORE });
     } catch (error) {
-        console.error("GET /api/products/[id]:", error);
+        log.error("Failed to load product", { error });
 
         return json(
             { message: "Failed to load product" },
@@ -43,6 +45,7 @@ export async function GET(_request: NextRequest, { params }: RouteContext) {
 }
 
 export async function PATCH(request: NextRequest, { params }: RouteContext) {
+    const log = logger.child({ route: "PATCH /api/admin/products/:id" });
     const access = await requirePermission("products.manage");
     if (!access.ok) return access.response;
 
@@ -86,9 +89,10 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
             metadata: { status: product.status, price: product.price },
         });
 
+        log.info("Product updated", { productId: product.id, slug: product.slug });
         return json(product, { headers: NO_STORE });
     } catch (error) {
-        console.error("PATCH /api/admin/products/[id]:", error);
+        log.error("Failed to update product", { error });
         return json(
             { message: "Failed to update product" },
             { status: 500, headers: NO_STORE },

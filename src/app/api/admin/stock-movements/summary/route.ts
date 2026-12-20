@@ -1,11 +1,13 @@
 import { STOCK_MOVEMENT_TYPES } from "@/features/admin/inventory/constants";
 import { requirePermission } from "@/features/auth/session";
 import { json } from "@/server/infrastructure/http";
+import { logger } from "@/server/infrastructure/logger";
 import { prisma } from "@/server/infrastructure/prisma";
 
 const NO_STORE = { "Cache-Control": "private, no-store" };
 
 export async function GET() {
+    const log = logger.child({ route: "GET /api/admin/stock-movements/summary" });
     const access = await requirePermission("inventory.view");
     if (!access.ok) return access.response;
 
@@ -32,7 +34,7 @@ export async function GET() {
             { headers: NO_STORE },
         );
     } catch (error) {
-        console.error("[GET /admin/stock-movements/summary]", error);
+        log.error("Failed to load stock movement summary", { error });
 
         return json(
             { message: "Something went wrong" },

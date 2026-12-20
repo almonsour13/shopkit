@@ -1,6 +1,7 @@
 import { requirePermission } from "@/features/auth/session";
 import { Prisma } from "@/generated/prisma/client"; // adjust to your generator output
 import { json } from "@/server/infrastructure/http";
+import { logger } from "@/server/infrastructure/logger";
 import { prisma } from "@/server/infrastructure/prisma";
 
 const DAYS = 30;
@@ -19,6 +20,7 @@ export async function GET(
     _req: Request,
     { params }: { params: Promise<{ id: string }> },
 ) {
+    const log = logger.child({ route: "GET /api/admin/products/:id/revenue" });
     const access = await requirePermission("products.view");
     if (!access.ok) return access.response;
 
@@ -64,7 +66,7 @@ export async function GET(
             },
         });
     } catch (e) {
-        console.error("[GET /admin/products/:id/revenue]", e);
+        log.error("Failed to load product revenue", { error: e, productKey: key });
         return json({ message: "Something went wrong" }, 500);
     }
 }

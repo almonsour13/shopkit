@@ -1,11 +1,13 @@
 import { requirePermission } from "@/features/auth/session";
 import { json } from "@/server/infrastructure/http";
+import { logger } from "@/server/infrastructure/logger";
 import { prisma } from "@/server/infrastructure/prisma";
 import { countedOrderWhere } from "@/server/order-filters"; // shared revenue filter
 
 const RANGES = [7, 30, 90];
 
 export async function GET(req: Request) {
+    const log = logger.child({ route: "GET /api/admin/dashboard/sales-trend" });
     const access = await requirePermission("dashboard.view");
     if (!access.ok) return access.response;
 
@@ -50,7 +52,7 @@ export async function GET(req: Request) {
 
         return json({ days, revenue, orders: orderCount, points });
     } catch (e) {
-        console.error("[GET /admin/dashboard/sales-trend]", e);
+        log.error("Failed to load sales trend", { error: e, days });
         return json({ message: "Something went wrong" }, 500);
     }
 }

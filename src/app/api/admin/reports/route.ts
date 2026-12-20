@@ -1,5 +1,6 @@
 import { requirePermission } from "@/features/auth/session";
 import { json } from "@/server/infrastructure/http";
+import { logger } from "@/server/infrastructure/logger";
 import { prisma } from "@/server/infrastructure/prisma";
 import { countedOrderWhere } from "@/server/order-filters";
 import { z } from "zod";
@@ -11,6 +12,7 @@ const querySchema = z.object({
 const roundMoney = (value: number) => Math.round(value * 100) / 100;
 
 export async function GET(request: Request) {
+    const log = logger.child({ route: "GET /api/admin/reports" });
     const access = await requirePermission("reports.view");
     if (!access.ok) return access.response;
 
@@ -136,7 +138,7 @@ export async function GET(request: Request) {
             })),
         });
     } catch (error) {
-        console.error("[GET /api/admin/reports]", error);
+        log.error("Failed to generate report", { error, from, to });
         return json({ message: "Failed to generate reports" }, 500);
     }
 }

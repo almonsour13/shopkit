@@ -3,6 +3,7 @@ import { categoryFormSchema } from "@/features/admin/category/schema";
 import { requirePermission } from "@/features/auth/session";
 import { Prisma } from "@/generated/prisma/client"; // adjust to your generator output
 import { json } from "@/server/infrastructure/http";
+import { logger } from "@/server/infrastructure/logger";
 import { prisma } from "@/server/infrastructure/prisma";
 import { slugify } from "@/shared/lib/utils";
 
@@ -23,6 +24,7 @@ const toItem = ({
 });
 
 export async function POST(req: Request) {
+    const log = logger.child({ route: "POST /api/admin/categories" });
     const access = await requirePermission("categories.manage");
     if (!access.ok) return access.response;
 
@@ -81,6 +83,7 @@ export async function POST(req: Request) {
             metadata: { slug: category.slug },
         });
 
+        log.info("Category created", { categoryId: category.id, slug: category.slug });
         return json(toItem(category), 201);
     } catch (e) {
         // two admins creating the same category at once
@@ -93,12 +96,13 @@ export async function POST(req: Request) {
                 409,
             );
         }
-        console.error("[POST /admin/categories]", e);
+        log.error("Failed to create category", { error: e });
         return json({ message: "Something went wrong" }, 500);
     }
 }
 
 export async function GET() {
+    const log = logger.child({ route: "GET /api/admin/categories" });
     const access = await requirePermission("categories.view");
     if (!access.ok) return access.response;
 
@@ -117,7 +121,7 @@ export async function GET() {
         // no CDN caching: admins must see new categories immediately
         return json({ items: rows.map(toItem), uncategorizedCount });
     } catch (e) {
-        console.error("[GET /admin/categories]", e);
+        log.error("Failed to load categories", { error: e });
         return json({ message: "Something went wrong" }, 500);
     }
 }

@@ -7,6 +7,7 @@ import {
 import { requirePermission } from "@/features/auth/session";
 import { Prisma } from "@/generated/prisma/client"; // adjust to your generator output
 import { json } from "@/server/infrastructure/http";
+import { logger } from "@/server/infrastructure/logger";
 import { prisma } from "@/server/infrastructure/prisma";
 import { z } from "zod";
 
@@ -37,6 +38,7 @@ export async function PATCH(
     req: Request,
     { params }: { params: Promise<{ number: string }> },
 ) {
+    const log = logger.child({ route: "PATCH /api/admin/orders/:number/status" });
     const access = await requirePermission("orders.manage");
     if (!access.ok) return access.response;
 
@@ -184,11 +186,25 @@ export async function PATCH(
             return { number, status: target };
         });
 
+        log.info("Order status updated", {
+            orderNumber: result.number,
+            status: result.status,
+        });
         return json(result);
     } catch (e) {
-        if (e instanceof HttpError)
+        if (e instanceof HttpError) {
+            log.warn("Order status update rejected", {
+                orderNumber: number,
+                status: target,
+                reason: e.message,
+            });
             return json({ message: e.message }, e.status);
-        console.error("[PATCH /admin/orders/:number/status]", e);
+        }
+        log.error("Failed to update order status", {
+            error: e,
+            orderNumber: number,
+            status: target,
+        });
         return json({ message: "Something went wrong" }, 500);
     }
 }

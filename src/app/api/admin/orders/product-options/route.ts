@@ -2,10 +2,12 @@ import { findOrderProductOptions } from "@/features/admin/orders/server";
 import { requirePermission } from "@/features/auth/session";
 import type { Prisma } from "@/generated/prisma/client";
 import { json } from "@/server/infrastructure/http";
+import { logger } from "@/server/infrastructure/logger";
 import { buildMeta, parsePagination } from "@/shared/lib/pagination";
 import { NextRequest } from "next/server";
 
 export async function GET(request: NextRequest) {
+    const log = logger.child({ route: "GET /api/admin/orders/product-options" });
     const access = await requirePermission("orders.view");
     if (!access.ok) return access.response;
 
@@ -57,7 +59,7 @@ export async function GET(request: NextRequest) {
         );
         return json({ items, meta: buildMeta(page, limit, total) });
     } catch (error) {
-        console.error("[GET /api/admin/orders/product-options]", error);
+        log.error("Failed to load order product options", { error, page, limit });
         return json({ message: "Failed to load products" }, 500);
     }
 }

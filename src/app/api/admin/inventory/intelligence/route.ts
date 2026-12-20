@@ -1,5 +1,6 @@
 import { requirePermission } from "@/features/auth/session";
 import { json } from "@/server/infrastructure/http";
+import { logger } from "@/server/infrastructure/logger";
 import { prisma } from "@/server/infrastructure/prisma";
 import { countedOrderWhere } from "@/server/order-filters";
 
@@ -8,6 +9,7 @@ const LOOKBACK_DAYS = 30;
 const TARGET_COVERAGE_DAYS = 30;
 
 export async function GET() {
+    const log = logger.child({ route: "GET /api/admin/inventory/intelligence" });
     const access = await requirePermission("inventory.view");
     if (!access.ok) return access.response;
 
@@ -75,7 +77,7 @@ export async function GET() {
             },
         }, { headers: NO_STORE });
     } catch (error) {
-        console.error("[GET /api/admin/inventory/intelligence]", error);
+        log.error("Failed to calculate inventory recommendations", { error });
         return json({ message: "Failed to calculate inventory recommendations." }, {
             status: 500,
             headers: NO_STORE,

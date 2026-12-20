@@ -2,6 +2,7 @@ import { STOCK_MOVEMENT_TYPES } from "@/features/admin/inventory/constants";
 import { requirePermission } from "@/features/auth/session";
 import type { Prisma } from "@/generated/prisma/client";
 import { json } from "@/server/infrastructure/http";
+import { logger } from "@/server/infrastructure/logger";
 import { prisma } from "@/server/infrastructure/prisma";
 import { z } from "zod";
 
@@ -13,6 +14,7 @@ const querySchema = z.object({
 });
 
 export async function GET(req: Request) {
+    const log = logger.child({ route: "GET /api/admin/stock-movements" });
     const access = await requirePermission("inventory.view");
     if (!access.ok) return access.response;
 
@@ -89,7 +91,7 @@ export async function GET(req: Request) {
             },
         });
     } catch (error) {
-        console.error("[GET /admin/stock-movements]", error);
+        log.error("Failed to load stock movements", { error, page, pageSize });
         return json({ message: "Something went wrong" }, 500);
     }
 }
