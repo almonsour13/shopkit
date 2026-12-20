@@ -96,6 +96,29 @@ describe("public catalog API response contracts", () => {
             expect(body.items[0]).not.toHaveProperty("costPrice");
         });
 
+        it("searches for % and _ literally instead of treating them as wildcards", async () => {
+            prismaMock.$transaction.mockResolvedValue([[], 0]);
+
+            await getProducts(request("/api/products?q=100%25_off"));
+
+            expect(prismaMock.product.findMany).toHaveBeenCalledWith(
+                expect.objectContaining({
+                    where: expect.objectContaining({
+                        OR: [
+                            { name: { contains: "100\\%\\_off", mode: "insensitive" } },
+                            { sku: { contains: "100\\%\\_off", mode: "insensitive" } },
+                            {
+                                description: {
+                                    contains: "100\\%\\_off",
+                                    mode: "insensitive",
+                                },
+                            },
+                        ],
+                    }),
+                }),
+            );
+        });
+
         it("filters the POS catalog to active products with stock", async () => {
             prismaMock.$transaction.mockResolvedValue([[], 0]);
 

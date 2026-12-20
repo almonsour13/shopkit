@@ -1,6 +1,7 @@
 import type { Prisma } from "@/generated/prisma/client";
 import { findStoreProducts } from "@/features/catalog/server";
 import { buildMeta, parsePagination } from "@/shared/lib/pagination";
+import { escapeLikePattern } from "@/shared/lib/search";
 import { json } from "@/server/infrastructure/http";
 import { NextRequest } from "next/server";
 
@@ -12,6 +13,7 @@ export async function GET(request: NextRequest) {
         maxLimit: 48,
     });
     const search = (sp.get("q") ?? sp.get("search"))?.trim().slice(0, 100);
+    const likeSearch = search ? escapeLikePattern(search) : "";
     const categoryIdentifier = sp.get("category")?.trim() || undefined;
     const featured = sp.get("featured") === "true";
 
@@ -38,11 +40,11 @@ export async function GET(request: NextRequest) {
         ...(search
             ? {
                   OR: [
-                      { name: { contains: search, mode: "insensitive" } },
-                      { sku: { contains: search, mode: "insensitive" } },
+                      { name: { contains: likeSearch, mode: "insensitive" } },
+                      { sku: { contains: likeSearch, mode: "insensitive" } },
                       {
                           description: {
-                              contains: search,
+                              contains: likeSearch,
                               mode: "insensitive",
                           },
                       },
