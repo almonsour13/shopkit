@@ -64,9 +64,9 @@ export default function MetricsGrid({ days }: { days: 7 | 30 | 90 }) {
             tone: "default",
         },
         {
-            label: "Orders",
+            label: "Orders placed",
             value: data.orders,
-            detail: `Placed in the last ${days} days`,
+            detail: `Any status · last ${days} days`,
             href: "/admin/orders",
             icon: ShoppingBag,
             tone: "default",

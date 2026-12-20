@@ -16,6 +16,17 @@ const nextConfig: NextConfig = {
         ],
     },
     /* config options here */
+    async redirects() {
+        return [
+            // The in-store sale screen used to live here. Without this, an old
+            // bookmark opens the order page for an order called "new".
+            {
+                source: "/admin/orders/new",
+                destination: "/admin/pos",
+                permanent: true,
+            },
+        ];
+    },
     async headers() {
         return [
             {

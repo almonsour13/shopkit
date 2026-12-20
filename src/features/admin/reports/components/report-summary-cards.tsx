@@ -58,15 +58,15 @@ export default function ReportSummaryCards({
                 icon={TrendingUp}
             />
             <StatBlock
-                label="Orders"
+                label="Orders sold"
                 value={summary.orders}
-                detail={`${summary.unitsSold} units sold`}
+                detail={`Approved or completed · ${summary.unitsSold} units`}
                 icon={Receipt}
             />
             <StatBlock
                 label="Average order"
                 value={<MoneyText value={summary.averageOrderValue} />}
-                detail="Net revenue ÷ orders"
+                detail="Net revenue ÷ orders sold"
                 icon={ShoppingBasket}
             />
         </div>
