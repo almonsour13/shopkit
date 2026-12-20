@@ -10,12 +10,13 @@ import {
 import { SearchInput } from "@/shared/components/search-input";
 import { Button } from "@/shared/components/ui/button";
 import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from "@/shared/components/ui/select";
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuRadioGroup,
+    DropdownMenuRadioItem,
+    DropdownMenuTrigger,
+} from "@/shared/components/ui/dropdown-menu";
+import { ChevronDown } from "lucide-react";
 
 type AuditLogFiltersProps = {
     search: string;
@@ -37,6 +38,54 @@ const CATEGORY_ITEMS = [
 
 const RANGE_ITEMS = [...AUDIT_DATE_RANGES];
 
+type FilterDropdownProps = {
+    label: string;
+    value: string;
+    items: { value: string; label: string }[];
+    onChange: (value: string) => void;
+    className?: string;
+};
+
+function FilterDropdown({
+    label,
+    value,
+    items,
+    onChange,
+    className,
+}: FilterDropdownProps) {
+    const selectedLabel =
+        items.find((item) => item.value === value)?.label ?? label;
+
+    return (
+        <DropdownMenu>
+            <DropdownMenuTrigger>
+                <Button
+                    type="button"
+                    variant="outline"
+                    size="xl"
+                    className={`justify-between ${className ?? ""}`}
+                    aria-label={label}
+                >
+                    <span className="truncate">{selectedLabel}</span>
+                    <ChevronDown className="ml-2 size-4 shrink-0 text-muted-foreground" />
+                </Button>
+            </DropdownMenuTrigger>
+
+            <DropdownMenuContent align="end" className="min-w-40">
+                <DropdownMenuRadioGroup value={value} onValueChange={onChange}>
+                    {items.map((item) => (
+                        <DropdownMenuRadioItem
+                            key={item.value}
+                            value={item.value}
+                        >
+                            {item.label}
+                        </DropdownMenuRadioItem>
+                    ))}
+                </DropdownMenuRadioGroup>
+            </DropdownMenuContent>
+        </DropdownMenu>
+    );
+}
 export default function AuditLogFilters({
     search,
     onSearchChange,
@@ -70,71 +119,33 @@ export default function AuditLogFilters({
                 className="w-full xl:max-w-sm"
             />
             <div className="flex flex-wrap items-center gap-2">
-                <Select
-                    items={CATEGORY_ITEMS}
+                <FilterDropdown
+                    label="Filter by category"
                     value={category}
-                    onValueChange={(value) =>
-                        onCategoryChange(
-                            (value ?? "all") as AuditCategory | "all",
-                        )
+                    items={CATEGORY_ITEMS}
+                    onChange={(value) =>
+                        onCategoryChange(value as AuditCategory | "all")
                     }
-                >
-                    <SelectTrigger
-                        className="w-full sm:w-40"
-                        aria-label="Filter by category"
-                    >
-                        <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                        {CATEGORY_ITEMS.map((item) => (
-                            <SelectItem key={item.value} value={item.value}>
-                                {item.label}
-                            </SelectItem>
-                        ))}
-                    </SelectContent>
-                </Select>
-                <Select
-                    items={actionItems}
+                    className="w-full sm:w-40"
+                />
+
+                <FilterDropdown
+                    label="Filter by action"
                     value={action}
-                    onValueChange={(value) =>
-                        onActionChange((value ?? "all") as AuditAction | "all")
+                    items={actionItems}
+                    onChange={(value) =>
+                        onActionChange(value as AuditAction | "all")
                     }
-                >
-                    <SelectTrigger
-                        className="w-full sm:w-48"
-                        aria-label="Filter by action"
-                    >
-                        <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                        {actionItems.map((item) => (
-                            <SelectItem key={item.value} value={item.value}>
-                                {item.label}
-                            </SelectItem>
-                        ))}
-                    </SelectContent>
-                </Select>
-                <Select
-                    items={RANGE_ITEMS}
+                    className="w-full sm:w-48"
+                />
+
+                <FilterDropdown
+                    label="Filter by date range"
                     value={range}
-                    onValueChange={(value) =>
-                        onRangeChange((value ?? "all") as AuditDateRange)
-                    }
-                >
-                    <SelectTrigger
-                        className="w-full sm:w-36"
-                        aria-label="Filter by date range"
-                    >
-                        <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                        {RANGE_ITEMS.map((item) => (
-                            <SelectItem key={item.value} value={item.value}>
-                                {item.label}
-                            </SelectItem>
-                        ))}
-                    </SelectContent>
-                </Select>
+                    items={RANGE_ITEMS}
+                    onChange={(value) => onRangeChange(value as AuditDateRange)}
+                    className="w-full sm:w-36"
+                />
                 {hasFilters && (
                     <Button type="button" variant="ghost" onClick={onClear}>
                         Clear filters

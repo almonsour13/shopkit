@@ -1,33 +1,29 @@
 "use client";
 
-import { useHasPermission } from "@/features/auth";
-import {
-    AdminPage,
-    AdminPageContent,
-    AdminPageHeader,
-} from "@/features/admin";
+import { AdminPage, AdminPageContent, AdminPageHeader } from "@/features/admin";
 import CreateUserDialog from "@/features/admin/users/components/create-user-dialog";
 import EditUserDialog from "@/features/admin/users/components/edit-user-dialog";
 import ResetUserPasswordDialog from "@/features/admin/users/components/reset-user-password-dialog";
 import UserDetailsDialog from "@/features/admin/users/components/user-details-dialog";
-import UsersTable from "@/features/admin/users/components/users-table";
 import UserStatusDialog from "@/features/admin/users/components/user-status-dialog";
+import UsersTable from "@/features/admin/users/components/users-table";
 import { useAdminUsers } from "@/features/admin/users/hooks/use-admin-users";
 import type { AdminUser } from "@/features/admin/users/types";
+import { useHasPermission } from "@/features/auth";
 import { EmptyState } from "@/shared/components/empty-state";
 import { ErrorState } from "@/shared/components/error-state";
 import { SearchInput } from "@/shared/components/search-input";
 import { TableSkeleton } from "@/shared/components/table-skeleton";
 import { Button } from "@/shared/components/ui/button";
 import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from "@/shared/components/ui/select";
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuRadioGroup,
+    DropdownMenuRadioItem,
+    DropdownMenuTrigger,
+} from "@/shared/components/ui/dropdown-menu";
 import { errorMessage } from "@/shared/lib/api";
-import { Plus } from "lucide-react";
+import { ChevronDown, Plus } from "lucide-react";
 import { useMemo, useState } from "react";
 
 type StatusFilter = "all" | "active" | "inactive";
@@ -125,56 +121,89 @@ export default function AdminUsersPage({ currentUserId }: AdminUsersPageProps) {
                                 className="w-full lg:max-w-sm"
                             />
                             <div className="flex flex-wrap items-center gap-2">
-                                <Select
-                                    items={roleItems}
-                                    value={roleFilter}
-                                    onValueChange={(value) =>
-                                        setRoleFilter(value ?? "all")
-                                    }
-                                >
-                                    <SelectTrigger
-                                        className="w-40"
-                                        aria-label="Filter by role"
-                                    >
-                                        <SelectValue />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        {roleItems.map((item) => (
-                                            <SelectItem
-                                                key={item.value}
-                                                value={item.value}
+                                <div className="flex flex-wrap items-center gap-2">
+                                    {/* Role filter */}
+                                    <DropdownMenu>
+                                        <DropdownMenuTrigger>
+                                            <Button
+                                                type="button"
+                                                variant="outline"
+                                                size="xl"
+                                                className="min-w-36 justify-between"
+                                                aria-label="Filter by role"
                                             >
-                                                {item.label}
-                                            </SelectItem>
-                                        ))}
-                                    </SelectContent>
-                                </Select>
-                                <Select
-                                    items={STATUS_ITEMS}
-                                    value={statusFilter}
-                                    onValueChange={(value) =>
-                                        setStatusFilter(
-                                            (value ?? "all") as StatusFilter,
-                                        )
-                                    }
-                                >
-                                    <SelectTrigger
-                                        className="w-40"
-                                        aria-label="Filter by status"
-                                    >
-                                        <SelectValue />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        {STATUS_ITEMS.map((item) => (
-                                            <SelectItem
-                                                key={item.value}
-                                                value={item.value}
+                                                {roleItems.find(
+                                                    (item) =>
+                                                        item.value ===
+                                                        roleFilter,
+                                                )?.label ?? "All roles"}
+                                                <ChevronDown className="size-4 text-muted-foreground" />
+                                            </Button>
+                                        </DropdownMenuTrigger>
+
+                                        <DropdownMenuContent
+                                            align="end"
+                                            className="min-w-40"
+                                        >
+                                            <DropdownMenuRadioGroup
+                                                value={roleFilter}
+                                                onValueChange={setRoleFilter}
                                             >
-                                                {item.label}
-                                            </SelectItem>
-                                        ))}
-                                    </SelectContent>
-                                </Select>
+                                                {roleItems.map((item) => (
+                                                    <DropdownMenuRadioItem
+                                                        key={item.value}
+                                                        value={item.value}
+                                                    >
+                                                        {item.label}
+                                                    </DropdownMenuRadioItem>
+                                                ))}
+                                            </DropdownMenuRadioGroup>
+                                        </DropdownMenuContent>
+                                    </DropdownMenu>
+
+                                    {/* Status filter */}
+                                    <DropdownMenu>
+                                        <DropdownMenuTrigger>
+                                            <Button
+                                                type="button"
+                                                variant="outline"
+                                                size="xl"
+                                                className="min-w-36 justify-between"
+                                                aria-label="Filter by status"
+                                            >
+                                                {STATUS_ITEMS.find(
+                                                    (item) =>
+                                                        item.value ===
+                                                        statusFilter,
+                                                )?.label ?? "All statuses"}
+                                                <ChevronDown className="size-4 text-muted-foreground" />
+                                            </Button>
+                                        </DropdownMenuTrigger>
+
+                                        <DropdownMenuContent
+                                            align="end"
+                                            className="min-w-40"
+                                        >
+                                            <DropdownMenuRadioGroup
+                                                value={statusFilter}
+                                                onValueChange={(value) =>
+                                                    setStatusFilter(
+                                                        value as StatusFilter,
+                                                    )
+                                                }
+                                            >
+                                                {STATUS_ITEMS.map((item) => (
+                                                    <DropdownMenuRadioItem
+                                                        key={item.value}
+                                                        value={item.value}
+                                                    >
+                                                        {item.label}
+                                                    </DropdownMenuRadioItem>
+                                                ))}
+                                            </DropdownMenuRadioGroup>
+                                        </DropdownMenuContent>
+                                    </DropdownMenu>
+                                </div>
                             </div>
                         </div>
 
