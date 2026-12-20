@@ -10,11 +10,13 @@ import { requirePermission } from "@/features/auth/session";
 import { Prisma } from "@/generated/prisma/client";
 import { SUPER_ADMIN_ROLE_SLUG } from "@/shared/lib/permissions";
 import { json } from "@/server/infrastructure/http";
+import { logger } from "@/server/infrastructure/logger";
 import { prisma } from "@/server/infrastructure/prisma";
 
 type Ctx = { params: Promise<{ id: string }> };
 
 export async function POST(req: Request, { params }: Ctx) {
+    const log = logger.child({ route: "POST /api/admin/users/:id/status" });
     const access = await requirePermission("users.manage");
     if (!access.ok) return access.response;
 
@@ -95,6 +97,11 @@ export async function POST(req: Request, { params }: Ctx) {
             },
         });
 
+        log.info("User status updated", {
+            userId: updated.id,
+            username: updated.username,
+            isActive,
+        });
         return json(toAdminUser(updated));
     } catch (e) {
         if (
@@ -103,7 +110,7 @@ export async function POST(req: Request, { params }: Ctx) {
         ) {
             return json({ message: "User not found" }, 404);
         }
-        console.error("[POST /admin/users/:id/status]", e);
+        log.error("Failed to update user status", { error: e, userId: id });
         return json({ message: "Something went wrong" }, 500);
     }
 }

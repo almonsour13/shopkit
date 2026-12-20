@@ -5,11 +5,13 @@ import { getOwnerUsername } from "@/features/admin/users/server";
 import { requirePermission } from "@/features/auth/session";
 import { Prisma } from "@/generated/prisma/client";
 import { json } from "@/server/infrastructure/http";
+import { logger } from "@/server/infrastructure/logger";
 import { prisma } from "@/server/infrastructure/prisma";
 
 type Ctx = { params: Promise<{ id: string }> };
 
 export async function POST(req: Request, { params }: Ctx) {
+    const log = logger.child({ route: "POST /api/admin/users/:id/password" });
     const access = await requirePermission("users.manage");
     if (!access.ok) return access.response;
 
@@ -68,6 +70,10 @@ export async function POST(req: Request, { params }: Ctx) {
             summary: `Reset password for ${target.name} (@${target.username})`,
         });
 
+        log.info("User password reset", {
+            userId: target.id,
+            username: target.username,
+        });
         return json({ success: true });
     } catch (e) {
         if (
@@ -76,7 +82,7 @@ export async function POST(req: Request, { params }: Ctx) {
         ) {
             return json({ message: "User not found" }, 404);
         }
-        console.error("[POST /admin/users/:id/password]", e);
+        log.error("Failed to reset user password", { error: e, userId: id });
         return json({ message: "Something went wrong" }, 500);
     }
 }

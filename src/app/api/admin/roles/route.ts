@@ -8,6 +8,7 @@ import {
 import { requirePermission } from "@/features/auth/session";
 import { Prisma } from "@/generated/prisma/client";
 import { json } from "@/server/infrastructure/http";
+import { logger } from "@/server/infrastructure/logger";
 import { prisma } from "@/server/infrastructure/prisma";
 import { slugify } from "@/shared/lib/utils";
 
@@ -15,6 +16,7 @@ const isCode = (e: unknown, code: string) =>
     e instanceof Prisma.PrismaClientKnownRequestError && e.code === code;
 
 export async function GET() {
+    const log = logger.child({ route: "GET /api/admin/roles" });
     const access = await requirePermission("roles.view");
     if (!access.ok) return access.response;
 
@@ -26,12 +28,13 @@ export async function GET() {
 
         return json({ items: sortRoles(roles.map(toAdminRole)) });
     } catch (e) {
-        console.error("[GET /admin/roles]", e);
+        log.error("Failed to load roles", { error: e });
         return json({ message: "Something went wrong" }, 500);
     }
 }
 
 export async function POST(req: Request) {
+    const log = logger.child({ route: "POST /api/admin/roles" });
     const access = await requirePermission("roles.manage");
     if (!access.ok) return access.response;
 
@@ -104,6 +107,7 @@ export async function POST(req: Request) {
             metadata: { permissions: [...permissionKeys].sort() },
         });
 
+        log.info("Role created", { roleId: role.id, name: role.name });
         return json(toAdminRole(role), 201);
     } catch (e) {
         if (isCode(e, "P2002")) {
@@ -112,7 +116,7 @@ export async function POST(req: Request) {
                 409,
             );
         }
-        console.error("[POST /admin/roles]", e);
+        log.error("Failed to create role", { error: e });
         return json({ message: "Something went wrong" }, 500);
     }
 }

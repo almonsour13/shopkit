@@ -11,6 +11,7 @@ import { requirePermission } from "@/features/auth/session";
 import { Prisma } from "@/generated/prisma/client";
 import { SUPER_ADMIN_ROLE_SLUG } from "@/shared/lib/permissions";
 import { json } from "@/server/infrastructure/http";
+import { logger } from "@/server/infrastructure/logger";
 import { prisma } from "@/server/infrastructure/prisma";
 
 type Ctx = { params: Promise<{ id: string }> };
@@ -19,6 +20,7 @@ const isCode = (e: unknown, code: string) =>
     e instanceof Prisma.PrismaClientKnownRequestError && e.code === code;
 
 export async function GET(_req: Request, { params }: Ctx) {
+    const log = logger.child({ route: "GET /api/admin/users/:id" });
     const access = await requirePermission("users.view");
     if (!access.ok) return access.response;
 
@@ -41,12 +43,13 @@ export async function GET(_req: Request, { params }: Ctx) {
             },
         });
     } catch (e) {
-        console.error("[GET /admin/users/:id]", e);
+        log.error("Failed to load user", { error: e, userId: id });
         return json({ message: "Something went wrong" }, 500);
     }
 }
 
 export async function PATCH(req: Request, { params }: Ctx) {
+    const log = logger.child({ route: "PATCH /api/admin/users/:id" });
     const access = await requirePermission("users.manage");
     if (!access.ok) return access.response;
 
@@ -150,6 +153,10 @@ export async function PATCH(req: Request, { params }: Ctx) {
             },
         });
 
+        log.info("User updated", {
+            userId: updated.id,
+            username: updated.username,
+        });
         return json(toAdminUser(updated));
     } catch (e) {
         if (isCode(e, "P2025")) {
@@ -158,7 +165,7 @@ export async function PATCH(req: Request, { params }: Ctx) {
         if (isCode(e, "P2002")) {
             return json({ message: "That username is already taken" }, 409);
         }
-        console.error("[PATCH /admin/users/:id]", e);
+        log.error("Failed to update user", { error: e, userId: id });
         return json({ message: "Something went wrong" }, 500);
     }
 }

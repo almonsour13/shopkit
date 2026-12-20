@@ -5,6 +5,7 @@ import { requirePermission } from "@/features/auth/session";
 import { Prisma } from "@/generated/prisma/client";
 import { SUPER_ADMIN_ROLE_SLUG } from "@/shared/lib/permissions";
 import { json } from "@/server/infrastructure/http";
+import { logger } from "@/server/infrastructure/logger";
 import { prisma } from "@/server/infrastructure/prisma";
 
 type Ctx = { params: Promise<{ id: string }> };
@@ -13,6 +14,7 @@ const isCode = (e: unknown, code: string) =>
     e instanceof Prisma.PrismaClientKnownRequestError && e.code === code;
 
 export async function PATCH(req: Request, { params }: Ctx) {
+    const log = logger.child({ route: "PATCH /api/admin/roles/:id" });
     const access = await requirePermission("roles.manage");
     if (!access.ok) return access.response;
 
@@ -123,6 +125,7 @@ export async function PATCH(req: Request, { params }: Ctx) {
             return updated;
         });
 
+        log.info("Role updated", { roleId: role.id, name: role.name });
         return json(toAdminRole(role));
     } catch (e) {
         if (isCode(e, "P2025")) {
@@ -134,12 +137,13 @@ export async function PATCH(req: Request, { params }: Ctx) {
                 409,
             );
         }
-        console.error("[PATCH /admin/roles/:id]", e);
+        log.error("Failed to update role", { error: e, roleId: id });
         return json({ message: "Something went wrong" }, 500);
     }
 }
 
 export async function DELETE(_req: Request, { params }: Ctx) {
+    const log = logger.child({ route: "DELETE /api/admin/roles/:id" });
     const access = await requirePermission("roles.manage");
     if (!access.ok) return access.response;
 
@@ -187,12 +191,13 @@ export async function DELETE(_req: Request, { params }: Ctx) {
             },
         });
 
+        log.info("Role deleted", { roleId: role.id, name: role.name });
         return json({ ok: true });
     } catch (e) {
         if (isCode(e, "P2025")) {
             return json({ message: "Role not found" }, 404);
         }
-        console.error("[DELETE /admin/roles/:id]", e);
+        log.error("Failed to delete role", { error: e, roleId: id });
         return json({ message: "Something went wrong" }, 500);
     }
 }

@@ -11,12 +11,14 @@ import {
 import { requirePermission } from "@/features/auth/session";
 import { Prisma } from "@/generated/prisma/client";
 import { json } from "@/server/infrastructure/http";
+import { logger } from "@/server/infrastructure/logger";
 import { prisma } from "@/server/infrastructure/prisma";
 
 const isCode = (e: unknown, code: string) =>
     e instanceof Prisma.PrismaClientKnownRequestError && e.code === code;
 
 export async function GET() {
+    const log = logger.child({ route: "GET /api/admin/users" });
     const access = await requirePermission("users.view");
     if (!access.ok) return access.response;
 
@@ -38,12 +40,13 @@ export async function GET() {
             roles: roles.map(toRoleOption),
         });
     } catch (e) {
-        console.error("[GET /admin/users]", e);
+        log.error("Failed to load users", { error: e });
         return json({ message: "Something went wrong" }, 500);
     }
 }
 
 export async function POST(req: Request) {
+    const log = logger.child({ route: "POST /api/admin/users" });
     const access = await requirePermission("users.manage");
     if (!access.ok) return access.response;
 
@@ -95,12 +98,13 @@ export async function POST(req: Request) {
             metadata: { role: created.role?.name ?? "No role" },
         });
 
+        log.info("User created", { userId: created.id, username: created.username });
         return json(toAdminUser(created), 201);
     } catch (e) {
         if (isCode(e, "P2002")) {
             return json({ message: "That username is already taken" }, 409);
         }
-        console.error("[POST /admin/users]", e);
+        log.error("Failed to create user", { error: e });
         return json({ message: "Something went wrong" }, 500);
     }
 }

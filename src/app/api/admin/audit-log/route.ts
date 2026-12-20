@@ -11,6 +11,7 @@ import {
 import { requirePermission } from "@/features/auth/session";
 import type { Prisma } from "@/generated/prisma/client";
 import { json } from "@/server/infrastructure/http";
+import { logger } from "@/server/infrastructure/logger";
 import { prisma } from "@/server/infrastructure/prisma";
 import { z } from "zod";
 
@@ -30,6 +31,7 @@ const actionsInCategory = (category: AuditCategory) =>
         .map(([action]) => action);
 
 export async function GET(req: Request) {
+    const log = logger.child({ route: "GET /api/admin/audit-log" });
     const access = await requirePermission("audit.view");
     if (!access.ok) return access.response;
 
@@ -96,7 +98,7 @@ export async function GET(req: Request) {
             },
         });
     } catch (error) {
-        console.error("[GET /admin/audit-log]", error);
+        log.error("Failed to load audit log", { error, page, pageSize });
         return json({ message: "Something went wrong" }, 500);
     }
 }
