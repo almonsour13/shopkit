@@ -7,6 +7,7 @@ import RecentOrdersCard from "@/features/admin/dashboard/components/recent-order
 import RecentStockActivityCard from "@/features/admin/dashboard/components/recent-stock-activity-card";
 import SalesTrendCard from "@/features/admin/dashboard/components/sales-trend-card";
 import type { SalesRange } from "@/features/admin/dashboard/hooks/use-sales-trend";
+import { useHasPermission } from "@/features/auth";
 import { buttonVariants } from "@/shared/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/shared/components/ui/tabs";
 import { Plus } from "lucide-react";
@@ -19,6 +20,7 @@ const RANGES: SalesRange[] = [7, 30, 90];
 // (profit, margins, product performance) lives on the Reports page.
 export default function AdminDashboardPage() {
     const [days, setDays] = useState<SalesRange>(30);
+    const canUsePos = useHasPermission("pos.use");
 
     return (
         <AdminPage>
@@ -39,14 +41,16 @@ export default function AdminDashboardPage() {
                             ))}
                         </TabsList>
                     </Tabs>
-                    <Link
-                        href="/admin/pos"
-                        aria-label="New sale"
-                        className={buttonVariants({ size: "xl" })}
-                    >
-                        <span className="hidden sm:block">New sale</span>
-                        <Plus className="size-5" aria-hidden />
-                    </Link>
+                    {canUsePos && (
+                        <Link
+                            href="/admin/pos"
+                            aria-label="New sale"
+                            className={buttonVariants({ size: "xl" })}
+                        >
+                            <span className="hidden sm:block">New sale</span>
+                            <Plus className="size-5" aria-hidden />
+                        </Link>
+                    )}
                 </div>
             </AdminPageHeader>
 

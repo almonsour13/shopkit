@@ -14,6 +14,7 @@ import {
     ShoppingBag,
 } from "lucide-react";
 import { useDashboardMetrics } from "@/features/admin/dashboard/hooks/use-dashboard-metrics";
+import { useHasPermission } from "@/features/auth";
 
 const GRID = "grid grid-cols-2 gap-2 md:gap-4 lg:grid-cols-4";
 
@@ -21,6 +22,9 @@ type MetricState = Exclude<StockState, "ok">;
 
 export default function MetricsGrid({ days }: { days: 7 | 30 | 90 }) {
     const { data, isPending, isError, error, refetch } = useDashboardMetrics(days);
+    const canViewSales = useHasPermission("sales.view");
+    const canViewOrders = useHasPermission("orders.view");
+    const canViewInventory = useHasPermission("inventory.view");
 
     if (isPending) {
         return (
@@ -52,14 +56,14 @@ export default function MetricsGrid({ days }: { days: 7 | 30 | 90 }) {
         value: ReactNode;
         detail: string;
         icon: typeof Banknote;
-        href: string;
+        href?: string;
         tone: "default" | "warning" | "destructive";
     }[] = [
         {
             label: "Revenue",
             value: <MoneyText value={data.revenue} />,
             detail: `Net of returns · last ${days} days`,
-            href: "/admin/sales",
+            href: canViewSales ? "/admin/sales" : undefined,
             icon: Banknote,
             tone: "default",
         },
@@ -67,7 +71,7 @@ export default function MetricsGrid({ days }: { days: 7 | 30 | 90 }) {
             label: "Orders placed",
             value: data.orders,
             detail: `Any status · last ${days} days`,
-            href: "/admin/orders",
+            href: canViewOrders ? "/admin/orders" : undefined,
             icon: ShoppingBag,
             tone: "default",
         },
@@ -76,7 +80,7 @@ export default function MetricsGrid({ days }: { days: 7 | 30 | 90 }) {
             value: data.pendingOrders,
             detail:
                 data.pendingOrders > 0 ? "Needs a decision" : "All caught up",
-            href: "/admin/orders?status=PENDING",
+            href: canViewOrders ? "/admin/orders?status=PENDING" : undefined,
             icon: ClipboardCheck,
             tone: data.pendingOrders > 0 ? "warning" : "default",
         },
@@ -85,7 +89,7 @@ export default function MetricsGrid({ days }: { days: 7 | 30 | 90 }) {
             value: data.attention,
             detail:
                 data.out > 0 ? `${data.out} out of stock` : "Running low",
-            href: "/admin/inventory",
+            href: canViewInventory ? "/admin/inventory" : undefined,
             icon: AlertTriangle,
             tone:
                 lowStockState === "out"

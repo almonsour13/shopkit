@@ -1,4 +1,7 @@
 // order-items-card.tsx
+"use client";
+
+import { useHasPermission } from "@/features/auth";
 import { ProductImage } from "@/shared/components/product-image";
 import {
     Card,
@@ -38,6 +41,7 @@ type ItemRowProps = {
 };
 
 function ItemRow({ item, showStock }: ItemRowProps) {
+    const canViewProducts = useHasPermission("products.view");
     const short =
         showStock && item.product && item.product.stocks < item.quantity;
 
@@ -50,7 +54,7 @@ function ItemRow({ item, showStock }: ItemRowProps) {
                         className="size-12 shrink-0 rounded-md"
                     />
                     <div className="flex min-w-0 flex-col gap-1">
-                        {item.product ? (
+                        {item.product && canViewProducts ? (
                             <Link
                                 href={`/admin/products/${item.product.slug}`}
                                 className="truncate font-medium hover:underline"

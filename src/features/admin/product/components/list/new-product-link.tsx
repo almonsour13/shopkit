@@ -1,3 +1,6 @@
+"use client";
+
+import { useHasPermission } from "@/features/auth";
 import { buttonVariants } from "@/shared/components/ui/button";
 import { cn } from "@/shared/lib/utils";
 import { Plus } from "lucide-react";
@@ -8,6 +11,9 @@ type NewProductLinkProps = {
 };
 
 export default function NewProductLink({ className }: NewProductLinkProps) {
+    const canManage = useHasPermission("products.manage");
+    if (!canManage) return null;
+
     return (
         <Link
             href="/admin/products/new"

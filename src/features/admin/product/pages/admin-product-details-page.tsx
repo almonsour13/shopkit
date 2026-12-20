@@ -9,6 +9,7 @@ import ProductHero from "@/features/admin/product/components/details/product-her
 import RevenueCard from "@/features/admin/product/components/details/revenue-card";
 import StockHistoryCard from "@/features/admin/product/components/details/stock-history-card";
 import { useAdminProductDetails } from "@/features/admin/product/hooks/use-admin-product-details";
+import { useHasPermission } from "@/features/auth";
 import { BackButton } from "@/shared/components/back-button";
 import { EmptyState } from "@/shared/components/empty-state";
 import { ErrorState } from "@/shared/components/error-state";
@@ -20,6 +21,9 @@ import { useState } from "react";
 
 export default function AdminProductDetailsPage() {
     const [stockOpen, setStockOpen] = useState(false);
+    const canManage = useHasPermission("products.manage");
+    const canAdjustStock = useHasPermission("inventory.manage");
+    const canViewStockHistory = useHasPermission("inventory.view");
 
     const {
         data: product,
@@ -39,7 +43,7 @@ export default function AdminProductDetailsPage() {
                 <BackButton fallbackUrl="/admin/products" />
                 <div className="flex flex-1 items-center justify-between">
                     <h1>Product details</h1>
-                    {product && (
+                    {product && canManage && (
                         <Link
                             href={`/admin/products/${product.slug}/edit`}
                             className={buttonVariants({ size: "xl" })}
@@ -94,15 +98,17 @@ export default function AdminProductDetailsPage() {
                                     onAddStock={() => setStockOpen(true)}
                                 />
                                 <DetailsCard product={product} />
-                                <StockHistoryCard />
+                                {canViewStockHistory && <StockHistoryCard />}
                             </div>
                         </div>
 
-                        <AddStockDialog
-                            product={product}
-                            open={stockOpen}
-                            onOpenChange={setStockOpen}
-                        />
+                        {canAdjustStock && (
+                            <AddStockDialog
+                                product={product}
+                                open={stockOpen}
+                                onOpenChange={setStockOpen}
+                            />
+                        )}
                     </>
                 )}
             </AdminPageContent>

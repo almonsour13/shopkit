@@ -14,6 +14,8 @@ import {
     DialogHeader,
     DialogTitle,
 } from "@/shared/components/ui/dialog";
+import { useHasPermission } from "@/features/auth";
+import { cn } from "@/shared/lib/utils";
 import { CheckCircle2, Copy, Plus } from "lucide-react";
 import Link from "next/link";
 import { toast } from "sonner";
@@ -31,6 +33,7 @@ export default function PosSaleSuccess({
 }: PosSaleSuccessProps) {
     const { number, items, total, customerName, cashReceived, change } = receipt;
     const itemCount = items.reduce((sum, item) => sum + item.quantity, 0);
+    const canViewOrders = useHasPermission("orders.view");
 
     // New: copy a plain-text receipt, for sending to a customer who asks for one.
     const copyReceipt = async () => {
@@ -131,7 +134,12 @@ export default function PosSaleSuccess({
                     </Button>
                     {/* Print receipt is built but not shown yet (no printer to test with):
                         render <PosPrintReceiptButton receipt={receipt} /> here when ready. */}
-                    <div className="grid grid-cols-2 gap-2">
+                    <div
+                        className={cn(
+                            "grid gap-2",
+                            canViewOrders && "grid-cols-2",
+                        )}
+                    >
                         <Button
                             variant="outline"
                             size="xl"
@@ -140,13 +148,15 @@ export default function PosSaleSuccess({
                             <Copy data-icon="inline-start" />
                             Copy receipt
                         </Button>
-                        <Button
-                            variant="outline"
-                            size="xl"
-                            render={<Link href={`/admin/orders/${number}`} />}
-                        >
-                            View order
-                        </Button>
+                        {canViewOrders && (
+                            <Button
+                                variant="outline"
+                                size="xl"
+                                render={<Link href={`/admin/orders/${number}`} />}
+                            >
+                                View order
+                            </Button>
+                        )}
                     </div>
                 </DialogFooter>
             </DialogContent>

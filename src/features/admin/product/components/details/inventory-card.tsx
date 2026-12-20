@@ -1,4 +1,7 @@
 // inventory-card.tsx
+"use client";
+
+import { useHasPermission } from "@/features/auth";
 import {
     getStockState,
     STOCK_STATE_STYLES,
@@ -25,6 +28,7 @@ type Props = {
 
 export default function InventoryCard({ product, onAddStock }: Props) {
     const [auditOpen, setAuditOpen] = useState(false);
+    const canAdjustStock = useHasPermission("inventory.manage");
     const { stocks, lowStockAt } = product;
     const state = getStockState(stocks, lowStockAt);
     const style = STOCK_STATE_STYLES[state];
@@ -40,27 +44,32 @@ export default function InventoryCard({ product, onAddStock }: Props) {
         <Card>
             <CardHeader className="border-b">
                 <CardTitle>Inventory</CardTitle>
-                <CardAction className="flex gap-2">
-                    <Button
-                        type="button"
-                        size="sm"
-                        variant="outline"
-                        onClick={() => setAuditOpen(true)}
-                        aria-label={`Count stock for ${product.name}`}
-                    >
-                        <ClipboardCheck data-icon="inline-start" aria-hidden />
-                        Count stock
-                    </Button>
-                    <Button
-                        type="button"
-                        size="sm"
-                        variant={state === "ok" ? "outline" : "default"}
-                        onClick={onAddStock}
-                    >
-                        <PackagePlus data-icon="inline-start" aria-hidden />
-                        Add stock
-                    </Button>
-                </CardAction>
+                {canAdjustStock && (
+                    <CardAction className="flex gap-2">
+                        <Button
+                            type="button"
+                            size="sm"
+                            variant="outline"
+                            onClick={() => setAuditOpen(true)}
+                            aria-label={`Count stock for ${product.name}`}
+                        >
+                            <ClipboardCheck
+                                data-icon="inline-start"
+                                aria-hidden
+                            />
+                            Count stock
+                        </Button>
+                        <Button
+                            type="button"
+                            size="sm"
+                            variant={state === "ok" ? "outline" : "default"}
+                            onClick={onAddStock}
+                        >
+                            <PackagePlus data-icon="inline-start" aria-hidden />
+                            Add stock
+                        </Button>
+                    </CardAction>
+                )}
             </CardHeader>
             <CardContent className="flex flex-col gap-4">
                 <div className="flex items-end justify-between gap-4">
@@ -92,11 +101,13 @@ export default function InventoryCard({ product, onAddStock }: Props) {
                     </p>
                 </div>
             </CardContent>
-            <StockAuditDialog
-                product={product}
-                open={auditOpen}
-                onOpenChange={setAuditOpen}
-            />
+            {canAdjustStock && (
+                <StockAuditDialog
+                    product={product}
+                    open={auditOpen}
+                    onOpenChange={setAuditOpen}
+                />
+            )}
         </Card>
     );
 }

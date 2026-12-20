@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { useHasPermission } from "@/features/auth";
 import { EmptyState } from "@/shared/components/empty-state";
 import { Button, buttonVariants } from "@/shared/components/ui/button";
 import { COMMON_COPY } from "@/shared/lib/copy";
@@ -14,6 +17,8 @@ export default function OrdersEmptyState({
     hasFilters,
     onClear,
 }: OrdersEmptyStateProps) {
+    const canUsePos = useHasPermission("pos.use");
+
     return (
         <EmptyState
             title={
@@ -33,14 +38,14 @@ export default function OrdersEmptyState({
                     <Button variant="outline" onClick={onClear}>
                         {COMMON_COPY.clearFilters}
                     </Button>
-                ) : (
+                ) : canUsePos ? (
                     <Link
                         href="/admin/pos"
                         className={buttonVariants({ variant: "outline" })}
                     >
                         Record an in-store sale
                     </Link>
-                )
+                ) : undefined
             }
         />
     );

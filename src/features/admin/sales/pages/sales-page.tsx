@@ -10,12 +10,14 @@ import { SearchInput } from "@/shared/components/search-input";
 import { TableSkeleton } from "@/shared/components/table-skeleton";
 import { Button, buttonVariants } from "@/shared/components/ui/button";
 import { useExportAdminSales } from "@/features/admin/sales/hooks/use-export-admin-sales";
+import { useHasPermission } from "@/features/auth";
 import { errorMessage } from "@/shared/lib/api";
 import { cn } from "@/shared/lib/utils";
 import { Download, LoaderCircle, Plus } from "lucide-react";
 import Link from "next/link";
 
 export default function SalesPage() {
+    const canUsePos = useHasPermission("pos.use");
     const { mutate: exportSales, isPending: isExporting } =
         useExportAdminSales();
     const {
@@ -71,14 +73,19 @@ export default function SalesPage() {
                         )}
                         {isExporting ? "Preparing CSV..." : "Export CSV"}
                     </Button>
-                    <Link
-                        href="/admin/pos"
-                        aria-label="New sale"
-                        className={cn(buttonVariants({ size: "xl" }), "shrink-0")}
-                    >
-                        <span className="hidden sm:block">New sale</span>
-                        <Plus className="size-5" aria-hidden />
-                    </Link>
+                    {canUsePos && (
+                        <Link
+                            href="/admin/pos"
+                            aria-label="New sale"
+                            className={cn(
+                                buttonVariants({ size: "xl" }),
+                                "shrink-0",
+                            )}
+                        >
+                            <span className="hidden sm:block">New sale</span>
+                            <Plus className="size-5" aria-hidden />
+                        </Link>
+                    )}
                 </div>
             </AdminPageHeader>
             <AdminPageContent>

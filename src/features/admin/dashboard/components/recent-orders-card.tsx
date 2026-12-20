@@ -2,6 +2,7 @@
 
 import DashboardCard from "@/shared/components/dashboard-card"; // moved to shared
 import { useRecentOrders } from "@/features/admin/dashboard/hooks/use-recent-orders";
+import { useHasPermission } from "@/features/auth";
 import {
     ORDER_STATUS_LABELS,
     ORDER_STATUS_STYLES,
@@ -48,6 +49,7 @@ function getPendingAge(createdAt: string) {
 }
 
 export default function RecentOrdersCard() {
+    const canViewOrders = useHasPermission("orders.view");
     const query = useRecentOrders();
     const orders = query.data?.recentOrders ?? [];
     const pendingOrders = query.data?.pendingOrders ?? [];
@@ -56,7 +58,11 @@ export default function RecentOrdersCard() {
     return (
         <DashboardCard
             title="Orders"
-            action={{ href: "/admin/orders", label: "View all" }}
+            action={
+                canViewOrders
+                    ? { href: "/admin/orders", label: "View all" }
+                    : undefined
+            }
             query={query}
             empty={isEmpty && COMMON_COPY.noOrdersYet}
         >
@@ -69,7 +75,7 @@ export default function RecentOrdersCard() {
                         >
                             Awaiting review
                         </h3>
-                        {pendingOrders.length > 0 && (
+                        {canViewOrders && pendingOrders.length > 0 && (
                             <Link
                                 href="/admin/orders?status=PENDING"
                                 className="text-xs text-primary underline-offset-2 hover:underline"
@@ -94,12 +100,18 @@ export default function RecentOrdersCard() {
                                         className="flex items-center justify-between gap-3 py-2 first:pt-0 last:pb-0"
                                     >
                                         <div className="flex min-w-0 flex-col gap-0.5">
-                                            <Link
-                                                href={`/admin/orders/${order.number}`}
-                                                className="font-medium hover:underline"
-                                            >
-                                                Order #{order.number}
-                                            </Link>
+                                            {canViewOrders ? (
+                                                <Link
+                                                    href={`/admin/orders/${order.number}`}
+                                                    className="font-medium hover:underline"
+                                                >
+                                                    Order #{order.number}
+                                                </Link>
+                                            ) : (
+                                                <span className="font-medium">
+                                                    Order #{order.number}
+                                                </span>
+                                            )}
                                             <span className="text-xs text-muted-foreground">
                                                 <MoneyText value={order.total} />{" "}
                                                 · <DateText value={order.createdAt} />
@@ -139,12 +151,18 @@ export default function RecentOrdersCard() {
                                     className="flex items-center justify-between gap-4 py-2 first:pt-0 last:pb-0"
                                 >
                                     <div className="flex min-w-0 flex-col gap-0.5">
-                                        <Link
-                                            href={`/admin/orders/${order.number}`}
-                                            className="font-medium hover:underline"
-                                        >
-                                            Order #{order.number}
-                                        </Link>
+                                        {canViewOrders ? (
+                                            <Link
+                                                href={`/admin/orders/${order.number}`}
+                                                className="font-medium hover:underline"
+                                            >
+                                                Order #{order.number}
+                                            </Link>
+                                        ) : (
+                                            <span className="font-medium">
+                                                Order #{order.number}
+                                            </span>
+                                        )}
                                         <p className="text-xs text-muted-foreground">
                                             <DateText value={order.createdAt} />
                                         </p>

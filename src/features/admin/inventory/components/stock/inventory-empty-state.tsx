@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { useHasPermission } from "@/features/auth";
 import { EmptyState } from "@/shared/components/empty-state";
 import { Button, buttonVariants } from "@/shared/components/ui/button";
 import type { InventoryFilter } from "@/features/admin/inventory/types";
@@ -24,6 +27,8 @@ export default function InventoryEmptyState({
     hasFilters,
     onClear,
 }: InventoryEmptyStateProps) {
+    const canManageProducts = useHasPermission("products.manage");
+
     return (
         <EmptyState
             title={search ? `No products match "${search}"` : EMPTY_TEXT[filter]}
@@ -32,7 +37,7 @@ export default function InventoryEmptyState({
                     <Button variant="outline" onClick={onClear}>
                         {COMMON_COPY.clearFilters}
                     </Button>
-                ) : filter === "all" ? (
+                ) : filter === "all" && canManageProducts ? (
                     <Link
                         href="/admin/products/new"
                         className={buttonVariants({ variant: "outline" })}

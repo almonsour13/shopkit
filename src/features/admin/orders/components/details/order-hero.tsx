@@ -19,13 +19,17 @@ import Link from "next/link";
 const PRIMARY: OrderStatus[] = ["APPROVED", "COMPLETED"];
 const NEGATIVE: OrderStatus[] = ["REJECTED", "CANCELLED"];
 
+type OrderHeroProps = {
+    order: AdminOrderDetails;
+    onAction: (status: OrderStatus) => void;
+    canManage: boolean;
+};
+
 export default function OrderHero({
     order,
     onAction,
-}: {
-    order: AdminOrderDetails;
-    onAction: (status: OrderStatus) => void;
-}) {
+    canManage,
+}: OrderHeroProps) {
     const actions = ORDER_TRANSITIONS[order.status];
 
     return (
@@ -50,7 +54,8 @@ export default function OrderHero({
                 </p>
             </div>
 
-            {(actions.length > 0 || isOrderEditable(order.status)) && (
+            {canManage &&
+                (actions.length > 0 || isOrderEditable(order.status)) && (
                 <div className="flex flex-wrap gap-2">
                     {isOrderEditable(order.status) && (
                         <Link

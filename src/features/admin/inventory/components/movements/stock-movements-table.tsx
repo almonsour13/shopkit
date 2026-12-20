@@ -1,3 +1,6 @@
+"use client";
+
+import { useHasPermission } from "@/features/auth";
 import { IconBadge } from "@/shared/components/icon-badge";
 import { TableEmptyRow } from "@/shared/components/table-empty-row";
 import { TablePagination } from "@/shared/components/table-pagination";
@@ -20,6 +23,7 @@ import type { StockMovementItem } from "@/features/admin/inventory/hooks/use-adm
 type MovementRowProps = { m: StockMovementItem };
 
 function MovementRow({ m }: MovementRowProps) {
+    const canViewProducts = useHasPermission("products.view");
     const added = m.delta >= 0;
     const Icon = added ? ArrowUpRight : ArrowDownRight;
 
@@ -29,7 +33,7 @@ function MovementRow({ m }: MovementRowProps) {
                 <div className="flex items-center gap-3">
                     <IconBadge icon={Icon} size="sm" tone={added ? "soft" : "destructive"} />
                     <div className="flex min-w-0 flex-col gap-1">
-                        {m.product.slug ? (
+                        {m.product.slug && canViewProducts ? (
                             <Link href={`/admin/products/${m.product.slug}`} className="truncate font-medium hover:underline">
                                 {m.product.name}
                             </Link>

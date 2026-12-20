@@ -6,6 +6,7 @@ import {
     useSalesTrend,
     type SalesRange,
 } from "@/features/admin/dashboard/hooks/use-sales-trend";
+import { useHasPermission } from "@/features/auth";
 import { MoneyText } from "@/shared/components/money-text";
 import { dayLabelFormat, parseDayKey } from "@/shared/lib/format";
 import { useMemo } from "react";
@@ -14,6 +15,7 @@ import { useMemo } from "react";
 const label = (date: string) => dayLabelFormat.format(parseDayKey(date));
 
 export default function SalesTrendCard({ days }: { days: SalesRange }) {
+    const canViewReports = useHasPermission("reports.view");
     const query = useSalesTrend(days);
     const data = query.data;
 
@@ -31,7 +33,11 @@ export default function SalesTrendCard({ days }: { days: SalesRange }) {
             title="Sales trend"
             query={query}
             empty={data && data.orders === 0 && "No sales in this period."}
-            action={{ href: "/admin/reports", label: "Full report" }}
+            action={
+                canViewReports
+                    ? { href: "/admin/reports", label: "Full report" }
+                    : undefined
+            }
             controls={
                 <span className="text-sm text-muted-foreground">
                     Last {days} days

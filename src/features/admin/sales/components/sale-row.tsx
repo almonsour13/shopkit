@@ -9,23 +9,30 @@ import {
     SALE_STATE_LABELS,
 } from "@/features/admin/sales/constants";
 import type { AdminSale, SaleAction } from "@/features/admin/sales/types";
+import { useHasPermission } from "@/features/auth";
 import { DateText } from "@/shared/components/date-text";
 import { MoneyText } from "@/shared/components/money-text";
 import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
 import { TableCell, TableRow } from "@/shared/components/ui/table";
+import { getPermissionLabel } from "@/shared/lib/permissions";
 import { cn } from "@/shared/lib/utils";
 import Link from "next/link";
 
 export default function SaleRow({ sale }: { sale: AdminSale }) {
     const [action, setAction] = useState<SaleAction | null>(null);
+    const canManageSales = useHasPermission("sales.manage");
     const voided = sale.saleState === "VOIDED";
-    const canManage = sale.saleState === "COMPLETED" && sale.source === "WALK_IN";
+    const actionable = sale.saleState === "COMPLETED" && sale.source === "WALK_IN";
+    const canManage = actionable && canManageSales;
 
-    const noActionReason =
-        sale.saleState !== "COMPLETED"
-            ? `This sale is already ${SALE_STATE_LABELS[sale.saleState].toLowerCase()}.`
-            : ONLINE_SALE_ACTIONS_NOTE;
+    const noActionReason = canManage
+        ? null
+        : sale.saleState !== "COMPLETED"
+          ? `This sale is already ${SALE_STATE_LABELS[sale.saleState].toLowerCase()}.`
+          : sale.source === "ONLINE"
+            ? ONLINE_SALE_ACTIONS_NOTE
+            : `Your role doesn't include "${getPermissionLabel("sales.manage")}".`;
 
     // A voided sale no longer counts, so its amounts are shown struck through.
     const amountClass = cn(
@@ -90,7 +97,7 @@ export default function SaleRow({ sale }: { sale: AdminSale }) {
                         // Say why there is nothing to click, instead of a bare dash.
                         <span
                             className="text-muted-foreground"
-                            title={noActionReason}
+                            title={noActionReason ?? undefined}
                         >
                             <span aria-hidden="true">—</span>
                             <span className="sr-only">{noActionReason}</span>
@@ -98,11 +105,13 @@ export default function SaleRow({ sale }: { sale: AdminSale }) {
                     )}
                 </TableCell>
             </TableRow>
-            <SaleActionDialog
-                number={sale.number}
-                action={action}
-                onClose={() => setAction(null)}
-            />
+            {canManageSales && (
+                <SaleActionDialog
+                    number={sale.number}
+                    action={action}
+                    onClose={() => setAction(null)}
+                />
+            )}
         </>
     );
 }
