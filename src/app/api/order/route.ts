@@ -2,6 +2,13 @@ import { createOrderSchema } from "@/features/order/schema";
 import { Prisma } from "@/generated/prisma/client";
 import { json } from "@/server/infrastructure/http";
 import { prisma } from "@/server/infrastructure/prisma";
+import {
+    getClientAddress,
+    MAX_ONLINE_ORDERS_PER_WINDOW,
+    ORDER_RATE_LIMIT_MESSAGE,
+    ORDER_WINDOW_MS,
+    takeOrderAttempt,
+} from "@/server/order-rate-limit";
 
 export async function POST(request: Request) {
     let body: unknown;
@@ -22,7 +29,40 @@ export async function POST(request: Request) {
         );
     }
 
+    const attempt = takeOrderAttempt(getClientAddress(request));
+    if (!attempt.allowed) {
+        return json(
+            { message: ORDER_RATE_LIMIT_MESSAGE },
+            {
+                status: 429,
+                headers: {
+                    "Retry-After": String(attempt.retryAfterSeconds),
+                    "Cache-Control": "private, no-store",
+                },
+            },
+        );
+    }
+
     try {
+        const recentOrders = await prisma.order.count({
+            where: {
+                source: "ONLINE",
+                createdAt: { gte: new Date(Date.now() - ORDER_WINDOW_MS) },
+            },
+        });
+        if (recentOrders >= MAX_ONLINE_ORDERS_PER_WINDOW) {
+            return json(
+                { message: ORDER_RATE_LIMIT_MESSAGE },
+                {
+                    status: 429,
+                    headers: {
+                        "Retry-After": "60",
+                        "Cache-Control": "private, no-store",
+                    },
+                },
+            );
+        }
+
         const order = await prisma.$transaction(async (transaction) => {
             const products = await transaction.product.findMany({
                 where: {

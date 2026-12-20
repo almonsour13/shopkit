@@ -3,17 +3,30 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const { prismaMock } = vi.hoisted(() => ({
     prismaMock: {
         $transaction: vi.fn(),
+        order: { count: vi.fn() },
     },
 }));
 
+vi.mock("server-only", () => ({}));
 vi.mock("@/server/infrastructure/prisma", () => ({ prisma: prismaMock }));
 
 import { POST as createOrder } from "@/app/api/order/route";
+import {
+    MAX_ONLINE_ORDERS_PER_WINDOW,
+    MAX_ORDERS_PER_ADDRESS,
+    resetOrderRateLimit,
+} from "@/server/order-rate-limit";
 
-const request = (body: unknown) =>
+// Every request comes from its own address unless a test says otherwise, so
+// the per-address limit never leaks from one test into the next.
+let nextAddress = 0;
+const request = (body: unknown, address = `10.0.0.${++nextAddress}`) =>
     new Request("http://localhost/api/order", {
         method: "POST",
-        headers: { "content-type": "application/json" },
+        headers: {
+            "content-type": "application/json",
+            "x-forwarded-for": address,
+        },
         body: JSON.stringify(body),
     });
 
@@ -47,6 +60,8 @@ const createdOrder = {
 
 beforeEach(() => {
     vi.clearAllMocks();
+    resetOrderRateLimit();
+    prismaMock.order.count.mockResolvedValue(0);
 });
 
 describe("POST /api/order", () => {
@@ -234,6 +249,71 @@ describe("POST /api/order", () => {
 
         expect(response.status).toBe(409);
         expect(transaction.order.create).not.toHaveBeenCalled();
+    });
+
+    describe("abuse protection", () => {
+        const items = [{ id: "p1", quantity: 1 }];
+
+        it("lets one visitor place a few orders, then asks them to wait", async () => {
+            const transaction = setup();
+
+            for (let attempt = 0; attempt < MAX_ORDERS_PER_ADDRESS; attempt++) {
+                const allowed = await createOrder(request({ items }, "203.0.113.7"));
+                expect(allowed.status).toBe(201);
+            }
+
+            const blocked = await createOrder(request({ items }, "203.0.113.7"));
+
+            expect(blocked.status).toBe(429);
+            expect(Number(blocked.headers.get("Retry-After"))).toBeGreaterThan(0);
+            expect(blocked.headers.get("Cache-Control")).toBe("private, no-store");
+            await expect(blocked.json()).resolves.toEqual({
+                message: expect.stringContaining("Please wait a few minutes"),
+            });
+            expect(transaction.order.create).toHaveBeenCalledTimes(
+                MAX_ORDERS_PER_ADDRESS,
+            );
+        });
+
+        it("does not let one visitor's limit block somebody else", async () => {
+            setup();
+
+            for (let attempt = 0; attempt < MAX_ORDERS_PER_ADDRESS + 1; attempt++) {
+                await createOrder(request({ items }, "203.0.113.7"));
+            }
+
+            const other = await createOrder(request({ items }, "198.51.100.9"));
+            expect(other.status).toBe(201);
+        });
+
+        it("stops a flood from many addresses using the database count", async () => {
+            const transaction = setup();
+            prismaMock.order.count.mockResolvedValue(MAX_ONLINE_ORDERS_PER_WINDOW);
+
+            const response = await createOrder(request({ items }));
+
+            expect(response.status).toBe(429);
+            expect(prismaMock.order.count).toHaveBeenCalledWith({
+                where: {
+                    source: "ONLINE",
+                    createdAt: { gte: expect.any(Date) },
+                },
+            });
+            expect(prismaMock.$transaction).not.toHaveBeenCalled();
+            expect(transaction.order.create).not.toHaveBeenCalled();
+        });
+
+        it("does not count requests that are rejected as invalid", async () => {
+            setup();
+
+            for (let attempt = 0; attempt < MAX_ORDERS_PER_ADDRESS + 2; attempt++) {
+                const invalid = await createOrder(request({ items: [] }, "203.0.113.7"));
+                expect(invalid.status).toBe(400);
+            }
+
+            const valid = await createOrder(request({ items }, "203.0.113.7"));
+            expect(valid.status).toBe(201);
+        });
     });
 
     it("returns a safe server error when order persistence fails", async () => {
