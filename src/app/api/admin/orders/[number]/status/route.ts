@@ -2,7 +2,7 @@ import {
     ORDER_STATUSES,
     ORDER_TRANSITIONS,
 } from "@/features/admin/orders/constants";
-import { requireAdmin } from "@/features/auth/session";
+import { requirePermission } from "@/features/auth/session";
 import { Prisma } from "@/generated/prisma/client"; // adjust to your generator output
 import { json } from "@/server/infrastructure/http";
 import { prisma } from "@/server/infrastructure/prisma";
@@ -26,8 +26,8 @@ export async function PATCH(
     req: Request,
     { params }: { params: Promise<{ number: string }> },
 ) {
-    const admin = await requireAdmin();
-    if (!admin) return json({ message: "Unauthorized" }, 401);
+    const access = await requirePermission("orders.manage");
+    if (!access.ok) return access.response;
 
     const number = Number((await params).number);
     if (!Number.isInteger(number) || number < 1 || number > 2_147_483_647) {
@@ -38,8 +38,7 @@ export async function PATCH(
     if (!parsed.success) return json({ message: "Invalid status" }, 400);
     const { status: target, rejectionReason } = parsed.data;
 
-    // adjust to whatever requireAdmin returns (e.g. admin.user.id)
-    const reviewerId = admin.id;
+    const reviewerId = access.admin.id;
 
     try {
         const result = await prisma.$transaction(async (tx) => {

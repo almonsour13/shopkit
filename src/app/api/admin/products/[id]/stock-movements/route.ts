@@ -1,4 +1,4 @@
-import { requireAdmin } from "@/features/auth/session";
+import { requirePermission } from "@/features/auth/session";
 import { json } from "@/server/infrastructure/http";
 import { prisma } from "@/server/infrastructure/prisma";
 
@@ -9,10 +9,8 @@ export async function GET(
     req: Request,
     { params }: { params: Promise<{ id: string }> },
 ) {
-    const admin = await requireAdmin();
-    if (!admin) {
-        return json({ message: "Unauthorized" }, 401);
-    }
+    const access = await requirePermission("inventory.view");
+    if (!access.ok) return access.response;
 
     // Holds a slug, or an id for older links
     const { id: key } = await params;

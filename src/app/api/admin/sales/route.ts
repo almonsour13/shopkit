@@ -1,4 +1,4 @@
-import { requireAdmin } from "@/features/auth/session";
+import { requirePermission } from "@/features/auth/session";
 import { OrderSource, type Prisma } from "@/generated/prisma/client";
 import { json } from "@/server/infrastructure/http";
 import { prisma } from "@/server/infrastructure/prisma";
@@ -14,8 +14,8 @@ const parseDate = (value: string | null) => {
 };
 
 export async function GET(request: NextRequest) {
-    const admin = await requireAdmin();
-    if (!admin) return json({ message: "Unauthorized" }, 401);
+    const access = await requirePermission("sales.view");
+    if (!access.ok) return access.response;
 
     const searchParams = request.nextUrl.searchParams;
     const { page, limit, skip } = parsePagination(searchParams, {

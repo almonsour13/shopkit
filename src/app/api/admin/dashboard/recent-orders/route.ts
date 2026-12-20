@@ -1,12 +1,12 @@
-import { requireAdmin } from "@/features/auth/session";
+import { requirePermission } from "@/features/auth/session";
 import { json } from "@/server/infrastructure/http";
 import { prisma } from "@/server/infrastructure/prisma";
 
 const NO_STORE = { "Cache-Control": "private, no-store" };
 
 export async function GET() {
-    const admin = await requireAdmin();
-    if (!admin) return json({ message: "Unauthorized" }, 401);
+    const access = await requirePermission("dashboard.view");
+    if (!access.ok) return access.response;
 
     try {
         const [recentOrders, pendingOrders] = await Promise.all([

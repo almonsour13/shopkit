@@ -4,7 +4,7 @@ import {
     OrderEditError,
     updatePendingOrder,
 } from "@/features/admin/orders/server";
-import { requireAdmin } from "@/features/auth/session";
+import { requirePermission } from "@/features/auth/session";
 import { json } from "@/server/infrastructure/http";
 
 const parseOrderNumber = (raw: string) => {
@@ -18,8 +18,8 @@ export async function GET(
     _req: Request,
     { params }: { params: Promise<{ number: string }> },
 ) {
-    const admin = await requireAdmin();
-    if (!admin) return json({ message: "Unauthorized" }, 401);
+    const access = await requirePermission("orders.view");
+    if (!access.ok) return access.response;
 
     const number = parseOrderNumber((await params).number);
     if (!number) return json({ message: "Order not found" }, 404);
@@ -38,8 +38,8 @@ export async function PATCH(
     req: Request,
     { params }: { params: Promise<{ number: string }> },
 ) {
-    const admin = await requireAdmin();
-    if (!admin) return json({ message: "Unauthorized" }, 401);
+    const access = await requirePermission("orders.manage");
+    if (!access.ok) return access.response;
 
     const number = parseOrderNumber((await params).number);
     if (!number) return json({ message: "Order not found" }, 404);

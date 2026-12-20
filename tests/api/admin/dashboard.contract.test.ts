@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const { authMock, prismaMock } = vi.hoisted(() => ({
-    authMock: { requireAdmin: vi.fn() },
+    authMock: { requirePermission: vi.fn() },
     prismaMock: {
         product: {
             count: vi.fn(),
@@ -42,7 +42,7 @@ beforeEach(() => {
     vi.clearAllMocks();
     prismaMock.order.aggregate.mockResolvedValue({ _sum: { total: null } });
     prismaMock.order.count.mockResolvedValue(0);
-    authMock.requireAdmin.mockResolvedValue(admin);
+    authMock.requirePermission.mockResolvedValue({ ok: true, admin: admin });
     vi.spyOn(console, "error").mockImplementation(() => undefined);
 });
 
@@ -74,7 +74,7 @@ describe("admin dashboard API response contracts", () => {
     it.each(dashboardRoutes)(
         "requires admin access for %s",
         async (_name, handler) => {
-            authMock.requireAdmin.mockResolvedValue(null);
+            authMock.requirePermission.mockResolvedValue({ ok: false, response: Response.json({ message: "Unauthorized" }, { status: 401, headers: { "Cache-Control": "private, no-store" } }) });
 
             const response = await handler();
 

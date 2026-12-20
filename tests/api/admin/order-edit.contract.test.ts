@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const { authMock, prismaMock } = vi.hoisted(() => ({
-    authMock: { requireAdmin: vi.fn() },
+    authMock: { requirePermission: vi.fn() },
     prismaMock: {
         $transaction: vi.fn(),
         order: { findUnique: vi.fn() },
@@ -171,7 +171,7 @@ const validBody = {
 
 beforeEach(() => {
     vi.clearAllMocks();
-    authMock.requireAdmin.mockResolvedValue({ id: "admin-1", name: "Admin" });
+    authMock.requirePermission.mockResolvedValue({ ok: true, admin: { id: "admin-1", name: "Admin" } });
     prismaMock.order.findUnique.mockResolvedValue(updatedOrderRecord());
     vi.spyOn(console, "error").mockImplementation(() => undefined);
 });

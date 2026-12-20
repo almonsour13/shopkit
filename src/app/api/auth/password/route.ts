@@ -55,11 +55,13 @@ export async function POST(request: Request) {
             where: { id: admin.id },
             data: {
                 password: await bcrypt.hash(parsed.data.newPassword, 12),
+                // signs out every other device
+                sessionVersion: { increment: 1 },
             },
-            select: { updatedAt: true },
+            select: { sessionVersion: true },
         });
 
-        const token = await createAuthSession(admin.id, updatedUser.updatedAt);
+        const token = await createAuthSession(admin.id, updatedUser.sessionVersion);
         return setAuthSessionCookie(json({ success: true }), token);
     } catch (error) {
         console.error("POST /api/auth/password:", error);

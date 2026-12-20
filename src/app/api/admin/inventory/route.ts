@@ -1,4 +1,4 @@
-import { requireAdmin } from "@/features/auth/session";
+import { requirePermission } from "@/features/auth/session";
 import { Prisma } from "@/generated/prisma/client";
 import { json } from "@/server/infrastructure/http";
 import { prisma } from "@/server/infrastructure/prisma";
@@ -10,16 +10,10 @@ const querySchema = z.object({
     page: z.coerce.number().int().min(1).default(1),
     pageSize: z.coerce.number().int().min(1).max(100).default(20),
 });
-const NO_STORE = { "Cache-Control": "private, no-store" };
 
 export async function GET(req: Request) {
-    const admin = await requireAdmin();
-    if (!admin) {
-        return json(
-            { message: "Unauthorized" },
-            { status: 401, headers: NO_STORE },
-        );
-    }
+    const access = await requirePermission("inventory.view");
+    if (!access.ok) return access.response;
 
     const parsed = querySchema.safeParse(
         Object.fromEntries(new URL(req.url).searchParams),

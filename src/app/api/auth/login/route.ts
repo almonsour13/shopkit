@@ -8,7 +8,9 @@ import {
 } from "@/features/auth/login-rate-limit";
 import {
     createAuthSession,
+    sessionUserSelect,
     setAuthSessionCookie,
+    toAuthUser,
 } from "@/features/auth/session";
 import { json } from "@/server/infrastructure/http";
 import { prisma } from "@/server/infrastructure/prisma";
@@ -35,17 +37,6 @@ export async function POST(request: Request) {
         );
     }
 
-    const adminUsername = process.env.ADMIN_USERNAME?.trim();
-    if (!adminUsername) {
-        console.error(
-            "POST /api/auth/login: ADMIN_USERNAME is not configured.",
-        );
-        return json(
-            { message: "Sign-in is not configured." },
-            { status: 500 },
-        );
-    }
-
     const attemptKey = getLoginAttemptKey(request, parsed.data.username);
     const rateLimit = getLoginRateLimit(attemptKey);
     if (!rateLimit.allowed) {
@@ -64,20 +55,16 @@ export async function POST(request: Request) {
     try {
         const user = await prisma.user.findUnique({
             where: { username: parsed.data.username },
-            select: {
-                id: true,
-                name: true,
-                username: true,
-                password: true,
-                updatedAt: true,
-            },
+            select: { ...sessionUserSelect, password: true },
         });
 
-        if (
-            !user ||
-            user.username !== adminUsername ||
-            !(await bcrypt.compare(parsed.data.password, user.password))
-        ) {
+        // Check the password even for deactivated accounts so the response
+        // doesn't reveal which usernames exist.
+        const passwordMatches = user
+            ? await bcrypt.compare(parsed.data.password, user.password)
+            : false;
+
+        if (!user || !user.isAdmin || !passwordMatches) {
             recordLoginFailure(attemptKey);
             return json(
                 { message: "Invalid username or password." },
@@ -85,11 +72,21 @@ export async function POST(request: Request) {
             );
         }
 
+        if (!user.isActive) {
+            recordLoginFailure(attemptKey);
+            return json(
+                {
+                    message:
+                        "This account has been deactivated. Ask an administrator to reactivate it.",
+                },
+                { status: 403 },
+            );
+        }
+
         clearLoginFailures(attemptKey);
-        const token = await createAuthSession(user.id, user.updatedAt);
-        const response = json({
-            user: { id: user.id, name: user.name, username: user.username },
-        });
+        await prisma.$executeRaw`UPDATE "User" SET "lastLoginAt" = NOW() WHERE "id" = ${user.id}`;
+        const token = await createAuthSession(user.id, user.sessionVersion);
+        const response = json({ user: toAuthUser(user) });
         return setAuthSessionCookie(response, token);
     } catch (error) {
         console.error("POST /api/auth/login:", error);

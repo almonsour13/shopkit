@@ -2,7 +2,7 @@ import { NextRequest } from "next/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const { authMock, prismaMock } = vi.hoisted(() => ({
-    authMock: { requireAdmin: vi.fn() },
+    authMock: { requirePermission: vi.fn() },
     prismaMock: {
         product: {
             count: vi.fn(),
@@ -31,14 +31,14 @@ const admin = { id: "admin-1", name: "Store Admin" };
 
 beforeEach(() => {
     vi.clearAllMocks();
-    authMock.requireAdmin.mockResolvedValue(admin);
+    authMock.requirePermission.mockResolvedValue({ ok: true, admin: admin });
     vi.spyOn(console, "error").mockImplementation(() => undefined);
 });
 
 describe("admin inventory API response contracts", () => {
     describe("GET /api/admin/inventory", () => {
         it("returns 401 with a no-store response when unauthenticated", async () => {
-            authMock.requireAdmin.mockResolvedValue(null);
+            authMock.requirePermission.mockResolvedValue({ ok: false, response: Response.json({ message: "Unauthorized" }, { status: 401, headers: { "Cache-Control": "private, no-store" } }) });
 
             const response = await getInventory(request("/api/admin/inventory"));
 
@@ -101,7 +101,7 @@ describe("admin inventory API response contracts", () => {
         });
 
         it("returns 401 when unauthenticated", async () => {
-            authMock.requireAdmin.mockResolvedValue(null);
+            authMock.requirePermission.mockResolvedValue({ ok: false, response: Response.json({ message: "Unauthorized" }, { status: 401, headers: { "Cache-Control": "private, no-store" } }) });
 
             const response = await getInventorySummary();
 

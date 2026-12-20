@@ -4,7 +4,7 @@ import {
     createWalkInOrder,
     WalkInOrderStockConflict,
 } from "@/features/admin/orders/server";
-import { requireAdmin } from "@/features/auth/session";
+import { requirePermission } from "@/features/auth/session";
 import type { Prisma } from "@/generated/prisma/client";
 import { json } from "@/server/infrastructure/http";
 import { prisma } from "@/server/infrastructure/prisma";
@@ -14,8 +14,8 @@ import { NextRequest } from "next/server";
 const NO_STORE = { "Cache-Control": "private, no-store" };
 
 export async function GET(request: NextRequest) {
-    const admin = await requireAdmin();
-    if (!admin) return json({ message: "Unauthorized" }, 401);
+    const access = await requirePermission("orders.view");
+    if (!access.ok) return access.response;
 
     const sp = request.nextUrl.searchParams;
 
@@ -113,13 +113,8 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: Request) {
-    const admin = await requireAdmin();
-    if (!admin) {
-        return json(
-            { message: "Unauthorized" },
-            { status: 401, headers: NO_STORE },
-        );
-    }
+    const access = await requirePermission("pos.use");
+    if (!access.ok) return access.response;
 
     let body: unknown;
     try {
@@ -143,7 +138,7 @@ export async function POST(request: Request) {
     }
 
     try {
-        const order = await createWalkInOrder(parsed.data, admin.id);
+        const order = await createWalkInOrder(parsed.data, access.admin.id);
         return json(order, { status: 201, headers: NO_STORE });
     } catch (error) {
         if (error instanceof WalkInOrderStockConflict) {

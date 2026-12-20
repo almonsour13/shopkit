@@ -2,12 +2,14 @@ import { updateProfileSchema } from "@/features/auth/schema";
 import {
     createAuthSession,
     requireAdmin,
+    sessionUserSelect,
     setAuthSessionCookie,
+    toAuthUser,
 } from "@/features/auth/session";
 import { json } from "@/server/infrastructure/http";
 import { prisma } from "@/server/infrastructure/prisma";
 
-// New: lets the admin change their display name from the Account page.
+// Lets any admin change their own display name from the Account page.
 export async function PATCH(request: Request) {
     const admin = await requireAdmin();
     if (!admin) {
@@ -36,18 +38,11 @@ export async function PATCH(request: Request) {
         const user = await prisma.user.update({
             where: { id: admin.id },
             data: { name: parsed.data.name },
-            select: { id: true, name: true, username: true, updatedAt: true },
+            select: sessionUserSelect,
         });
 
-        // Sessions are tied to updatedAt, which just changed. Re-issue this
-        // device's session so it stays signed in; other devices sign out.
-        const token = await createAuthSession(user.id, user.updatedAt);
-        return setAuthSessionCookie(
-            json({
-                user: { id: user.id, name: user.name, username: user.username },
-            }),
-            token,
-        );
+        const token = await createAuthSession(user.id, user.sessionVersion);
+        return setAuthSessionCookie(json({ user: toAuthUser(user) }), token);
     } catch (error) {
         console.error("PATCH /api/auth/profile:", error);
         return json(

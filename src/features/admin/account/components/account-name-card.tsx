@@ -13,8 +13,8 @@ export default function AccountNameCard({ name }: { name: string }) {
             <CardHeader className="border-b">
                 <CardTitle>Display name</CardTitle>
                 <CardDescription>
-                    Shown in the admin menu. Your username (set by the store
-                    configuration) can&apos;t be changed here.
+                    Shown in the admin menu. A super admin can change your
+                    username or role from the Users page.
                 </CardDescription>
             </CardHeader>
             <CardContent>

@@ -1,4 +1,4 @@
-import { requireAdmin } from "@/features/auth/session";
+import { requirePermission } from "@/features/auth/session";
 import { Prisma } from "@/generated/prisma/client"; // adjust to your generator output
 import { json } from "@/server/infrastructure/http";
 import { prisma } from "@/server/infrastructure/prisma";
@@ -19,8 +19,8 @@ export async function GET(
     _req: Request,
     { params }: { params: Promise<{ id: string }> },
 ) {
-    const admin = await requireAdmin();
-    if (!admin) return json({ message: "Unauthorized" }, 401);
+    const access = await requirePermission("products.view");
+    if (!access.ok) return access.response;
 
     const { id: key } = await params;
     const since = new Date(Date.now() - DAYS * 24 * 60 * 60 * 1000);

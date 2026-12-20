@@ -10,6 +10,11 @@ import {
     ProductStatus,
     StockMovementType,
 } from "../src/generated/prisma/client";
+import {
+    PERMISSIONS,
+    SUPER_ADMIN_ROLE_SLUG,
+    SYSTEM_ROLES,
+} from "../src/shared/lib/permissions";
 
 /* ------------------------------ config ------------------------------ */
 
@@ -304,6 +309,72 @@ function buildMovements(finalStock: number): MovementSeed[] {
 
 /* ------------------------------- seeds ------------------------------ */
 
+// Keeps the Permission table and the built-in roles in step with the code.
+// Custom edits to non-super roles are preserved; only missing pieces are added.
+async function seedAccessControl() {
+    for (const [index, permission] of PERMISSIONS.entries()) {
+        await prisma.permission.upsert({
+            where: { key: permission.key },
+            update: {
+                group: permission.group,
+                label: permission.label,
+                description: permission.description,
+                sortOrder: index + 1,
+            },
+            create: {
+                id: `perm_${permission.key.replace(".", "_")}`,
+                key: permission.key,
+                group: permission.group,
+                label: permission.label,
+                description: permission.description,
+                sortOrder: index + 1,
+            },
+        });
+    }
+
+    for (const role of SYSTEM_ROLES) {
+        const existing = await prisma.role.findUnique({
+            where: { slug: role.slug },
+            select: { id: true },
+        });
+
+        const savedRole = await prisma.role.upsert({
+            where: { slug: role.slug },
+            update: {
+                name: role.name,
+                description: role.description,
+                isSystem: true,
+            },
+            create: {
+                id: `role_${role.slug.replace(/-/g, "_")}`,
+                slug: role.slug,
+                name: role.name,
+                description: role.description,
+                isSystem: true,
+            },
+        });
+
+        // Seed permissions for new roles, and keep Super Admin complete so the
+        // store can never lose access to its own access control screens.
+        if (!existing || role.slug === SUPER_ADMIN_ROLE_SLUG) {
+            await prisma.$transaction([
+                prisma.rolePermission.deleteMany({
+                    where: { roleId: savedRole.id },
+                }),
+                prisma.rolePermission.createMany({
+                    data: role.permissions.map((key) => ({
+                        roleId: savedRole.id,
+                        permissionId: `perm_${key.replace(".", "_")}`,
+                    })),
+                    skipDuplicates: true,
+                }),
+            ]);
+        }
+    }
+
+    console.log("Access control ready (permissions and roles).");
+}
+
 async function seedAdmin() {
     if (!ADMIN_USERNAME || !ADMIN_PASSWORD) {
         throw new Error(
@@ -317,6 +388,10 @@ async function seedAdmin() {
     // usernames are stored lowercase (a CHECK constraint enforces it)
     const username = ADMIN_USERNAME.trim().toLowerCase();
     const password = await bcrypt.hash(ADMIN_PASSWORD, 12);
+    const superAdminRole = await prisma.role.findUnique({
+        where: { slug: SUPER_ADMIN_ROLE_SLUG },
+        select: { id: true },
+    });
 
     const admin = await prisma.user.upsert({
         where: { username },
@@ -324,6 +399,8 @@ async function seedAdmin() {
         update: {
             name: ADMIN_NAME,
             isAdmin: true,
+            isActive: true,
+            roleId: superAdminRole?.id,
             ...(RESET_ADMIN_PASSWORD ? { password } : {}),
         },
         create: {
@@ -331,6 +408,7 @@ async function seedAdmin() {
             username,
             password,
             isAdmin: true,
+            roleId: superAdminRole?.id,
         },
     });
 
@@ -884,6 +962,7 @@ async function printSummary() {
 async function main() {
     console.log(`=== ${SHOP_NAME} database seed ===`);
 
+    await seedAccessControl();
     const admin = await seedAdmin();
     const categoryIds = await seedCategories();
     await seedProducts(admin.id, categoryIds);

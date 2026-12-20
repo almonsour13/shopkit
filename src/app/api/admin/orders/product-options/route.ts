@@ -1,13 +1,13 @@
 import { findOrderProductOptions } from "@/features/admin/orders/server";
-import { requireAdmin } from "@/features/auth/session";
+import { requirePermission } from "@/features/auth/session";
 import type { Prisma } from "@/generated/prisma/client";
 import { json } from "@/server/infrastructure/http";
 import { buildMeta, parsePagination } from "@/shared/lib/pagination";
 import { NextRequest } from "next/server";
 
 export async function GET(request: NextRequest) {
-    const admin = await requireAdmin();
-    if (!admin) return json({ message: "Unauthorized" }, 401);
+    const access = await requirePermission("orders.view");
+    if (!access.ok) return access.response;
 
     const sp = request.nextUrl.searchParams;
     const { page, limit, skip } = parsePagination(sp, {

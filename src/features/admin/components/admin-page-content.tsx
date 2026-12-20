@@ -9,16 +9,21 @@ import { type ComponentProps } from "react";
 type AdminPageContentProps = ComponentProps<"div"> & {
     /** Applied to the element wrapping the children (padding, gap, layout). */
     contentClassName?: string;
+    /** Hides the route description, e.g. on an access-denied screen. */
+    showDescription?: boolean;
 };
 
 export default function AdminPageContent({
     className,
     contentClassName,
+    showDescription = true,
     children,
     ...props
 }: AdminPageContentProps) {
     const pathname = usePathname();
-    const description = getAdminPageDescription(pathname);
+    const description = showDescription
+        ? getAdminPageDescription(pathname)
+        : undefined;
 
     // Keep the right desktop edge square against the sidebar.
     return (

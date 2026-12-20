@@ -1,4 +1,4 @@
-import { requireAdmin } from "@/features/auth/session";
+import { requirePermission } from "@/features/auth/session";
 import {
     ACCEPTED_IMAGE_TYPES,
     MAX_IMAGE_BYTES,
@@ -10,13 +10,8 @@ import { json } from "@/server/infrastructure/http";
 const NO_STORE = { "Cache-Control": "private, no-store" };
 
 export async function POST(request: Request) {
-    const admin = await requireAdmin();
-    if (!admin) {
-        return json(
-            { message: "Unauthorized" },
-            { status: 401, headers: NO_STORE },
-        );
-    }
+    const access = await requirePermission("products.manage");
+    if (!access.ok) return access.response;
 
     let formData: FormData;
     try {

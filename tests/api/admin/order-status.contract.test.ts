@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { Prisma } from "@/generated/prisma/client";
 
 const { authMock, prismaMock } = vi.hoisted(() => ({
-    authMock: { requireAdmin: vi.fn() },
+    authMock: { requirePermission: vi.fn() },
     prismaMock: { $transaction: vi.fn() },
 }));
 
@@ -57,7 +57,7 @@ const patchStatus = (status: string, extra: Record<string, unknown> = {}) =>
 
 beforeEach(() => {
     vi.clearAllMocks();
-    authMock.requireAdmin.mockResolvedValue({ id: "admin-1", name: "Admin" });
+    authMock.requirePermission.mockResolvedValue({ ok: true, admin: { id: "admin-1", name: "Admin" } });
     vi.spyOn(console, "error").mockImplementation(() => undefined);
 });
 

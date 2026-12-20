@@ -14,10 +14,12 @@ const initials = (name: string) =>
 export default function AccountProfileCard({
     name,
     username,
+    roleName,
     createdAt,
 }: {
     name: string;
     username: string;
+    roleName: string;
     createdAt?: Date | string;
 }) {
     const rows = [
@@ -25,7 +27,7 @@ export default function AccountProfileCard({
             label: "Username",
             value: <span className="font-mono">@{username}</span>,
         },
-        { label: "Role", value: "Administrator" },
+        { label: "Role", value: roleName },
         ...(createdAt
             ? [
                   {
@@ -52,7 +54,7 @@ export default function AccountProfileCard({
                         </h2>
                         <Badge variant="secondary">
                             <ShieldCheck className="size-3" aria-hidden />
-                            Administrator
+                            {roleName}
                         </Badge>
                     </div>
                 </div>

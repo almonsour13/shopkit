@@ -1,5 +1,5 @@
 import { categoryFormSchema } from "@/features/admin/category/schema";
-import { requireAdmin } from "@/features/auth/session";
+import { requirePermission } from "@/features/auth/session";
 import { Prisma } from "@/generated/prisma/client"; // adjust to your generator output
 import { json } from "@/server/infrastructure/http";
 import { prisma } from "@/server/infrastructure/prisma";
@@ -22,8 +22,8 @@ const toItem = ({
 });
 
 export async function POST(req: Request) {
-    const admin = await requireAdmin();
-    if (!admin) return json({ message: "Unauthorized" }, 401);
+    const access = await requirePermission("categories.manage");
+    if (!access.ok) return access.response;
 
     const parsed = categoryFormSchema.safeParse(
         await req.json().catch(() => null),
@@ -90,8 +90,8 @@ export async function POST(req: Request) {
 }
 
 export async function GET() {
-    const admin = await requireAdmin();
-    if (!admin) return json({ message: "Unauthorized" }, 401);
+    const access = await requirePermission("categories.view");
+    if (!access.ok) return access.response;
 
     try {
         const [rows, uncategorizedCount] = await Promise.all([

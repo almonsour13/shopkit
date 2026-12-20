@@ -4,7 +4,7 @@ import {
     serializeAdminProduct,
 } from "@/features/admin/product/server";
 import { UNCATEGORIZED_FILTER } from "@/features/admin/product/constants";
-import { requireAdmin } from "@/features/auth/session";
+import { requirePermission } from "@/features/auth/session";
 import { Prisma } from "@/generated/prisma/client";
 import { json } from "@/server/infrastructure/http";
 import { buildMeta, parsePagination } from "@/shared/lib/pagination";
@@ -20,13 +20,8 @@ const NO_STORE = { "Cache-Control": "private, no-store" };
 
 // Admin list: includes costPrice and unpublished products.
 export async function GET(request: NextRequest) {
-    const admin = await requireAdmin();
-    if (!admin) {
-        return json(
-            { message: "Unauthorized" },
-            { status: 401, headers: NO_STORE },
-        );
-    }
+    const access = await requirePermission("products.view");
+    if (!access.ok) return access.response;
 
     const sp = request.nextUrl.searchParams;
 
@@ -144,13 +139,8 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
-    const admin = await requireAdmin();
-    if (!admin) {
-        return json(
-            { message: "Unauthorized" },
-            { status: 401, headers: NO_STORE },
-        );
-    }
+    const access = await requirePermission("products.manage");
+    if (!access.ok) return access.response;
 
     let body: unknown;
     try {
@@ -174,7 +164,7 @@ export async function POST(request: NextRequest) {
     }
 
     try {
-        const product = await createAdminProduct(parsed.data, admin.id);
+        const product = await createAdminProduct(parsed.data, access.admin.id);
         return json(product, {
             status: 201,
             headers: NO_STORE,

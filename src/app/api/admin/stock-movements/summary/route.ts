@@ -1,19 +1,13 @@
 import { STOCK_MOVEMENT_TYPES } from "@/features/admin/inventory/constants";
-import { requireAdmin } from "@/features/auth/session";
+import { requirePermission } from "@/features/auth/session";
 import { json } from "@/server/infrastructure/http";
 import { prisma } from "@/server/infrastructure/prisma";
 
 const NO_STORE = { "Cache-Control": "private, no-store" };
 
 export async function GET() {
-    const admin = await requireAdmin();
-
-    if (!admin) {
-        return json(
-            { message: "Unauthorized" },
-            { status: 401, headers: NO_STORE },
-        );
-    }
+    const access = await requirePermission("inventory.view");
+    if (!access.ok) return access.response;
 
     try {
         const groups = await prisma.stockMovement.groupBy({

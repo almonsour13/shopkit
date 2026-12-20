@@ -6,8 +6,19 @@ export async function GET() {
     await io();
 
     try {
-        const user = await getCurrentAdmin();
-        return json({ user });
+        const admin = await getCurrentAdmin();
+        if (!admin) return json({ user: null });
+
+        return json({
+            user: {
+                id: admin.id,
+                name: admin.name,
+                username: admin.username,
+                role: admin.role,
+                permissions: admin.permissions,
+                isSuperAdmin: admin.isSuperAdmin,
+            },
+        });
     } catch (error) {
         console.error("GET /api/auth/session:", error);
         return json(

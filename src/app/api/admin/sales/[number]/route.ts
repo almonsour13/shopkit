@@ -1,4 +1,4 @@
-import { requireAdmin } from "@/features/auth/session";
+import { requirePermission } from "@/features/auth/session";
 import { json } from "@/server/infrastructure/http";
 import { prisma } from "@/server/infrastructure/prisma";
 
@@ -6,8 +6,8 @@ export async function GET(
     _request: Request,
     { params }: { params: Promise<{ number: string }> },
 ) {
-    const admin = await requireAdmin();
-    if (!admin) return json({ message: "Unauthorized" }, 401);
+    const access = await requirePermission("sales.view");
+    if (!access.ok) return access.response;
 
     const number = Number((await params).number);
     if (!Number.isInteger(number) || number < 1 || number > 2_147_483_647) {

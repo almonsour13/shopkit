@@ -1,4 +1,4 @@
-import { requireAdmin } from "@/features/auth/session";
+import { requirePermission } from "@/features/auth/session";
 import { json } from "@/server/infrastructure/http";
 import { prisma } from "@/server/infrastructure/prisma";
 import { returnedOrderWhere } from "@/server/order-filters";
@@ -7,8 +7,8 @@ import { NextRequest } from "next/server";
 const RANGES = [7, 30, 90];
 
 export async function GET(request: NextRequest) {
-    const admin = await requireAdmin();
-    if (!admin) return json({ message: "Unauthorized" }, 401);
+    const access = await requirePermission("dashboard.view");
+    if (!access.ok) return access.response;
 
     const rawDays = Number(request.nextUrl.searchParams.get("days"));
     const days = RANGES.includes(rawDays) ? rawDays : 30;

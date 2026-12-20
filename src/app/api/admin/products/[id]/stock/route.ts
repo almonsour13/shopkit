@@ -1,4 +1,4 @@
-import { requireAdmin } from "@/features/auth/session";
+import { requirePermission } from "@/features/auth/session";
 import { json } from "@/server/infrastructure/http";
 import { prisma } from "@/server/infrastructure/prisma";
 import { NextRequest } from "next/server";
@@ -24,10 +24,8 @@ const stockSchema = z.union([
 const NO_STORE = { "Cache-Control": "private, no-store" };
 
 export async function PATCH(request: NextRequest, { params }: RouteContext) {
-    const admin = await requireAdmin();
-    if (!admin) {
-        return json({ message: "Unauthorized" }, { status: 401, headers: NO_STORE });
-    }
+    const access = await requirePermission("inventory.manage");
+    if (!access.ok) return access.response;
 
     let body: unknown;
     try {
@@ -89,7 +87,7 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
                         delta,
                         stockAfter: nextStock,
                         note: parsed.data.note,
-                        createdById: admin.id,
+                        createdById: access.admin.id,
                     },
                 });
             }

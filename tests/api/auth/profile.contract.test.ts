@@ -4,6 +4,15 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const { authMock, prismaMock } = vi.hoisted(() => ({
     authMock: {
         requireAdmin: vi.fn(),
+        sessionUserSelect: {},
+        toAuthUser: vi.fn((user: { id: string; name: string; username: string }) => ({
+            id: user.id,
+            name: user.name,
+            username: user.username,
+            role: { id: "role-1", slug: "manager", name: "Manager" },
+            permissions: ["products.view"],
+            isSuperAdmin: false,
+        })),
         createAuthSession: vi.fn(),
         setAuthSessionCookie: vi.fn((response: NextResponse) => response),
     },
@@ -16,7 +25,6 @@ vi.mock("@/server/infrastructure/prisma", () => ({ prisma: prismaMock }));
 
 import { PATCH } from "@/app/api/auth/profile/route";
 
-const updatedAt = new Date("2026-12-19T08:00:00.000Z");
 const patch = (body: unknown) =>
     PATCH(
         new Request("http://localhost/api/auth/profile", {
@@ -35,12 +43,12 @@ beforeEach(() => {
         id: "admin-1",
         name: "New Name",
         username: "owner",
-        updatedAt,
+        sessionVersion: 4,
     });
 });
 
 describe("PATCH /api/auth/profile", () => {
-    it("saves the trimmed name and re-issues the session for the new account version", async () => {
+    it("saves the trimmed name and returns the refreshed session user", async () => {
         const response = await patch({ name: "  New Name  " });
 
         expect(response.status).toBe(200);
@@ -50,10 +58,17 @@ describe("PATCH /api/auth/profile", () => {
                 data: { name: "New Name" },
             }),
         );
-        expect(authMock.createAuthSession).toHaveBeenCalledWith("admin-1", updatedAt);
+        expect(authMock.createAuthSession).toHaveBeenCalledWith("admin-1", 4);
         expect(authMock.setAuthSessionCookie).toHaveBeenCalledWith(response, "fresh-session-token");
         expect(await response.json()).toEqual({
-            user: { id: "admin-1", name: "New Name", username: "owner" },
+            user: {
+                id: "admin-1",
+                name: "New Name",
+                username: "owner",
+                role: { id: "role-1", slug: "manager", name: "Manager" },
+                permissions: ["products.view"],
+                isSuperAdmin: false,
+            },
         });
     });
 

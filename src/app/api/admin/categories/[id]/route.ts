@@ -1,5 +1,5 @@
 import { categoryFormSchema } from "@/features/admin/category/schema";
-import { requireAdmin } from "@/features/auth/session";
+import { requirePermission } from "@/features/auth/session";
 import { Prisma } from "@/generated/prisma/client"; // adjust to your generator output
 import { json } from "@/server/infrastructure/http";
 import { prisma } from "@/server/infrastructure/prisma";
@@ -18,8 +18,8 @@ const isCode = (e: unknown, code: string) =>
     e instanceof Prisma.PrismaClientKnownRequestError && e.code === code;
 
 export async function PATCH(req: Request, { params }: Ctx) {
-    const admin = await requireAdmin();
-    if (!admin) return json({ message: "Unauthorized" }, 401);
+    const access = await requirePermission("categories.manage");
+    if (!access.ok) return access.response;
 
     const { id } = await params;
     const parsed = categoryFormSchema.safeParse(
@@ -73,8 +73,8 @@ export async function PATCH(req: Request, { params }: Ctx) {
 }
 
 export async function DELETE(_req: Request, { params }: Ctx) {
-    const admin = await requireAdmin();
-    if (!admin) return json({ message: "Unauthorized" }, 401);
+    const access = await requirePermission("categories.manage");
+    if (!access.ok) return access.response;
 
     const { id } = await params;
 

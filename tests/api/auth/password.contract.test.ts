@@ -20,8 +20,6 @@ vi.mock("@/server/infrastructure/prisma", () => ({ prisma: prismaMock }));
 
 import { POST } from "@/app/api/auth/password/route";
 
-const updatedAt = new Date("2026-12-15T12:00:00.000Z");
-
 beforeEach(() => {
     vi.clearAllMocks();
     authMock.requireAdmin.mockResolvedValue({ id: "admin-1", name: "Store Admin" });
@@ -30,11 +28,11 @@ beforeEach(() => {
     bcryptMock.compare.mockResolvedValue(true);
     bcryptMock.hash.mockResolvedValue("new-password-hash");
     prismaMock.user.findUnique.mockResolvedValue({ password: "current-password-hash" });
-    prismaMock.user.update.mockResolvedValue({ updatedAt });
+    prismaMock.user.update.mockResolvedValue({ sessionVersion: 3 });
 });
 
 describe("POST /api/auth/password", () => {
-    it("reissues the current session with the new account version", async () => {
+    it("bumps the session version so other devices sign out", async () => {
         const response = await POST(
             new Request("http://localhost/api/auth/password", {
                 method: "POST",
@@ -48,7 +46,14 @@ describe("POST /api/auth/password", () => {
         );
 
         expect(response.status).toBe(200);
-        expect(authMock.createAuthSession).toHaveBeenCalledWith("admin-1", updatedAt);
+        expect(prismaMock.user.update).toHaveBeenCalledWith(
+            expect.objectContaining({
+                data: expect.objectContaining({
+                    sessionVersion: { increment: 1 },
+                }),
+            }),
+        );
+        expect(authMock.createAuthSession).toHaveBeenCalledWith("admin-1", 3);
         expect(authMock.setAuthSessionCookie).toHaveBeenCalledWith(
             response,
             "fresh-session-token",

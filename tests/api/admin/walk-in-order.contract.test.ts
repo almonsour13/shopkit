@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const { authMock, prismaMock } = vi.hoisted(() => ({
-    authMock: { requireAdmin: vi.fn() },
+    authMock: { requirePermission: vi.fn() },
     prismaMock: {
         product: { findUnique: vi.fn(), updateMany: vi.fn() },
         order: { create: vi.fn() },
@@ -25,13 +25,13 @@ const makeRequest = (body: unknown) =>
 
 beforeEach(() => {
     vi.clearAllMocks();
-    authMock.requireAdmin.mockResolvedValue({ id: "admin-1", name: "Admin" });
+    authMock.requirePermission.mockResolvedValue({ ok: true, admin: { id: "admin-1", name: "Admin" } });
     vi.spyOn(console, "error").mockImplementation(() => undefined);
 });
 
 describe("POST /api/admin/orders walk-in sale", () => {
     it("rejects unauthenticated requests before reading the request body", async () => {
-        authMock.requireAdmin.mockResolvedValue(null);
+        authMock.requirePermission.mockResolvedValue({ ok: false, response: Response.json({ message: "Unauthorized" }, { status: 401, headers: { "Cache-Control": "private, no-store" } }) });
         const request = new Request("http://localhost/api/admin/orders", {
             method: "POST",
             body: "not json",

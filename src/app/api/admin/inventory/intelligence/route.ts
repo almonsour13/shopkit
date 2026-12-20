@@ -1,4 +1,4 @@
-import { requireAdmin } from "@/features/auth/session";
+import { requirePermission } from "@/features/auth/session";
 import { json } from "@/server/infrastructure/http";
 import { prisma } from "@/server/infrastructure/prisma";
 import { countedOrderWhere } from "@/server/order-filters";
@@ -8,8 +8,8 @@ const LOOKBACK_DAYS = 30;
 const TARGET_COVERAGE_DAYS = 30;
 
 export async function GET() {
-    const admin = await requireAdmin();
-    if (!admin) return json({ message: "Unauthorized" }, { status: 401, headers: NO_STORE });
+    const access = await requirePermission("inventory.view");
+    if (!access.ok) return access.response;
 
     try {
         const now = new Date();

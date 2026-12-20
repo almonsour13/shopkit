@@ -1,5 +1,5 @@
 import { STOCK_MOVEMENT_TYPES } from "@/features/admin/inventory/constants";
-import { requireAdmin } from "@/features/auth/session";
+import { requirePermission } from "@/features/auth/session";
 import type { Prisma } from "@/generated/prisma/client";
 import { json } from "@/server/infrastructure/http";
 import { prisma } from "@/server/infrastructure/prisma";
@@ -13,8 +13,8 @@ const querySchema = z.object({
 });
 
 export async function GET(req: Request) {
-    const admin = await requireAdmin();
-    if (!admin) return json({ message: "Unauthorized" }, 401);
+    const access = await requirePermission("inventory.view");
+    if (!access.ok) return access.response;
 
     const parsed = querySchema.safeParse(Object.fromEntries(new URL(req.url).searchParams));
     if (!parsed.success) return json({ message: parsed.error.issues[0].message }, 400);

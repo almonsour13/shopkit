@@ -1,4 +1,4 @@
-import { requireAdmin } from "@/features/auth/session";
+import { requirePermission } from "@/features/auth/session";
 import { json } from "@/server/infrastructure/http";
 import { prisma } from "@/server/infrastructure/prisma";
 import { countedOrderWhere } from "@/server/order-filters"; // shared revenue filter
@@ -6,8 +6,8 @@ import { countedOrderWhere } from "@/server/order-filters"; // shared revenue fi
 const RANGES = [7, 30, 90];
 
 export async function GET(req: Request) {
-    const admin = await requireAdmin();
-    if (!admin) return json({ message: "Unauthorized" }, 401);
+    const access = await requirePermission("dashboard.view");
+    if (!access.ok) return access.response;
 
     const raw = Number(new URL(req.url).searchParams.get("days"));
     const days = RANGES.includes(raw) ? raw : 30;

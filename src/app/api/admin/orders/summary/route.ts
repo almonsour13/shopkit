@@ -1,4 +1,4 @@
-import { requireAdmin } from "@/features/auth/session";
+import { requirePermission } from "@/features/auth/session";
 import { json } from "@/server/infrastructure/http";
 import { prisma } from "@/server/infrastructure/prisma";
 import { ORDER_STATUSES } from "@/shared/types";
@@ -6,14 +6,8 @@ import { ORDER_STATUSES } from "@/shared/types";
 const NO_STORE = { "Cache-Control": "private, no-store" };
 
 export async function GET() {
-    const admin = await requireAdmin();
-
-    if (!admin) {
-        return json(
-            { message: "Unauthorized" },
-            { status: 401, headers: NO_STORE },
-        );
-    }
+    const access = await requirePermission("orders.view");
+    if (!access.ok) return access.response;
 
     try {
         const orderCounts = await prisma.order.groupBy({

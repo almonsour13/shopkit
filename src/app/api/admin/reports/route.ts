@@ -1,4 +1,4 @@
-import { requireAdmin } from "@/features/auth/session";
+import { requirePermission } from "@/features/auth/session";
 import { json } from "@/server/infrastructure/http";
 import { prisma } from "@/server/infrastructure/prisma";
 import { countedOrderWhere } from "@/server/order-filters";
@@ -11,8 +11,8 @@ const querySchema = z.object({
 const roundMoney = (value: number) => Math.round(value * 100) / 100;
 
 export async function GET(request: Request) {
-    const admin = await requireAdmin();
-    if (!admin) return json({ message: "Unauthorized" }, 401);
+    const access = await requirePermission("reports.view");
+    if (!access.ok) return access.response;
 
     const parsed = querySchema.safeParse(Object.fromEntries(new URL(request.url).searchParams));
     if (!parsed.success) return json({ message: "Provide valid from and to dates." }, 400);
