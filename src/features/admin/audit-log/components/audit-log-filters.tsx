@@ -61,7 +61,7 @@ export default function AuditLogFilters({
     ];
 
     return (
-        <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
+        <div className="flex flex-col gap-2 xl:flex-row xl:items-center xl:justify-between">
             <SearchInput
                 search={search}
                 onSearchChange={onSearchChange}

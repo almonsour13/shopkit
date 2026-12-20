@@ -1,4 +1,5 @@
 import type { AdminRole } from "@/features/admin/roles/types";
+import { IconBadge } from "@/shared/components/icon-badge";
 import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
 import {
@@ -31,13 +32,11 @@ export default function RoleCard({
     })).filter((group) => group.count > 0);
 
     return (
-        <Card className="flex flex-col gap-0">
+        <Card>
             <CardHeader className="border-b">
                 <div className="flex items-start justify-between gap-3">
                     <div className="flex min-w-0 items-center gap-3">
-                        <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                            <ShieldCheck className="size-5" aria-hidden />
-                        </span>
+                        <IconBadge icon={ShieldCheck} shape="rounded" />
                         <div className="min-w-0">
                             <h2 className="truncate text-lg font-semibold tracking-tight">
                                 {role.name}

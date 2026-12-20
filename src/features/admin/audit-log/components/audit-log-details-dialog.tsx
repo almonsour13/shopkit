@@ -142,6 +142,7 @@ export default function AuditLogDetailsDialog({
                             <Button
                                 type="button"
                                 variant="outline"
+                                size="xl"
                                 onClick={() => onOpenChange(false)}
                             >
                                 Close

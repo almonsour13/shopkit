@@ -116,7 +116,7 @@ export default function AdminUsersPage({ currentUserId }: AdminUsersPageProps) {
                     />
                 ) : (
                     <>
-                        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+                        <div className="flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between">
                             <SearchInput
                                 search={search}
                                 onSearchChange={setSearch}

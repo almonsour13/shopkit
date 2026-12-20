@@ -12,7 +12,6 @@ import { useAuditLog } from "@/features/admin/audit-log/hooks/use-audit-log";
 import type { AuditLogEntry } from "@/features/admin/audit-log/types";
 import { EmptyState } from "@/shared/components/empty-state";
 import { ErrorState } from "@/shared/components/error-state";
-import { TablePagination } from "@/shared/components/table-pagination";
 import { TableSkeleton } from "@/shared/components/table-skeleton";
 import { Button } from "@/shared/components/ui/button";
 import { errorMessage } from "@/shared/lib/api";
@@ -35,6 +34,7 @@ export default function AdminAuditLogPage() {
         setAction,
         range,
         setRange,
+        page,
         setPage,
         reset,
         hasFilters,
@@ -81,21 +81,15 @@ export default function AdminAuditLogPage() {
                         )}
 
                         {items.length > 0 ? (
-                            <>
-                                <AuditLogTable
-                                    entries={items}
-                                    onView={setSelected}
-                                />
-                                {meta && (
-                                    <TablePagination
-                                        page={meta.page}
-                                        totalPages={meta.totalPages}
-                                        total={meta.total}
-                                        isFetching={isFetching}
-                                        onPageChange={setPage}
-                                    />
-                                )}
-                            </>
+                            <AuditLogTable
+                                entries={items}
+                                page={meta?.page ?? page}
+                                totalPages={meta?.totalPages ?? 1}
+                                total={meta?.total}
+                                isFetching={isFetching}
+                                onPageChange={setPage}
+                                onView={setSelected}
+                            />
                         ) : hasFilters ? (
                             <EmptyState
                                 title="No matching activity"

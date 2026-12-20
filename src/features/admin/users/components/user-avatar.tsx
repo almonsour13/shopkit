@@ -1,12 +1,5 @@
+import { getInitials } from "@/shared/lib/initials";
 import { cn } from "@/shared/lib/utils";
-
-const initials = (name: string) =>
-    name
-        .split(/\s+/)
-        .filter(Boolean)
-        .slice(0, 2)
-        .map((word) => word[0]!.toUpperCase())
-        .join("") || "?";
 
 type UserAvatarProps = {
     name: string;
@@ -30,7 +23,7 @@ export default function UserAvatar({
             )}
             aria-hidden
         >
-            {initials(name)}
+            {getInitials(name, "?")}
         </span>
     );
 }
