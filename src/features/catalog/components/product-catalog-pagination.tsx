@@ -35,7 +35,7 @@ export default function ProductCatalogPagination({
                 onClick={() => goToPage(page - 1)}
             >
                 <ChevronLeft className="size-4" aria-hidden />
-                <span className="hidden sm:inline">Previous</span>
+                <span className="hidden sm:inline">Prev</span>
                 <span className="sr-only sm:hidden">Previous</span>
             </Button>
             <span className="text-sm tabular-nums text-muted-foreground">
