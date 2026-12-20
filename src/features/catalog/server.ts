@@ -1,4 +1,5 @@
 import type { ProductSort } from "@/features/catalog/constants";
+import { cacheLife } from "next/cache";
 import type { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/server/infrastructure/prisma";
 import {
@@ -115,4 +116,26 @@ export async function findBestSellingProducts(since: Date, limit: number) {
             ? [{ ...product, unitsSold: group._sum.quantity ?? 0 }]
             : [];
     });
+}
+
+/**
+ * Public product facts for page metadata and structured data. Cached briefly,
+ * so link previews and crawlers do not each query the database.
+ */
+export async function getProductSeo(identifier: string) {
+    "use cache";
+    cacheLife("minutes");
+
+    const product = await findStoreProductByIdOrSlug(identifier);
+    if (!product) return null;
+
+    return {
+        slug: product.slug,
+        name: product.name,
+        description: product.description,
+        price: product.price.toNumber(),
+        inStock: product.stocks > 0,
+        image: product.images[0]?.url ?? null,
+        category: product.category?.name ?? null,
+    };
 }

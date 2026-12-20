@@ -29,7 +29,7 @@ function ProductView({ product }: ProductViewProps) {
                 images={product.images}
                 alt={product.name}
                 soldOut={soldOut}
-                className="flex-1  min-w-0 md:sticky md:top-4"
+                className="flex-1  min-w-0 md:sticky md:top-24"
             />
             <div className="flex min-w-0 flex-1 flex-col gap-6">
                 <PageHeader

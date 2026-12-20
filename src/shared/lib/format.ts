@@ -1,9 +1,12 @@
+// The currency of every price in the store.
+export const STORE_CURRENCY = "PHP";
+
 export function formatMoney(value: string | number | null | undefined): string {
     if (value === null || value === undefined || value === "") return "—";
     const amount = typeof value === "number" ? value : Number(value);
     return new Intl.NumberFormat("en-PH", {
         style: "currency",
-        currency: "PHP",
+        currency: STORE_CURRENCY,
     }).format(amount);
 }
 export const dateFormat = new Intl.DateTimeFormat(undefined, {
