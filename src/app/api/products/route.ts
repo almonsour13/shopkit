@@ -1,4 +1,5 @@
 import type { Prisma } from "@/generated/prisma/client";
+import { parseProductSort } from "@/features/catalog/constants";
 import { findStoreProducts } from "@/features/catalog/server";
 import { buildMeta, parsePagination } from "@/shared/lib/pagination";
 import { escapeLikePattern } from "@/shared/lib/search";
@@ -16,6 +17,7 @@ export async function GET(request: NextRequest) {
     const likeSearch = search ? escapeLikePattern(search) : "";
     const categoryIdentifier = sp.get("category")?.trim() || undefined;
     const featured = sp.get("featured") === "true";
+    const sort = parseProductSort(sp.get("sort"));
 
     const where: Prisma.ProductWhereInput = {
         status: "ACTIVE",
@@ -54,7 +56,12 @@ export async function GET(request: NextRequest) {
     };
 
     try {
-        const [rows, total] = await findStoreProducts(where, skip, limit);
+        const [rows, total] = await findStoreProducts(
+            where,
+            skip,
+            limit,
+            sort,
+        );
 
         const items = rows.map((p) => ({ ...p, price: p.price.toNumber() }));
 

@@ -16,6 +16,7 @@ export type ProductListFilters = {
     page: number;
     limit: number;
     inStock?: boolean;
+    sort?: string;
 };
 
 export const productKeys = {

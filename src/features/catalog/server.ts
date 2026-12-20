@@ -1,3 +1,4 @@
+import type { ProductSort } from "@/features/catalog/constants";
 import type { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/server/infrastructure/prisma";
 import {
@@ -33,16 +34,24 @@ const publicDetailSelect = {
     category: { select: categorySummarySelect },
 } satisfies Prisma.ProductSelect;
 
+const PRODUCT_ORDER: Record<ProductSort, Prisma.ProductOrderByWithRelationInput[]> = {
+    newest: [{ createdAt: "desc" }, { id: "desc" }],
+    "price-asc": [{ price: "asc" }, { id: "asc" }],
+    "price-desc": [{ price: "desc" }, { id: "desc" }],
+    name: [{ name: "asc" }, { id: "asc" }],
+};
+
 export function findStoreProducts(
     where: Prisma.ProductWhereInput,
     skip: number,
     take: number,
+    sort: ProductSort = "newest",
 ) {
     return prisma.$transaction([
         prisma.product.findMany({
             where,
             select: publicListSelect,
-            orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+            orderBy: PRODUCT_ORDER[sort],
             skip,
             take,
         }),

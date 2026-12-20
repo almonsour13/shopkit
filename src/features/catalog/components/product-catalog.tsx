@@ -2,6 +2,7 @@
 
 import CategoryTabs from "@/features/catalog/components/category-tabs";
 import ProductCatalogPagination from "@/features/catalog/components/product-catalog-pagination";
+import ProductSortSelect from "@/features/catalog/components/product-sort-select";
 import ProductCatalogResults from "@/features/catalog/components/product-catalog-results";
 import ProductGridSkeleton from "@/features/catalog/components/product-grid-skeleton";
 import { useCategories } from "@/features/catalog/hooks/use-categories";
@@ -11,6 +12,7 @@ import { PageHeader } from "@/shared/components/page-header";
 import { SearchInput } from "@/shared/components/search-input";
 import { Section } from "@/shared/components/section";
 import { Button } from "@/shared/components/ui/button";
+import { Switch } from "@/shared/components/ui/switch";
 import { COMMON_COPY } from "@/shared/lib/copy";
 import { X } from "lucide-react";
 import { Suspense } from "react";
@@ -26,6 +28,12 @@ function ProductsPage() {
         setSearch,
         category,
         setCategory,
+        sort,
+        setSort,
+        inStockOnly,
+        setInStockOnly,
+        hasFilters,
+        reset,
         isPending,
         isFetching,
         isError,
@@ -33,13 +41,10 @@ function ProductsPage() {
     } = useProducts();
     const { data: categories } = useCategories();
 
-    const hasFilters = Boolean(search || category);
     const categoryName = categories?.find((c) => c.slug === category)?.name;
 
-    const resetFilters = () => {
-        setSearch("");
-        setCategory("");
-    };
+    // Clears the search box too, and the "in stock only" switch.
+    const resetFilters = reset;
 
     return (
         <Section className="py-8 sm:py-12">
@@ -50,7 +55,20 @@ function ProductsPage() {
                 />
 
                 <div className="flex flex-col gap-2">
-                    <SearchInput search={search} onSearchChange={setSearch} />
+                    <div className="flex flex-col gap-2 md:flex-row md:items-center">
+                        <SearchInput
+                            search={search}
+                            onSearchChange={setSearch}
+                        />
+                        <ProductSortSelect value={sort} onChange={setSort} />
+                        <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm md:ml-auto">
+                            <Switch
+                                checked={inStockOnly}
+                                onCheckedChange={setInStockOnly}
+                            />
+                            In stock only
+                        </label>
+                    </div>
                     <CategoryTabs value={category} onChange={setCategory} />
 
                     <div className="flex min-h-8 flex-wrap items-center justify-between gap-2">

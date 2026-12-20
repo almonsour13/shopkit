@@ -119,6 +119,25 @@ describe("public catalog API response contracts", () => {
             );
         });
 
+        it.each([
+            ["price-asc", [{ price: "asc" }, { id: "asc" }]],
+            ["price-desc", [{ price: "desc" }, { id: "desc" }]],
+            ["name", [{ name: "asc" }, { id: "asc" }]],
+            ["newest", [{ createdAt: "desc" }, { id: "desc" }]],
+            ["not-a-sort", [{ createdAt: "desc" }, { id: "desc" }]],
+        ])("orders products by sort=%s", async (sort, orderBy) => {
+            prismaMock.$transaction.mockResolvedValue([[], 0]);
+
+            const response = await getProducts(
+                request(`/api/products?sort=${sort}`),
+            );
+
+            expect(response.status).toBe(200);
+            expect(prismaMock.product.findMany).toHaveBeenCalledWith(
+                expect.objectContaining({ orderBy }),
+            );
+        });
+
         it("filters the POS catalog to active products with stock", async () => {
             prismaMock.$transaction.mockResolvedValue([[], 0]);
 
