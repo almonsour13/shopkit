@@ -30,7 +30,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ num
         return json(await applySaleAction(
             number,
             parsed.data.action,
-            access.admin.id,
+            access.admin,
             parsed.data.action === "VOID" ? parsed.data.reason : undefined,
         ));
     } catch (error) {

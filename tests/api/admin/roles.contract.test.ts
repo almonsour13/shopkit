@@ -13,6 +13,7 @@ const { authMock, prismaMock } = vi.hoisted(() => ({
         },
         rolePermission: { deleteMany: vi.fn() },
         permission: { findMany: vi.fn() },
+        auditLog: { create: vi.fn().mockResolvedValue({}) },
         $transaction: vi.fn(),
     },
 }));
@@ -52,7 +53,7 @@ beforeEach(() => {
     vi.clearAllMocks();
     authMock.requirePermission.mockResolvedValue({
         ok: true,
-        admin: { id: "admin-1", name: "Owner" },
+        admin: { id: "admin-1", name: "Owner", username: "owner" },
     });
     prismaMock.$transaction.mockImplementation(
         async (callback: (tx: typeof prismaMock) => unknown) => callback(prismaMock),
@@ -210,6 +211,7 @@ describe("PATCH /api/admin/roles/[id]", () => {
             slug: "night-shift",
             name: "Night Shift",
             isSystem: false,
+            permissions: [{ permission: { key: "products.view" } }],
         });
         prismaMock.role.findFirst.mockResolvedValue(null);
         prismaMock.permission.findMany.mockResolvedValue([
@@ -299,7 +301,9 @@ describe("DELETE /api/admin/roles/[id]", () => {
     it("deletes an unused custom role", async () => {
         prismaMock.role.findUnique.mockResolvedValue({
             id: "role-night",
+            name: "Night Shift",
             isSystem: false,
+            permissions: [{ permission: { key: "products.view" } }],
             _count: { users: 0 },
         });
         prismaMock.role.delete.mockResolvedValue({ id: "role-night" });

@@ -4,6 +4,7 @@ import {
     serializeAdminProduct,
 } from "@/features/admin/product/server";
 import { UNCATEGORIZED_FILTER } from "@/features/admin/product/constants";
+import { recordAudit } from "@/features/admin/audit-log/server";
 import { requirePermission } from "@/features/auth/session";
 import { Prisma } from "@/generated/prisma/client";
 import { json } from "@/server/infrastructure/http";
@@ -165,6 +166,15 @@ export async function POST(request: NextRequest) {
 
     try {
         const product = await createAdminProduct(parsed.data, access.admin.id);
+
+        await recordAudit(prisma, access.admin, {
+            action: "product.created",
+            entityType: "Product",
+            entityId: product.id,
+            summary: `Created product ${product.name} (${product.sku})`,
+            metadata: { status: product.status, price: product.price },
+        });
+
         return json(product, {
             status: 201,
             headers: NO_STORE,

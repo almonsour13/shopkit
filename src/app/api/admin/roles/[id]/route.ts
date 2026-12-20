@@ -1,3 +1,4 @@
+import { recordAudit } from "@/features/admin/audit-log/server";
 import { roleSchema } from "@/features/admin/roles/schema";
 import { roleSelect, toAdminRole } from "@/features/admin/roles/server";
 import { requirePermission } from "@/features/auth/session";
@@ -34,7 +35,15 @@ export async function PATCH(req: Request, { params }: Ctx) {
     try {
         const existing = await prisma.role.findUnique({
             where: { id },
-            select: { id: true, slug: true, name: true, isSystem: true },
+            select: {
+                id: true,
+                slug: true,
+                name: true,
+                isSystem: true,
+                permissions: {
+                    select: { permission: { select: { key: true } } },
+                },
+            },
         });
         if (!existing) return json({ message: "Role not found" }, 404);
 
@@ -75,7 +84,7 @@ export async function PATCH(req: Request, { params }: Ctx) {
 
         const role = await prisma.$transaction(async (tx) => {
             await tx.rolePermission.deleteMany({ where: { roleId: id } });
-            return tx.role.update({
+            const updated = await tx.role.update({
                 where: { id },
                 data: {
                     name,
@@ -88,6 +97,30 @@ export async function PATCH(req: Request, { params }: Ctx) {
                 },
                 select: roleSelect,
             });
+
+            const previous = new Set<string>(
+                existing.permissions.map(({ permission }) => permission.key),
+            );
+            const next = new Set<string>(permissionKeys);
+
+            await recordAudit(tx, access.admin, {
+                action: "role.updated",
+                entityType: "Role",
+                entityId: id,
+                summary: `Updated role ${name}`,
+                metadata: {
+                    nameFrom: existing.name,
+                    nameTo: name,
+                    permissionsAdded: permissionKeys
+                        .filter((key) => !previous.has(key))
+                        .sort(),
+                    permissionsRemoved: [...previous]
+                        .filter((key) => !next.has(key))
+                        .sort(),
+                },
+            });
+
+            return updated;
         });
 
         return json(toAdminRole(role));
@@ -115,7 +148,15 @@ export async function DELETE(_req: Request, { params }: Ctx) {
     try {
         const role = await prisma.role.findUnique({
             where: { id },
-            select: { id: true, isSystem: true, _count: { select: { users: true } } },
+            select: {
+                id: true,
+                name: true,
+                isSystem: true,
+                permissions: {
+                    select: { permission: { select: { key: true } } },
+                },
+                _count: { select: { users: true } },
+            },
         });
         if (!role) return json({ message: "Role not found" }, 404);
 
@@ -133,6 +174,19 @@ export async function DELETE(_req: Request, { params }: Ctx) {
         }
 
         await prisma.role.delete({ where: { id } });
+
+        await recordAudit(prisma, access.admin, {
+            action: "role.deleted",
+            entityType: "Role",
+            entityId: role.id,
+            summary: `Deleted role ${role.name}`,
+            metadata: {
+                permissions: role.permissions
+                    .map(({ permission }) => permission.key)
+                    .sort(),
+            },
+        });
+
         return json({ ok: true });
     } catch (e) {
         if (isCode(e, "P2025")) {

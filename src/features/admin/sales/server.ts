@@ -1,5 +1,6 @@
 import "server-only";
 
+import { recordAudit, type AuditActorInput } from "@/features/admin/audit-log/server";
 import { VOIDABLE_STATUSES } from "@/features/admin/orders/constants";
 import type { SaleAction } from "@/features/admin/sales/types";
 import { prisma } from "@/server/infrastructure/prisma";
@@ -11,7 +12,8 @@ export class SaleActionError extends Error {
     }
 }
 
-export async function applySaleAction(number: number, action: SaleAction, adminId: string, reason?: string) {
+export async function applySaleAction(number: number, action: SaleAction, actor: AuditActorInput, reason?: string) {
+    const adminId = actor.id;
     if (action === "VOID" && !reason?.trim()) {
         throw new SaleActionError("A reason is required to void a sale", 400);
     }
@@ -110,6 +112,21 @@ export async function applySaleAction(number: number, action: SaleAction, adminI
                 throw new SaleActionError("This sale was just changed. Refresh and try again.", 409);
             }
         }
+        await recordAudit(tx, actor, {
+            action: action === "VOID" ? "sale.voided" : "sale.returned",
+            entityType: "Order",
+            entityId: order.id,
+            summary: `${action === "VOID" ? "Voided" : "Returned"} sale #${number}`,
+            metadata: {
+                saleNumber: number,
+                ...(action === "VOID" ? { reason: reason!.trim() } : {}),
+                restoredStock: updatedStocks.map((item) => ({
+                    product: item.productName,
+                    quantity: item.quantity,
+                })),
+            },
+        });
+
         return { number, action, status: action === "VOID" ? "VOIDED" : "COMPLETED" };
     });
 }

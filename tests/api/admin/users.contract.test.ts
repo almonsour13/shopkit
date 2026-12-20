@@ -14,6 +14,7 @@ const { authMock, bcryptMock, accountMock, prismaMock } = vi.hoisted(() => ({
             update: vi.fn(),
         },
         role: { findMany: vi.fn(), findUnique: vi.fn() },
+        auditLog: { create: vi.fn().mockResolvedValue({}) },
     },
 }));
 

@@ -6,6 +6,7 @@ const { authMock, prismaMock } = vi.hoisted(() => ({
     prismaMock: { $transaction: vi.fn() },
 }));
 
+vi.mock("server-only", () => ({}));
 vi.mock("@/features/auth/session", () => authMock);
 vi.mock("@/server/infrastructure/prisma", () => ({ prisma: prismaMock }));
 
@@ -43,6 +44,7 @@ const makeTransaction = ({
             : vi.fn().mockResolvedValue({ stocks: 8 }),
     },
     stockMovement: { create: vi.fn().mockResolvedValue({}) },
+    auditLog: { create: vi.fn().mockResolvedValue({}) },
 });
 
 const patchStatus = (status: string, extra: Record<string, unknown> = {}) =>
@@ -57,7 +59,7 @@ const patchStatus = (status: string, extra: Record<string, unknown> = {}) =>
 
 beforeEach(() => {
     vi.clearAllMocks();
-    authMock.requirePermission.mockResolvedValue({ ok: true, admin: { id: "admin-1", name: "Admin" } });
+    authMock.requirePermission.mockResolvedValue({ ok: true, admin: { id: "admin-1", name: "Admin", username: "admin" } });
     vi.spyOn(console, "error").mockImplementation(() => undefined);
 });
 

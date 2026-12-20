@@ -1,3 +1,4 @@
+import { recordAudit } from "@/features/admin/audit-log/server";
 import { categoryFormSchema } from "@/features/admin/category/schema";
 import { requirePermission } from "@/features/auth/session";
 import { Prisma } from "@/generated/prisma/client"; // adjust to your generator output
@@ -70,6 +71,14 @@ export async function POST(req: Request) {
         const category = await prisma.category.create({
             data: { name, slug },
             select,
+        });
+
+        await recordAudit(prisma, access.admin, {
+            action: "category.created",
+            entityType: "Category",
+            entityId: category.id,
+            summary: `Created category ${category.name}`,
+            metadata: { slug: category.slug },
         });
 
         return json(toItem(category), 201);

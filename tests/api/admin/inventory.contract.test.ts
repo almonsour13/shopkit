@@ -17,6 +17,7 @@ const { authMock, prismaMock } = vi.hoisted(() => ({
     },
 }));
 
+vi.mock("server-only", () => ({}));
 vi.mock("@/features/auth/session", () => authMock);
 vi.mock("@/server/infrastructure/prisma", () => ({ prisma: prismaMock }));
 
@@ -27,7 +28,7 @@ import { GET as getStockMovements } from "@/app/api/admin/stock-movements/route"
 
 const request = (url: string, init?: ConstructorParameters<typeof NextRequest>[1]) =>
     new NextRequest(`http://localhost${url}`, init);
-const admin = { id: "admin-1", name: "Store Admin" };
+const admin = { id: "admin-1", name: "Store Admin", username: "admin" };
 
 beforeEach(() => {
     vi.clearAllMocks();
@@ -225,6 +226,7 @@ describe("admin inventory API response contracts", () => {
                     findUnique: vi.fn().mockResolvedValue({ stocks: 11 }),
                 },
                 stockMovement: { create: vi.fn().mockResolvedValue(undefined) },
+                auditLog: { create: vi.fn().mockResolvedValue(undefined) },
             };
             prismaMock.$transaction.mockImplementation((callback) => callback(transaction));
 
@@ -289,6 +291,7 @@ describe("admin inventory API response contracts", () => {
                             movements.push(data.stockAfter);
                         }),
                     },
+                    auditLog: { create: vi.fn().mockResolvedValue(undefined) },
                 };
 
                 try {
@@ -325,6 +328,7 @@ describe("admin inventory API response contracts", () => {
             const transaction = {
                 product: { updateMany: vi.fn().mockResolvedValue({ count: 1 }) },
                 stockMovement: { create: vi.fn().mockResolvedValue(undefined) },
+                auditLog: { create: vi.fn().mockResolvedValue(undefined) },
             };
             prismaMock.$transaction.mockImplementation((callback) => callback(transaction));
 

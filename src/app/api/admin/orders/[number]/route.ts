@@ -1,3 +1,4 @@
+import { recordAudit } from "@/features/admin/audit-log/server";
 import { updateOrderSchema } from "@/features/admin/orders/schema";
 import {
     getAdminOrderDetails,
@@ -6,6 +7,7 @@ import {
 } from "@/features/admin/orders/server";
 import { requirePermission } from "@/features/auth/session";
 import { json } from "@/server/infrastructure/http";
+import { prisma } from "@/server/infrastructure/prisma";
 
 const parseOrderNumber = (raw: string) => {
     const number = Number(raw);
@@ -66,6 +68,18 @@ export async function PATCH(
         await updatePendingOrder(number, parsed.data);
         const order = await getAdminOrderDetails(number);
         if (!order) return json({ message: "Order not found" }, 404);
+
+        await recordAudit(prisma, access.admin, {
+            action: "order.edited",
+            entityType: "Order",
+            entityId: String(order.id),
+            summary: `Edited order #${number}`,
+            metadata: {
+                orderNumber: number,
+                itemCount: parsed.data.items.length,
+            },
+        });
+
         return json(order);
     } catch (error) {
         if (error instanceof OrderEditError) {

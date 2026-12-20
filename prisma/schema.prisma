@@ -111,13 +111,36 @@ model User {
   createdProducts Product[]       @relation("ProductCreatedBy")
   reviewedOrders  Order[]         @relation("OrderReviewedBy")
   stockMovements  StockMovement[] @relation("StockMovementCreatedBy")
-  voidedOrders Order[] @relation("OrderVoidedBy")
+  voidedOrders Order[]         @relation("OrderVoidedBy")
+  auditLogs    AuditLog[]      @relation("AuditLogActor")
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   @@index([roleId])
   @@index([isActive])
+}
+
+// One recorded admin action. Actor name and username are snapshots so history
+// stays readable after an account is renamed or removed.
+model AuditLog {
+  id            String   @id @default(cuid())
+  actorId       String?
+  actor         User?    @relation("AuditLogActor", fields: [actorId], references: [id], onDelete: SetNull)
+  actorName     String   @db.VarChar(100)
+  actorUsername String   @db.VarChar(64)
+  // Dotted key from src/features/admin/audit-log/constants.ts, e.g. "user.created".
+  action        String   @db.VarChar(64)
+  entityType    String   @db.VarChar(40)
+  entityId      String?  @db.VarChar(64)
+  summary       String   @db.VarChar(300)
+  metadata      Json?
+  createdAt     DateTime @default(now())
+
+  @@index([createdAt(sort: Desc)])
+  @@index([actorId, createdAt(sort: Desc)])
+  @@index([action, createdAt(sort: Desc)])
+  @@index([entityType, entityId])
 }
 
 model Category {

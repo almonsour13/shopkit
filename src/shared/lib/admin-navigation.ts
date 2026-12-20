@@ -6,6 +6,7 @@ import {
     ListTree,
     Package,
     ReceiptText,
+    ScrollText,
     Settings,
     ShieldCheck,
     ShoppingCart,
@@ -130,6 +131,15 @@ export const ADMIN_NAV_ITEMS: AdminNavItem[] = [
         permission: "roles.view",
         description:
             "Control what each role can see and do in the admin dashboard.",
+    },
+    {
+        label: "Audit log",
+        href: "/admin/audit-log",
+        icon: ScrollText,
+        group: "Access",
+        permission: "audit.view",
+        description:
+            "Trace who changed users, roles, orders, stock, and catalog settings — and when.",
     },
     {
         label: "Account",

@@ -1,4 +1,5 @@
 import bcrypt from "bcryptjs";
+import { recordAudit } from "@/features/admin/audit-log/server";
 import { resetUserPasswordSchema } from "@/features/admin/users/schema";
 import { getOwnerUsername } from "@/features/admin/users/server";
 import { requirePermission } from "@/features/auth/session";
@@ -29,7 +30,7 @@ export async function POST(req: Request, { params }: Ctx) {
     try {
         const target = await prisma.user.findUnique({
             where: { id },
-            select: { id: true, username: true },
+            select: { id: true, name: true, username: true },
         });
         if (!target) return json({ message: "User not found" }, 404);
 
@@ -58,6 +59,13 @@ export async function POST(req: Request, { params }: Ctx) {
                 // A reset password must not leave old sessions signed in.
                 sessionVersion: { increment: 1 },
             },
+        });
+
+        await recordAudit(prisma, access.admin, {
+            action: "user.password_reset",
+            entityType: "User",
+            entityId: target.id,
+            summary: `Reset password for ${target.name} (@${target.username})`,
         });
 
         return json({ success: true });

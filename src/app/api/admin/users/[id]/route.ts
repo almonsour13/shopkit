@@ -1,4 +1,5 @@
 import { getAdminActivity } from "@/features/admin/account";
+import { recordAudit } from "@/features/admin/audit-log/server";
 import { updateUserSchema } from "@/features/admin/users/schema";
 import {
     countOtherActiveSuperAdmins,
@@ -69,17 +70,18 @@ export async function PATCH(req: Request, { params }: Ctx) {
             where: { id },
             select: {
                 id: true,
+                name: true,
                 username: true,
                 isActive: true,
                 roleId: true,
-                role: { select: { slug: true } },
+                role: { select: { slug: true, name: true } },
             },
         });
         if (!target) return json({ message: "User not found" }, 404);
 
         const role = await prisma.role.findUnique({
             where: { id: roleId },
-            select: { id: true, slug: true },
+            select: { id: true, slug: true, name: true },
         });
         if (!role) return json({ message: "Choose a valid role" }, 400);
 
@@ -131,6 +133,21 @@ export async function PATCH(req: Request, { params }: Ctx) {
             where: { id },
             data: { name, username, roleId: role.id },
             select: userListSelect,
+        });
+
+        await recordAudit(prisma, access.admin, {
+            action: "user.updated",
+            entityType: "User",
+            entityId: updated.id,
+            summary: `Updated user ${updated.name} (@${updated.username})`,
+            metadata: {
+                nameFrom: target.name,
+                nameTo: updated.name,
+                usernameFrom: target.username,
+                usernameTo: updated.username,
+                roleFrom: target.role?.name ?? "No role",
+                roleTo: role.name,
+            },
         });
 
         return json(toAdminUser(updated));

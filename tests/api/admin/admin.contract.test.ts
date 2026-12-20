@@ -9,6 +9,7 @@ const { authMock, prismaMock, productServerMock } = vi.hoisted(() => ({
         orderItem: { groupBy: vi.fn() },
         $queryRaw: vi.fn(),
         $transaction: vi.fn(),
+        auditLog: { create: vi.fn().mockResolvedValue({}) },
     },
     productServerMock: {
         adminProductMutationSchema: { safeParse: vi.fn() },
@@ -33,7 +34,7 @@ const request = (
     url: string,
     init?: ConstructorParameters<typeof NextRequest>[1],
 ) => new NextRequest(`http://localhost${url}`, init);
-const admin = { id: "admin-1", name: "Store Admin" };
+const admin = { id: "admin-1", name: "Store Admin", username: "admin" };
 
 beforeEach(() => {
     vi.clearAllMocks();

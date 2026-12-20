@@ -58,12 +58,13 @@ function makeTransaction({
             updateMany: vi.fn().mockResolvedValue({ count: 1 }),
             findUnique: vi.fn().mockResolvedValue({ stocks: 12 }),
         },
+        auditLog: { create: vi.fn().mockResolvedValue({}) },
     };
 }
 
 beforeEach(() => {
     vi.clearAllMocks();
-    authMock.requirePermission.mockResolvedValue({ ok: true, admin: { id: "admin-1", name: "Admin" } });
+    authMock.requirePermission.mockResolvedValue({ ok: true, admin: { id: "admin-1", name: "Admin", username: "admin" } });
     vi.spyOn(console, "error").mockImplementation(() => undefined);
 });
 

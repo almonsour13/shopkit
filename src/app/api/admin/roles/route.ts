@@ -1,3 +1,4 @@
+import { recordAudit } from "@/features/admin/audit-log/server";
 import { roleSchema } from "@/features/admin/roles/schema";
 import {
     roleSelect,
@@ -93,6 +94,14 @@ export async function POST(req: Request) {
                 },
             },
             select: roleSelect,
+        });
+
+        await recordAudit(prisma, access.admin, {
+            action: "role.created",
+            entityType: "Role",
+            entityId: role.id,
+            summary: `Created role ${role.name}`,
+            metadata: { permissions: [...permissionKeys].sort() },
         });
 
         return json(toAdminRole(role), 201);

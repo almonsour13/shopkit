@@ -1,3 +1,4 @@
+import { recordAudit } from "@/features/admin/audit-log/server";
 import {
     adminProductMutationSchema,
     findAdminProductByKey,
@@ -5,6 +6,7 @@ import {
 } from "@/features/admin/product/server";
 import { requirePermission } from "@/features/auth/session";
 import { json } from "@/server/infrastructure/http";
+import { prisma } from "@/server/infrastructure/prisma";
 import { NextRequest } from "next/server";
 
 interface RouteContext {
@@ -75,6 +77,14 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
                 { status: 404, headers: NO_STORE },
             );
         }
+
+        await recordAudit(prisma, access.admin, {
+            action: "product.updated",
+            entityType: "Product",
+            entityId: product.id,
+            summary: `Updated product ${product.name} (${product.sku})`,
+            metadata: { status: product.status, price: product.price },
+        });
 
         return json(product, { headers: NO_STORE });
     } catch (error) {

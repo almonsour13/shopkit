@@ -1,3 +1,4 @@
+import { recordAudit } from "@/features/admin/audit-log/server";
 import { requirePermission } from "@/features/auth/session";
 import { json } from "@/server/infrastructure/http";
 import { prisma } from "@/server/infrastructure/prisma";
@@ -46,7 +47,7 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
         const { id } = await params;
         const product = await prisma.product.findFirst({
             where: { OR: [{ id }, { slug: id }], deletedAt: null },
-            select: { id: true, stocks: true },
+            select: { id: true, name: true, sku: true, stocks: true },
         });
         if (!product) {
             return json({ message: "Product not found" }, { status: 404, headers: NO_STORE });
@@ -88,6 +89,22 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
                         stockAfter: nextStock,
                         note: parsed.data.note,
                         createdById: access.admin.id,
+                    },
+                });
+
+                await recordAudit(transaction, access.admin, {
+                    action: auditData ? "inventory.counted" : "inventory.restocked",
+                    entityType: "Product",
+                    entityId: product.id,
+                    summary: auditData
+                        ? `Counted ${product.name}: ${auditData.expectedStock} → ${auditData.countedStock}`
+                        : `Added ${restockData!.amount} units of ${product.name}`,
+                    metadata: {
+                        sku: product.sku,
+                        previousStock: nextStock - delta,
+                        stockAfter: nextStock,
+                        delta,
+                        note: parsed.data.note,
                     },
                 });
             }

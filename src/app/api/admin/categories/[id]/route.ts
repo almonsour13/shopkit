@@ -1,3 +1,4 @@
+import { recordAudit } from "@/features/admin/audit-log/server";
 import { categoryFormSchema } from "@/features/admin/category/schema";
 import { requirePermission } from "@/features/auth/session";
 import { Prisma } from "@/generated/prisma/client"; // adjust to your generator output
@@ -49,11 +50,25 @@ export async function PATCH(req: Request, { params }: Ctx) {
             );
         }
 
+        const existing = await prisma.category.findUnique({
+            where: { id },
+            select: { name: true },
+        });
+        if (!existing) return json({ message: "Category not found" }, 404);
+
         // the slug is left alone on purpose, so storefront links keep working
         const { _count, ...category } = await prisma.category.update({
             where: { id },
             data: { name },
             select,
+        });
+
+        await recordAudit(prisma, access.admin, {
+            action: "category.updated",
+            entityType: "Category",
+            entityId: category.id,
+            summary: `Renamed category ${existing.name} to ${category.name}`,
+            metadata: { from: existing.name, to: category.name },
         });
 
         return json({ ...category, productCount: _count.products });
@@ -79,8 +94,23 @@ export async function DELETE(_req: Request, { params }: Ctx) {
     const { id } = await params;
 
     try {
+        const existing = await prisma.category.findUnique({
+            where: { id },
+            select: { id: true, name: true, slug: true },
+        });
+        if (!existing) return json({ message: "Category not found" }, 404);
+
         // Product.category uses onDelete: SetNull, so products become uncategorized
         await prisma.category.delete({ where: { id } });
+
+        await recordAudit(prisma, access.admin, {
+            action: "category.deleted",
+            entityType: "Category",
+            entityId: existing.id,
+            summary: `Deleted category ${existing.name}`,
+            metadata: { slug: existing.slug },
+        });
+
         return json({ ok: true });
     } catch (e) {
         if (isCode(e, "P2025")) {

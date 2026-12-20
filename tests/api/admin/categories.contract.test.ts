@@ -1,7 +1,7 @@
 import { NextRequest } from "next/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { authMock, categoryMock, productMock } = vi.hoisted(() => ({
+const { authMock, categoryMock, productMock, auditMock } = vi.hoisted(() => ({
     authMock: { requirePermission: vi.fn() },
     productMock: { count: vi.fn() },
     categoryMock: {
@@ -9,11 +9,13 @@ const { authMock, categoryMock, productMock } = vi.hoisted(() => ({
         findFirst: vi.fn(),
         findMany: vi.fn(),
     },
+    auditMock: { create: vi.fn().mockResolvedValue({}) },
 }));
 
+vi.mock("server-only", () => ({}));
 vi.mock("@/features/auth/session", () => authMock);
 vi.mock("@/server/infrastructure/prisma", () => ({
-    prisma: { category: categoryMock, product: productMock },
+    prisma: { category: categoryMock, product: productMock, auditLog: auditMock },
 }));
 
 import {
@@ -23,7 +25,7 @@ import {
 
 const request = (init?: ConstructorParameters<typeof NextRequest>[1]) =>
     new NextRequest("http://localhost/api/admin/categories", init);
-const admin = { id: "admin-1", name: "Store Admin" };
+const admin = { id: "admin-1", name: "Store Admin", username: "admin" };
 
 beforeEach(() => {
     vi.clearAllMocks();

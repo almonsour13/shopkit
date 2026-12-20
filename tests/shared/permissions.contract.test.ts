@@ -46,6 +46,15 @@ describe("permission helpers", () => {
         expect(superAdmin?.permissions).toEqual(ALL_PERMISSION_KEYS);
         expect(manager?.permissions.some((key) => key.startsWith("users."))).toBe(false);
         expect(manager?.permissions.some((key) => key.startsWith("roles."))).toBe(false);
+        expect(manager?.permissions.some((key) => key.startsWith("audit."))).toBe(false);
+    });
+
+    it("grants the audit log to Super Admin only among built-in roles", () => {
+        const holders = SYSTEM_ROLES.filter((role) =>
+            (role.permissions as readonly string[]).includes("audit.view"),
+        ).map((role) => role.slug);
+
+        expect(holders).toEqual(["super-admin"]);
     });
 
     it("keeps the catalog free of duplicate keys", () => {

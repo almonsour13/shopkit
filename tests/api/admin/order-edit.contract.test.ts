@@ -5,6 +5,7 @@ const { authMock, prismaMock } = vi.hoisted(() => ({
     prismaMock: {
         $transaction: vi.fn(),
         order: { findUnique: vi.fn() },
+        auditLog: { create: vi.fn().mockResolvedValue({}) },
     },
 }));
 
@@ -171,7 +172,7 @@ const validBody = {
 
 beforeEach(() => {
     vi.clearAllMocks();
-    authMock.requirePermission.mockResolvedValue({ ok: true, admin: { id: "admin-1", name: "Admin" } });
+    authMock.requirePermission.mockResolvedValue({ ok: true, admin: { id: "admin-1", name: "Admin", username: "admin" } });
     prismaMock.order.findUnique.mockResolvedValue(updatedOrderRecord());
     vi.spyOn(console, "error").mockImplementation(() => undefined);
 });

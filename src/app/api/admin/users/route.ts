@@ -1,4 +1,5 @@
 import bcrypt from "bcryptjs";
+import { recordAudit } from "@/features/admin/audit-log/server";
 import { createUserSchema } from "@/features/admin/users/schema";
 import {
     getOwnerUsername,
@@ -84,6 +85,14 @@ export async function POST(req: Request) {
                 roleId: role.id,
             },
             select: userListSelect,
+        });
+
+        await recordAudit(prisma, access.admin, {
+            action: "user.created",
+            entityType: "User",
+            entityId: created.id,
+            summary: `Created user ${created.name} (@${created.username})`,
+            metadata: { role: created.role?.name ?? "No role" },
         });
 
         return json(toAdminUser(created), 201);

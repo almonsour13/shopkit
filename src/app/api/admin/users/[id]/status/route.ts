@@ -1,3 +1,4 @@
+import { recordAudit } from "@/features/admin/audit-log/server";
 import { userStatusSchema } from "@/features/admin/users/schema";
 import {
     countOtherActiveSuperAdmins,
@@ -81,6 +82,17 @@ export async function POST(req: Request, { params }: Ctx) {
                 ...(isActive ? {} : { sessionVersion: { increment: 1 } }),
             },
             select: userListSelect,
+        });
+
+        await recordAudit(prisma, access.admin, {
+            action: isActive ? "user.activated" : "user.deactivated",
+            entityType: "User",
+            entityId: updated.id,
+            summary: `${isActive ? "Reactivated" : "Deactivated"} user ${updated.name} (@${updated.username})`,
+            metadata: {
+                previousStatus: target.isActive ? "Active" : "Deactivated",
+                status: isActive ? "Active" : "Deactivated",
+            },
         });
 
         return json(toAdminUser(updated));

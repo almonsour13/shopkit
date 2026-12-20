@@ -1,3 +1,5 @@
+import type { AuditAction } from "@/features/admin/audit-log/constants";
+import { recordAudit } from "@/features/admin/audit-log/server";
 import {
     ORDER_STATUSES,
     ORDER_TRANSITIONS,
@@ -21,6 +23,15 @@ const bodySchema = z.object({
     status: z.enum(ORDER_STATUSES),
     rejectionReason: z.string().trim().max(300).optional(),
 });
+
+const ORDER_AUDIT: Partial<
+    Record<(typeof ORDER_STATUSES)[number], { action: AuditAction; label: string }>
+> = {
+    APPROVED: { action: "order.approved", label: "Approved" },
+    REJECTED: { action: "order.rejected", label: "Rejected" },
+    COMPLETED: { action: "order.completed", label: "Completed" },
+    CANCELLED: { action: "order.cancelled", label: "Cancelled" },
+};
 
 export async function PATCH(
     req: Request,
@@ -151,6 +162,23 @@ export async function PATCH(
                         throw e;
                     }
                 }
+            }
+
+            const audit = ORDER_AUDIT[target];
+            if (audit) {
+                const reason = rejectionReason?.trim();
+                await recordAudit(tx, access.admin, {
+                    action: audit.action,
+                    entityType: "Order",
+                    entityId: order.id,
+                    summary: `${audit.label} order #${number}`,
+                    metadata: {
+                        orderNumber: number,
+                        from: order.status,
+                        to: target,
+                        ...(target === "REJECTED" && reason ? { reason } : {}),
+                    },
+                });
             }
 
             return { number, status: target };

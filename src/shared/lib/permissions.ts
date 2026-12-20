@@ -105,6 +105,13 @@ export const PERMISSIONS = [
         label: "Manage roles",
         description: "Create and edit roles and their permissions.",
     },
+    {
+        key: "audit.view",
+        group: "Access",
+        label: "View audit log",
+        description:
+            "Review who changed users, roles, orders, stock, and catalog settings.",
+    },
 ] as const;
 
 export type PermissionKey = (typeof PERMISSIONS)[number]["key"];
@@ -157,7 +164,10 @@ export const SYSTEM_ROLES = [
         description:
             "Runs the day-to-day store: orders, sales, catalog, inventory, and reports.",
         permissions: ALL_PERMISSION_KEYS.filter(
-            (key) => !key.startsWith("users.") && !key.startsWith("roles."),
+            (key) =>
+                !key.startsWith("users.") &&
+                !key.startsWith("roles.") &&
+                !key.startsWith("audit."),
         ),
     },
     {
