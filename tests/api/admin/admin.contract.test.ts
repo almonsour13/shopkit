@@ -35,7 +35,7 @@ const request = (
     url: string,
     init?: ConstructorParameters<typeof NextRequest>[1],
 ) => new NextRequest(`http://localhost${url}`, init);
-const admin = { id: "admin-1", name: "Store Admin", username: "admin" };
+const admin = { id: "admin-1", name: "Store Admin", username: "admin", dataScopes: { sales: "ALL" as const } };
 
 beforeEach(() => {
     vi.clearAllMocks();
