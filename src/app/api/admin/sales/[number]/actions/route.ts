@@ -31,8 +31,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ num
         return json({ message: parsed.error.issues[0]?.message ?? "Invalid sale action" }, 400);
     }
     try {
-        const existing = await prisma.order.findFirst({ where: { number }, select: { createdById: true } });
-        if (!existing || !canAccessOwnedRecord(access.admin, existing.createdById)) return json({ message: "Sale not found" }, 404);
+        const existing = await prisma.order.findFirst({ where: { number }, select: { createdById: true, reviewedById: true } });
+        if (!existing || !canAccessOwnedRecord(access.admin, existing.createdById, existing.reviewedById)) return json({ message: "Sale not found" }, 404);
         const sale = await applySaleAction(
             number,
             parsed.data.action,

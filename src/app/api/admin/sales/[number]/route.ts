@@ -24,6 +24,7 @@ export async function GET(
             select: {
                 id: true,
                 createdById: true,
+                reviewedById: true,
                 number: true,
                 status: true,
                 source: true,
@@ -80,7 +81,7 @@ export async function GET(
             },
         });
 
-        if (!sale || !canAccessOwnedRecord(access.admin, sale.createdById)) return json({ message: "Sale not found" }, 404);
+        if (!sale || !canAccessOwnedRecord(access.admin, sale.createdById, sale.reviewedById)) return json({ message: "Sale not found" }, 404);
 
         const { stockMovements, total, items, returnedAt, createdById: _createdById, ...details } = sale; // returnedAt kept out of the response
         const saleTotal = Number(total);
