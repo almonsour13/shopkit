@@ -27,6 +27,7 @@ export default function SalesPage() {
         setSearch,
         source,
         includeVoided,
+        setIncludeVoided,
         from,
         to,
         page,
@@ -90,12 +91,23 @@ export default function SalesPage() {
             </AdminPageHeader>
             <AdminPageContent>
                 <SalesMetrics />
-                <SearchInput
-                    search={search}
-                    onSearchChange={setSearch}
-                    label="Search sales"
-                    placeholder="Search sales..."
-                />
+                <div className="flex flex-wrap items-center gap-2">
+                    <SearchInput
+                        search={search}
+                        onSearchChange={setSearch}
+                        label="Search sales"
+                        placeholder="Search sales..."
+                    />
+                    <Button
+                        type="button"
+                        variant={includeVoided ? "default" : "outline"}
+                        size="xl"
+                        aria-pressed={includeVoided}
+                        onClick={() => setIncludeVoided(!includeVoided)}
+                    >
+                        Show voided
+                    </Button>
+                </div>
                 {isPending ? (
                     <TableSkeleton label="Loading sales..." />
                 ) : isError ? (
