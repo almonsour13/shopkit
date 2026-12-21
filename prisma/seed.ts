@@ -655,7 +655,8 @@ async function seedCategories() {
 }
 
 async function seedProducts(
-    creatorAccounts: SeedAccount[],
+    productCreator: SeedAccount,
+    stockMovementCreator: SeedAccount,
     categoryIds: Map<string, string>,
 ) {
     if (RESET) {
@@ -682,19 +683,14 @@ async function seedProducts(
         );
     }
 
-    const seeds = categories.flatMap((category, categoryIndex) => {
+    const seeds = categories.flatMap((category) => {
         const categoryId = categoryIds.get(category.slug);
         if (!categoryId)
             throw new Error(`Category not found: ${category.slug}`);
 
-        return Array.from({ length: PRODUCTS_PER_CATEGORY }, (_, i) => {
-            const creator =
-                creatorAccounts[
-                    (categoryIndex * PRODUCTS_PER_CATEGORY + i) %
-                        creatorAccounts.length
-                ]!;
-            return buildProduct(category, categoryId, creator.id, i);
-        });
+        return Array.from({ length: PRODUCTS_PER_CATEGORY }, (_, i) =>
+            buildProduct(category, categoryId, productCreator.id, i),
+        );
     });
 
     // Check existing products outside the write transactions. Each new product
@@ -762,7 +758,7 @@ async function seedProducts(
                     data: seed.variants.flatMap((variant) =>
                         variant.movements.map((movement) => ({
                             variantId: variantIds.get(variant.sku)!,
-                            createdById: seed.data.createdById!,
+                            createdById: stockMovementCreator.id,
                             ...movement,
                         })),
                     ),
@@ -1249,7 +1245,11 @@ async function main() {
     const admin = await getSeedAdmin();
     const demoUsers = await seedDemoUsers(admin.id);
     const categoryIds = await seedCategories();
-    await seedProducts([demoUsers.manager, demoUsers.stockKeeper], categoryIds);
+    await seedProducts(
+        demoUsers.manager,
+        demoUsers.stockKeeper,
+        categoryIds,
+    );
     await backfillOpeningStock(demoUsers.stockKeeper.id);
     await seedOrders({
         manager: demoUsers.manager,
