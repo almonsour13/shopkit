@@ -156,6 +156,7 @@ export const SYSTEM_ROLES = [
         name: "Super Admin",
         description:
             "Full access to every section, including users, roles, and settings.",
+        dataScopes: { sales: "ALL" },
         permissions: ALL_PERMISSION_KEYS,
     },
     {
@@ -163,6 +164,7 @@ export const SYSTEM_ROLES = [
         name: "Manager",
         description:
             "Runs the day-to-day store: orders, sales, catalog, inventory, and reports.",
+        dataScopes: { sales: "ALL" },
         permissions: ALL_PERMISSION_KEYS.filter(
             (key) =>
                 !key.startsWith("users.") &&
@@ -175,6 +177,7 @@ export const SYSTEM_ROLES = [
         name: "Cashier",
         description:
             "Handles the POS, checks orders and sales, and browses the catalog.",
+        dataScopes: { sales: "OWN" },
         permissions: [
             "dashboard.view",
             "orders.view",
@@ -189,6 +192,7 @@ export const SYSTEM_ROLES = [
         name: "Stock Keeper",
         description:
             "Looks after stock levels, product details, and stock movements.",
+        dataScopes: { sales: "OWN" },
         permissions: [
             "dashboard.view",
             "products.view",
@@ -201,6 +205,7 @@ export const SYSTEM_ROLES = [
     slug: string;
     name: string;
     description: string;
+    dataScopes: { sales: "ALL" | "OWN" | "NONE" };
     permissions: readonly PermissionKey[];
 }[];
 
