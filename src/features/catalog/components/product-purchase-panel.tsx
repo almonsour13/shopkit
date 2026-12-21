@@ -61,8 +61,9 @@ export default function ProductPurchasePanel({
     });
 
     const selectedVariant = isMultiVariant
-        ? (variants.find((variant) => matchesOptions(variant, selectedOptions)) ??
-          null)
+        ? (variants.find((variant) =>
+              matchesOptions(variant, selectedOptions),
+          ) ?? null)
         : null;
     // Only multi-variant products store a variant on the cart line; plain
     // products use their single default variant's price and stock.
@@ -119,71 +120,65 @@ export default function ProductPurchasePanel({
                 <ProductStockStatus stocks={stocks} />
             </div>
 
+            {isMultiVariant && optionGroups.length > 0 && (
+                <div className="flex flex-col gap-2">
+                    {optionGroups.map(({ name, values }) => (
+                        <fieldset key={name} className="flex flex-col gap-2">
+                            <legend className="text-sm font-medium">
+                                {name}
+                                {selectedOptions[name] && (
+                                    <span className="ml-1 font-normal text-muted-foreground">
+                                        · {selectedOptions[name]}
+                                    </span>
+                                )}
+                            </legend>
+                            <div className="flex flex-wrap gap-2 mt-2">
+                                {values.map((value) => {
+                                    const selected =
+                                        selectedOptions[name] === value;
+                                    const selectable = isOptionSelectable(
+                                        name,
+                                        value,
+                                    );
+                                    return (
+                                        <Button
+                                            key={value}
+                                            type="button"
+                                            size="sm"
+                                            variant={
+                                                selected ? "default" : "outline"
+                                            }
+                                            disabled={!selectable}
+                                            aria-pressed={selected}
+                                            onClick={() =>
+                                                setSelectedOptions(
+                                                    (current) => ({
+                                                        ...current,
+                                                        [name]: value,
+                                                    }),
+                                                )
+                                            }
+                                            className={cn(
+                                                "min-w-12",
+                                                !selectable &&
+                                                    "line-through opacity-60",
+                                            )}
+                                        >
+                                            {value}
+                                        </Button>
+                                    );
+                                })}
+                            </div>
+                        </fieldset>
+                    ))}
+                    {!selectedVariant && (
+                        <p className="text-sm text-muted-foreground">
+                            This combination is not available.
+                        </p>
+                    )}
+                </div>
+            )}
             <Card className="flex flex-col gap-4 border p-4">
-                {isMultiVariant && optionGroups.length > 0 && (
-                    <div className="flex flex-col gap-3">
-                        {optionGroups.map(({ name, values }) => (
-                            <fieldset
-                                key={name}
-                                className="flex flex-col gap-2"
-                            >
-                                <legend className="text-sm font-medium">
-                                    {name}
-                                    {selectedOptions[name] && (
-                                        <span className="ml-1 font-normal text-muted-foreground">
-                                            · {selectedOptions[name]}
-                                        </span>
-                                    )}
-                                </legend>
-                                <div className="flex flex-wrap gap-2">
-                                    {values.map((value) => {
-                                        const selected =
-                                            selectedOptions[name] === value;
-                                        const selectable = isOptionSelectable(
-                                            name,
-                                            value,
-                                        );
-                                        return (
-                                            <Button
-                                                key={value}
-                                                type="button"
-                                                size="sm"
-                                                variant={
-                                                    selected
-                                                        ? "default"
-                                                        : "outline"
-                                                }
-                                                disabled={!selectable}
-                                                aria-pressed={selected}
-                                                onClick={() =>
-                                                    setSelectedOptions(
-                                                        (current) => ({
-                                                            ...current,
-                                                            [name]: value,
-                                                        }),
-                                                    )
-                                                }
-                                                className={cn(
-                                                    "min-w-12 rounded-full",
-                                                    !selectable &&
-                                                        "line-through opacity-60",
-                                                )}
-                                            >
-                                                {value}
-                                            </Button>
-                                        );
-                                    })}
-                                </div>
-                            </fieldset>
-                        ))}
-                        {!selectedVariant && (
-                            <p className="text-sm text-muted-foreground">
-                                This combination is not available.
-                            </p>
-                        )}
-                    </div>
-                )}
-
                 {!soldOut && !maxedOut && (
                     <div className="flex flex-wrap items-center justify-between gap-3">
                         <div>
@@ -246,7 +241,8 @@ export default function ProductPurchasePanel({
                     ) : (
                         <>
                             <ShoppingCart className="size-4" aria-hidden />
-                            Add to order · <MoneyText value={lineAmount(price, safeQty)} />
+                            Add to order ·{" "}
+                            <MoneyText value={lineAmount(price, safeQty)} />
                         </>
                     )}
                 </Button>

@@ -247,7 +247,9 @@ function buildVariants(
     // small upcharge per option so variants do not all cost the same
     return combinations.map((options, index) => {
         const lowStockAt = faker.helpers.arrayElement([3, 5, 5, 10]);
-        const upcharge = roundTo5(index * faker.number.int({ min: 0, max: 10 }));
+        const upcharge = roundTo5(
+            index * faker.number.int({ min: 0, max: 10 }),
+        );
         return {
             sku: `${baseSku}-${String(index + 1).padStart(2, "0")}`,
             label: Object.values(options).join(" · "),
@@ -294,10 +296,21 @@ function buildProduct(
     ].join("\n");
 
     const status = randomStatus();
-    // every other product gets options (size / color) with its own stock
-    const withVariants = index % 2 === 0;
-    const variants = buildVariants(category, sku, price, costPrice, withVariants);
-    const totalStock = variants.reduce((sum, variant) => sum + variant.stocks, 0);
+    // 80% of products get configurable options (size / color), while
+    // the remaining 20% stay as simple products with a single Default variant.
+    // This deterministic pattern keeps the same distribution on every seed run.
+    const withVariants = index % 5 !== 4;
+    const variants = buildVariants(
+        category,
+        sku,
+        price,
+        costPrice,
+        withVariants,
+    );
+    const totalStock = variants.reduce(
+        (sum, variant) => sum + variant.stocks,
+        0,
+    );
 
     // only products customers can actually buy get featured
     const featured =
@@ -954,7 +967,8 @@ async function seedOrders(adminId: string) {
                         reviewedAt,
                     }),
                     ...(status === OrderStatus.REJECTED && {
-                        rejectionReason: faker.helpers.arrayElement(rejectionReasons),
+                        rejectionReason:
+                            faker.helpers.arrayElement(rejectionReasons),
                     }),
                     completedAt,
                     cancelledAt,
