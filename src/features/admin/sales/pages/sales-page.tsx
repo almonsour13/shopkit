@@ -1,6 +1,11 @@
 "use client";
 
-import { AdminPage, AdminPageContent, AdminPageHeader } from "@/features/admin";
+import {
+    AdminHeaderAction,
+    AdminPage,
+    AdminPageContent,
+    AdminPageHeader,
+} from "@/features/admin";
 import SalesEmptyState from "@/features/admin/sales/components/sales-empty-state";
 import SalesMetrics from "@/features/admin/sales/components/sales-metrics";
 import SalesTable from "@/features/admin/sales/components/sales-table";
@@ -8,13 +13,11 @@ import { useAdminSales } from "@/features/admin/sales/hooks/use-admin-sales";
 import { ErrorState } from "@/shared/components/error-state";
 import { SearchInput } from "@/shared/components/search-input";
 import { TableSkeleton } from "@/shared/components/table-skeleton";
-import { Button, buttonVariants } from "@/shared/components/ui/button";
+import { Button } from "@/shared/components/ui/button";
 import { useExportAdminSales } from "@/features/admin/sales/hooks/use-export-admin-sales";
 import { useHasPermission } from "@/features/auth";
 import { errorMessage } from "@/shared/lib/api";
-import { cn } from "@/shared/lib/utils";
-import { Download, LoaderCircle, Plus } from "lucide-react";
-import Link from "next/link";
+import { Download, LoaderCircle } from "lucide-react";
 
 export default function SalesPage() {
     const canUsePos = useHasPermission("pos.use");
@@ -75,17 +78,11 @@ export default function SalesPage() {
                         {isExporting ? "Preparing CSV..." : "Export CSV"}
                     </Button>
                     {canUsePos && (
-                        <Link
+                        <AdminHeaderAction
+                            label="New sale"
                             href="/admin/pos"
-                            aria-label="New sale"
-                            className={cn(
-                                buttonVariants({ size: "xl" }),
-                                "shrink-0",
-                            )}
-                        >
-                            <span className="hidden sm:block">New sale</span>
-                            <Plus className="size-5" aria-hidden />
-                        </Link>
+                            className="ml-0"
+                        />
                     )}
                 </div>
             </AdminPageHeader>

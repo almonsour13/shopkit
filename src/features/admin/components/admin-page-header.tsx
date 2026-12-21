@@ -1,5 +1,6 @@
 "use client";
 
+import { APP_CONFIG } from "@/config/app-config";
 import { useAdminSidebar } from "@/features/admin/components/admin-sidebar-provider";
 import { Button } from "@/shared/components/ui/button";
 import { cn } from "@/shared/lib/utils";
@@ -24,7 +25,9 @@ export default function AdminPageHeader({
 
     useEffect(() => {
         if (title) {
-            document.title = title;
+            // same "Page | Store" format the server renders, so the tab title
+            // doesn't lose the store name after the page loads
+            document.title = `${title} | ${APP_CONFIG.name}`;
         }
     }, [title]);
 

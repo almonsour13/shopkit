@@ -1,6 +1,11 @@
 "use client";
 
-import { AdminPage, AdminPageContent, AdminPageHeader } from "@/features/admin";
+import {
+    AdminHeaderAction,
+    AdminPage,
+    AdminPageContent,
+    AdminPageHeader,
+} from "@/features/admin";
 import OrderStatusTabs from "@/features/admin/orders/components/list/order-status-tabs";
 import OrdersEmptyState from "@/features/admin/orders/components/list/orders-empty-state";
 import OrdersTable from "@/features/admin/orders/components/list/orders-table";
@@ -11,8 +16,6 @@ import { SearchInput } from "@/shared/components/search-input";
 import { TableSkeleton } from "@/shared/components/table-skeleton";
 import { buttonVariants } from "@/shared/components/ui/button";
 import { errorMessage } from "@/shared/lib/api";
-import { cn } from "@/shared/lib/utils";
-import { Plus } from "lucide-react";
 import Link from "next/link";
 
 export default function OrdersPage() {
@@ -41,17 +44,7 @@ export default function OrdersPage() {
             <AdminPageHeader title="Orders">
                 <h1>Orders</h1>
                 {canUsePos && (
-                    <Link
-                        href="/admin/pos"
-                        aria-label="New sale"
-                        className={cn(
-                            buttonVariants({ size: "xl" }),
-                            "ml-auto shrink-0",
-                        )}
-                    >
-                        <span className="hidden sm:block">New sale</span>
-                        <Plus className="size-5" aria-hidden />
-                    </Link>
+                    <AdminHeaderAction label="New sale" href="/admin/pos" />
                 )}
             </AdminPageHeader>
 

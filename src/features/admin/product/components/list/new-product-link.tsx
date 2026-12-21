@@ -1,10 +1,7 @@
 "use client";
 
+import AdminHeaderAction from "@/features/admin/components/admin-header-action";
 import { useHasPermission } from "@/features/auth";
-import { buttonVariants } from "@/shared/components/ui/button";
-import { cn } from "@/shared/lib/utils";
-import { Plus } from "lucide-react";
-import Link from "next/link";
 
 type NewProductLinkProps = {
     className?: string;
@@ -15,12 +12,10 @@ export default function NewProductLink({ className }: NewProductLinkProps) {
     if (!canManage) return null;
 
     return (
-        <Link
+        <AdminHeaderAction
+            label="New product"
             href="/admin/products/new"
-            className={cn(buttonVariants({ size: "xl" }), className)}
-        >
-            <span className="hidden sm:block">New product</span>
-            <Plus className="size-5" aria-hidden />
-        </Link>
+            className={className}
+        />
     );
 }

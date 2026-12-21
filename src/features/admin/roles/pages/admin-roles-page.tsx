@@ -1,6 +1,7 @@
 "use client";
 
 import {
+    AdminHeaderAction,
     AdminPage,
     AdminPageContent,
     AdminPageHeader,
@@ -14,9 +15,7 @@ import { useHasPermission } from "@/features/auth";
 import { EmptyState } from "@/shared/components/empty-state";
 import { ErrorState } from "@/shared/components/error-state";
 import { TableSkeleton } from "@/shared/components/table-skeleton";
-import { Button } from "@/shared/components/ui/button";
 import { errorMessage } from "@/shared/lib/api";
-import { Plus } from "lucide-react";
 import { useState } from "react";
 
 export default function AdminRolesPage() {
@@ -43,16 +42,7 @@ export default function AdminRolesPage() {
             <AdminPageHeader title="Roles">
                 <h1>Roles</h1>
                 {canManage && (
-                    <Button
-                        type="button"
-                        size="xl"
-                        className="ml-auto shrink-0"
-                        aria-label="Add role"
-                        onClick={openCreate}
-                    >
-                        <span className="hidden sm:block">Add role</span>
-                        <Plus className="size-5" aria-hidden />
-                    </Button>
+                    <AdminHeaderAction label="Add role" onClick={openCreate} />
                 )}
             </AdminPageHeader>
             <AdminPageContent>

@@ -8,15 +8,11 @@ import {
     type AuditDateRange,
 } from "@/features/admin/audit-log/constants";
 import { SearchInput } from "@/shared/components/search-input";
-import { Button } from "@/shared/components/ui/button";
 import {
-    DropdownMenu,
-    DropdownMenuContent,
-    DropdownMenuRadioGroup,
-    DropdownMenuRadioItem,
-    DropdownMenuTrigger,
-} from "@/shared/components/ui/dropdown-menu";
-import { ChevronDown } from "lucide-react";
+    FilterDropdown,
+    type FilterItem,
+} from "@/shared/components/filter-dropdown";
+import { Button } from "@/shared/components/ui/button";
 
 type AuditLogFiltersProps = {
     search: string;
@@ -31,61 +27,13 @@ type AuditLogFiltersProps = {
     onClear: () => void;
 };
 
-const CATEGORY_ITEMS = [
+const CATEGORY_ITEMS: FilterItem<AuditCategory | "all">[] = [
     { value: "all", label: "All categories" },
     ...AUDIT_CATEGORIES,
 ];
 
-const RANGE_ITEMS = [...AUDIT_DATE_RANGES];
+const RANGE_ITEMS: FilterItem<AuditDateRange>[] = [...AUDIT_DATE_RANGES];
 
-type FilterDropdownProps = {
-    label: string;
-    value: string;
-    items: { value: string; label: string }[];
-    onChange: (value: string) => void;
-    className?: string;
-};
-
-function FilterDropdown({
-    label,
-    value,
-    items,
-    onChange,
-    className,
-}: FilterDropdownProps) {
-    const selectedLabel =
-        items.find((item) => item.value === value)?.label ?? label;
-
-    return (
-        <DropdownMenu>
-            <DropdownMenuTrigger>
-                <Button
-                    type="button"
-                    variant="outline"
-                    size="xl"
-                    className={`justify-between ${className ?? ""}`}
-                    aria-label={label}
-                >
-                    <span className="truncate">{selectedLabel}</span>
-                    <ChevronDown className="ml-2 size-4 shrink-0 text-muted-foreground" />
-                </Button>
-            </DropdownMenuTrigger>
-
-            <DropdownMenuContent align="end" className="min-w-40">
-                <DropdownMenuRadioGroup value={value} onValueChange={onChange}>
-                    {items.map((item) => (
-                        <DropdownMenuRadioItem
-                            key={item.value}
-                            value={item.value}
-                        >
-                            {item.label}
-                        </DropdownMenuRadioItem>
-                    ))}
-                </DropdownMenuRadioGroup>
-            </DropdownMenuContent>
-        </DropdownMenu>
-    );
-}
 export default function AuditLogFilters({
     search,
     onSearchChange,
@@ -98,7 +46,7 @@ export default function AuditLogFilters({
     hasFilters,
     onClear,
 }: AuditLogFiltersProps) {
-    const actionItems = [
+    const actionItems: FilterItem<AuditAction | "all">[] = [
         {
             value: "all",
             label:
@@ -123,28 +71,25 @@ export default function AuditLogFilters({
                     label="Filter by category"
                     value={category}
                     items={CATEGORY_ITEMS}
-                    onChange={(value) =>
-                        onCategoryChange(value as AuditCategory | "all")
-                    }
-                    className="w-full sm:w-40"
+                    onChange={onCategoryChange}
+                    align="end"
                 />
 
                 <FilterDropdown
                     label="Filter by action"
                     value={action}
                     items={actionItems}
-                    onChange={(value) =>
-                        onActionChange(value as AuditAction | "all")
-                    }
-                    className="w-full sm:w-48"
+                    onChange={onActionChange}
+                    align="end"
+                    className="sm:min-w-48"
                 />
 
                 <FilterDropdown
                     label="Filter by date range"
                     value={range}
                     items={RANGE_ITEMS}
-                    onChange={(value) => onRangeChange(value as AuditDateRange)}
-                    className="w-full sm:w-36"
+                    onChange={onRangeChange}
+                    align="end"
                 />
                 {hasFilters && (
                     <Button type="button" variant="ghost" onClick={onClear}>

@@ -29,7 +29,7 @@ export default function ProductsEmptyState({
                         {COMMON_COPY.clearFilters}
                     </Button>
                 ) : (
-                    <NewProductLink />
+                    <NewProductLink className="ml-0" />
                 )
             }
         />

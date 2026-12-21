@@ -1,10 +1,10 @@
 "use client";
 
-import { useDebounce } from "@/shared/hooks/use-debounce";
 import { useUpdateSearchParams } from "@/shared/hooks/use-update-search-params";
+import { useUrlSearch } from "@/shared/hooks/use-url-search";
 import { api } from "@/shared/lib/api";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback } from "react";
 import { inventoryKeys } from "@/features/admin/inventory/query-keys";
 import {
     INVENTORY_FILTERS,
@@ -35,14 +35,10 @@ export function useAdminInventory(pageSize = 20) {
     const rawFilter = searchParams.get("filter");
     const filter: InventoryFilter = isFilter(rawFilter) ? rawFilter : "all";
 
-    const [search, setSearch] = useState(searchParams.get("q") ?? "");
-    const debouncedSearch = useDebounce(search.trim());
-
-    useEffect(() => {
-        if (debouncedSearch !== (searchParams.get("q") ?? "")) {
-            updateParams({ q: debouncedSearch, page: 1 });
-        }
-    }, [debouncedSearch, searchParams, updateParams]);
+    const { search, setSearch, debouncedSearch } = useUrlSearch({
+        searchParams,
+        updateParams,
+    });
 
     const setPage = useCallback(
         (p: number) => updateParams({ page: p }),

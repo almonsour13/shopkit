@@ -2,12 +2,12 @@
 
 import { STOCK_MOVEMENT_TYPES } from "@/features/admin/inventory/constants";
 import { inventoryKeys } from "@/features/admin/inventory/query-keys";
-import { useDebounce } from "@/shared/hooks/use-debounce";
 import { useUpdateSearchParams } from "@/shared/hooks/use-update-search-params";
+import { useUrlSearch } from "@/shared/hooks/use-url-search";
 import { api } from "@/shared/lib/api";
 import type { StockMovementType } from "@/shared/types/stock-movement";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback } from "react";
 
 export type { StockMovementType };
 export type MovementTypeFilter = StockMovementType | "ALL";
@@ -40,14 +40,10 @@ export function useAdminStockMovements(pageSize = 20) {
     const page = Math.max(1, Number(searchParams.get("page")) || 1);
     const rawType = searchParams.get("type");
     const type: MovementTypeFilter = isType(rawType) ? rawType : "ALL";
-    const [search, setSearch] = useState(searchParams.get("q") ?? "");
-    const debouncedSearch = useDebounce(search.trim());
-
-    useEffect(() => {
-        if (debouncedSearch !== (searchParams.get("q") ?? "")) {
-            updateParams({ q: debouncedSearch, page: 1 });
-        }
-    }, [debouncedSearch, searchParams, updateParams]);
+    const { search, setSearch, debouncedSearch } = useUrlSearch({
+        searchParams,
+        updateParams,
+    });
 
     const setPage = useCallback((nextPage: number) => updateParams({ page: nextPage }), [updateParams]);
     const setType = useCallback((next: MovementTypeFilter) => updateParams({ type: next, page: 1 }), [updateParams]);

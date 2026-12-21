@@ -46,23 +46,19 @@ export default function AdminProductsPage() {
 
     return (
         <AdminPage>
-            <AdminPageHeader title="Products" hideMenu={false}>
-                <div className="flex flex-1 items-center justify-between">
-                    <h1>Products</h1>
-                    <NewProductLink className="md:hidden" />
-                </div>
+            <AdminPageHeader title="Products">
+                <h1>Products</h1>
+                {/* in the header at every width, like every other list page */}
+                <NewProductLink />
             </AdminPageHeader>
             <AdminPageContent>
                 <div className="flex flex-col gap-2">
-                    <div className="flex justify-between gap-2">
-                        <div className="flex gap-2">
-                            <SearchInput
-                                search={search}
-                                onSearchChange={setSearch}
-                            />
-                            <StatusFilter value={status} onChange={setStatus} />
-                        </div>
-                        <NewProductLink className="hidden md:flex" />
+                    <div className="flex gap-2">
+                        <SearchInput
+                            search={search}
+                            onSearchChange={setSearch}
+                        />
+                        <StatusFilter value={status} onChange={setStatus} />
                     </div>
                     <ProductCategoryTabs value={category} onChange={setCategory} />
                 </div>

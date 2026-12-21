@@ -1,6 +1,11 @@
 "use client";
 
-import { AdminPage, AdminPageContent, AdminPageHeader } from "@/features/admin";
+import {
+    AdminHeaderAction,
+    AdminPage,
+    AdminPageContent,
+    AdminPageHeader,
+} from "@/features/admin";
 import AddCategoryDialog from "@/features/admin/category/components/add-category-dialog";
 import CategoriesList from "@/features/admin/category/components/categories-list";
 import DeleteCategoryDialog from "@/features/admin/category/components/delete-category-dialog";
@@ -18,7 +23,6 @@ import { SearchInput } from "@/shared/components/search-input";
 import { TableSkeleton } from "@/shared/components/table-skeleton";
 import { Button } from "@/shared/components/ui/button";
 import { errorMessage } from "@/shared/lib/api";
-import { Plus } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 
@@ -55,19 +59,7 @@ export default function AdminCategoriesPage() {
                 <h1>Categories</h1>
                 {canManage && (
                     <AddCategoryDialog
-                        trigger={
-                            <Button
-                                type="button"
-                                size="xl"
-                                className="ml-auto shrink-0"
-                                aria-label="Add category"
-                            >
-                                <span className="hidden sm:block">
-                                    Add category
-                                </span>
-                                <Plus className="size-5" aria-hidden />
-                            </Button>
-                        }
+                        trigger={<AdminHeaderAction label="Add category" />}
                     />
                 )}
             </AdminPageHeader>

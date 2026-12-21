@@ -76,7 +76,7 @@ export default function PosPage() {
 
     return (
         <AdminPage className="">
-            <AdminPageHeader title="POS" className="">
+            <AdminPageHeader title="Point of sale">
                 <h1>Point of sale</h1>
             </AdminPageHeader>
             <div className="relative min-h-0 flex flex-col lg:flex-row flex-1">

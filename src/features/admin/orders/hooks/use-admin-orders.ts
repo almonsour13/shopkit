@@ -5,13 +5,13 @@ import {
     type OrderStatus,
 } from "@/features/admin/orders/constants";
 import { orderKeys } from "@/features/admin/orders/query-keys";
-import { useDebounce } from "@/shared/hooks/use-debounce";
 import { useUpdateSearchParams } from "@/shared/hooks/use-update-search-params";
+import { useUrlSearch } from "@/shared/hooks/use-url-search";
 import { api } from "@/shared/lib/api";
 import type { Paginated } from "@/shared/types";
 import type { OrderSource } from "@/shared/types/order";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback } from "react";
 
 const PAGE_SIZE = 20;
 
@@ -52,14 +52,10 @@ export function useAdminOrders({ limit = PAGE_SIZE } = {}) {
         ? rawStatus
         : "ALL";
 
-    const [search, setSearch] = useState(searchParams.get("q") ?? "");
-    const debouncedSearch = useDebounce(search.trim());
-
-    useEffect(() => {
-        if (debouncedSearch !== (searchParams.get("q") ?? "")) {
-            updateParams({ q: debouncedSearch, page: 1 });
-        }
-    }, [debouncedSearch, searchParams, updateParams]);
+    const { search, setSearch, debouncedSearch } = useUrlSearch({
+        searchParams,
+        updateParams,
+    });
 
     const setPage = useCallback(
         (nextPage: number) => updateParams({ page: nextPage }),
