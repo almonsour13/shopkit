@@ -136,7 +136,7 @@ export default function ProductCatalog() {
     return (
         <Suspense
             fallback={
-                <Section className="px-4 py-8 md:py-12">
+                <Section className="py-8 sm:py-12 pb-16 md:pb-24">
                     <ContentContainer>
                         <ProductGridSkeleton />
                     </ContentContainer>

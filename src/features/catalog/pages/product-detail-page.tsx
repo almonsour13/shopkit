@@ -13,7 +13,7 @@ import { StatusPanel } from "@/shared/components/status-panel";
 import { Button, buttonVariants } from "@/shared/components/ui/button";
 import { COMMON_COPY } from "@/shared/lib/copy";
 import { Product } from "@/shared/types";
-import { AlertCircle, ChevronRight, PackageSearch } from "lucide-react";
+import { ChevronRight, PackageSearch, TriangleAlert } from "lucide-react";
 import Link from "next/link";
 
 type ProductViewProps = {
@@ -29,7 +29,7 @@ function ProductView({ product }: ProductViewProps) {
                 images={product.images}
                 alt={product.name}
                 soldOut={soldOut}
-                className="flex-1  min-w-0 md:sticky md:top-24"
+                className="min-w-0 flex-1 md:sticky md:top-24"
             />
             <div className="flex min-w-0 flex-1 flex-col gap-6">
                 <PageHeader
@@ -125,7 +125,7 @@ export default function ProductDetailPage() {
                     </StatusPanel>
                 ) : isError || !data ? (
                     <StatusPanel
-                        icon={AlertCircle}
+                        icon={TriangleAlert}
                         tone="destructive"
                         variant="plain"
                         title="We couldn't load this product"

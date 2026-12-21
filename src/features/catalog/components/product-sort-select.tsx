@@ -34,19 +34,27 @@ export default function ProductSortSelect({
 
     return (
         <DropdownMenu>
-            <DropdownMenuTrigger>
-                <Button
-                    type="button"
-                    variant="outline"
-                    className="h-11 w-full justify-between gap-2 md:w-48"
-                    aria-label="Sort products"
-                >
-                    <span className="flex min-w-0 items-center gap-2">
-                        <ArrowDownUp className="size-4 shrink-0 text-muted-foreground" />
-                        <span className="truncate">{selectedLabel}</span>
-                    </span>
-                    <ChevronDown className="size-4 shrink-0 text-muted-foreground" />
-                </Button>
+            <DropdownMenuTrigger
+                render={
+                    <Button
+                        type="button"
+                        variant="outline"
+                        className="h-11 w-full justify-between gap-2 md:w-48"
+                        aria-label={`Sort products: ${selectedLabel}`}
+                    />
+                }
+            >
+                <span className="flex min-w-0 items-center gap-2">
+                    <ArrowDownUp
+                        className="size-4 shrink-0 text-muted-foreground"
+                        aria-hidden
+                    />
+                    <span className="truncate">{selectedLabel}</span>
+                </span>
+                <ChevronDown
+                    className="size-4 shrink-0 text-muted-foreground"
+                    aria-hidden
+                />
             </DropdownMenuTrigger>
 
             <DropdownMenuContent align="end" className="w-52">

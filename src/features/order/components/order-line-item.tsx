@@ -41,7 +41,7 @@ export default function OrderLineItem({
     const name = variantLabel ? `${product.name} (${variantLabel})` : product.name;
 
     return (
-        <li className="flex gap-4  p-4">
+        <li className="flex gap-4 p-4">
             <Link
                 href={href}
                 onClick={onNavigate}

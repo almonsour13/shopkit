@@ -13,7 +13,7 @@ import { SectionHeading } from "@/shared/components/section-heading";
 import { TILE_GRID } from "@/features/home/constants";
 import { Button } from "@/shared/components/ui/button";
 import { COMMON_COPY } from "@/shared/lib/copy";
-import { AlertCircle, ArrowRight } from "lucide-react";
+import { ArrowRight, TriangleAlert } from "lucide-react";
 import Link from "next/link";
 
 const SKELETON_COUNT = 5;
@@ -62,7 +62,7 @@ export default function FeaturedProducts() {
                     </ProductGrid>
                 ) : isError ? (
                     <StatusPanel
-                        icon={AlertCircle}
+                        icon={TriangleAlert}
                         tone="destructive"
                         title="We couldn't load featured products"
                         description="Check your connection and try again."
