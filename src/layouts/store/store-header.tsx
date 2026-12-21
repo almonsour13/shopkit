@@ -3,6 +3,7 @@
 import { APP_CONFIG } from "@/config/app-config";
 import OrderSheet from "@/features/order/components/order-sheet";
 import { useOrderSummary } from "@/features/order/hooks/use-order-summary";
+import { useSyncOrderAcrossTabs } from "@/features/order/hooks/use-sync-order-across-tabs";
 import { ContentContainer } from "@/shared/components/content-container";
 import { Logo } from "@/shared/components/logo";
 import { cn } from "@/shared/lib/utils";
@@ -19,6 +20,7 @@ const STORE_NAV_ITEMS = [
 export default function StoreHeader() {
     const pathname = usePathname();
     const { itemCount } = useOrderSummary();
+    useSyncOrderAcrossTabs();
     const [menuOpen, setMenuOpen] = useState(false);
     const menuButtonRef = useRef<HTMLButtonElement>(null);
     const mobileMenuRef = useRef<HTMLElement>(null);

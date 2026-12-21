@@ -5,6 +5,7 @@ import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 
 export const MAX_QUANTITY = 99;
+export const ORDER_STORAGE_KEY = "ethan-fishing-order";
 
 export interface OrderLine {
     product: PublicProduct;
@@ -123,7 +124,7 @@ export const useOrderStore = create<OrderStoreState>()(
             clear: () => set({ lines: [], orderRef: createOrderReference() }),
         }),
         {
-            name: "ethan-fishing-order",
+            name: ORDER_STORAGE_KEY,
             version: 1,
             storage: createJSONStorage(() => localStorage),
             partialize: (state) => ({
