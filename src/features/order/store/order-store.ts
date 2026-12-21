@@ -18,6 +18,8 @@ interface OrderStoreState {
     add: (product: PublicProduct, quantity?: number) => void;
     setQuantity: (productId: string, quantity: number) => void;
     remove: (productId: string) => void;
+    /** Replaces the lines, e.g. after refreshing them with current prices. */
+    replaceLines: (lines: OrderLine[]) => void;
     clear: () => void;
 }
 
@@ -115,6 +117,8 @@ export const useOrderStore = create<OrderStoreState>()(
                         (line) => line.product.id !== productId,
                     ),
                 })),
+
+            replaceLines: (lines) => set({ lines }),
 
             clear: () => set({ lines: [], orderRef: createOrderReference() }),
         }),

@@ -1,3 +1,7 @@
+import {
+    reconcileOrder,
+    type CheckoutLine,
+} from "@/features/order/lib/reconcile-order";
 import { useOrderStore } from "@/features/order/store/order-store";
 import { lineAmount, sumAmounts } from "@/shared/lib/money";
 import { api } from "@/shared/lib/api";
@@ -14,12 +18,7 @@ type ValidateResponse = {
     }[];
 };
 
-export type CheckoutItem = {
-    id: string;
-    name: string;
-    price: number;
-    quantity: number;
-};
+export type CheckoutItem = CheckoutLine;
 
 export type CheckoutSummary = { total: number; units: number };
 
@@ -37,10 +36,16 @@ function errorText(error: unknown) {
     return error instanceof Error ? error.message : "Unknown error";
 }
 
+// "A, B and C" for the warning that explains what changed.
+const nameList = (names: string[]) =>
+    names.length <= 1
+        ? names.join("")
+        : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
+
 export function useCheckoutPreparation({
     onPrepared,
 }: UseCheckoutPreparationOptions) {
-    const setQuantity = useOrderStore((state) => state.setQuantity);
+    const replaceLines = useOrderStore((state) => state.replaceLines);
     const validateOrder = useMutation({
         mutationFn: (items: { id: string; quantity: number }[]) =>
             api
@@ -59,48 +64,40 @@ export function useCheckoutPreparation({
                     quantity: line.quantity,
                 })),
             );
-            const fresh = new Map(products.map((product) => [product.id, product]));
-            const items: CheckoutItem[] = [];
-            let adjusted = false;
+            const result = reconcileOrder(current, products);
 
-            for (const { product, quantity } of current) {
-                const latest = fresh.get(product.id);
-                if (!latest || latest.stocks <= 0) {
-                    setQuantity(product.id, 0);
-                    adjusted = true;
-                    continue;
-                }
+            // Keep the cart in step with the store, so the panel shows the
+            // same prices and quantities the shopper is about to send.
+            if (result.stale) replaceLines(result.lines);
 
-                const availableQuantity = Math.min(quantity, latest.stocks);
-                if (availableQuantity !== quantity) {
-                    setQuantity(product.id, availableQuantity);
-                    adjusted = true;
-                }
-                items.push({
-                    id: latest.id,
-                    name: latest.name,
-                    price: Number(latest.price),
-                    quantity: availableQuantity,
-                });
-            }
-
-            if (items.length === 0) {
+            if (result.items.length === 0) {
                 toast.error("The items in your order are no longer available.");
                 return;
             }
-            if (adjusted) {
-                toast.warning(
-                    "Some items were unavailable or limited by stock. Please review your order.",
-                );
+            if (result.needsReview) {
+                const details = [
+                    result.repriced.length > 0 &&
+                        `Price changed: ${nameList(result.repriced)}.`,
+                    result.limited.length > 0 &&
+                        `Limited by stock: ${nameList(result.limited)}.`,
+                    result.removed.length > 0 &&
+                        `No longer available: ${nameList(result.removed)}.`,
+                ].filter(Boolean);
+
+                toast.warning("Your order was updated. Please review it.", {
+                    description: details.join(" "),
+                });
                 return;
             }
 
-            onPrepared(items, {
+            onPrepared(result.items, {
                 // cents-based, same as the order panel total
                 total: sumAmounts(
-                    items.map((item) => lineAmount(item.price, item.quantity)),
+                    result.items.map((item) =>
+                        lineAmount(item.price, item.quantity),
+                    ),
                 ),
-                units: items.reduce((sum, item) => sum + item.quantity, 0),
+                units: result.items.reduce((sum, item) => sum + item.quantity, 0),
             });
         } catch (error) {
             console.error("Order preparation failed:", error);
