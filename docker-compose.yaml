@@ -8,15 +8,11 @@ services:
             POSTGRES_USER: shopkit_user
             POSTGRES_PASSWORD: shopkit_password
         ports:
-            - "5433:5432"
+            - "5434:5432"
         volumes:
             - shopkit_data:/var/lib/postgresql/data
         healthcheck:
-            test:
-                [
-                    "CMD-SHELL",
-                    "pg_isready -U shopkit_user -d shopkit",
-                ]
+            test: ["CMD-SHELL", "pg_isready -U shopkit_user -d shopkit"]
             interval: 5s
             timeout: 5s
             retries: 5
