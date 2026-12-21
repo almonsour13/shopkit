@@ -82,7 +82,7 @@ export async function GET(
 
         if (!sale || !canAccessOwnedRecord(access.admin, sale.createdById)) return json({ message: "Sale not found" }, 404);
 
-        const { stockMovements, total, items, returnedAt, ...details } = sale; // returnedAt kept out of the response
+        const { stockMovements, total, items, returnedAt, createdById: _createdById, ...details } = sale; // returnedAt kept out of the response
         const saleTotal = Number(total);
         const cost =
             Math.round(

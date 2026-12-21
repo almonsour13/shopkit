@@ -63,7 +63,7 @@ export async function GET(request: NextRequest) {
                 _sum: { total: true },
             }),
             // The review queue is not limited to the selected period.
-            prisma.order.count({ where: { status: "PENDING" } }),
+            prisma.order.count({ where: { status: "PENDING", ...recordOwnerWhere(access.admin) } }),
         ]);
 
         const orders = orderGroups.reduce((n, g) => n + g._count._all, 0);

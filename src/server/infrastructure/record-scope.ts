@@ -1,7 +1,8 @@
 import "server-only";
 import type { CurrentAdmin } from "@/features/auth/types";
+import type { Prisma } from "@/generated/prisma/client";
 
-export function recordOwnerWhere(admin: CurrentAdmin): Record<string, string> {
+export function recordOwnerWhere(admin: CurrentAdmin): Prisma.OrderWhereInput {
     if (admin.isSuperAdmin || admin.dataScopes.sales === "ALL") return {};
     if (admin.dataScopes.sales === "NONE") return { id: "__record_access_denied__" };
     return { createdById: admin.id };
