@@ -123,34 +123,41 @@ async function ensureSuperAdmin() {
         where: { username },
         select: { id: true },
     });
-    const shouldResetPassword = !existing || ADMIN_RESET_PASSWORD === "true";
-    const password = shouldResetPassword
-        ? await bcrypt.hash(ADMIN_PASSWORD, 12)
-        : undefined;
 
-    const admin = await prisma.user.upsert({
-        where: { username },
-        update: {
-            name: ADMIN_NAME.trim() || "Administrator",
-            isAdmin: true,
-            isActive: true,
-            deactivatedAt: null,
-            roleId: role.id,
-            ...(password ? { password } : {}),
-        },
-        create: {
-            name: ADMIN_NAME.trim() || "Administrator",
-            username,
-            password: password!,
-            isAdmin: true,
-            isActive: true,
-            roleId: role.id,
-        },
-        select: { username: true },
-    });
+    const shouldResetPassword =
+        !existing || ADMIN_RESET_PASSWORD === "true";
+
+    // Keep create and update separate: Prisma validates every required field
+    // in the upsert create branch even when the user already exists.
+    const admin = existing
+        ? await prisma.user.update({
+              where: { username },
+              data: {
+                  name: ADMIN_NAME.trim() || "Administrator",
+                  isAdmin: true,
+                  isActive: true,
+                  deactivatedAt: null,
+                  roleId: role.id,
+                  ...(shouldResetPassword
+                      ? { password: await bcrypt.hash(ADMIN_PASSWORD, 12) }
+                      : {}),
+              },
+              select: { username: true },
+          })
+        : await prisma.user.create({
+              data: {
+                  name: ADMIN_NAME.trim() || "Administrator",
+                  username,
+                  password: await bcrypt.hash(ADMIN_PASSWORD, 12),
+                  isAdmin: true,
+                  isActive: true,
+                  roleId: role.id,
+              },
+              select: { username: true },
+          });
 
     console.log(`Super Admin ready: ${admin.username}`);
-    if (existing && !password) {
+    if (existing && !shouldResetPassword) {
         console.log(
             "Existing password preserved (set ADMIN_RESET_PASSWORD=true to replace it).",
         );
