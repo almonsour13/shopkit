@@ -103,7 +103,7 @@ export default function ReportDateFilter({
                 })}
             </div>
 
-            <Field className="w-full sm:w-auto">
+            <Field className="w-full sm:w-auto lg:flex-row">
                 <FieldLabel htmlFor="report-date-range">Date range</FieldLabel>
                 <Popover open={open} onOpenChange={handleOpenChange}>
                     <PopoverTrigger

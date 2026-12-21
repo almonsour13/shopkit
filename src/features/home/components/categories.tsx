@@ -46,7 +46,7 @@ export default function Categories() {
                               >
                                   <ProductImage
                                       src={c.imageUrl ?? undefined}
-                                      className="size-14 shrink-0 rounded-md"
+                                      className="size-14 shrink-0 rounded"
                                   />
                                   <div className="flex flex-col">
                                       <span className="text-nowrap text-base font-semibold leading-tight group-hover:underline">

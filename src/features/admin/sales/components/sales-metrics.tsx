@@ -4,8 +4,8 @@ import { useSalesTrend, type SalesRange } from "@/features/admin/dashboard";
 import { ErrorState } from "@/shared/components/error-state";
 import { MoneyText } from "@/shared/components/money-text";
 import { StatBlock } from "@/shared/components/stat-block";
+import { Button } from "@/shared/components/ui/button";
 import { Skeleton } from "@/shared/components/ui/skeleton";
-import { Tabs, TabsList, TabsTrigger } from "@/shared/components/ui/tabs";
 import { errorMessage } from "@/shared/lib/api";
 import { Banknote, ReceiptText, ShoppingBag } from "lucide-react";
 import { useState } from "react";
@@ -19,24 +19,25 @@ export default function SalesMetrics() {
 
     const rangeControls = (
         <div className="flex items-center justify-between gap-3">
-            <span className="text-sm font-medium">Date range</span>
-            <Tabs
-                value={String(days)}
-                onValueChange={(value) => setDays(Number(value) as SalesRange)}
-                aria-label="Sales date range"
-            >
-                <TabsList className="h-8">
-                    {RANGES.map((range) => (
-                        <TabsTrigger
+            <div className="flex flex-wrap gap-2">
+                {RANGES.map((range) => {
+                    const value = range;
+                    const active = days === value;
+
+                    return (
+                        <Button
                             key={range}
-                            value={String(range)}
-                            className="px-3 text-xs"
+                            type="button"
+                            size="sm"
+                            variant={active ? "default" : "outline"}
+                            aria-pressed={active}
+                            onClick={() => setDays(Number(value) as SalesRange)}
                         >
                             {range}d
-                        </TabsTrigger>
-                    ))}
-                </TabsList>
-            </Tabs>
+                        </Button>
+                    );
+                })}
+            </div>
         </div>
     );
 

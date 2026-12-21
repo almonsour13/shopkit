@@ -46,7 +46,7 @@ export const ORDER_STATUS_STYLES: Record<OrderStatus, string> = {
     REJECTED: "bg-destructive",
     CANCELLED: "bg-muted",
     // outlined, so it reads differently from Rejected
-    VOIDED: "border border-border bg-muted",
+    VOIDED: "bg-muted text-foreground",
 };
 
 // Moves the plain status route may make. VOIDED is deliberately not a target

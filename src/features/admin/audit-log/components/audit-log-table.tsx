@@ -49,10 +49,8 @@ export default function AuditLogTable({
                         <TableHeader>
                             <TableRow className="hover:bg-transparent">
                                 <TableHead>Activity</TableHead>
-                                <TableHead className="hidden w-48 md:table-cell">
-                                    Who
-                                </TableHead>
-                                <TableHead className="w-44">When</TableHead>
+                                <TableHead className="">Who</TableHead>
+                                <TableHead className="">When</TableHead>
                                 <TableHead className="w-12 text-right">
                                     <span className="sr-only">Details</span>
                                 </TableHead>
@@ -61,14 +59,18 @@ export default function AuditLogTable({
                         <TableBody>
                             {entries.map((entry) => (
                                 <TableRow key={entry.id}>
-                                    <TableCell className="whitespace-normal">
-                                        <div className="flex flex-wrap items-center gap-2">
+                                    <TableCell className="">
+                                        <div className="flex items-center gap-2">
                                             <button
                                                 type="button"
                                                 onClick={() => onView(entry)}
                                                 className="text-left font-medium hover:underline focus-visible:underline focus-visible:outline-none"
                                             >
-                                                {getAuditActionMeta(entry.action).label}
+                                                {
+                                                    getAuditActionMeta(
+                                                        entry.action,
+                                                    ).label
+                                                }
                                             </button>
                                             <AuditCategoryBadge
                                                 category={entry.category}
@@ -77,12 +79,8 @@ export default function AuditLogTable({
                                         <p className="mt-1 text-sm text-muted-foreground">
                                             {entry.summary}
                                         </p>
-                                        <AuditActor
-                                            actor={entry.actor}
-                                            className="mt-2 md:hidden"
-                                        />
                                     </TableCell>
-                                    <TableCell className="hidden md:table-cell">
+                                    <TableCell className="">
                                         <AuditActor
                                             actor={entry.actor}
                                             className="max-w-48"

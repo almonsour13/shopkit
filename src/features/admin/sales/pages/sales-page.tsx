@@ -10,12 +10,12 @@ import SalesEmptyState from "@/features/admin/sales/components/sales-empty-state
 import SalesMetrics from "@/features/admin/sales/components/sales-metrics";
 import SalesTable from "@/features/admin/sales/components/sales-table";
 import { useAdminSales } from "@/features/admin/sales/hooks/use-admin-sales";
+import { useExportAdminSales } from "@/features/admin/sales/hooks/use-export-admin-sales";
+import { useHasPermission } from "@/features/auth";
 import { ErrorState } from "@/shared/components/error-state";
 import { SearchInput } from "@/shared/components/search-input";
 import { TableSkeleton } from "@/shared/components/table-skeleton";
 import { Button } from "@/shared/components/ui/button";
-import { useExportAdminSales } from "@/features/admin/sales/hooks/use-export-admin-sales";
-import { useHasPermission } from "@/features/auth";
 import { errorMessage } from "@/shared/lib/api";
 import { Download, LoaderCircle } from "lucide-react";
 
@@ -88,7 +88,7 @@ export default function SalesPage() {
             </AdminPageHeader>
             <AdminPageContent>
                 <SalesMetrics />
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="flex items-center gap-2">
                     <SearchInput
                         search={search}
                         onSearchChange={setSearch}

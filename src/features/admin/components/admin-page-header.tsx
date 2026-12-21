@@ -4,7 +4,7 @@ import { APP_CONFIG } from "@/config/app-config";
 import { useAdminSidebar } from "@/features/admin/components/admin-sidebar-provider";
 import { Button } from "@/shared/components/ui/button";
 import { cn } from "@/shared/lib/utils";
-import { PanelLeftOpen, TextAlignJustify } from "lucide-react";
+import { PanelLeftClose, PanelLeftOpen, TextAlignJustify } from "lucide-react";
 import { useEffect, type ReactNode } from "react";
 
 type AdminPageHeaderProps = {
@@ -20,16 +20,23 @@ export default function AdminPageHeader({
     className,
     hideMenu = false,
 }: AdminPageHeaderProps) {
-    const { openSidebar, isOpen, expandSidebar, isCollapsed } =
+    const { openSidebar, isCollapsed, expandSidebar, collapseSidebar } =
         useAdminSidebar();
 
     useEffect(() => {
         if (title) {
-            // same "Page | Store" format the server renders, so the tab title
-            // doesn't lose the store name after the page loads
             document.title = `${title} | ${APP_CONFIG.name}`;
         }
     }, [title]);
+
+    const handleSidebarToggle = () => {
+        if (isCollapsed) {
+            openSidebar();
+            expandSidebar();
+        } else {
+            collapseSidebar();
+        }
+    };
 
     return (
         <header
@@ -39,36 +46,46 @@ export default function AdminPageHeader({
             )}
         >
             <div className="mx-auto flex h-full w-full max-w-9xl items-center md:gap-2">
-                {(!hideMenu || isCollapsed) && (
+                {!hideMenu && (
                     <Button
                         type="button"
                         variant="ghost"
                         size="icon"
-                        className={cn(
-                            "shrink-0",
-                            hideMenu
-                                ? "hidden md:inline-flex"
-                                : !isCollapsed && "md:hidden",
-                        )}
-                        onClick={() => {
-                            openSidebar();
-                            expandSidebar();
-                        }}
-                        aria-label="Open admin menu"
-                        aria-expanded={isOpen}
+                        className="shrink-0"
+                        onClick={handleSidebarToggle}
+                        aria-label={
+                            isCollapsed ? "Expand sidebar" : "Collapse sidebar"
+                        }
+                        aria-expanded={!isCollapsed}
                         aria-controls="admin-sidebar"
                     >
                         <TextAlignJustify
                             className="size-6 md:hidden"
-                            aria-hidden
+                            aria-hidden="true"
                         />
-                        <PanelLeftOpen
-                            className="hidden size-5 md:block"
-                            aria-hidden
-                        />
+
+                        {isCollapsed ? (
+                            <PanelLeftOpen
+                                className="hidden size-5 md:block"
+                                aria-hidden="true"
+                            />
+                        ) : (
+                            <PanelLeftClose
+                                className="hidden size-5 md:block"
+                                aria-hidden="true"
+                            />
+                        )}
                     </Button>
                 )}
-                <div className="pl-2 md:pl-0 flex min-w-0 flex-1 items-center gap-2 [&_h1]:min-w-0 [&_h1]:truncate [&_h1]:text-balance [&_h1]:text-xl [&_h1]:font-semibold [&_h1]:tracking-tight md:[&_h1]:text-lg">
+
+                <div
+                    className={cn(
+                        "flex min-w-0 flex-1 items-center gap-2 pl-2 md:pl-0",
+                        "[&_h1]:min-w-0 [&_h1]:truncate [&_h1]:text-balance",
+                        "[&_h1]:text-xl [&_h1]:font-semibold [&_h1]:tracking-tight",
+                        "md:[&_h1]:text-lg",
+                    )}
+                >
                     {children}
                 </div>
             </div>

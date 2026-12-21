@@ -8,8 +8,7 @@ import RecentStockActivityCard from "@/features/admin/dashboard/components/recen
 import SalesTrendCard from "@/features/admin/dashboard/components/sales-trend-card";
 import type { SalesRange } from "@/features/admin/dashboard/hooks/use-sales-trend";
 import { useHasPermission } from "@/features/auth";
-import { buttonVariants } from "@/shared/components/ui/button";
-import { Tabs, TabsList, TabsTrigger } from "@/shared/components/ui/tabs";
+import { Button, buttonVariants } from "@/shared/components/ui/button";
 import { Plus } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
@@ -27,20 +26,6 @@ export default function AdminDashboardPage() {
             <AdminPageHeader title="Dashboard">
                 <h1>Dashboard</h1>
                 <div className="ml-auto flex shrink-0 items-center gap-2">
-                    <Tabs
-                        value={String(days)}
-                        onValueChange={(value) =>
-                            setDays(Number(value) as SalesRange)
-                        }
-                    >
-                        <TabsList aria-label="Sales period in days">
-                            {RANGES.map((range) => (
-                                <TabsTrigger key={range} value={String(range)}>
-                                    {range}d
-                                </TabsTrigger>
-                            ))}
-                        </TabsList>
-                    </Tabs>
                     {canUsePos && (
                         <Link
                             href="/admin/pos"
@@ -55,13 +40,32 @@ export default function AdminDashboardPage() {
             </AdminPageHeader>
 
             <AdminPageContent contentClassName="gap-4 py-6 sm:py-8">
-                <MetricsGrid days={days} />
+                <div className="flex flex-wrap gap-2">
+                    {RANGES.map((range) => {
+                        const value = range;
+                        const active = days === value;
 
+                        return (
+                            <Button
+                                key={range}
+                                type="button"
+                                size="sm"
+                                variant={active ? "default" : "outline"}
+                                aria-pressed={active}
+                                onClick={() =>
+                                    setDays(Number(value) as SalesRange)
+                                }
+                            >
+                                {range}d
+                            </Button>
+                        );
+                    })}
+                </div>
+                <MetricsGrid days={days} />
                 <div className="grid items-start gap-4 xl:grid-cols-2">
                     <RecentOrdersCard />
                     <InventoryAttentionCard />
                 </div>
-
                 <div className="grid items-start gap-4 xl:grid-cols-12">
                     <section
                         className="min-w-0 xl:col-span-8"

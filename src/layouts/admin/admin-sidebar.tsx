@@ -14,7 +14,7 @@ import {
     type AdminNavItem,
 } from "@/shared/lib/admin-navigation";
 import { cn } from "@/shared/lib/utils";
-import { LogOut, PanelLeftClose, Store } from "lucide-react";
+import { LogOut, Store } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useTransition } from "react";
@@ -100,20 +100,6 @@ export default function AdminSidebar() {
                             </p>
                         </div>
                         <ModeToggle />
-                        <Button
-                            type="button"
-                            variant="ghost"
-                            size="icon-lg"
-                            className="hidden shrink-0 md:inline-flex"
-                            onClick={collapseSidebar}
-                            aria-label="Hide admin sidebar"
-                            title="Hide sidebar"
-                        >
-                            <PanelLeftClose
-                                className="size-5"
-                                aria-hidden="true"
-                            />
-                        </Button>
                     </div>
                     <ScrollArea className="flex-1 min-h-0">
                         <nav
@@ -149,9 +135,7 @@ export default function AdminSidebar() {
                                                 }
                                                 onClick={() => {
                                                     closeSidebar();
-                                                    if (
-                                                        item.collapsesSidebar
-                                                    ) {
+                                                    if (item.collapsesSidebar) {
                                                         collapseSidebar();
                                                     }
                                                 }}

@@ -8,7 +8,7 @@ import { cn } from "@/shared/lib/utils";
 import { ArrowRight, MessageCircle } from "lucide-react";
 import Link from "next/link";
 
-const HERO_IMAGE = "/hero.png";
+export const HERO_IMAGE = "/hero.png";
 
 export default function Hero() {
     return (
@@ -26,15 +26,15 @@ export default function Hero() {
             />
             {/* Keeps the text readable over any photo. */}
             <div
-                className="absolute inset-0 -z-10 bg-linear-to-t from-primary via-primary/80 to-primary/30 lg:bg-linear-to-r"
+                className="absolute inset-0 -z-10 bg-linear-to-t from-primary via-primary/95 md:via-primary/80 to-primary/60 lg:to-primary/30 lg:bg-linear-to-r"
                 aria-hidden="true"
             />
             <ContentContainer className="flex min-h-128 items-end py-12 md:py-16 lg:min-h-152 lg:items-center">
-                <div className="flex max-w-xl flex-col gap-8">
+                <div className="flex w-full lg:max-w-2xl flex-col gap-8">
                     <div className="flex flex-col gap-4">
                         <h1
                             id="hero-title"
-                            className="text-balance text-4xl font-bold leading-tight tracking-tight sm:text-5xl lg:text-6xl"
+                            className="text-balance text-5xl font-bold leading-tight tracking-tight sm:text-6xl lg:text-7xl"
                         >
                             Everything you need, in one place.
                         </h1>

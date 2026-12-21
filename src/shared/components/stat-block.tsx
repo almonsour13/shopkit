@@ -53,13 +53,13 @@ export function StatBlock({
     const card = (
         <Card
             className={cn(
-                "group h-full gap-3 transition-colors",
+                "group h-full gap-3 transition-colors py-3 lg:py-4",
                 toneClasses.card,
                 href && "hover:bg-muted/60",
                 className,
             )}
         >
-            <CardHeader>
+            <CardHeader className=" px-3 lg:px-4">
                 <div className="flex items-center justify-between gap-2">
                     <CardDescription className="text-xs font-medium uppercase tracking-wide">
                         {label}
@@ -73,7 +73,7 @@ export function StatBlock({
                 </div>
                 <CardTitle
                     className={cn(
-                        "text-2xl font-semibold tabular-nums tracking-tight md:text-3xl",
+                        "text-xl sm:text-2xl font-semibold tabular-nums tracking-tight md:text-3xl",
                         toneClasses.value,
                     )}
                 >

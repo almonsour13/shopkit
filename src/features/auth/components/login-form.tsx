@@ -4,8 +4,10 @@ import { APP_CONFIG } from "@/config/app-config";
 import { useAuth } from "@/features/auth/components/auth-provider";
 import LoginPasswordField from "@/features/auth/components/login-password-field";
 import { AUTH_PATHS } from "@/features/auth/constants";
+import { HERO_IMAGE } from "@/features/home/components/hero";
 import { ContentContainer } from "@/shared/components/content-container";
 import { FormAlert } from "@/shared/components/form-alert";
+import { Image } from "@/shared/components/image";
 import { Logo } from "@/shared/components/logo";
 import { Button } from "@/shared/components/ui/button";
 import {
@@ -61,7 +63,19 @@ export default function LoginForm() {
     }
 
     return (
-        <main className="bg-primary">
+        <main className="bg-primary isolate relative">
+            <Image
+                src={HERO_IMAGE}
+                alt=""
+                fill
+                preload
+                sizes="100vw"
+                className="-z-20 object-cover"
+            />
+            <div
+                className="absolute inset-0 -z-10 bg-linear-to-t from-primary via-primary/90 lg:via-primary/40 to-primary/60 lg:to-primary/30 lg:bg-linear-to-r"
+                aria-hidden="true"
+            />
             <ContentContainer className="flex min-h-dvh flex-col items-center justify-center gap-8 px-4 py-8 lg:flex-row lg:gap-16">
                 <div className="flex w-full max-w-md flex-col gap-6 text-primary-foreground lg:max-w-none lg:flex-1">
                     <div className="flex items-center justify-center gap-3 lg:justify-start">
@@ -76,7 +90,7 @@ export default function LoginForm() {
                         </div>
                     </div>
                     <div className="sr-only flex-col gap-4 lg:not-sr-only lg:flex">
-                        <h1 className="text-balance text-6xl font-bold leading-tight tracking-tight">
+                        <h1 className="text-balance text-7xl font-bold leading-tight tracking-tight">
                             Every order, ready to go.
                         </h1>
                         <p className="max-w-md text-pretty text-lg text-primary-foreground/80">

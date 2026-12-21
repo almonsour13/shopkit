@@ -2,9 +2,9 @@
 
 import CategoryTabs from "@/features/catalog/components/category-tabs";
 import ProductCatalogPagination from "@/features/catalog/components/product-catalog-pagination";
-import ProductSortSelect from "@/features/catalog/components/product-sort-select";
 import ProductCatalogResults from "@/features/catalog/components/product-catalog-results";
 import ProductGridSkeleton from "@/features/catalog/components/product-grid-skeleton";
+import ProductSortSelect from "@/features/catalog/components/product-sort-select";
 import { useCategories } from "@/features/catalog/hooks/use-categories";
 import { useProducts } from "@/features/catalog/hooks/use-products";
 import { ContentContainer } from "@/shared/components/content-container";
@@ -47,7 +47,7 @@ function ProductsPage() {
     const resetFilters = reset;
 
     return (
-        <Section className="py-8 sm:py-12">
+        <Section className="py-8 sm:py-12 pb-16 md:pb-24">
             <ContentContainer className="flex flex-col gap-6">
                 <PageHeader
                     title={categoryName ?? "Products"}

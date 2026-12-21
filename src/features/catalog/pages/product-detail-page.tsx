@@ -71,8 +71,8 @@ export default function ProductDetailPage() {
         useProductDetails();
 
     return (
-        <Section className="py-0 sm:py-0">
-            <ContentContainer className="flex flex-col gap-6 py-4 sm:py-8 pb-16">
+        <Section className="pt-4 sm:pt-8 pb-16 md:pb-24">
+            <ContentContainer className="flex flex-col gap-6">
                 <nav
                     aria-label="Breadcrumb"
                     className="flex flex-wrap items-center gap-1 text-sm text-muted-foreground"
