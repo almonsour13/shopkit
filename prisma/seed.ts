@@ -9,6 +9,11 @@ import {
     ProductStatus,
     StockMovementType,
 } from "../src/generated/prisma/client";
+import {
+    PERMISSIONS,
+    SUPER_ADMIN_ROLE_SLUG,
+    SYSTEM_ROLES,
+} from "../src/shared/lib/permissions";
 
 /* ------------------------------ config ------------------------------ */
 
@@ -18,27 +23,60 @@ const {
     SEED_PRODUCTS_PER_CATEGORY,
     SEED_ORDERS,
     SEED_FAKER_SEED,
+    SEED_TRANSACTION_TIMEOUT_MS,
+    ALLOW_DEMO_SEED,
     NEXT_PUBLIC_STORE_NAME,
     NEXT_PUBLIC_SHOP_NAME, // legacy name, still honored
 } = process.env;
 
 if (!DATABASE_URL) throw new Error("DATABASE_URL is not defined.");
 
-if (process.env.NODE_ENV === "production") {
+const IS_PRODUCTION = process.env.NODE_ENV === "production";
+const RESET = process.argv.includes("--reset");
+const ADD_ORDERS = process.argv.includes("--add-orders");
+
+// Production seeding is allowed only when explicitly enabled for an isolated
+// demo database. Destructive product resets are never allowed in production.
+if (IS_PRODUCTION && ALLOW_DEMO_SEED !== "true") {
     throw new Error(
-        "Demo seed is disabled in production. Use setup-admin.ts for production admin initialization.",
+        "Demo seed is disabled in production. Set ALLOW_DEMO_SEED=true only for an isolated demo database.",
     );
+}
+if (IS_PRODUCTION && RESET) {
+    throw new Error("The --reset option is disabled in production.");
+}
+
+function readInteger(name: string, value: string | undefined, fallback: number, min: number) {
+    if (value === undefined || value.trim() === "") return fallback;
+    const parsed = Number(value);
+    if (!Number.isSafeInteger(parsed) || parsed < min) {
+        throw new Error(`${name} must be an integer greater than or equal to ${min}.`);
+    }
+    return parsed;
 }
 
 const SHOP_NAME =
     NEXT_PUBLIC_STORE_NAME?.trim() || NEXT_PUBLIC_SHOP_NAME?.trim() || "Shop";
-// faker.commerce.department() has about 20 distinct values, so cap at 20
-const CATEGORY_COUNT = Math.min(Math.max(Number(SEED_CATEGORIES) || 8, 1), 20);
-const PRODUCTS_PER_CATEGORY = Number(SEED_PRODUCTS_PER_CATEGORY) || 8;
-// SEED_ORDERS=0 turns order seeding off; default is 40 sample orders
-const ORDER_COUNT = SEED_ORDERS === undefined ? 40 : Number(SEED_ORDERS) || 0;
-const RESET = process.argv.includes("--reset"); // delete previously seeded products first
-const ADD_ORDERS = process.argv.includes("--add-orders"); // append orders even if some exist
+// faker.commerce.department() has about 20 distinct values, so cap at 20.
+const CATEGORY_COUNT = Math.min(
+    readInteger("SEED_CATEGORIES", SEED_CATEGORIES, 8, 1),
+    20,
+);
+const PRODUCTS_PER_CATEGORY = readInteger(
+    "SEED_PRODUCTS_PER_CATEGORY",
+    SEED_PRODUCTS_PER_CATEGORY,
+    8,
+    1,
+);
+// SEED_ORDERS=0 turns order seeding off; default is 40 sample orders.
+const ORDER_COUNT = readInteger("SEED_ORDERS", SEED_ORDERS, 40, 0);
+const FAKER_SEED = readInteger("SEED_FAKER_SEED", SEED_FAKER_SEED, 20261203, 0);
+const TRANSACTION_TIMEOUT_MS = readInteger(
+    "SEED_TRANSACTION_TIMEOUT_MS",
+    SEED_TRANSACTION_TIMEOUT_MS,
+    15_000,
+    1_000,
+);
 
 const prisma = new PrismaClient({
     adapter: new PrismaPg({ connectionString: DATABASE_URL }),
@@ -46,7 +84,7 @@ const prisma = new PrismaClient({
 
 // Same output on every run, so re-running the seed finds the same categories
 // and SKUs and skips them. Set SEED_FAKER_SEED to get a different data set.
-faker.seed(Number(SEED_FAKER_SEED) || 20261203);
+faker.seed(FAKER_SEED);
 
 /* ------------------------------ helpers ----------------------------- */
 
@@ -404,6 +442,74 @@ function buildMovements(finalStock: number): MovementSeed[] {
 
 /* ------------------------------- seeds ------------------------------ */
 
+// Keeps the Permission table and the built-in roles in step with the code.
+// Custom edits to non-super roles are preserved; only missing pieces are added.
+async function seedAccessControl() {
+    for (const [index, permission] of PERMISSIONS.entries()) {
+        await prisma.permission.upsert({
+            where: { key: permission.key },
+            update: {
+                group: permission.group,
+                label: permission.label,
+                description: permission.description,
+                sortOrder: index + 1,
+            },
+            create: {
+                id: `perm_${permission.key.replace(".", "_")}`,
+                key: permission.key,
+                group: permission.group,
+                label: permission.label,
+                description: permission.description,
+                sortOrder: index + 1,
+            },
+        });
+    }
+
+    for (const role of SYSTEM_ROLES) {
+        const existing = await prisma.role.findUnique({
+            where: { slug: role.slug },
+            select: { id: true },
+        });
+
+        const savedRole = await prisma.role.upsert({
+            where: { slug: role.slug },
+            update: {
+                name: role.name,
+                description: role.description,
+                isSystem: true,
+            },
+            create: {
+                id: `role_${role.slug.replace(/-/g, "_")}`,
+                slug: role.slug,
+                name: role.name,
+                description: role.description,
+                isSystem: true,
+            },
+        });
+
+        // Seed permissions for new roles, and keep Super Admin complete so the
+        // store can never lose access to its own access control screens.
+        if (!existing || role.slug === SUPER_ADMIN_ROLE_SLUG) {
+            await prisma.$transaction([
+                prisma.rolePermission.deleteMany({
+                    where: { roleId: savedRole.id },
+                }),
+                prisma.rolePermission.createMany({
+                    data: role.permissions.map((key) => ({
+                        roleId: savedRole.id,
+                        permissionId: `perm_${key.replace(".", "_")}`,
+                    })),
+                    skipDuplicates: true,
+                }),
+            ]);
+        }
+    }
+
+    console.log("Access control ready (permissions and roles).");
+}
+
+// The initial administrator is created by the separate admin setup seed.
+// This seed only looks up the existing account for required foreign keys.
 async function getSeedAdmin() {
     const admin = await prisma.user.findFirst({
         where: { isAdmin: true, isActive: true },
@@ -417,9 +523,7 @@ async function getSeedAdmin() {
         );
     }
 
-    console.log(
-        `Using existing administrator for seed relationships: ${admin.username}`,
-    );
+    console.log(`Using existing administrator for seed relationships: ${admin.username}`);
     return admin;
 }
 
@@ -483,47 +587,43 @@ async function seedProducts(adminId: string, categoryIds: Map<string, string>) {
         );
     });
 
-    // One transaction: a product never ends up without its variants, images
-    // or history.
-    const { created, existing, variantsCreated } = await prisma.$transaction(
-        async (tx) => {
-            // existing slugs are skipped (and so are their variants, images and
-            // movements), so admin edits are never overwritten or duplicated
-            const found = await tx.product.findMany({
-                where: { slug: { in: seeds.map((s) => s.data.slug) } },
-                select: { slug: true },
-            });
-            const existingSlugs = new Set(found.map((p) => p.slug));
-            const fresh = seeds.filter((s) => !existingSlugs.has(s.data.slug!));
+    // Check existing products outside the write transactions. Each new product
+    // is then created with its variants, images and stock history atomically.
+    // Keeping transactions small avoids Prisma's interactive transaction timeout
+    // when the seed contains many products.
+    const found = await prisma.product.findMany({
+        where: { slug: { in: seeds.map((seed) => seed.data.slug!) } },
+        select: { slug: true },
+    });
+    const existingSlugs = new Set(found.map((product) => product.slug));
+    const fresh = seeds.filter((seed) => !existingSlugs.has(seed.data.slug!));
 
-            if (fresh.length === 0) {
-                return {
-                    created: 0,
-                    existing: existingSlugs.size,
-                    variantsCreated: 0,
-                };
-            }
+    let created = 0;
+    let variantsCreated = 0;
 
-            let variantCount = 0;
-            for (const seed of fresh) {
-                // each variant has its own movement history, ending at its stock
-                for (const variant of seed.variants) {
-                    variant.movements = buildMovements(variant.stocks);
-                }
-                const firstMovementAt = Math.min(
-                    ...seed.variants.flatMap((variant) =>
-                        variant.movements.map((m) => m.createdAt.getTime()),
-                    ),
-                );
-                // the product can't be older than its first movement
-                seed.data.createdAt = new Date(firstMovementAt);
+    for (const [index, seed] of fresh.entries()) {
+        // Each variant has its own movement history, ending at its stock.
+        for (const variant of seed.variants) {
+            variant.movements = buildMovements(variant.stocks);
+        }
 
-                const productId = randomSeedId();
+        const firstMovementAt = Math.min(
+            ...seed.variants.flatMap((variant) =>
+                variant.movements.map((movement) => movement.createdAt.getTime()),
+            ),
+        );
+        // The product can't be older than its first movement.
+        seed.data.createdAt = new Date(firstMovementAt);
+
+        const productId = randomSeedId();
+        const variantIds = new Map<string, string>();
+
+        await prisma.$transaction(
+            async (tx) => {
                 await tx.product.create({
                     data: { id: productId, ...seed.data },
                 });
 
-                const variantIds = new Map<string, string>();
                 for (const variant of seed.variants) {
                     const variantId = randomSeedId();
                     variantIds.set(variant.sku, variantId);
@@ -542,7 +642,6 @@ async function seedProducts(adminId: string, categoryIds: Map<string, string>) {
                             position: variant.position,
                         },
                     });
-                    variantCount++;
                 }
 
                 await tx.productImage.createMany({
@@ -551,23 +650,26 @@ async function seedProducts(adminId: string, categoryIds: Map<string, string>) {
 
                 await tx.stockMovement.createMany({
                     data: seed.variants.flatMap((variant) =>
-                        variant.movements.map((m) => ({
+                        variant.movements.map((movement) => ({
                             variantId: variantIds.get(variant.sku)!,
                             createdById: adminId,
-                            ...m,
+                            ...movement,
                         })),
                     ),
                 });
-            }
+            },
+            { timeout: TRANSACTION_TIMEOUT_MS },
+        );
 
-            return {
-                created: fresh.length,
-                existing: existingSlugs.size,
-                variantsCreated: variantCount,
-            };
-        },
-        { timeout: 60_000 },
-    );
+        created++;
+        variantsCreated += seed.variants.length;
+
+        if ((index + 1) % 10 === 0 || index === fresh.length - 1) {
+            console.log(`Products: ${index + 1}/${fresh.length} newly generated products processed`);
+        }
+    }
+
+    const existing = existingSlugs.size;
 
     console.log(
         `Products: ${created} created (${variantsCreated} variants), ${existing} already existed`,
@@ -1015,8 +1117,9 @@ async function printSummary() {
 }
 
 async function main() {
-    console.log(`=== ${SHOP_NAME} development demo seed ===`);
+    console.log(`=== ${SHOP_NAME} database seed ===`);
 
+    await seedAccessControl();
     const admin = await getSeedAdmin();
     const categoryIds = await seedCategories();
     await seedProducts(admin.id, categoryIds);
@@ -1024,7 +1127,7 @@ async function main() {
     await seedOrders(admin.id);
     await printSummary();
 
-    console.log("Development demo seeding completed.");
+    console.log("Seeding completed.");
 }
 
 main()
