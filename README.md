@@ -110,7 +110,7 @@ The seed creates three demo accounts in addition to the configured Super Admin:
 | `demo.cashier` | Cashier | Only sales recorded by that cashier |
 | `demo.stockkeeper` | Stock Keeper | No Sales permission; owns seeded product and stock activity |
 
-Outside production, new demo accounts use `ShopKitDemo123!` unless `SEED_DEMO_PASSWORD` is set. Set that variable to a password of at least 12 characters to override it. Existing demo-account passwords and disabled states are preserved on subsequent seed runs. Product and stock activity is attributed to the Manager or Stock Keeper; POS sales are split between the Manager and Cashier. Online customer orders remain customer-created and are assigned to the Manager as reviewer when reviewed.
+Outside production, new demo accounts use `ShopKitDemo123!` unless `SEED_DEMO_PASSWORD` is set. Set that variable to a password of at least 12 characters to override it. Existing demo-account passwords and disabled states are preserved on subsequent seed runs. The Manager is assigned the seeded products, the Stock Keeper is assigned the stock-movement history, and POS sales are split between the Manager and Cashier. Online customer orders remain customer-created and are assigned to the Manager as reviewer when reviewed.
 
 Orders are generated only when the orders table is empty. Use `pnpm db:seed:orders` to append more sample orders to an existing database; those new POS sales will also be assigned to the demo users. Earlier records are not reassigned, so a fresh database is the clearest way to inspect the ownership examples from scratch. Set `SEED_ORDERS=0` to skip sample orders.
 
