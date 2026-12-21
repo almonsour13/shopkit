@@ -41,7 +41,7 @@ import { GET as getRecentStockActivity } from "@/app/api/admin/dashboard/recent-
 import { GET as getSalesTrend } from "@/app/api/admin/dashboard/sales-trend/route";
 
 const request = (url: string) => new Request(`http://localhost${url}`);
-const admin = { id: "admin-1", name: "Store Admin" };
+const admin = { id: "admin-1", name: "Store Admin", dataScopes: { sales: "ALL" as const } };
 
 beforeEach(() => {
     vi.clearAllMocks();
