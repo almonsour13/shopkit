@@ -7,17 +7,38 @@ import {
     firstProductImage,
     firstProductImageUrl,
 } from "@/server/infrastructure/prisma/selects";
+import {
+    activeVariantWhere,
+    publicVariantWithImageSelect,
+    serializePublicVariant,
+    summarizeVariants,
+} from "@/server/infrastructure/prisma/variants";
 import { countedOrderWhere } from "@/server/order-filters"; // shared revenue filter
 import "server-only";
+
+const variantAggregateSelect = {
+    where: activeVariantWhere,
+    select: {
+        id: true,
+        label: true,
+        options: true,
+        price: true,
+        stocks: true,
+        lowStockAt: true,
+        isActive: true,
+        deletedAt: true,
+        sku: true,
+        position: true,
+    },
+} satisfies Prisma.Product$variantsArgs;
 
 const publicListSelect = {
     id: true,
     slug: true,
     name: true,
-    price: true,
-    stocks: true,
     images: firstProductImageUrl,
     category: { select: categorySummarySelect },
+    variants: variantAggregateSelect,
 } satisfies Prisma.ProductSelect;
 
 // Only storefront-safe fields leave this query; keep cost, SKU, status,
@@ -27,20 +48,64 @@ const publicDetailSelect = {
     slug: true,
     name: true,
     description: true,
-    price: true,
-    stocks: true,
-    lowStockAt: true,
     featured: true,
     images: { select: { url: true }, orderBy: { position: "asc" } },
     category: { select: categorySummarySelect },
+    variants: {
+        where: activeVariantWhere,
+        orderBy: [{ position: "asc" }, { createdAt: "asc" }],
+        select: publicVariantWithImageSelect,
+    },
 } satisfies Prisma.ProductSelect;
 
-const PRODUCT_ORDER: Record<ProductSort, Prisma.ProductOrderByWithRelationInput[]> = {
+export type StoreProductSummaryRecord = Prisma.ProductGetPayload<{
+    select: typeof publicListSelect;
+}>;
+
+export type StoreProductDetailRecord = Prisma.ProductGetPayload<{
+    select: typeof publicDetailSelect;
+}>;
+
+const PRODUCT_ORDER: Record<
+    ProductSort,
+    Prisma.ProductOrderByWithRelationInput[]
+> = {
     newest: [{ createdAt: "desc" }, { id: "desc" }],
-    "price-asc": [{ price: "asc" }, { id: "asc" }],
-    "price-desc": [{ price: "desc" }, { id: "desc" }],
+    "price-asc": [{ minPrice: "asc" }, { id: "asc" }],
+    "price-desc": [{ minPrice: "desc" }, { id: "desc" }],
     name: [{ name: "asc" }, { id: "asc" }],
 };
+
+/** Product-level price/stock read from the variants that can be bought. */
+export function summarizeStoreProduct<
+    T extends { variants: StoreProductSummaryRecord["variants"] },
+>(product: T) {
+    const { variants, ...rest } = product;
+    // Cost is admin-only; only the customer-facing numbers leave the server.
+    const { price, stocks, lowStockAt, variantCount } =
+        summarizeVariants(variants);
+    return { ...rest, price, stocks, lowStockAt, variantCount };
+}
+
+export function serializeStoreProductDetail(product: StoreProductDetailRecord) {
+    const { price, stocks, lowStockAt, variantCount } = summarizeVariants(
+        product.variants,
+    );
+    return {
+        id: product.id,
+        slug: product.slug,
+        name: product.name,
+        description: product.description,
+        featured: product.featured,
+        price,
+        stocks,
+        lowStockAt,
+        variantCount,
+        images: product.images.map((image) => image.url),
+        category: product.category,
+        variants: product.variants.map(serializePublicVariant),
+    };
+}
 
 export function findStoreProducts(
     where: Prisma.ProductWhereInput,
@@ -96,17 +161,15 @@ export async function findBestSellingProducts(since: Date, limit: number) {
             id: true,
             slug: true,
             name: true,
-            price: true,
-            stocks: true,
-            lowStockAt: true,
             images: firstProductImage,
             category: {
                 select: { id: true, name: true, slug: true },
             },
+            variants: variantAggregateSelect,
         },
     });
     const productsById = new Map(
-        products.map((product) => [product.id, product]),
+        products.map((product) => [product.id, summarizeStoreProduct(product)]),
     );
 
     // keep the ranking order from the groupBy
@@ -129,12 +192,13 @@ export async function getProductSeo(identifier: string) {
     const product = await findStoreProductByIdOrSlug(identifier);
     if (!product) return null;
 
+    const summary = summarizeVariants(product.variants);
     return {
         slug: product.slug,
         name: product.name,
         description: product.description,
-        price: product.price.toNumber(),
-        inStock: product.stocks > 0,
+        price: summary.price,
+        inStock: summary.stocks > 0,
         image: product.images[0]?.url ?? null,
         category: product.category?.name ?? null,
     };

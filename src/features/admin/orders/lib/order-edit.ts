@@ -15,12 +15,16 @@ export type OrderEditProduct = {
     lowStockAt: number;
     status: ProductStatus;
     imageUrl: string | null;
+    variantId?: string | null;
+    variantLabel?: string | null;
 };
 
 export type OrderEditLine = {
     key: string;
     orderItemId?: string;
     productId: string | null;
+    variantId: string | null;
+    variantLabel: string | null;
     productName: string;
     productSku: string;
     unitPrice: number;
@@ -39,6 +43,7 @@ export type UpdateOrderPayload = {
     items: Array<{
         orderItemId?: string;
         productId: string | null;
+        variantId?: string | null;
         quantity: number;
     }>;
     customerName: string;
@@ -49,13 +54,15 @@ export type UpdateOrderPayload = {
 
 const toEditProduct = (product: Product): OrderEditProduct => ({
     id: product.id,
-    name: product.name,
-    sku: product.sku,
+    name: product.productName ?? product.name,
+    sku: product.sku ?? "",
     price: Number(product.price),
     stocks: product.stocks,
     lowStockAt: product.lowStockAt,
     status: "ACTIVE",
     imageUrl: product.images[0] ?? null,
+    variantId: product.variantId ?? null,
+    variantLabel: product.variantLabel ?? null,
 });
 
 export function buildOrderEditLines(
@@ -65,6 +72,8 @@ export function buildOrderEditLines(
         key: item.id,
         orderItemId: item.id,
         productId: item.productId,
+        variantId: item.variantId ?? null,
+        variantLabel: item.variantLabel ?? null,
         productName: item.productName,
         productSku: item.productSku,
         unitPrice: item.unitPrice,
@@ -79,6 +88,8 @@ export function buildOrderEditLines(
                   lowStockAt: item.product.lowStockAt,
                   status: item.product.status,
                   imageUrl: item.product.imageUrl,
+                  variantId: item.variantId ?? null,
+                  variantLabel: item.variantLabel ?? null,
               }
             : null,
         imageUrl: item.product?.imageUrl ?? null,
@@ -91,7 +102,12 @@ export function addProductToOrderEdit(
 ) {
     if (product.stocks < 1) return lines;
 
-    const existing = lines.find((line) => line.productId === product.id);
+    const variantId = product.variantId ?? null;
+    const existing = lines.find(
+        (line) =>
+            line.productId === product.id &&
+            (line.variantId ?? null) === variantId,
+    );
     if (existing) {
         const max = maxLineQuantity(product);
         if (existing.quantity >= max) return lines;
@@ -111,10 +127,12 @@ export function addProductToOrderEdit(
     return [
         ...lines,
         {
-            key: product.id,
+            key: `${product.id}:${variantId ?? ""}`,
             productId: product.id,
-            productName: product.name,
-            productSku: product.sku,
+            variantId,
+            variantLabel: product.variantLabel ?? null,
+            productName: product.productName ?? product.name,
+            productSku: product.sku ?? "",
             unitPrice: Number(product.price),
             quantity: 1,
             product: toEditProduct(product),
@@ -168,6 +186,7 @@ export function toUpdateOrderPayload(
         items: lines.map((line) => ({
             ...(line.orderItemId ? { orderItemId: line.orderItemId } : {}),
             productId: line.productId,
+            variantId: line.variantId,
             quantity: line.quantity,
         })),
         customerName: details.customerName.trim(),

@@ -11,14 +11,27 @@ vi.mock("@/server/infrastructure/prisma", () => ({ prisma: prismaMock }));
 
 import { getProductSeo } from "@/features/catalog/server";
 
+const variantRow = (over: Record<string, unknown> = {}) => ({
+    id: "variant-1",
+    label: "Default",
+    options: null,
+    price: { toNumber: () => 1250.5 },
+    stocks: 3,
+    lowStockAt: 2,
+    isActive: true,
+    position: 0,
+    deletedAt: null,
+    images: [{ url: "https://cdn.example/rod.jpg" }],
+    ...over,
+});
+
 const row = (over: Record<string, unknown> = {}) => ({
     slug: "carbon-rod",
     name: "Carbon rod",
     description: "A light rod.",
-    price: { toNumber: () => 1250.5 },
-    stocks: 3,
     images: [{ url: "https://cdn.example/rod.jpg" }, { url: "https://cdn.example/2.jpg" }],
     category: { name: "Rods" },
+    variants: [variantRow()],
     ...over,
 });
 
@@ -62,7 +75,11 @@ describe("getProductSeo", () => {
 
     it("handles a product with no photo, category or stock", async () => {
         prismaMock.product.findFirst.mockResolvedValue(
-            row({ stocks: 0, images: [], category: null }),
+            row({
+                images: [],
+                category: null,
+                variants: [variantRow({ stocks: 0 })],
+            }),
         );
 
         await expect(getProductSeo("carbon-rod")).resolves.toMatchObject({

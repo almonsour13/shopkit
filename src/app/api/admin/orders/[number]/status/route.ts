@@ -64,6 +64,8 @@ export async function PATCH(
                     items: {
                         select: {
                             productId: true,
+                            variantId: true,
+                            variantLabel: true,
                             productName: true,
                             quantity: true,
                         },
@@ -117,22 +119,22 @@ export async function PATCH(
             if (target === "APPROVED") {
                 // same lock order for every approval, so two orders can't deadlock
                 const items = [...order.items].sort((a, b) =>
-                    (a.productId ?? "").localeCompare(b.productId ?? ""),
+                    (a.variantId ?? "").localeCompare(b.variantId ?? ""),
                 );
 
                 for (const item of items) {
-                    if (!item.productId) {
-                        throw new HttpError(
-                            409,
-                            `${item.productName} no longer exists`,
-                        );
+                    const lineName =
+                        item.variantLabel && item.variantLabel !== "Default"
+                            ? `${item.productName} (${item.variantLabel})`
+                            : item.productName;
+                    if (!item.variantId) {
+                        throw new HttpError(409, `${lineName} no longer exists`);
                     }
                     try {
                         // atomic: only succeeds while enough stock remains
-                        const updated = await tx.product.update({
+                        const updated = await tx.productVariant.update({
                             where: {
-                                id: item.productId,
-                                deletedAt: null,
+                                id: item.variantId,
                                 stocks: { gte: item.quantity },
                             },
                             data: { stocks: { decrement: item.quantity } },
@@ -141,7 +143,7 @@ export async function PATCH(
 
                         await tx.stockMovement.create({
                             data: {
-                                productId: item.productId,
+                                variantId: item.variantId,
                                 type: "SALE",
                                 delta: -item.quantity,
                                 stockAfter: updated.stocks,
@@ -158,7 +160,7 @@ export async function PATCH(
                         ) {
                             throw new HttpError(
                                 409,
-                                `Not enough stock for ${item.productName}`,
+                                `Not enough stock for ${lineName}`,
                             );
                         }
                         throw e;

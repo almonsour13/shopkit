@@ -22,6 +22,7 @@ const product = (overrides: Partial<Product> = {}): Product => ({
     featured: false,
     images: [],
     category: null,
+    variantCount: 1,
     ...overrides,
 });
 

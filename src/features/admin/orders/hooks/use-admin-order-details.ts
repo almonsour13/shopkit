@@ -12,6 +12,8 @@ import { useParams } from "next/navigation";
 export type AdminOrderItem = {
     id: string;
     productId: string | null;
+    variantId: string | null;
+    variantLabel: string | null;
     productName: string;
     productSku: string;
     unitPrice: number;

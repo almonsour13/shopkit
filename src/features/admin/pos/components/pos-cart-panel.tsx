@@ -5,7 +5,10 @@ import PosClearDialog from "@/features/admin/pos/components/pos-clear-dialog";
 import PosConfirmSaleDialog from "@/features/admin/pos/components/pos-confirm-sale-dialog";
 import PosOrderDetails from "@/features/admin/pos/components/pos-order-details";
 import PosPayment from "@/features/admin/pos/components/pos-payment";
-import type { PosCartLine } from "@/features/admin/pos/lib/pos-cart";
+import {
+    posLineKey,
+    type PosCartLine,
+} from "@/features/admin/pos/lib/pos-cart";
 import {
     canCompleteWithCash,
     evaluateCash,
@@ -29,7 +32,7 @@ export type PosCartPanelProps = {
     onCustomerNameChange: (value: string) => void;
     onNoteChange: (value: string) => void;
     onCashReceivedChange: (value: string) => void;
-    onQuantityChange: (productId: string, quantity: number) => void;
+    onQuantityChange: (lineKey: string, quantity: number) => void;
     onClear: () => void;
     onComplete: () => void;
 };
@@ -95,7 +98,7 @@ export default function PosCartPanel({
                     <ul className="divide-y">
                         {lines.map((line) => (
                             <PosCartLineItem
-                                key={line.product.id}
+                                key={posLineKey(line)}
                                 line={line}
                                 onQuantityChange={onQuantityChange}
                             />

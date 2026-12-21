@@ -9,23 +9,42 @@ export async function GET() {
     if (!access.ok) return access.response;
 
     try {
-        const items = await prisma.product.findMany({
+        const variants = await prisma.productVariant.findMany({
             where: {
                 deletedAt: null,
-                stocks: { lte: prisma.product.fields.lowStockAt },
+                product: { deletedAt: null },
+                stocks: { lte: prisma.productVariant.fields.lowStockAt },
             },
-            orderBy: [{ stocks: "asc" }, { name: "asc" }],
+            orderBy: [
+                { stocks: "asc" },
+                { product: { name: "asc" } },
+                { position: "asc" },
+            ],
             take: 5,
             select: {
                 id: true,
-                slug: true,
-                name: true,
+                productId: true,
+                label: true,
+                sku: true,
                 stocks: true,
                 lowStockAt: true,
+                product: { select: { slug: true, name: true } },
             },
         });
 
-        return json(items);
+        return json(
+            variants.map((variant) => ({
+                id: variant.id,
+                variantId: variant.id,
+                productId: variant.productId,
+                slug: variant.product.slug,
+                name: variant.product.name,
+                variantLabel: variant.label,
+                sku: variant.sku,
+                stocks: variant.stocks,
+                lowStockAt: variant.lowStockAt,
+            })),
+        );
     } catch (e) {
         log.error("Failed to load inventory attention", { error: e });
         return json({ message: "Something went wrong" }, 500);

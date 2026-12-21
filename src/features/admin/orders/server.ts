@@ -6,13 +6,26 @@ import type {
     UpdateOrderInput,
 } from "@/features/admin/orders/schema";
 import type { Prisma } from "@/generated/prisma/client";
+import {
+    orderLineName,
+    orderProductSelect,
+    pickOrderVariant,
+} from "@/server/order-variants";
 import { prisma } from "@/server/infrastructure/prisma";
 import { categorySummarySelect } from "@/server/infrastructure/prisma/selects";
+import { parseVariantOptions } from "@/shared/lib/variants";
 
 export class WalkInOrderStockConflict extends Error {
     constructor(productName: string) {
         super(`Not enough stock for ${productName}`);
         this.name = "WalkInOrderStockConflict";
+    }
+}
+
+export class WalkInOrderSelectionError extends Error {
+    constructor(message: string) {
+        super(message);
+        this.name = "WalkInOrderSelectionError";
     }
 }
 
@@ -36,57 +49,57 @@ export async function createWalkInOrder(
         for (const item of input.items) {
             const product = await transaction.product.findUnique({
                 where: { id: item.id },
-                select: {
-                    id: true,
-                    name: true,
-                    sku: true,
-                    price: true,
-                    costPrice: true,
-                    stocks: true,
-                    status: true,
-                    deletedAt: true,
-                },
+                select: orderProductSelect,
             });
+            const choice = pickOrderVariant(product, item.variantId);
 
-            if (
-                !product ||
-                product.status !== "ACTIVE" ||
-                product.deletedAt ||
-                product.stocks < item.quantity
-            ) {
+            if (!choice.ok) {
+                if (choice.reason === "variant-unavailable") {
+                    throw new WalkInOrderSelectionError(
+                        `The selected variant of ${product?.name ?? "the product"} is no longer available`,
+                    );
+                }
                 throw new WalkInOrderStockConflict(
                     product?.name ?? "the selected product",
                 );
             }
 
-            const decrement = await transaction.product.updateMany({
+            const { product: orderable, variant } = choice;
+            const lineName = orderLineName(orderable.name, variant.label);
+            if (variant.stocks < item.quantity) {
+                throw new WalkInOrderStockConflict(lineName);
+            }
+
+            const decrement = await transaction.productVariant.updateMany({
                 where: {
-                    id: product.id,
-                    status: "ACTIVE",
+                    id: variant.id,
                     deletedAt: null,
+                    isActive: true,
                     stocks: { gte: item.quantity },
                 },
                 data: { stocks: { decrement: item.quantity } },
             });
 
             if (decrement.count !== 1) {
-                throw new WalkInOrderStockConflict(product.name);
+                throw new WalkInOrderStockConflict(lineName);
             }
 
-            const current = await transaction.product.findUnique({
-                where: { id: product.id },
+            const current = await transaction.productVariant.findUnique({
+                where: { id: variant.id },
                 select: { stocks: true },
             });
-            if (!current) throw new WalkInOrderStockConflict(product.name);
+            if (!current) throw new WalkInOrderStockConflict(lineName);
 
-            const unitPriceCents = Math.round(product.price.toNumber() * 100);
+            const unitPriceCents = Math.round(variant.price.toNumber() * 100);
             const lineTotalCents = unitPriceCents * item.quantity;
             snapshots.push({
-                productId: product.id,
-                productName: product.name,
-                productSku: product.sku,
+                productId: orderable.id,
+                variantId: variant.id,
+                variantLabel: variant.label,
+                productName: orderable.name,
+                productSku: variant.sku,
                 unitPrice: (unitPriceCents / 100).toFixed(2),
-                unitCost: product.costPrice.toFixed(2),
+                unitCost: variant.costPrice.toFixed(2),
                 quantity: item.quantity,
                 lineTotal: (lineTotalCents / 100).toFixed(2),
                 lineTotalCents,
@@ -109,25 +122,33 @@ export async function createWalkInOrder(
                 reviewedById,
                 reviewedAt,
                 completedAt: reviewedAt,
-                    items: {
-                        create: snapshots.map((item) => ({
-                            productId: item.productId,
-                            productName: item.productName,
-                            productSku: item.productSku,
-                            unitPrice: item.unitPrice,
-                            unitCost: item.unitCost,
-                            quantity: item.quantity,
-                            lineTotal: item.lineTotal,
-                        })),
-                    },
+                items: {
+                    create: snapshots.map((item) => ({
+                        productId: item.productId,
+                        variantId: item.variantId,
+                        variantLabel: item.variantLabel,
+                        productName: item.productName,
+                        productSku: item.productSku,
+                        unitPrice: item.unitPrice,
+                        unitCost: item.unitCost,
+                        quantity: item.quantity,
+                        lineTotal: item.lineTotal,
+                    })),
+                },
             },
-            select: { id: true, number: true, total: true, status: true, source: true },
+            select: {
+                id: true,
+                number: true,
+                total: true,
+                status: true,
+                source: true,
+            },
         });
 
         for (const item of snapshots) {
             await transaction.stockMovement.create({
                 data: {
-                    productId: item.productId,
+                    variantId: item.variantId,
                     type: "SALE",
                     delta: -item.quantity,
                     stockAfter: item.stockAfter,
@@ -173,6 +194,8 @@ export async function getAdminOrderDetails(number: number) {
                 select: {
                     id: true,
                     productId: true,
+                    variantId: true,
+                    variantLabel: true,
                     productName: true,
                     productSku: true,
                     unitPrice: true,
@@ -184,14 +207,22 @@ export async function getAdminOrderDetails(number: number) {
                             slug: true,
                             status: true,
                             deletedAt: true,
-                            stocks: true,
-                            lowStockAt: true,
-                            price: true,
                             images: {
                                 orderBy: { position: "asc" },
                                 take: 1,
                                 select: { url: true },
                             },
+                        },
+                    },
+                    variant: {
+                        select: {
+                            id: true,
+                            label: true,
+                            isActive: true,
+                            deletedAt: true,
+                            stocks: true,
+                            lowStockAt: true,
+                            price: true,
                         },
                     },
                 },
@@ -204,24 +235,32 @@ export async function getAdminOrderDetails(number: number) {
     return {
         ...order,
         total: Number(order.total),
-        items: order.items.map(({ product, unitPrice, lineTotal, ...item }) => ({
-            ...item,
-            unitPrice: Number(unitPrice),
-            lineTotal: Number(lineTotal),
-            product:
-                product && !product.deletedAt
-                    ? {
-                          id: product.id,
-                          slug: product.slug,
-                          status: product.status,
-                          stocks: product.stocks,
-                          lowStockAt: product.lowStockAt,
-                          price: Number(product.price),
-                          imageUrl: product.images[0]?.url ?? null,
-                      }
-                    : null,
-        })),
+        items: order.items.map(
+            ({ product, variant, unitPrice, lineTotal, ...item }) => ({
+                ...item,
+                unitPrice: Number(unitPrice),
+                lineTotal: Number(lineTotal),
+                product:
+                    product && variant && !product.deletedAt && !variant.deletedAt
+                        ? {
+                              id: product.id,
+                              slug: product.slug,
+                              status: product.status,
+                              stocks: variant.stocks,
+                              lowStockAt: variant.lowStockAt,
+                              price: variationPrice(variant.price),
+                              imageUrl: product.images[0]?.url ?? null,
+                              variantId: variant.id,
+                              variantLabel: variant.label,
+                          }
+                        : null,
+            }),
+        ),
     };
+}
+
+function variationPrice(price: { toNumber(): number } | number) {
+    return typeof price === "number" ? price : price.toNumber();
 }
 
 export async function updatePendingOrder(
@@ -244,6 +283,8 @@ export async function updatePendingOrder(
                     select: {
                         id: true,
                         productId: true,
+                        variantId: true,
+                        variantLabel: true,
                         productName: true,
                         productSku: true,
                         unitPrice: true,
@@ -270,24 +311,16 @@ export async function updatePendingOrder(
         );
         const productIds = [
             ...new Set(
-                input.items
-                    .map((item) => item.productId)
-                    .filter((id): id is string => Boolean(id)),
+                [
+                    ...input.items.map((item) => item.productId),
+                    ...order.items.map((item) => item.productId),
+                ].filter((id): id is string => Boolean(id)),
             ),
         ];
         const products = productIds.length
             ? await tx.product.findMany({
                   where: { id: { in: productIds } },
-                  select: {
-                      id: true,
-                      name: true,
-                      sku: true,
-                      price: true,
-                      costPrice: true,
-                      stocks: true,
-                      status: true,
-                      deletedAt: true,
-                  },
+                  select: orderProductSelect,
               })
             : [];
         const productsById = new Map(
@@ -295,6 +328,7 @@ export async function updatePendingOrder(
         );
 
         const keptItemIds = new Set<string>();
+        const keptVariantIds = new Set<string>();
         const updates: Array<{
             id: string;
             quantity: number;
@@ -302,6 +336,8 @@ export async function updatePendingOrder(
         }> = [];
         const creates: Array<{
             productId: string;
+            variantId: string;
+            variantLabel: string;
             productName: string;
             productSku: string;
             unitPrice: string;
@@ -326,6 +362,15 @@ export async function updatePendingOrder(
                         "This order item doesn't match the order. Refresh and try again.",
                     );
                 }
+                if (
+                    item.variantId !== undefined &&
+                    (item.variantId ?? null) !== (existing.variantId ?? null)
+                ) {
+                    throw new OrderEditError(
+                        400,
+                        "This order item doesn't match the order. Refresh and try again.",
+                    );
+                }
                 if (keptItemIds.has(existing.id)) {
                     throw new OrderEditError(
                         400,
@@ -333,31 +378,42 @@ export async function updatePendingOrder(
                     );
                 }
                 keptItemIds.add(existing.id);
+                if (existing.variantId) keptVariantIds.add(existing.variantId);
 
                 const product = existing.productId
                     ? productsById.get(existing.productId)
                     : undefined;
+                const variant = product?.variants.find(
+                    (candidate) => candidate.id === existing.variantId,
+                );
                 const available = Boolean(
-                    product && product.status === "ACTIVE" && !product.deletedAt,
+                    product &&
+                        product.status === "ACTIVE" &&
+                        !product.deletedAt &&
+                        variant?.isActive,
+                );
+                const lineName = orderLineName(
+                    existing.productName,
+                    existing.variantLabel,
                 );
 
                 if (item.quantity > existing.quantity) {
-                    if (!existing.productId || !product) {
+                    if (!existing.productId || !product || !variant) {
                         throw new OrderEditError(
                             409,
-                            `${existing.productName} no longer exists.`,
+                            `${lineName} no longer exists.`,
                         );
                     }
                     if (!available) {
                         throw new OrderEditError(
                             409,
-                            `${existing.productName} is no longer available.`,
+                            `${lineName} is no longer available.`,
                         );
                     }
-                    if (product.stocks < item.quantity) {
+                    if (variant.stocks < item.quantity) {
                         throw new OrderEditError(
                             409,
-                            `Not enough stock for ${existing.productName}.`,
+                            `Not enough stock for ${lineName}.`,
                         );
                     }
                 }
@@ -383,28 +439,49 @@ export async function updatePendingOrder(
             }
 
             const product = productsById.get(item.productId);
-            if (!product || product.status !== "ACTIVE" || product.deletedAt) {
+            const choice = pickOrderVariant(product, item.variantId);
+            if (!choice.ok) {
+                if (choice.reason === "variant-required") {
+                    throw new OrderEditError(
+                        400,
+                        `Choose a variant for ${product?.name ?? "the selected product"}.`,
+                    );
+                }
+                if (choice.reason === "variant-unavailable") {
+                    throw new OrderEditError(
+                        409,
+                        `The selected variant of ${product?.name ?? "the product"} is no longer available.`,
+                    );
+                }
                 throw new OrderEditError(
                     409,
                     `${product?.name ?? "The selected product"} is no longer available.`,
                 );
             }
-            if (product.stocks < item.quantity) {
+            const { variant } = choice;
+            if (keptVariantIds.has(variant.id)) {
                 throw new OrderEditError(
                     409,
-                    `Not enough stock for ${product.name}.`,
+                    `${orderLineName(product!.name, variant.label)} is already on this order. Change its quantity instead.`,
                 );
             }
+            keptVariantIds.add(variant.id);
+            const lineName = orderLineName(product!.name, variant.label);
+            if (variant.stocks < item.quantity) {
+                throw new OrderEditError(409, `Not enough stock for ${lineName}.`);
+            }
 
-            const unitPriceCents = Math.round(product.price.toNumber() * 100);
+            const unitPriceCents = Math.round(variant.price.toNumber() * 100);
             const lineTotalCents = unitPriceCents * item.quantity;
             totalCents += lineTotalCents;
             creates.push({
-                productId: product.id,
-                productName: product.name,
-                productSku: product.sku,
+                productId: product!.id,
+                variantId: variant.id,
+                variantLabel: variant.label,
+                productName: product!.name,
+                productSku: variant.sku,
                 unitPrice: (unitPriceCents / 100).toFixed(2),
-                unitCost: product.costPrice.toFixed(2),
+                unitCost: variant.costPrice.toFixed(2),
                 quantity: item.quantity,
                 lineTotal: (lineTotalCents / 100).toFixed(2),
             });
@@ -462,44 +539,76 @@ export async function updatePendingOrder(
     });
 }
 
+/**
+ * Orderable variants for the POS and order-edit pickers, flattened to one row
+ * per variant so a variant can be picked with a single click.
+ */
 export async function findOrderProductOptions(
-    where: Prisma.ProductWhereInput,
+    where: Prisma.ProductVariantWhereInput,
     skip: number,
     take: number,
 ) {
     const [rows, total] = await prisma.$transaction([
-        prisma.product.findMany({
+        prisma.productVariant.findMany({
             where,
             select: {
                 id: true,
-                slug: true,
+                label: true,
+                options: true,
                 sku: true,
-                name: true,
-                description: true,
                 price: true,
                 stocks: true,
                 lowStockAt: true,
-                featured: true,
-                images: {
-                    select: { url: true },
-                    orderBy: { position: "asc" },
-                    take: 1,
+                position: true,
+                product: {
+                    select: {
+                        id: true,
+                        slug: true,
+                        name: true,
+                        description: true,
+                        featured: true,
+                        images: {
+                            select: { url: true },
+                            orderBy: { position: "asc" },
+                            take: 1,
+                        },
+                        category: { select: categorySummarySelect },
+                    },
                 },
-                category: { select: categorySummarySelect },
             },
-            orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+            orderBy: [
+                { product: { createdAt: "desc" } },
+                { productId: "desc" },
+                { position: "asc" },
+                { id: "asc" },
+            ],
             skip,
             take,
         }),
-        prisma.product.count({ where }),
+        prisma.productVariant.count({ where }),
     ]);
 
     return {
-        items: rows.map(({ price, images, ...product }) => ({
-            ...product,
-            price: price.toNumber(),
-            images: images.map((image) => image.url),
-        })),
+        items: rows.map((variant) => {
+            const product = variant.product;
+            return {
+                id: product.id,
+                variantId: variant.id,
+                variantLabel: variant.label,
+                productName: product.name,
+                options: parseVariantOptions(variant.options),
+                slug: product.slug,
+                sku: variant.sku,
+                name: orderLineName(product.name, variant.label),
+                description: product.description,
+                price: variant.price.toNumber(),
+                stocks: variant.stocks,
+                lowStockAt: variant.lowStockAt,
+                featured: product.featured,
+                images: product.images.map((image) => image.url),
+                category: product.category,
+            };
+        }),
         total,
     };
 }

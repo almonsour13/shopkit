@@ -1,12 +1,21 @@
 import type { Product } from "@/shared/types";
 import Link from "next/link";
 
-// New: the SKU and category as a small details list. Customers quote the SKU
-// when they message the shop, and until now it wasn't shown anywhere on the
-// storefront.
 export default function ProductSpecs({ product }: { product: Product }) {
+    const optionValues = new Map<string, string[]>();
+    for (const variant of product.variants ?? []) {
+        for (const [name, value] of Object.entries(variant.options ?? {})) {
+            const values = optionValues.get(name) ?? [];
+            if (!values.includes(value)) values.push(value);
+            optionValues.set(name, values);
+        }
+    }
+
     const rows = [
-        product.sku ? { label: "SKU", value: <span className="font-mono">{product.sku}</span> } : null,
+        ...[...optionValues.entries()].map(([name, values]) => ({
+            label: name,
+            value: values.join(", "),
+        })),
         product.category
             ? {
                   label: "Category",

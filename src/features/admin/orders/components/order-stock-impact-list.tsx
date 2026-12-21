@@ -25,7 +25,15 @@ export default function OrderStockImpactList({ items }: OrderStockImpactListProp
                             )}
                         >
                             <div className="min-w-0">
-                                <p className="truncate font-medium">{item.productName}</p>
+                                <p className="truncate font-medium">
+                                    {item.productName}
+                                    {item.variantLabel &&
+                                        item.variantLabel !== "Default" && (
+                                            <span className="ml-1 font-normal text-muted-foreground">
+                                                ({item.variantLabel})
+                                            </span>
+                                        )}
+                                </p>
                                 <p className="text-xs tabular-nums text-muted-foreground">
                                     Ordering {item.quantity}
                                 </p>

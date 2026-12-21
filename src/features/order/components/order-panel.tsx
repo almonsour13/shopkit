@@ -4,7 +4,10 @@
 import CheckoutDialog from "@/features/order/components/checkout-dialog";
 import OrderLineItem from "@/features/order/components/order-line-item";
 import { useOrderSummary } from "@/features/order/hooks/use-order-summary";
-import { useOrderStore } from "@/features/order/store/order-store";
+import {
+    orderLineKey,
+    useOrderStore,
+} from "@/features/order/store/order-store";
 import { MoneyText } from "@/shared/components/money-text";
 import { StatusPanel } from "@/shared/components/status-panel";
 import { Button } from "@/shared/components/ui/button";
@@ -57,11 +60,10 @@ export default function OrderPanel({ className, onNavigate }: OrderPanelProps) {
 
             {!empty ? (
                 <ul className="min-h-0 flex-1 divide-y overflow-y-auto">
-                    {lines.map(({ product, quantity }) => (
+                    {lines.map((line) => (
                         <OrderLineItem
-                            key={product.id}
-                            product={product}
-                            quantity={quantity}
+                            key={orderLineKey(line)}
+                            line={line}
                             onQuantityChange={setQuantity}
                             onNavigate={onNavigate}
                         />

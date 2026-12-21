@@ -3,9 +3,14 @@ import { dashboardKeys } from "@/features/admin/dashboard/query-keys";
 import { useQuery } from "@tanstack/react-query";
 
 export type AttentionItem = {
+    /** Variant id. */
     id: string;
+    variantId: string;
+    productId: string;
     slug: string;
     name: string;
+    variantLabel: string;
+    sku: string;
     stocks: number;
     lowStockAt: number;
 };

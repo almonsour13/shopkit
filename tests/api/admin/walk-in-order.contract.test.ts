@@ -45,22 +45,31 @@ describe("POST /api/admin/orders walk-in sale", () => {
     });
 
     it("creates a completed walk-in order and records the atomic stock movement", async () => {
-        const product = {
-            id: "product-1",
-            name: "Fishing rod",
+        const variant = {
+            id: "variant-1",
             sku: "ROD-1",
+            label: "Default",
+            options: null,
             price: { toNumber: () => 125.5 },
             costPrice: { toFixed: () => "80.00" },
             stocks: 4,
+            lowStockAt: 5,
+            isActive: true,
+        };
+        const product = {
+            id: "product-1",
+            name: "Fishing rod",
             status: "ACTIVE",
             deletedAt: null,
+            variants: [variant],
         };
         const transaction = {
             product: {
-                findUnique: vi.fn()
-                    .mockResolvedValueOnce(product)
-                    .mockResolvedValueOnce({ stocks: 2 }),
+                findUnique: vi.fn().mockResolvedValue(product),
+            },
+            productVariant: {
                 updateMany: vi.fn().mockResolvedValue({ count: 1 }),
+                findUnique: vi.fn().mockResolvedValue({ stocks: 2 }),
             },
             order: {
                 create: vi.fn().mockResolvedValue({
@@ -103,13 +112,13 @@ describe("POST /api/admin/orders walk-in sale", () => {
                 items: { create: [expect.objectContaining({ unitPrice: "125.50", unitCost: "80.00", quantity: 2 })] },
             }),
         }));
-        expect(transaction.product.updateMany).toHaveBeenCalledWith({
-            where: { id: "product-1", status: "ACTIVE", deletedAt: null, stocks: { gte: 2 } },
+        expect(transaction.productVariant.updateMany).toHaveBeenCalledWith({
+            where: { id: "variant-1", deletedAt: null, isActive: true, stocks: { gte: 2 } },
             data: { stocks: { decrement: 2 } },
         });
         expect(transaction.stockMovement.create).toHaveBeenCalledWith({
             data: expect.objectContaining({
-                productId: "product-1",
+                variantId: "variant-1",
                 type: "SALE",
                 delta: -2,
                 stockAfter: 2,
@@ -121,25 +130,35 @@ describe("POST /api/admin/orders walk-in sale", () => {
 
     it("rolls back the transaction when a conditional decrement loses a stock race", async () => {
         let rolledBack = false;
+        const variant = (id: string, stocks = 3) => ({
+            id,
+            sku: `SKU-${id}`,
+            label: "Default",
+            options: null,
+            price: { toNumber: () => 10 },
+            costPrice: { toFixed: () => "5.00" },
+            stocks,
+            lowStockAt: 1,
+            isActive: true,
+        });
         const product = (id: string) => ({
             id,
             name: `Product ${id}`,
-            sku: `SKU-${id}`,
-            price: { toNumber: () => 10 },
-            costPrice: { toFixed: () => "5.00" },
-            stocks: 3,
             status: "ACTIVE",
             deletedAt: null,
+            variants: [variant(`variant-${id}`)],
         });
         const transaction = {
             product: {
                 findUnique: vi.fn()
                     .mockResolvedValueOnce(product("product-1"))
-                    .mockResolvedValueOnce({ stocks: 2 })
                     .mockResolvedValueOnce(product("product-2")),
+            },
+            productVariant: {
                 updateMany: vi.fn()
                     .mockResolvedValueOnce({ count: 1 })
                     .mockResolvedValueOnce({ count: 0 }),
+                findUnique: vi.fn().mockResolvedValue({ stocks: 2 }),
             },
             order: { create: vi.fn() },
             stockMovement: { create: vi.fn() },
@@ -175,9 +194,20 @@ describe("POST /api/admin/orders walk-in sale", () => {
                     name: "Fishing rod",
                     status: "ACTIVE",
                     deletedAt: null,
-                    stocks: 1,
+                    variants: [
+                        {
+                            id: "variant-1",
+                            sku: "ROD-1",
+                            label: "Default",
+                            options: null,
+                            price: { toNumber: () => 10 },
+                            costPrice: { toFixed: () => "5.00" },
+                            stocks: 1,
+                            lowStockAt: 1,
+                            isActive: true,
+                        },
+                    ],
                 }),
-                updateMany: vi.fn(),
             },
         }));
 

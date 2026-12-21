@@ -30,13 +30,33 @@ const request = (body: unknown, address = `10.0.0.${++nextAddress}`) =>
         body: JSON.stringify(body),
     });
 
-const product = (id: string, stocks: number) => ({
-    id,
+const variant = (
+    id: string,
+    stocks: number,
+    overrides: Record<string, unknown> = {},
+) => ({
+    id: `${id}-v1`,
     sku: `SKU-${id}`,
-    name: `Product ${id}`,
-    price: "10.00",
+    label: "Default",
+    options: null,
+    price: { toNumber: () => 10 },
     costPrice: { toFixed: () => "4.00" },
     stocks,
+    lowStockAt: 5,
+    isActive: true,
+    ...overrides,
+});
+
+const product = (
+    id: string,
+    stocks: number,
+    variants = [variant(id, stocks)],
+) => ({
+    id,
+    name: `Product ${id}`,
+    status: "ACTIVE",
+    deletedAt: null,
+    variants,
 });
 
 const createdOrder = {
@@ -48,6 +68,8 @@ const createdOrder = {
         {
             id: "item-1",
             productId: "p1",
+            variantId: "p1-v1",
+            variantLabel: "Default",
             productName: "Product p1",
             productSku: "SKU-p1",
             unitPrice: "10.00",
@@ -100,14 +122,15 @@ describe("POST /api/order", () => {
                 status: "ACTIVE",
                 deletedAt: null,
             },
-            select: {
+            select: expect.objectContaining({
                 id: true,
-                sku: true,
                 name: true,
-                price: true,
-                costPrice: true,
-                stocks: true,
-            },
+                status: true,
+                deletedAt: true,
+                variants: expect.objectContaining({
+                    where: { deletedAt: null },
+                }),
+            }),
         });
         expect(transaction.order.create).toHaveBeenCalledWith(
             expect.objectContaining({
@@ -117,6 +140,8 @@ describe("POST /api/order", () => {
                         create: [
                             expect.objectContaining({
                                 productId: "p1",
+                                variantId: "p1-v1",
+                                variantLabel: "Default",
                                 productName: "Product p1",
                                 productSku: "SKU-p1",
                                 unitPrice: "10.00",
@@ -141,6 +166,8 @@ describe("POST /api/order", () => {
                 {
                     id: "item-1",
                     productId: "p1",
+                    variantId: "p1-v1",
+                    variantLabel: "Default",
                     productName: "Product p1",
                     productSku: "SKU-p1",
                     unitPrice: 10,
@@ -185,11 +212,11 @@ describe("POST /api/order", () => {
         ["a zero quantity", { items: [{ id: "p1", quantity: 0 }] }],
         ["a quantity above the limit", { items: [{ id: "p1", quantity: 100 }] }],
         [
-            "duplicate product IDs",
+            "duplicate product variants",
             {
                 items: [
-                    { id: "p1", quantity: 1 },
-                    { id: "p1", quantity: 2 },
+                    { id: "p1", variantId: "p1-v1", quantity: 1 },
+                    { id: "p1", variantId: "p1-v1", quantity: 2 },
                 ],
             },
         ],

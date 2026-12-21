@@ -10,6 +10,7 @@ const EXPORT_PAGE_SIZE = 100;
 
 const INVENTORY_HEADERS = [
     "Product",
+    "Variant",
     "SKU",
     "Category",
     "Status",
@@ -54,6 +55,7 @@ async function exportInventory(filters: InventoryExportFilters) {
         INVENTORY_HEADERS,
         products.map((product) => [
             product.name,
+            product.variantLabel,
             product.sku,
             product.category?.name ?? "",
             product.status,

@@ -25,6 +25,7 @@ const product = (overrides: Partial<Product> = {}): Product => ({
     featured: false,
     images: ["https://example.com/rod.jpg"],
     category: null,
+    variantCount: 1,
     ...overrides,
 });
 
@@ -52,6 +53,8 @@ const order = (): AdminOrderDetails => ({
         {
             id: "item-1",
             productId: "p1",
+            variantId: null,
+            variantLabel: null,
             productName: "Rod",
             productSku: "SKU-1",
             unitPrice: 10,
@@ -137,7 +140,14 @@ describe("order edit rules", () => {
             "2026-01-01T00:00:00.000Z",
         );
         expect(payload).toEqual({
-            items: [{ orderItemId: "item-1", productId: "p1", quantity: 3 }],
+            items: [
+                {
+                    orderItemId: "item-1",
+                    productId: "p1",
+                    variantId: null,
+                    quantity: 3,
+                },
+            ],
             customerName: "Ana",
             customerContact: "ana@example.com",
             note: "Pickup",

@@ -26,8 +26,9 @@ export async function GET(req: Request) {
         ...(type && { type }),
         ...(search && {
             OR: [
-                { product: { name: { contains: search, mode: "insensitive" } } },
-                { product: { sku: { contains: search, mode: "insensitive" } } },
+                { variant: { product: { name: { contains: search, mode: "insensitive" } } } },
+                { variant: { sku: { contains: search, mode: "insensitive" } } },
+                { variant: { label: { contains: search, mode: "insensitive" } } },
                 { note: { contains: search, mode: "insensitive" } },
                 { order: { number: Number.isInteger(Number(search.replace(/^#/, ""))) ? Number(search.replace(/^#/, "")) : -1 } },
             ],
@@ -48,8 +49,13 @@ export async function GET(req: Request) {
                     stockAfter: true,
                     note: true,
                     createdAt: true,
-                    product: {
-                        select: { name: true, slug: true, sku: true, deletedAt: true },
+                    variant: {
+                        select: {
+                            id: true,
+                            label: true,
+                            sku: true,
+                            product: { select: { name: true, slug: true, deletedAt: true } },
+                        },
                     },
                     order: { select: { number: true } },
                     createdBy: { select: { name: true } },
@@ -70,12 +76,16 @@ export async function GET(req: Request) {
         ) as Record<(typeof STOCK_MOVEMENT_TYPES)[number], number>;
 
         return json({
-            data: rows.map(({ product, order, ...movement }) => ({
+            data: rows.map(({ variant, order, ...movement }) => ({
                 ...movement,
                 product: {
-                    name: product.name,
-                    sku: product.sku,
-                    slug: product.deletedAt ? null : product.slug,
+                    name: variant.product.name,
+                    sku: variant.sku,
+                    slug: variant.product.deletedAt ? null : variant.product.slug,
+                },
+                variant: {
+                    id: variant.id,
+                    label: variant.label,
                 },
                 order: order ? { number: order.number } : null,
             })),

@@ -21,8 +21,8 @@ export async function GET(request: NextRequest) {
     until.setUTCDate(until.getUTCDate() + days);
 
     // Field reference compares two columns of the same row
-    const lowStockAt = prisma.product.fields.lowStockAt;
-    const base = { deletedAt: null };
+    const lowStockAt = prisma.productVariant.fields.lowStockAt;
+    const base = { deletedAt: null, product: { deletedAt: null } };
 
     try {
         const [
@@ -35,13 +35,15 @@ export async function GET(request: NextRequest) {
             returned,
             pendingOrders,
         ] = await Promise.all([
-            prisma.product.count({ where: base }),
-            prisma.product.count({ where: { ...base, status: "ACTIVE" } }),
-            prisma.category.count(),
+            prisma.product.count({ where: { deletedAt: null } }),
             prisma.product.count({
+                where: { deletedAt: null, status: "ACTIVE" },
+            }),
+            prisma.category.count(),
+            prisma.productVariant.count({
                 where: { ...base, stocks: { lte: lowStockAt } },
             }),
-            prisma.product.count({
+            prisma.productVariant.count({
                 where: { ...base, stocks: { lte: 0 } },
             }),
             prisma.order.groupBy({

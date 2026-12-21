@@ -30,7 +30,15 @@ export async function applySaleAction(number: number, action: SaleAction, actor:
                 id: true,
                 status: true,
                 source: true,
-                items: { select: { productId: true, productName: true, quantity: true } },
+                items: {
+                    select: {
+                        productId: true,
+                        variantId: true,
+                        variantLabel: true,
+                        productName: true,
+                        quantity: true,
+                    },
+                },
             },
         });
         if (!order || order.source !== "WALK_IN") throw new SaleActionError("Sale not found", 404);
@@ -44,32 +52,41 @@ export async function applySaleAction(number: number, action: SaleAction, actor:
         });
         if (existingReturn) throw new SaleActionError("This sale has already been returned", 409);
 
-        const items = [...order.items].sort((a, b) => (a.productId ?? "").localeCompare(b.productId ?? ""));
-        if (items.some((item) => !item.productId)) {
+        const items = [...order.items].sort((a, b) => (a.variantId ?? "").localeCompare(b.variantId ?? ""));
+        if (items.some((item) => !item.variantId)) {
             throw new SaleActionError(
                 "A product on this sale no longer exists, so inventory cannot be restored safely",
                 409,
             );
         }
 
-        const updatedStocks: Array<{ productId: string; productName: string; quantity: number; stockAfter: number }> = [];
+        const updatedStocks: Array<{ variantId: string; productName: string; variantLabel: string | null; quantity: number; stockAfter: number }> = [];
         for (const item of items) {
-            const productId = item.productId as string;
-            const updated = await tx.product.updateMany({
-                where: { id: productId },
+            const variantId = item.variantId as string;
+            const lineName = item.variantLabel && item.variantLabel !== "Default"
+                ? `${item.productName} (${item.variantLabel})`
+                : item.productName;
+            const updated = await tx.productVariant.updateMany({
+                where: { id: variantId },
                 data: { stocks: { increment: item.quantity } },
             });
             if (updated.count !== 1) {
-                throw new SaleActionError(`${item.productName} no longer exists, so inventory cannot be restored safely`, 409);
+                throw new SaleActionError(`${lineName} no longer exists, so inventory cannot be restored safely`, 409);
             }
-            const product = await tx.product.findUnique({
-                where: { id: productId },
+            const variant = await tx.productVariant.findUnique({
+                where: { id: variantId },
                 select: { stocks: true },
             });
-            if (!product) {
-                throw new SaleActionError(`${item.productName} no longer exists, so inventory cannot be restored safely`, 409);
+            if (!variant) {
+                throw new SaleActionError(`${lineName} no longer exists, so inventory cannot be restored safely`, 409);
             }
-            updatedStocks.push({ productId, productName: item.productName, quantity: item.quantity, stockAfter: product.stocks });
+            updatedStocks.push({
+                variantId,
+                productName: item.productName,
+                variantLabel: item.variantLabel,
+                quantity: item.quantity,
+                stockAfter: variant.stocks,
+            });
         }
 
         const movementType = action === "RETURN" ? "RETURN" : "ADJUSTMENT";
@@ -79,7 +96,7 @@ export async function applySaleAction(number: number, action: SaleAction, actor:
         for (const item of updatedStocks) {
             await tx.stockMovement.create({
                 data: {
-                    productId: item.productId,
+                    variantId: item.variantId,
                     type: movementType,
                     delta: item.quantity,
                     stockAfter: item.stockAfter,
@@ -122,6 +139,7 @@ export async function applySaleAction(number: number, action: SaleAction, actor:
                 ...(action === "VOID" ? { reason: reason!.trim() } : {}),
                 restoredStock: updatedStocks.map((item) => ({
                     product: item.productName,
+                    variant: item.variantLabel,
                     quantity: item.quantity,
                 })),
             },

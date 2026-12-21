@@ -9,6 +9,7 @@ import { ProductGrid } from "@/shared/components/product-grid";
 import { SearchInput } from "@/shared/components/search-input";
 import { StatusPanel } from "@/shared/components/status-panel";
 import { Button } from "@/shared/components/ui/button";
+import { orderOptionKey } from "@/shared/lib/variants";
 import { cn } from "@/shared/lib/utils";
 import type { PageMeta, Product } from "@/shared/types";
 import { TriangleAlert, X } from "lucide-react";
@@ -116,7 +117,8 @@ export default function OrderProductPicker({
         try {
             const found = await lookupProducts(term);
             const exact = found.find(
-                (product) => product.sku.toLowerCase() === term.toLowerCase(),
+                (product) =>
+                    product.sku?.toLowerCase() === term.toLowerCase(),
             );
             const match = exact ?? (found.length === 1 ? found[0] : null);
 
@@ -171,7 +173,7 @@ export default function OrderProductPicker({
                             <span className="font-semibold tabular-nums text-foreground">
                                 {meta.total}
                             </span>{" "}
-                            {meta.total === 1 ? "product" : "products"} in stock
+                            {meta.total === 1 ? "item" : "items"} in stock
                             {searchValue && (
                                 <>
                                     {" "}
@@ -229,9 +231,11 @@ export default function OrderProductPicker({
                     >
                         {data.map((product) => (
                             <PosProductTile
-                                key={product.id}
+                                key={orderOptionKey(product)}
                                 product={product}
-                                quantity={quantities.get(product.id) ?? 0}
+                                quantity={
+                                    quantities.get(orderOptionKey(product)) ?? 0
+                                }
                                 onSelect={onAdd}
                             />
                         ))}

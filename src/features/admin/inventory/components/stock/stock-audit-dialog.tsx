@@ -22,8 +22,18 @@ import { Textarea } from "@/shared/components/ui/textarea";
 import { errorMessage } from "@/shared/lib/api";
 import { useState, type FormEvent } from "react";
 
+type StockAuditTarget = Pick<
+    InventoryItem,
+    "id" | "name" | "sku" | "stocks" | "lowStockAt"
+> & {
+    variantId?: string;
+    variantLabel?: string | null;
+    /** Product id or slug used in the stock endpoint path. */
+    targetId?: string;
+};
+
 type StockAuditDialogProps = {
-    product: InventoryItem;
+    product: StockAuditTarget;
     open: boolean;
     onOpenChange: (open: boolean) => void;
 };
@@ -55,7 +65,8 @@ export default function StockAuditDialog({
         setError(null);
         try {
             await recordCount.mutateAsync({
-                id: product.id,
+                id: product.targetId ?? product.id,
+                variantId: product.variantId,
                 countedStock: parsedCount,
                 expectedStock: product.stocks,
                 note: note.trim() || "Physical stock count verified",
@@ -85,7 +96,12 @@ export default function StockAuditDialog({
                     <DialogHeader>
                         <DialogTitle>Record stock count</DialogTitle>
                         <DialogDescription>
-                            {product.name} · SKU {product.sku}
+                            {product.name}
+                            {product.variantLabel &&
+                            product.variantLabel !== "Default"
+                                ? ` · ${product.variantLabel}`
+                                : ""}{" "}
+                            · SKU {product.sku}
                         </DialogDescription>
                     </DialogHeader>
                     <div className="rounded-lg border bg-muted/40 p-4">

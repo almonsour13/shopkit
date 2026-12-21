@@ -6,7 +6,7 @@ const { authMock, prismaMock } = vi.hoisted(() => ({
         order: { findMany: vi.fn() },
         orderItem: { findMany: vi.fn() },
         stockMovement: { groupBy: vi.fn() },
-        product: { findMany: vi.fn() },
+        productVariant: { findMany: vi.fn() },
     },
 }));
 
@@ -24,7 +24,7 @@ beforeEach(() => {
     prismaMock.order.findMany.mockResolvedValue([]);
     prismaMock.orderItem.findMany.mockResolvedValue([]);
     prismaMock.stockMovement.groupBy.mockResolvedValue([]);
-    prismaMock.product.findMany.mockResolvedValue([]);
+    prismaMock.productVariant.findMany.mockResolvedValue([]);
     vi.spyOn(console, "error").mockImplementation(() => undefined);
 });
 
@@ -61,7 +61,7 @@ describe("GET /api/admin/reports", () => {
         prismaMock.stockMovement.groupBy.mockResolvedValue([
             { type: "RESTOCK", _count: { _all: 2 }, _sum: { delta: 15 } },
         ]);
-        prismaMock.product.findMany.mockResolvedValue([
+        prismaMock.productVariant.findMany.mockResolvedValue([
             { stocks: 3, costPrice: "30.00" },
             { stocks: 2, costPrice: "20.00" },
         ]);

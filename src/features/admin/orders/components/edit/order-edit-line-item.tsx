@@ -69,6 +69,7 @@ export default function OrderEditLineItem({
     return (
         <OrderLineItem
             name={line.productName}
+            variantLabel={line.variantLabel}
             sku={line.productSku}
             imageUrl={line.imageUrl}
             unitPrice={line.unitPrice}

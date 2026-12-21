@@ -159,11 +159,109 @@ type MovementSeed = {
     createdAt: Date;
 };
 
+type VariantSeed = {
+    sku: string;
+    label: string;
+    options: Record<string, string> | null;
+    combinationKey: string | null;
+    price: number;
+    costPrice: number;
+    stocks: number;
+    lowStockAt: number;
+    position: number;
+    movements: MovementSeed[]; // filled in after all stock totals are known
+};
+
 type ProductSeed = {
+    sku: string; // base SKU used to build product and variant SKUs
     data: Prisma.ProductCreateManyInput;
     images: ImageSeed[];
-    movements: MovementSeed[]; // filled in by buildMovements()
+    variants: VariantSeed[];
 };
+
+// Option values used for products that have several variants.
+const VARIANT_OPTION_TEMPLATES: Array<Record<string, string[]>> = [
+    { Size: ["Small", "Medium", "Large", "Extra Large"] },
+    { Color: ["Black", "White", "Blue", "Red"] },
+    {
+        Size: ["Small", "Medium", "Large"],
+        Color: ["Black", "White", "Blue"],
+    },
+];
+
+// canonical option key: sorted "name:value" pairs joined by "|"
+const variantCombinationKey = (options: Record<string, string>) =>
+    Object.keys(options)
+        .sort()
+        .map((key) => `${key}:${options[key]}`)
+        .join("|");
+
+function buildVariants(
+    category: CategorySeed,
+    baseSku: string,
+    price: number,
+    costPrice: number,
+    withVariants: boolean,
+): VariantSeed[] {
+    if (!withVariants) {
+        const lowStockAt = faker.helpers.arrayElement([3, 5, 5, 10]);
+        return [
+            {
+                sku: baseSku,
+                label: "Default",
+                options: null,
+                combinationKey: null,
+                price,
+                costPrice,
+                stocks: randomStock(lowStockAt),
+                lowStockAt,
+                position: 0,
+                movements: [],
+            },
+        ];
+    }
+
+    const template = faker.helpers.arrayElement(VARIANT_OPTION_TEMPLATES);
+    const optionNames = Object.keys(template);
+    const valueLists = optionNames.map((name) =>
+        faker.helpers.arrayElements(
+            template[name]!,
+            faker.number.int({ min: 2, max: template[name]!.length }),
+        ),
+    );
+
+    // cartesian product of the chosen option values
+    const combinations: Array<Record<string, string>> = valueLists.reduce<
+        Array<Record<string, string>>
+    >(
+        (acc, values, index) =>
+            acc.flatMap((combo) =>
+                values.map((value) => ({
+                    ...combo,
+                    [optionNames[index]!]: value,
+                })),
+            ),
+        [{}],
+    );
+
+    // small upcharge per option so variants do not all cost the same
+    return combinations.map((options, index) => {
+        const lowStockAt = faker.helpers.arrayElement([3, 5, 5, 10]);
+        const upcharge = roundTo5(index * faker.number.int({ min: 0, max: 10 }));
+        return {
+            sku: `${baseSku}-${String(index + 1).padStart(2, "0")}`,
+            label: Object.values(options).join(" · "),
+            options,
+            combinationKey: variantCombinationKey(options),
+            price: price + upcharge,
+            costPrice,
+            stocks: randomStock(lowStockAt),
+            lowStockAt,
+            position: index,
+            movements: [],
+        };
+    });
+}
 
 function buildProduct(
     category: CategorySeed,
@@ -196,13 +294,15 @@ function buildProduct(
     ].join("\n");
 
     const status = randomStatus();
-    const lowStockAt = faker.helpers.arrayElement([3, 5, 5, 10]);
-    const stocks = randomStock(lowStockAt);
+    // every other product gets options (size / color) with its own stock
+    const withVariants = index % 2 === 0;
+    const variants = buildVariants(category, sku, price, costPrice, withVariants);
+    const totalStock = variants.reduce((sum, variant) => sum + variant.stocks, 0);
 
     // only products customers can actually buy get featured
     const featured =
         status === ProductStatus.ACTIVE &&
-        stocks > 0 &&
+        totalStock > 0 &&
         faker.datatype.boolean({ probability: 0.2 });
 
     // placeholder photos (replace with real uploads later); position 0 = cover
@@ -218,22 +318,19 @@ function buildProduct(
     );
 
     return {
+        sku,
         data: {
-            sku,
             slug,
             name,
             description,
-            price,
-            costPrice,
-            stocks,
-            lowStockAt,
             featured,
             status,
             categoryId,
             createdById: adminId,
+            minPrice: Math.min(...variants.map((variant) => variant.price)),
         },
         images,
-        movements: [],
+        variants,
     };
 }
 
@@ -444,16 +541,21 @@ async function seedCategories() {
 async function seedProducts(adminId: string, categoryIds: Map<string, string>) {
     if (RESET) {
         const seeded: Prisma.ProductWhereInput = {
-            OR: categories.map((c) => ({
-                sku: { startsWith: `${c.prefix}-` },
-            })),
+            // seeded products always have a slug that ends with their base SKU
+            OR: categories.flatMap((c) =>
+                Array.from({ length: PRODUCTS_PER_CATEGORY }, (_, i) => ({
+                    slug: {
+                        endsWith: `-${c.prefix}-${String(i + 1).padStart(4, "0")}`,
+                    },
+                })),
+            ),
         };
 
         // Stock movements use onDelete: Restrict, so they must go first.
         // Images are removed with their product (Cascade); order items keep
         // their snapshot (productId is set to null).
         const movements = await prisma.stockMovement.deleteMany({
-            where: { product: seeded },
+            where: { variant: { product: seeded } },
         });
         const { count } = await prisma.product.deleteMany({ where: seeded });
         console.log(
@@ -471,110 +573,143 @@ async function seedProducts(adminId: string, categoryIds: Map<string, string>) {
         );
     });
 
-    // Done after all product data is generated, so product names, prices and
-    // stock keep the same values as before for a given faker seed.
-    for (const seed of seeds) {
-        seed.movements = buildMovements(seed.data.stocks ?? 0);
-        // the product can't be older than its first movement
-        seed.data.createdAt = seed.movements[0].createdAt;
-    }
-
-    // One transaction: a product never ends up without its images or history.
-    const { created, existing } = await prisma.$transaction(
+    // One transaction: a product never ends up without its variants, images
+    // or history.
+    const { created, existing, variantsCreated } = await prisma.$transaction(
         async (tx) => {
-            // existing SKUs are skipped (and so are their images and movements),
-            // so edits made in the admin panel are never overwritten or duplicated
+            // existing slugs are skipped (and so are their variants, images and
+            // movements), so admin edits are never overwritten or duplicated
             const found = await tx.product.findMany({
-                where: { sku: { in: seeds.map((s) => s.data.sku) } },
-                select: { sku: true },
+                where: { slug: { in: seeds.map((s) => s.data.slug) } },
+                select: { slug: true },
             });
-            const existingSkus = new Set(found.map((p) => p.sku));
-            const fresh = seeds.filter((s) => !existingSkus.has(s.data.sku));
+            const existingSlugs = new Set(found.map((p) => p.slug));
+            const fresh = seeds.filter((s) => !existingSlugs.has(s.data.slug!));
 
             if (fresh.length === 0) {
-                return { created: 0, existing: existingSkus.size };
+                return {
+                    created: 0,
+                    existing: existingSlugs.size,
+                    variantsCreated: 0,
+                };
             }
 
-            await tx.product.createMany({
-                data: fresh.map((s) => s.data),
-                skipDuplicates: true,
-            });
+            let variantCount = 0;
+            for (const seed of fresh) {
+                // each variant has its own movement history, ending at its stock
+                for (const variant of seed.variants) {
+                    variant.movements = buildMovements(variant.stocks);
+                }
+                const firstMovementAt = Math.min(
+                    ...seed.variants.flatMap((variant) =>
+                        variant.movements.map((m) => m.createdAt.getTime()),
+                    ),
+                );
+                // the product can't be older than its first movement
+                seed.data.createdAt = new Date(firstMovementAt);
 
-            const rows = await tx.product.findMany({
-                where: { sku: { in: fresh.map((s) => s.data.sku) } },
-                select: { id: true, sku: true },
-            });
-            const idBySku = new Map(rows.map((r) => [r.sku, r.id]));
+                const productId = randomSeedId();
+                await tx.product.create({
+                    data: { id: productId, ...seed.data },
+                });
 
-            await tx.productImage.createMany({
-                data: fresh.flatMap((s) => {
-                    const productId = idBySku.get(s.data.sku);
-                    if (!productId) {
-                        throw new Error(`Product not created: ${s.data.sku}`);
-                    }
-                    return s.images.map((image) => ({ productId, ...image }));
-                }),
-            });
+                const variantIds = new Map<string, string>();
+                for (const variant of seed.variants) {
+                    const variantId = randomSeedId();
+                    variantIds.set(variant.sku, variantId);
+                    await tx.productVariant.create({
+                        data: {
+                            id: variantId,
+                            productId,
+                            sku: variant.sku,
+                            label: variant.label,
+                            options: variant.options ?? undefined,
+                            combinationKey: variant.combinationKey,
+                            price: variant.price,
+                            costPrice: variant.costPrice,
+                            stocks: variant.stocks,
+                            lowStockAt: variant.lowStockAt,
+                            position: variant.position,
+                        },
+                    });
+                    variantCount++;
+                }
 
-            await tx.stockMovement.createMany({
-                data: fresh.flatMap((s) => {
-                    const productId = idBySku.get(s.data.sku);
-                    if (!productId) {
-                        throw new Error(`Product not created: ${s.data.sku}`);
-                    }
-                    return s.movements.map((m) => ({
-                        productId,
-                        createdById: adminId,
-                        ...m,
-                    }));
-                }),
-            });
+                await tx.productImage.createMany({
+                    data: seed.images.map((image) => ({ productId, ...image })),
+                });
 
-            return { created: fresh.length, existing: existingSkus.size };
+                await tx.stockMovement.createMany({
+                    data: seed.variants.flatMap((variant) =>
+                        variant.movements.map((m) => ({
+                            variantId: variantIds.get(variant.sku)!,
+                            createdById: adminId,
+                            ...m,
+                        })),
+                    ),
+                });
+            }
+
+            return {
+                created: fresh.length,
+                existing: existingSlugs.size,
+                variantsCreated: variantCount,
+            };
         },
         { timeout: 60_000 },
     );
 
-    console.log(`Products: ${created} created, ${existing} already existed`);
+    console.log(
+        `Products: ${created} created (${variantsCreated} variants), ${existing} already existed`,
+    );
 }
 
-// Products seeded before the StockMovement table existed have no history.
+// Prisma's cuid() is generated by the client; plain inserts in this seed need
+// compatible unique ids, so reuse the same shape with a random suffix.
+function randomSeedId() {
+    return `c${faker.string.alphanumeric({ length: 24, casing: "lower" })}`;
+}
+
+// Variants seeded before the StockMovement table existed have no history.
 // This adds one opening-stock row for each of them. Safe to re-run: it only
-// touches products with no movements at all.
+// touches variants with no movements at all.
 async function backfillOpeningStock(adminId: string) {
-    const products = await prisma.product.findMany({
+    const variants = await prisma.productVariant.findMany({
         where: {
             deletedAt: null,
             stocks: { gt: 0 },
             stockMovements: { none: {} },
+            product: { deletedAt: null },
         },
         select: { id: true, stocks: true, createdAt: true },
     });
-    if (products.length === 0) return;
+    if (variants.length === 0) return;
 
     await prisma.stockMovement.createMany({
-        data: products.map((p) => ({
-            productId: p.id,
+        data: variants.map((v) => ({
+            variantId: v.id,
             type: StockMovementType.RESTOCK,
-            delta: p.stocks,
-            stockAfter: p.stocks,
+            delta: v.stocks,
+            stockAfter: v.stocks,
             note: "Opening stock",
             createdById: adminId,
-            createdAt: p.createdAt,
+            createdAt: v.createdAt,
         })),
     });
 
-    console.log(`Stock history: backfilled ${products.length} products`);
+    console.log(`Stock history: backfilled ${variants.length} variants`);
 }
 
 type OrderableProduct = {
-    id: string;
+    id: string; // variant id
+    productId: string;
+    variantLabel: string;
     sku: string;
     name: string;
     price: number;
     costPrice: number;
     stocks: number; // kept in sync with the database as orders are approved
-    lastMovementAt: number; // ms; keeps each product's history in order
+    lastMovementAt: number; // ms; keeps each variant's history in order
 };
 
 // Sample orders so the admin order and sales screens have something to show.
@@ -607,20 +742,23 @@ async function seedOrders(adminId: string) {
     // run, so appended orders use a random seed instead.
     if (ADD_ORDERS) faker.seed();
 
-    const rows = await prisma.product.findMany({
+    const rows = await prisma.productVariant.findMany({
         where: {
-            status: ProductStatus.ACTIVE,
             deletedAt: null,
+            isActive: true,
             stocks: { gt: 0 },
+            product: { status: ProductStatus.ACTIVE, deletedAt: null },
         },
         select: {
             id: true,
+            productId: true,
+            label: true,
             sku: true,
-            name: true,
             price: true,
             costPrice: true,
             stocks: true,
             createdAt: true,
+            product: { select: { name: true } },
             stockMovements: {
                 orderBy: { createdAt: "desc" },
                 take: 1,
@@ -630,19 +768,21 @@ async function seedOrders(adminId: string) {
         take: 200,
     });
     if (rows.length === 0) {
-        console.log("Orders: no active products to order, skipped");
+        console.log("Orders: no active variants to order, skipped");
         return;
     }
 
-    const pool: OrderableProduct[] = rows.map((p) => ({
-        id: p.id,
-        sku: p.sku,
-        name: p.name,
-        price: Number(p.price),
-        costPrice: Number(p.costPrice),
-        stocks: p.stocks,
+    const pool: OrderableProduct[] = rows.map((v) => ({
+        id: v.id,
+        productId: v.productId,
+        variantLabel: v.label,
+        sku: v.sku,
+        name: v.product.name,
+        price: Number(v.price),
+        costPrice: Number(v.costPrice),
+        stocks: v.stocks,
         lastMovementAt: (
-            p.stockMovements[0]?.createdAt ?? p.createdAt
+            v.stockMovements[0]?.createdAt ?? v.createdAt
         ).getTime(),
     }));
 
@@ -654,7 +794,7 @@ async function seedOrders(adminId: string) {
     let restored = 0; // stock-restoring movements (void and return)
 
     for (let i = 0; i < ORDER_COUNT; i++) {
-        // only products that still have stock, one line per product
+        // only variants that still have stock, one line per variant
         const available = pool.filter((p) => p.stocks > 0);
         if (available.length === 0) break;
 
@@ -672,7 +812,9 @@ async function seedOrders(adminId: string) {
                 product: p,
                 quantity,
                 data: {
-                    productId: p.id,
+                    productId: p.productId,
+                    variantId: p.id,
+                    variantLabel: p.variantLabel,
                     productName: p.name,
                     productSku: p.sku,
                     unitPrice: p.price,
@@ -830,7 +972,7 @@ async function seedOrders(adminId: string) {
             if (!isSale || !reviewedAt) return;
 
             for (const line of lines) {
-                const updated = await tx.product.update({
+                const updated = await tx.productVariant.update({
                     where: { id: line.product.id },
                     data: { stocks: { decrement: line.quantity } },
                     select: { stocks: true },
@@ -847,7 +989,7 @@ async function seedOrders(adminId: string) {
 
                 await tx.stockMovement.create({
                     data: {
-                        productId: line.product.id,
+                        variantId: line.product.id,
                         orderId: order.id,
                         type: StockMovementType.SALE,
                         delta: -line.quantity,
@@ -865,7 +1007,7 @@ async function seedOrders(adminId: string) {
                 if (!reversedAt) continue;
 
                 // Void or return: the stock goes back after the sale.
-                const back = await tx.product.update({
+                const back = await tx.productVariant.update({
                     where: { id: line.product.id },
                     data: { stocks: { increment: line.quantity } },
                     select: { stocks: true },
@@ -878,7 +1020,7 @@ async function seedOrders(adminId: string) {
 
                 await tx.stockMovement.create({
                     data: {
-                        productId: line.product.id,
+                        variantId: line.product.id,
                         orderId: order.id,
                         // same types and notes as applySaleAction
                         type: isReturned
@@ -920,6 +1062,7 @@ async function printSummary() {
         featuredCount,
         movementCount,
         returnedCount,
+        variantCount,
     ] = await Promise.all([
         prisma.product.groupBy({
             by: ["status"],
@@ -940,6 +1083,7 @@ async function printSummary() {
         }),
         prisma.stockMovement.count(),
         prisma.order.count({ where: { returnedAt: { not: null } } }),
+        prisma.productVariant.count({ where: { deletedAt: null } }),
     ]);
 
     const format = (rows: { _count: { _all: number } }[], key: string) =>
@@ -955,7 +1099,7 @@ async function printSummary() {
     console.log("Orders by source:", format(ordersBySource, "source"));
     console.log(`Returned sales: ${returnedCount}`);
     console.log(
-        `Images: ${imageCount}, featured products: ${featuredCount}, stock movements: ${movementCount}`,
+        `Images: ${imageCount}, variants: ${variantCount}, featured products: ${featuredCount}, stock movements: ${movementCount}`,
     );
 }
 

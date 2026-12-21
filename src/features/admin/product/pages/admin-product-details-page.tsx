@@ -1,13 +1,11 @@
 "use client";
 
 import { AdminPage, AdminPageContent, AdminPageHeader } from "@/features/admin";
-import AddStockDialog from "@/features/admin/product/components/add-stock-dialog";
 import DetailsCard from "@/features/admin/product/components/details/details-card";
-import InventoryCard from "@/features/admin/product/components/details/inventory-card";
-import PricingCard from "@/features/admin/product/components/details/pricing-card";
 import ProductHero from "@/features/admin/product/components/details/product-hero";
 import RevenueCard from "@/features/admin/product/components/details/revenue-card";
 import StockHistoryCard from "@/features/admin/product/components/details/stock-history-card";
+import VariantsCard from "@/features/admin/product/components/details/variants-card";
 import { useAdminProductDetails } from "@/features/admin/product/hooks/use-admin-product-details";
 import { useHasPermission } from "@/features/auth";
 import { BackButton } from "@/shared/components/back-button";
@@ -17,12 +15,9 @@ import { ProductGallery } from "@/shared/components/product-gallery";
 import { buttonVariants } from "@/shared/components/ui/button";
 import { Pencil } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
 
 export default function AdminProductDetailsPage() {
-    const [stockOpen, setStockOpen] = useState(false);
     const canManage = useHasPermission("products.manage");
-    const canAdjustStock = useHasPermission("inventory.manage");
     const canViewStockHistory = useHasPermission("inventory.view");
 
     const {
@@ -88,27 +83,12 @@ export default function AdminProductDetailsPage() {
 
                             <div className="flex min-w-0 flex-2 flex-col gap-4">
                                 <ProductHero product={product} />
-                                <PricingCard
-                                    price={product.price}
-                                    costPrice={product.costPrice}
-                                />
+                                <VariantsCard product={product} />
                                 <RevenueCard />
-                                <InventoryCard
-                                    product={product}
-                                    onAddStock={() => setStockOpen(true)}
-                                />
                                 <DetailsCard product={product} />
                                 {canViewStockHistory && <StockHistoryCard />}
                             </div>
                         </div>
-
-                        {canAdjustStock && (
-                            <AddStockDialog
-                                product={product}
-                                open={stockOpen}
-                                onOpenChange={setStockOpen}
-                            />
-                        )}
                     </>
                 )}
             </AdminPageContent>

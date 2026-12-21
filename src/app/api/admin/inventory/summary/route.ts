@@ -12,23 +12,24 @@ export async function GET() {
     if (!access.ok) return access.response;
 
     try {
-        const baseWhere: Prisma.ProductWhereInput = {
+        const baseWhere: Prisma.ProductVariantWhereInput = {
             deletedAt: null,
+            product: { deletedAt: null },
         };
 
-        const lowStockThreshold = prisma.product.fields.lowStockAt;
+        const lowStockThreshold = prisma.productVariant.fields.lowStockAt;
 
         const [total, outOfStock, needsAttention] = await Promise.all([
-            prisma.product.count({
+            prisma.productVariant.count({
                 where: baseWhere,
             }),
-            prisma.product.count({
+            prisma.productVariant.count({
                 where: {
                     ...baseWhere,
                     stocks: { lte: 0 },
                 },
             }),
-            prisma.product.count({
+            prisma.productVariant.count({
                 where: {
                     ...baseWhere,
                     stocks: { lte: lowStockThreshold },

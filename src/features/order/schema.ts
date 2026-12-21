@@ -5,22 +5,24 @@ export const createOrderSchema = z.object({
         .array(
             z.object({
                 id: z.string().min(1),
+                variantId: z.string().min(1).optional(),
                 quantity: z.number().int().min(1).max(99),
             }),
         )
         .min(1)
         .max(50)
         .superRefine((items, context) => {
-            const ids = new Set<string>();
+            const keys = new Set<string>();
             items.forEach((item, index) => {
-                if (ids.has(item.id)) {
+                const key = `${item.id}:${item.variantId ?? ""}`;
+                if (keys.has(key)) {
                     context.addIssue({
                         code: "custom",
                         path: [index, "id"],
-                        message: "Each product may only appear once.",
+                        message: "Each product variant may only appear once.",
                     });
                 }
-                ids.add(item.id);
+                keys.add(key);
             });
         }),
 });

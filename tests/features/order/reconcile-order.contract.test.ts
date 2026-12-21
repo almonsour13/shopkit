@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { reconcileOrder } from "@/features/order/lib/reconcile-order";
+import {
+    reconcileOrder,
+    type FreshProduct,
+} from "@/features/order/lib/reconcile-order";
 import type { OrderLine } from "@/features/order/store/order-store";
 
 const line = (
@@ -7,6 +10,7 @@ const line = (
     over: { price?: number; stocks?: number; quantity?: number; name?: string } = {},
 ): OrderLine => ({
     quantity: over.quantity ?? 1,
+    variant: null,
     product: {
         id,
         slug: id,
@@ -19,14 +23,16 @@ const line = (
         featured: false,
         images: [],
         category: null,
+        variantCount: 1,
     },
 });
 
 const fresh = (
     id: string,
     over: { price?: number | string; stocks?: number; name?: string } = {},
-) => ({
+): FreshProduct => ({
     id,
+    variantId: null,
     name: over.name ?? `Product ${id}`,
     price: over.price ?? 100,
     stocks: over.stocks ?? 10,
@@ -39,7 +45,15 @@ describe("reconcileOrder", () => {
         expect(result.needsReview).toBe(false);
         expect(result.stale).toBe(false);
         expect(result.items).toEqual([
-            { id: "a", name: "Product a", price: 100, quantity: 2 },
+            {
+                key: "a:",
+                id: "a",
+                variantId: null,
+                variantLabel: null,
+                name: "Product a",
+                price: 100,
+                quantity: 2,
+            },
         ]);
     });
 

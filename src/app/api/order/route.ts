@@ -1,5 +1,9 @@
 import { createOrderSchema } from "@/features/order/schema";
 import { Prisma } from "@/generated/prisma/client";
+import {
+    orderProductSelect,
+    pickOrderVariant,
+} from "@/server/order-variants";
 import { json } from "@/server/infrastructure/http";
 import { logger } from "@/server/infrastructure/logger";
 import { prisma } from "@/server/infrastructure/prisma";
@@ -72,43 +76,45 @@ export async function POST(request: Request) {
                     status: "ACTIVE",
                     deletedAt: null,
                 },
-                select: {
-                    id: true,
-                    sku: true,
-                    name: true,
-                    price: true,
-                    costPrice: true,
-                    stocks: true,
-                },
+                select: orderProductSelect,
             });
             const byId = new Map(
                 products.map((product) => [product.id, product]),
             );
-            if (byId.size !== parsed.data.items.length) return null;
 
-            const snapshots = parsed.data.items.map((item) => {
-                const product = byId.get(item.id);
-                if (!product || product.stocks < item.quantity) return null;
-                const unitPriceCents = Math.round(Number(product.price) * 100);
+            const snapshots = [];
+            const seenVariants = new Set<string>();
+            for (const item of parsed.data.items) {
+                const choice = pickOrderVariant(
+                    byId.get(item.id),
+                    item.variantId,
+                );
+                if (!choice.ok) return null;
+                const { product, variant } = choice;
+                if (seenVariants.has(variant.id)) return null;
+                seenVariants.add(variant.id);
+                if (variant.stocks < item.quantity) return null;
+
+                const unitPriceCents = Math.round(
+                    variant.price.toNumber() * 100,
+                );
                 const lineTotalCents = unitPriceCents * item.quantity;
-                return {
+                snapshots.push({
                     productId: product.id,
+                    variantId: variant.id,
+                    variantLabel: variant.label,
                     productName: product.name,
-                    productSku: product.sku,
+                    productSku: variant.sku,
                     unitPrice: (unitPriceCents / 100).toFixed(2),
                     // Keep the cost at order time so later price edits do not rewrite profit history.
-                    unitCost: product.costPrice.toFixed(2),
+                    unitCost: variant.costPrice.toFixed(2),
                     quantity: item.quantity,
                     lineTotal: (lineTotalCents / 100).toFixed(2),
                     lineTotalCents,
-                };
-            });
-            if (snapshots.some((item) => item === null)) return null;
-            const validSnapshots = snapshots.filter(
-                (item): item is NonNullable<typeof item> => item !== null,
-            );
+                });
+            }
 
-            const totalCents = validSnapshots.reduce(
+            const totalCents = snapshots.reduce(
                 (total, item) => total + item.lineTotalCents,
                 0,
             );
@@ -116,8 +122,10 @@ export async function POST(request: Request) {
                 data: {
                     total: (totalCents / 100).toFixed(2),
                     items: {
-                        create: validSnapshots.map((snapshot) => ({
+                        create: snapshots.map((snapshot) => ({
                             productId: snapshot.productId,
+                            variantId: snapshot.variantId,
+                            variantLabel: snapshot.variantLabel,
                             productName: snapshot.productName,
                             productSku: snapshot.productSku,
                             unitPrice: snapshot.unitPrice,
@@ -160,6 +168,8 @@ export async function POST(request: Request) {
                 items: order.items.map((item) => ({
                     id: item.id,
                     productId: item.productId,
+                    variantId: item.variantId,
+                    variantLabel: item.variantLabel,
                     productName: item.productName,
                     productSku: item.productSku,
                     unitPrice: Number(item.unitPrice),

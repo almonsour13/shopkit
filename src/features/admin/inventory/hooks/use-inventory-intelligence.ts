@@ -6,6 +6,11 @@ import { useQuery } from "@tanstack/react-query";
 
 export type InventoryRecommendation = {
     id: string;
+    variantId: string;
+    productId: string;
+    productSlug: string;
+    productName: string;
+    variantLabel: string;
     name: string;
     sku: string;
     stocks: number;

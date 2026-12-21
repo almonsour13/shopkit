@@ -25,6 +25,8 @@ function makeTransaction({
     items = [
         {
             productId: "product-1" as string | null,
+            variantId: "variant-1" as string | null,
+            variantLabel: "Default" as string | null,
             productName: "Rod",
             quantity: 2,
         },
@@ -33,6 +35,8 @@ function makeTransaction({
     returned?: boolean;
     items?: Array<{
         productId: string | null;
+        variantId?: string | null;
+        variantLabel?: string | null;
         productName: string;
         quantity: number;
     }>;
@@ -54,7 +58,7 @@ function makeTransaction({
                 .mockResolvedValue(returned ? { id: "return-1" } : null),
             create: vi.fn().mockResolvedValue({}),
         },
-        product: {
+        productVariant: {
             updateMany: vi.fn().mockResolvedValue({ count: 1 }),
             findUnique: vi.fn().mockResolvedValue({ stocks: 12 }),
         },
@@ -83,13 +87,13 @@ describe("POST /api/admin/sales/:number/actions", () => {
             action: "VOID",
             status: "VOIDED", // was CANCELLED
         });
-        expect(tx.product.updateMany).toHaveBeenCalledWith({
-            where: { id: "product-1" },
+        expect(tx.productVariant.updateMany).toHaveBeenCalledWith({
+            where: { id: "variant-1" },
             data: { stocks: { increment: 2 } },
         });
         expect(tx.stockMovement.create).toHaveBeenCalledWith({
             data: expect.objectContaining({
-                productId: "product-1",
+                variantId: "variant-1",
                 type: "ADJUSTMENT",
                 delta: 2,
                 stockAfter: 12,
@@ -166,14 +170,14 @@ describe("POST /api/admin/sales/:number/actions", () => {
         });
 
         expect(response.status).toBe(409);
-        expect(tx.product.updateMany).not.toHaveBeenCalled();
+        expect(tx.productVariant.updateMany).not.toHaveBeenCalled();
         expect(tx.stockMovement.create).not.toHaveBeenCalled();
     });
 
     it("fails closed when an item has no product to restore", async () => {
         const tx = makeTransaction({
             items: [
-                { productId: null, productName: "Removed item", quantity: 1 },
+                { productId: null, variantId: null, productName: "Removed item", quantity: 1 },
             ],
         });
         prismaMock.$transaction.mockImplementation((callback) => callback(tx));
@@ -183,7 +187,7 @@ describe("POST /api/admin/sales/:number/actions", () => {
         });
 
         expect(response.status).toBe(409);
-        expect(tx.product.updateMany).not.toHaveBeenCalled();
+        expect(tx.productVariant.updateMany).not.toHaveBeenCalled();
         expect(tx.stockMovement.create).not.toHaveBeenCalled();
     });
 

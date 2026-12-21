@@ -53,8 +53,12 @@ export async function GET(request: Request) {
                 _count: { _all: true },
                 _sum: { delta: true },
             }),
-            prisma.product.findMany({
-                where: { deletedAt: null },
+            prisma.productVariant.findMany({
+                where: {
+                    deletedAt: null,
+                    isActive: true,
+                    product: { deletedAt: null },
+                },
                 select: { stocks: true, costPrice: true },
             }),
         ]);
@@ -103,7 +107,7 @@ export async function GET(request: Request) {
             const key = date.toISOString().slice(0, 10);
             return { date: key, ...(dailyMap.get(key) ?? { revenue: 0, cost: 0, orders: 0 }) };
         });
-        const inventoryValue = products.reduce((sum, product) => sum + product.stocks * Number(product.costPrice), 0);
+        const inventoryValue = products.reduce((sum, variant) => sum + variant.stocks * Number(variant.costPrice), 0);
         const topProducts = [...productMap.values()]
             .map((product) => ({
                 ...product,

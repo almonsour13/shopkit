@@ -20,6 +20,7 @@ export type StockMovementItem = {
     note: string | null;
     createdAt: string;
     product: { name: string; sku: string; slug: string | null };
+    variant: { id: string; label: string };
     order: { number: number } | null;
     createdBy: { name: string } | null;
 };

@@ -2,6 +2,7 @@ import { ORDER_STATUSES } from "@/features/admin/orders/constants";
 import { createWalkInOrderSchema } from "@/features/admin/orders/schema";
 import {
     createWalkInOrder,
+    WalkInOrderSelectionError,
     WalkInOrderStockConflict,
 } from "@/features/admin/orders/server";
 import { requirePermission } from "@/features/auth/session";
@@ -149,10 +150,11 @@ export async function POST(request: Request) {
         });
         return json(order, { status: 201, headers: NO_STORE });
     } catch (error) {
-        if (error instanceof WalkInOrderStockConflict) {
-            log.warn("Walk-in sale rejected: insufficient stock", {
-                reason: error.message,
-            });
+        if (
+            error instanceof WalkInOrderStockConflict ||
+            error instanceof WalkInOrderSelectionError
+        ) {
+            log.warn("Walk-in sale rejected", { reason: error.message });
             return json(
                 { message: error.message },
                 { status: 409, headers: NO_STORE },

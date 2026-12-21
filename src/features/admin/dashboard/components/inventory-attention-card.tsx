@@ -80,6 +80,13 @@ export default function InventoryAttentionCard() {
                                                     className="truncate font-medium hover:underline"
                                                 >
                                                     {p.name}
+                                                    {p.variantLabel &&
+                                                        p.variantLabel !==
+                                                            "Default" && (
+                                                            <span className="ml-1 font-normal text-muted-foreground">
+                                                                · {p.variantLabel}
+                                                            </span>
+                                                        )}
                                                 </Link>
                                             ) : (
                                                 <span className="truncate font-medium">
@@ -131,7 +138,14 @@ export default function InventoryAttentionCard() {
 
             {canManageStock && selected && (
                 <AddStockDialog
-                    product={selected}
+                    product={{
+                        id: selected.productId,
+                        name: selected.name,
+                        stocks: selected.stocks,
+                        lowStockAt: selected.lowStockAt,
+                    }}
+                    variantId={selected.variantId}
+                    variantLabel={selected.variantLabel}
                     open
                     onOpenChange={(open) => !open && setSelected(null)}
                 />

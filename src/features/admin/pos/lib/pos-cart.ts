@@ -3,27 +3,34 @@ import {
     maxLineQuantity,
     summarizeLines,
 } from "@/features/admin/orders/lib/order-lines";
+import { orderOptionKey } from "@/shared/lib/variants";
 import type { Product } from "@/shared/types";
 
-// New: cart rules live in plain functions so they can be unit tested and
-// shared by the hook, the line items and the tiles.
+// Cart rules live in plain functions so they can be unit tested and shared by
+// the hook, the line items and the tiles. Each line is one product variant.
 
-export { maxLineQuantity };
+export { maxLineQuantity, orderOptionKey };
 
 export type PosCartLine = {
+    /** One sellable row: for multi-variant products this is a single variant. */
     product: Product;
     quantity: number;
 };
 
+export function posLineKey(line: Pick<PosCartLine, "product">): string {
+    return orderOptionKey(line.product);
+}
+
 export function addProduct(lines: PosCartLine[], product: Product) {
     if (product.stocks < 1) return lines;
 
-    const existing = lines.find((line) => line.product.id === product.id);
+    const key = orderOptionKey(product);
+    const existing = lines.find((line) => posLineKey(line) === key);
     if (!existing) return [...lines, { product, quantity: 1 }];
     if (existing.quantity >= maxLineQuantity(product)) return lines;
 
     return lines.map((line) =>
-        line.product.id === product.id
+        posLineKey(line) === key
             ? {
                   // take the fresh product so stock and price stay current
                   product,
@@ -35,13 +42,13 @@ export function addProduct(lines: PosCartLine[], product: Product) {
 
 export function setLineQuantity(
     lines: PosCartLine[],
-    productId: string,
+    lineKey: string,
     nextQuantity: number,
 ) {
     if (!Number.isFinite(nextQuantity)) return lines;
 
     return lines.flatMap((line) => {
-        if (line.product.id !== productId) return [line];
+        if (posLineKey(line) !== lineKey) return [line];
         if (nextQuantity < 1) return []; // zero removes the line
         return [
             {

@@ -18,12 +18,24 @@ export async function GET() {
                 delta: true,
                 stockAfter: true,
                 createdAt: true,
-                product: { select: { name: true, slug: true } },
+                variant: {
+                    select: {
+                        id: true,
+                        label: true,
+                        product: { select: { name: true, slug: true } },
+                    },
+                },
                 createdBy: { select: { name: true } },
             },
         });
 
-        return json(movements);
+        return json(
+            movements.map(({ variant, ...movement }) => ({
+                ...movement,
+                product: variant.product,
+                variant: { id: variant.id, label: variant.label },
+            })),
+        );
     } catch (e) {
         log.error("Failed to load recent stock activity", { error: e });
         return json({ message: "Something went wrong" }, 500);

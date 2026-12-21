@@ -6,14 +6,14 @@ import BasicInfoSection from "@/features/admin/product/components/form/basic-inf
 import FormFooter from "@/features/admin/product/components/form/form-footer";
 import FormLoadError from "@/features/admin/product/components/form/form-load-error";
 import FormSkeleton from "@/features/admin/product/components/form/form-skeleton";
-import InventorySection from "@/features/admin/product/components/form/inventory-card";
-import PricingSection from "@/features/admin/product/components/form/pricing-card";
 import ProductChangePreview from "@/features/admin/product/components/form/product-change-preview";
 import ProductImagesField from "@/features/admin/product/components/form/product-images-field";
+import VariantsCard from "@/features/admin/product/components/form/variants-card";
 import VisibilitySection from "@/features/admin/product/components/form/visibility-card";
 import { useAdminProductDetails } from "@/features/admin/product/hooks/use-admin-product-details";
 import { useAdminProductMutation } from "@/features/admin/product/hooks/use-admin-product-mutation";
 import {
+    emptyVariantFormValue,
     productFormSchema,
     toFormValues,
     type ProductFormInput,
@@ -30,14 +30,11 @@ import { FormProvider, useForm, type SubmitHandler } from "react-hook-form";
 const DEFAULT_VALUES: ProductFormInput = {
     name: "",
     description: "",
-    price: "",
-    costPrice: "",
-    stocks: "",
-    lowStockAt: "5",
     featured: false,
     status: "ACTIVE",
     categoryId: null,
     images: [],
+    variants: [emptyVariantFormValue()],
 };
 
 export default function AdminProductFormPage() {
@@ -148,15 +145,7 @@ export default function AdminProductFormPage() {
                                     <BasicInfoSection
                                         currentCategory={product?.category}
                                     />
-                                    <PricingSection />
-                                    <InventorySection
-                                        isEdit={isEdit}
-                                        productHref={
-                                            product
-                                                ? `/admin/products/${product.slug}`
-                                                : undefined
-                                        }
-                                    />
+                                    <VariantsCard />
                                     <VisibilitySection />
                                     <ProductChangePreview
                                         currentProduct={product}

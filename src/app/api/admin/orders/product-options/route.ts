@@ -19,36 +19,49 @@ export async function GET(request: NextRequest) {
     const search = sp.get("search")?.trim().slice(0, 100);
     const categoryIdentifier = sp.get("category")?.trim() || undefined;
 
-    const where: Prisma.ProductWhereInput = {
-        status: "ACTIVE",
+    const where: Prisma.ProductVariantWhereInput = {
         deletedAt: null,
+        isActive: true,
         stocks: { gt: 0 },
-        ...(categoryIdentifier
-            ? {
-                  category: {
-                      is: {
-                          OR: [
-                              { id: categoryIdentifier },
-                              { slug: categoryIdentifier },
-                          ],
-                      },
-                  },
-              }
-            : {}),
-        ...(search
-            ? {
-                  OR: [
-                      { name: { contains: search, mode: "insensitive" } },
-                      { sku: { contains: search, mode: "insensitive" } },
-                      {
-                          description: {
-                              contains: search,
-                              mode: "insensitive",
+        product: {
+            status: "ACTIVE",
+            deletedAt: null,
+            ...(categoryIdentifier
+                ? {
+                      category: {
+                          is: {
+                              OR: [
+                                  { id: categoryIdentifier },
+                                  { slug: categoryIdentifier },
+                              ],
                           },
                       },
-                  ],
-              }
-            : {}),
+                  }
+                : {}),
+            ...(search
+                ? {
+                      OR: [
+                          { name: { contains: search, mode: "insensitive" } },
+                          {
+                              description: {
+                                  contains: search,
+                                  mode: "insensitive",
+                              },
+                          },
+                          {
+                              variants: {
+                                  some: {
+                                      sku: {
+                                          contains: search,
+                                          mode: "insensitive",
+                                      },
+                                  },
+                              },
+                          },
+                      ],
+                  }
+                : {}),
+        },
     };
 
     try {

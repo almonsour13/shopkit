@@ -40,7 +40,7 @@ export default function InventoryTable({
                 <Table>
                     <TableHeader>
                         <TableRow className="hover:bg-transparent">
-                            <TableHead>Product</TableHead>
+                            <TableHead>Product / variant</TableHead>
                             <TableHead>Status</TableHead>
                             <TableHead>Stock</TableHead>
                             <TableHead>Threshold</TableHead>
@@ -52,7 +52,7 @@ export default function InventoryTable({
                     <TableBody>
                         {items.length === 0 ? (
                             <TableEmptyRow colSpan={5}>
-                                No products found.
+                                No variants found.
                             </TableEmptyRow>
                         ) : (
                             items.map((product) => (

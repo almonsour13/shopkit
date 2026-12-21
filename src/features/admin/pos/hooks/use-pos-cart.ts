@@ -22,9 +22,9 @@ export function usePosCart() {
     );
 
     const setQuantity = useCallback(
-        (productId: string, nextQuantity: number) =>
+        (lineKey: string, nextQuantity: number) =>
             setLines((current) =>
-                setLineQuantity(current, productId, nextQuantity),
+                setLineQuantity(current, lineKey, nextQuantity),
             ),
         [],
     );

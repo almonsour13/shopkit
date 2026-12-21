@@ -3,6 +3,7 @@
 import OrderProductPicker from "@/features/admin/orders/components/shared/order-product-picker";
 import { useOrderProductOptions } from "@/features/admin/orders/hooks/use-order-product-options";
 import type { OrderEditLine } from "@/features/admin/orders/lib/order-edit";
+import { orderOptionKey } from "@/shared/lib/variants";
 import type { Product } from "@/shared/types";
 import { useMemo } from "react";
 
@@ -40,7 +41,13 @@ export default function OrderEditProductPicker({
                         (line): line is OrderEditLine & { productId: string } =>
                             Boolean(line.productId),
                     )
-                    .map((line) => [line.productId, line.quantity]),
+                    .map((line) => [
+                        orderOptionKey({
+                            id: line.productId,
+                            variantId: line.variantId,
+                        }),
+                        line.quantity,
+                    ]),
             ),
         [lines],
     );

@@ -12,6 +12,7 @@ import { useEffect, useRef, useState } from "react";
 
 type OrderLineItemProps = {
     name: string;
+    variantLabel?: string | null;
     sku?: string;
     imageUrl: string | null;
     unitPrice: number;
@@ -27,6 +28,7 @@ type OrderLineItemProps = {
 
 export default function OrderLineItem({
     name,
+    variantLabel,
     sku,
     imageUrl,
     unitPrice,
@@ -80,6 +82,13 @@ export default function OrderLineItem({
                         <p className="line-clamp-2 font-medium leading-snug">
                             {name}
                         </p>
+
+                        {variantLabel &&
+                            variantLabel !== "Default" && (
+                                <p className="truncate text-xs font-medium text-muted-foreground">
+                                    {variantLabel}
+                                </p>
+                            )}
 
                         {sku && (
                             <p className="truncate text-xs text-muted-foreground">

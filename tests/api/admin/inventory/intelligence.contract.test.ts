@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const { authMock, prismaMock } = vi.hoisted(() => ({
     authMock: { requirePermission: vi.fn() },
     prismaMock: {
-        product: { findMany: vi.fn() },
+        productVariant: { findMany: vi.fn() },
         orderItem: { groupBy: vi.fn() },
     },
 }));
@@ -17,9 +17,23 @@ import { GET } from "@/app/api/admin/inventory/intelligence/route";
 beforeEach(() => {
     vi.clearAllMocks();
     authMock.requirePermission.mockResolvedValue({ ok: true, admin: { id: "admin-1" } });
-    prismaMock.product.findMany.mockResolvedValue([]);
+    prismaMock.productVariant.findMany.mockResolvedValue([]);
     prismaMock.orderItem.groupBy.mockResolvedValue([]);
     vi.spyOn(console, "error").mockImplementation(() => undefined);
+});
+
+const variant = (
+    id: string,
+    name: string,
+    stocks: number,
+    label = "Default",
+) => ({
+    id,
+    label,
+    sku: `${id}-sku`,
+    stocks,
+    lowStockAt: 5,
+    product: { id: `product-${id}`, slug: id, name },
 });
 
 describe("GET /api/admin/inventory/intelligence", () => {
@@ -27,18 +41,18 @@ describe("GET /api/admin/inventory/intelligence", () => {
         authMock.requirePermission.mockResolvedValue({ ok: false, response: Response.json({ message: "Unauthorized" }, { status: 401, headers: { "Cache-Control": "private, no-store" } }) });
         const response = await GET();
         expect(response.status).toBe(401);
-        expect(prismaMock.product.findMany).not.toHaveBeenCalled();
+        expect(prismaMock.productVariant.findMany).not.toHaveBeenCalled();
     });
 
-    it("calculates sales velocity, stock coverage, and a 30-day restock target", async () => {
-        prismaMock.product.findMany.mockResolvedValue([
-            { id: "p1", name: "Fishing Rod", sku: "ROD-1", stocks: 10, lowStockAt: 5 },
-            { id: "p2", name: "Reel", sku: "REL-1", stocks: 40, lowStockAt: 5 },
-            { id: "p3", name: "No sales", sku: "NONE-1", stocks: 2, lowStockAt: 5 },
+    it("calculates sales velocity per variant and a 30-day restock target", async () => {
+        prismaMock.productVariant.findMany.mockResolvedValue([
+            variant("v1", "Fishing Rod", 10, "Medium"),
+            variant("v2", "Reel", 40),
+            variant("v3", "No sales", 2),
         ]);
         prismaMock.orderItem.groupBy.mockResolvedValue([
-            { productId: "p1", _sum: { quantity: 30 } },
-            { productId: "p2", _sum: { quantity: 30 } },
+            { variantId: "v1", _sum: { quantity: 30 } },
+            { variantId: "v2", _sum: { quantity: 30 } },
         ]);
 
         const response = await GET();
@@ -47,32 +61,45 @@ describe("GET /api/admin/inventory/intelligence", () => {
         expect(response.status).toBe(200);
         expect(body.data).toHaveLength(1);
         expect(body.data[0]).toMatchObject({
-            id: "p1",
+            id: "v1",
+            variantId: "v1",
+            productId: "product-v1",
+            variantLabel: "Medium",
+            name: "Fishing Rod · Medium",
             unitsSold: 30,
             averageDailySales: 1,
             daysOfStock: 10,
             recommendedRestock: 20,
         });
-        expect(prismaMock.orderItem.groupBy).toHaveBeenCalledWith(expect.objectContaining({
-            by: ["productId"],
-            where: expect.objectContaining({
-                order: expect.objectContaining({
-                    status: { in: ["APPROVED", "COMPLETED"] },
-                    returnedAt: null,
+        expect(prismaMock.orderItem.groupBy).toHaveBeenCalledWith(
+            expect.objectContaining({
+                by: ["variantId"],
+                where: expect.objectContaining({
+                    variantId: { not: null },
+                    order: expect.objectContaining({
+                        status: { in: ["APPROVED", "COMPLETED"] },
+                        returnedAt: null,
+                    }),
                 }),
             }),
-        }));
-        expect(prismaMock.product.findMany).toHaveBeenCalledWith(expect.objectContaining({
-            where: { deletedAt: null, status: "ACTIVE" },
-        }));
+        );
+        expect(prismaMock.productVariant.findMany).toHaveBeenCalledWith(
+            expect.objectContaining({
+                where: {
+                    deletedAt: null,
+                    isActive: true,
+                    product: { deletedAt: null, status: "ACTIVE" },
+                },
+            }),
+        );
     });
 
-    it("returns an empty recommendation list when no products are projected to run low", async () => {
-        prismaMock.product.findMany.mockResolvedValue([
-            { id: "p1", name: "Fishing Rod", sku: "ROD-1", stocks: 100, lowStockAt: 5 },
+    it("returns an empty recommendation list when no variants are projected to run low", async () => {
+        prismaMock.productVariant.findMany.mockResolvedValue([
+            variant("v1", "Fishing Rod", 100),
         ]);
         prismaMock.orderItem.groupBy.mockResolvedValue([
-            { productId: "p1", _sum: { quantity: 30 } },
+            { variantId: "v1", _sum: { quantity: 30 } },
         ]);
 
         const response = await GET();

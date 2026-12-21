@@ -1,23 +1,32 @@
 "use client";
 
-import { useOrderStore } from "@/features/order/store/order-store";
+import {
+    orderLineKey,
+    useOrderStore,
+} from "@/features/order/store/order-store";
 import { useMounted } from "@/shared/hooks/use-mounted";
 
 /**
- * How many of one product are in the order (0 until mounted, so the saved
- * order never causes a hydration mismatch).
- *
- * New: product tiles used `useOrderSummary()`, which re-renders every tile on
- * the page whenever any line in the order changes. This selector returns a
- * single number, so a tile only re-renders when its own quantity changes.
+ * How many of one product (or one variant, when variantId is given) are in the
+ * order. 0 until mounted, so the saved order never causes a hydration mismatch.
  */
-export function useProductInOrder(productId: string) {
+export function useProductInOrder(productId: string, variantId?: string | null) {
     const mounted = useMounted();
-    const quantity = useOrderStore(
-        (state) =>
-            state.lines.find((line) => line.product.id === productId)
-                ?.quantity ?? 0,
-    );
+    const quantity = useOrderStore((state) => {
+        if (variantId !== undefined) {
+            const key = orderLineKey({
+                product: { id: productId },
+                variant: variantId ? { id: variantId } : null,
+            });
+            return (
+                state.lines.find((line) => orderLineKey(line) === key)
+                    ?.quantity ?? 0
+            );
+        }
+        return state.lines
+            .filter((line) => line.product.id === productId)
+            .reduce((sum, line) => sum + line.quantity, 0);
+    });
 
     return mounted ? quantity : 0;
 }

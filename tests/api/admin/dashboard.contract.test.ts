@@ -8,6 +8,11 @@ const { authMock, prismaMock } = vi.hoisted(() => ({
             fields: { lowStockAt: "LOW_STOCK_AT_FIELD" },
             findMany: vi.fn(),
         },
+        productVariant: {
+            count: vi.fn(),
+            fields: { lowStockAt: "LOW_STOCK_AT_FIELD" },
+            findMany: vi.fn(),
+        },
         category: { count: vi.fn() },
         order: {
             findMany: vi.fn(),
@@ -89,7 +94,8 @@ describe("admin dashboard API response contracts", () => {
         prismaMock.order.count.mockResolvedValue(7);
         prismaMock.product.count
             .mockResolvedValueOnce(10)
-            .mockResolvedValueOnce(8)
+            .mockResolvedValueOnce(8);
+        prismaMock.productVariant.count
             .mockResolvedValueOnce(3)
             .mockResolvedValueOnce(1);
         prismaMock.category.count.mockResolvedValue(4);
@@ -402,34 +408,77 @@ describe("admin dashboard API response contracts", () => {
         );
     });
 
-    it("returns inventory-attention products as an array", async () => {
-        const items = [
-            { id: "product-1", name: "Daily Pack", stocks: 1, lowStockAt: 3 },
-        ];
-        prismaMock.product.findMany.mockResolvedValue(items);
+    it("returns inventory-attention variants as an array", async () => {
+        prismaMock.productVariant.findMany.mockResolvedValue([
+            {
+                id: "variant-1",
+                productId: "product-1",
+                label: "Medium",
+                sku: "DAILY-M",
+                stocks: 1,
+                lowStockAt: 3,
+                product: { slug: "daily-pack", name: "Daily Pack" },
+            },
+        ]);
 
         const response = await getInventoryAttention();
 
         expect(response.status).toBe(200);
-        await expect(response.json()).resolves.toEqual(items);
+        await expect(response.json()).resolves.toEqual([
+            {
+                id: "variant-1",
+                variantId: "variant-1",
+                productId: "product-1",
+                slug: "daily-pack",
+                name: "Daily Pack",
+                variantLabel: "Medium",
+                sku: "DAILY-M",
+                stocks: 1,
+                lowStockAt: 3,
+            },
+        ]);
     });
 
-    it("returns recent stock activity as an array", async () => {
-        const movements = [
-            { id: "movement-1", type: "RESTOCK", delta: 5, stockAfter: 10 },
-        ];
-        prismaMock.stockMovement.findMany.mockResolvedValue(movements);
+    it("returns recent stock activity with the affected variant", async () => {
+        prismaMock.stockMovement.findMany.mockResolvedValue([
+            {
+                id: "movement-1",
+                type: "RESTOCK",
+                delta: 5,
+                stockAfter: 10,
+                variant: {
+                    id: "variant-1",
+                    label: "Medium",
+                    product: { name: "Daily Pack", slug: "daily-pack" },
+                },
+            },
+        ]);
 
         const response = await getRecentStockActivity();
 
         expect(response.status).toBe(200);
-        await expect(response.json()).resolves.toEqual(movements);
+        await expect(response.json()).resolves.toEqual([
+            {
+                id: "movement-1",
+                type: "RESTOCK",
+                delta: 5,
+                stockAfter: 10,
+                product: { name: "Daily Pack", slug: "daily-pack" },
+                variant: { id: "variant-1", label: "Medium" },
+            },
+        ]);
     });
 
     it.each(dashboardRoutes)(
         "returns a 500 message envelope when %s fails",
         async (_name, handler) => {
             prismaMock.product.count.mockRejectedValue(
+                new Error("db unavailable"),
+            );
+            prismaMock.productVariant.count.mockRejectedValue(
+                new Error("db unavailable"),
+            );
+            prismaMock.productVariant.findMany.mockRejectedValue(
                 new Error("db unavailable"),
             );
             prismaMock.category.count.mockRejectedValue(

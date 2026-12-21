@@ -12,6 +12,7 @@ const { authMock, prismaMock, productServerMock } = vi.hoisted(() => ({
         auditLog: { create: vi.fn().mockResolvedValue({}) },
     },
     productServerMock: {
+        AdminProductError: class AdminProductError extends Error {},
         adminProductMutationSchema: { safeParse: vi.fn() },
         createAdminProduct: vi.fn(),
         serializeAdminProduct: vi.fn((value: unknown) => value),

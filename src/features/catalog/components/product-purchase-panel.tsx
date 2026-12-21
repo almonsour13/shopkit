@@ -10,32 +10,101 @@ import {
 } from "@/shared/components/ui/button-group";
 import { Card } from "@/shared/components/ui/card";
 import { lineAmount } from "@/shared/lib/money";
-import { Product } from "@/shared/types";
+import { cn } from "@/shared/lib/utils";
+import type { Product, PublicProductVariant } from "@/shared/types";
 import { Check, Minus, Plus, ShoppingCart } from "lucide-react";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { toast } from "sonner";
 
 type ProductPurchasePanelProps = {
     product: Product;
 };
 
+function matchesOptions(
+    variant: PublicProductVariant,
+    selected: Record<string, string>,
+) {
+    return Object.entries(selected).every(
+        ([name, value]) => variant.options?.[name] === value,
+    );
+}
+
 export default function ProductPurchasePanel({
     product,
 }: ProductPurchasePanelProps) {
     const addToOrder = useOrderStore((state) => state.add);
-    const inOrder = useProductInOrder(product.id); // this product only, not the whole order
+    const variants = useMemo(() => product.variants ?? [], [product.variants]);
+    const isMultiVariant = variants.length > 1;
+
+    // Option names and their values, in the order the admin entered them.
+    const optionGroups = useMemo(() => {
+        const groups = new Map<string, string[]>();
+        for (const variant of variants) {
+            for (const [name, value] of Object.entries(variant.options ?? {})) {
+                const values = groups.get(name) ?? [];
+                if (!values.includes(value)) values.push(value);
+                groups.set(name, values);
+            }
+        }
+        return [...groups.entries()].map(([name, values]) => ({
+            name,
+            values,
+        }));
+    }, [variants]);
+
+    const [selectedOptions, setSelectedOptions] = useState<
+        Record<string, string>
+    >(() => {
+        const firstInStock =
+            variants.find((variant) => variant.stocks > 0) ?? variants[0];
+        return firstInStock?.options ?? {};
+    });
+
+    const selectedVariant = isMultiVariant
+        ? (variants.find((variant) => matchesOptions(variant, selectedOptions)) ??
+          null)
+        : null;
+    // Only multi-variant products store a variant on the cart line; plain
+    // products use their single default variant's price and stock.
+    const lineVariant = isMultiVariant ? selectedVariant : null;
+
+    const inOrder = useProductInOrder(
+        product.id,
+        isMultiVariant ? (selectedVariant?.id ?? "") : undefined,
+    );
     const [qty, setQty] = useState(1);
 
-    const price = Number(product.price);
-    const soldOut = product.stocks <= 0;
-    const remaining = Math.max(0, product.stocks - inOrder);
+    const price = isMultiVariant
+        ? (selectedVariant?.price ?? product.price)
+        : Number(product.price);
+    const stocks = isMultiVariant
+        ? (selectedVariant?.stocks ?? 0)
+        : product.stocks;
+    const soldOut = stocks <= 0;
+    const remaining = Math.max(0, stocks - inOrder);
     const maxedOut = !soldOut && remaining === 0;
     const safeQty = Math.min(Math.max(1, qty), Math.max(1, remaining));
 
+    const variantLabel =
+        lineVariant && lineVariant.label !== "Default"
+            ? lineVariant.label
+            : null;
+    const displayName = variantLabel
+        ? `${product.name} · ${variantLabel}`
+        : product.name;
+
+    const isOptionSelectable = (name: string, value: string) => {
+        const next = { ...selectedOptions, [name]: value };
+        return variants.some(
+            (variant) => variant.stocks > 0 && matchesOptions(variant, next),
+        );
+    };
+
     const handleAdd = () => {
-        addToOrder(product, safeQty);
-        toast.success(`${product.name} added to your order`, {
-            id: `order-add-${product.id}`,
+        if (isMultiVariant && !selectedVariant) return;
+        addToOrder(product, safeQty, lineVariant);
+        toast.success(`${displayName} added to your order`, {
+            id: `order-add-${product.id}-${lineVariant?.id ?? ""}`,
             description: `${inOrder + safeQty} ${inOrder + safeQty === 1 ? "item" : "items"} in your order`,
         });
         setQty(1);
@@ -47,10 +116,74 @@ export default function ProductPurchasePanel({
                 <p className="text-4xl font-semibold tabular-nums tracking-tight">
                     <MoneyText value={price} />
                 </p>
-                <ProductStockStatus stocks={product.stocks} />
+                <ProductStockStatus stocks={stocks} />
             </div>
 
             <Card className="flex flex-col gap-4 border p-4">
+                {isMultiVariant && optionGroups.length > 0 && (
+                    <div className="flex flex-col gap-3">
+                        {optionGroups.map(({ name, values }) => (
+                            <fieldset
+                                key={name}
+                                className="flex flex-col gap-2"
+                            >
+                                <legend className="text-sm font-medium">
+                                    {name}
+                                    {selectedOptions[name] && (
+                                        <span className="ml-1 font-normal text-muted-foreground">
+                                            · {selectedOptions[name]}
+                                        </span>
+                                    )}
+                                </legend>
+                                <div className="flex flex-wrap gap-2">
+                                    {values.map((value) => {
+                                        const selected =
+                                            selectedOptions[name] === value;
+                                        const selectable = isOptionSelectable(
+                                            name,
+                                            value,
+                                        );
+                                        return (
+                                            <Button
+                                                key={value}
+                                                type="button"
+                                                size="sm"
+                                                variant={
+                                                    selected
+                                                        ? "default"
+                                                        : "outline"
+                                                }
+                                                disabled={!selectable}
+                                                aria-pressed={selected}
+                                                onClick={() =>
+                                                    setSelectedOptions(
+                                                        (current) => ({
+                                                            ...current,
+                                                            [name]: value,
+                                                        }),
+                                                    )
+                                                }
+                                                className={cn(
+                                                    "min-w-12 rounded-full",
+                                                    !selectable &&
+                                                        "line-through opacity-60",
+                                                )}
+                                            >
+                                                {value}
+                                            </Button>
+                                        );
+                                    })}
+                                </div>
+                            </fieldset>
+                        ))}
+                        {!selectedVariant && (
+                            <p className="text-sm text-muted-foreground">
+                                This combination is not available.
+                            </p>
+                        )}
+                    </div>
+                )}
+
                 {!soldOut && !maxedOut && (
                     <div className="flex flex-wrap items-center justify-between gap-3">
                         <div>
@@ -92,8 +225,7 @@ export default function ProductPurchasePanel({
 
                 {maxedOut && (
                     <p className="text-sm text-muted-foreground">
-                        You already have all {product.stocks} available in your
-                        order.
+                        You already have all {stocks} available in your order.
                     </p>
                 )}
 

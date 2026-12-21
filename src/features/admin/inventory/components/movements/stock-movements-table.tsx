@@ -41,6 +41,9 @@ function MovementRow({ m }: MovementRowProps) {
                             <span className="truncate font-medium">{m.product.name}</span>
                         )}
                         <span className="truncate text-xs text-muted-foreground">
+                            {m.variant?.label && m.variant.label !== "Default" && (
+                                <>Variant: {m.variant.label} · </>
+                            )}
                             <span className="font-mono">{m.product.sku}</span>
                             {!m.product.slug && " · Product removed"}
                             {" · "}

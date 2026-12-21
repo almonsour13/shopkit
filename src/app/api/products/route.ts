@@ -1,6 +1,10 @@
 import type { Prisma } from "@/generated/prisma/client";
 import { parseProductSort } from "@/features/catalog/constants";
-import { findStoreProducts } from "@/features/catalog/server";
+import {
+    findStoreProducts,
+    summarizeStoreProduct,
+} from "@/features/catalog/server";
+import { activeVariantWhere } from "@/server/infrastructure/prisma/variants";
 import { buildMeta, parsePagination } from "@/shared/lib/pagination";
 import { escapeLikePattern } from "@/shared/lib/search";
 import { json } from "@/server/infrastructure/http";
@@ -39,13 +43,29 @@ export async function GET(request: NextRequest) {
             : {}),
 
         ...(featured ? { featured: true } : {}),
-        ...(sp.get("inStock") === "true" ? { stocks: { gt: 0 } } : {}),
+        ...(sp.get("inStock") === "true"
+            ? {
+                  variants: {
+                      some: { ...activeVariantWhere, stocks: { gt: 0 } },
+                  },
+              }
+            : {}),
 
         ...(search
             ? {
                   OR: [
                       { name: { contains: likeSearch, mode: "insensitive" } },
-                      { sku: { contains: likeSearch, mode: "insensitive" } },
+                      {
+                          variants: {
+                              some: {
+                                  ...activeVariantWhere,
+                                  sku: {
+                                      contains: likeSearch,
+                                      mode: "insensitive",
+                                  },
+                              },
+                          },
+                      },
                       {
                           description: {
                               contains: likeSearch,
@@ -65,7 +85,7 @@ export async function GET(request: NextRequest) {
             sort,
         );
 
-        const items = rows.map((p) => ({ ...p, price: p.price.toNumber() }));
+        const items = rows.map(summarizeStoreProduct);
 
         return json({
             items,

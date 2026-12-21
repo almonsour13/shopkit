@@ -28,6 +28,7 @@ type CreateOrderResponse = {
     total: number;
     items: {
         productName: string;
+        variantLabel?: string | null;
         unitPrice: number;
         quantity: number;
     }[];
@@ -65,8 +66,9 @@ export default function OrderReviewDialog({
     const message =
         savedMessage ??
         buildOrderMessage(
-            items.map(({ name, price, quantity }) => ({
+            items.map(({ name, variantLabel, price, quantity }) => ({
                 name,
+                variantLabel,
                 price,
                 quantity,
             })),
@@ -138,8 +140,9 @@ export default function OrderReviewDialog({
             // the click and the browser still treats it as a user gesture.
             const orderPromise = api
                 .post<CreateOrderResponse>("/api/order", {
-                    items: items.map(({ id, quantity }) => ({
+                    items: items.map(({ id, variantId, quantity }) => ({
                         id,
+                        ...(variantId ? { variantId } : {}),
                         quantity,
                     })),
                 })
@@ -149,6 +152,7 @@ export default function OrderReviewDialog({
                 buildOrderMessage(
                     order.items.map((item) => ({
                         name: item.productName,
+                        variantLabel: item.variantLabel,
                         price: item.unitPrice,
                         quantity: item.quantity,
                     })),

@@ -41,6 +41,8 @@ export async function GET(
                         id: true,
                         productName: true,
                         productSku: true,
+                        variantId: true,
+                        variantLabel: true,
                         unitPrice: true,
                         quantity: true,
                         lineTotal: true,
@@ -49,13 +51,15 @@ export async function GET(
                             select: {
                                 slug: true,
                                 deletedAt: true,
-                                stocks: true,
                                 images: {
                                     orderBy: { position: "asc" },
                                     take: 1,
                                     select: { url: true },
                                 },
                             },
+                        },
+                        variant: {
+                            select: { stocks: true },
                         },
                     },
                 },
@@ -110,19 +114,21 @@ export async function GET(
                   }
                 : null,
             itemCount: items.length,
-            items: items.map(({ product, unitPrice, lineTotal, ...item }) => ({
-                ...item,
-                unitPrice: Number(unitPrice),
-                lineTotal: Number(lineTotal),
-                product:
-                    product && !product.deletedAt
-                        ? {
-                              slug: product.slug,
-                              stocks: product.stocks,
-                              imageUrl: product.images[0]?.url ?? null,
-                          }
-                        : null,
-            })),
+            items: items.map(
+                ({ product, variant, unitPrice, lineTotal, ...item }) => ({
+                    ...item,
+                    unitPrice: Number(unitPrice),
+                    lineTotal: Number(lineTotal),
+                    product:
+                        product && !product.deletedAt
+                            ? {
+                                  slug: product.slug,
+                                  stocks: variant?.stocks ?? 0,
+                                  imageUrl: product.images[0]?.url ?? null,
+                              }
+                            : null,
+                }),
+            ),
         });
     } catch (error) {
         log.error("Failed to load sale", { error, saleNumber: number });

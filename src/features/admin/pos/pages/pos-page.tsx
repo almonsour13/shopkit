@@ -45,6 +45,9 @@ export default function PosPage() {
             {
                 items: cart.lines.map(({ product, quantity }) => ({
                     id: product.id,
+                    ...(product.variantId
+                        ? { variantId: product.variantId }
+                        : {}),
                     quantity,
                 })),
                 customerName,

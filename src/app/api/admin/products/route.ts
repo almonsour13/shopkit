@@ -1,8 +1,10 @@
 import {
+    AdminProductError,
     adminProductMutationSchema,
     createAdminProduct,
     serializeAdminProduct,
 } from "@/features/admin/product/server";
+import { adminVariantSelect } from "@/server/infrastructure/prisma/variants";
 import { UNCATEGORIZED_FILTER } from "@/features/admin/product/constants";
 import { recordAudit } from "@/features/admin/audit-log/server";
 import { requirePermission } from "@/features/auth/session";
@@ -60,7 +62,16 @@ export async function GET(request: NextRequest) {
             ? {
                   OR: [
                       { name: { contains: search, mode: "insensitive" } },
-                      { sku: { contains: search, mode: "insensitive" } },
+                      {
+                          variants: {
+                              some: {
+                                  sku: {
+                                      contains: search,
+                                      mode: "insensitive",
+                                  },
+                              },
+                          },
+                      },
                       {
                           description: {
                               contains: search,
@@ -84,6 +95,11 @@ export async function GET(request: NextRequest) {
                             id: true,
                             name: true,
                         },
+                    },
+                    variants: {
+                        where: { deletedAt: null },
+                        orderBy: [{ position: "asc" }, { createdAt: "asc" }],
+                        select: adminVariantSelect,
                     },
                 },
                 // `id` breaks ties so rows with the same createdAt can't
@@ -184,6 +200,12 @@ export async function POST(request: NextRequest) {
             headers: NO_STORE,
         });
     } catch (error) {
+        if (error instanceof AdminProductError) {
+            return json(
+                { message: error.message },
+                { status: error.status, headers: NO_STORE },
+            );
+        }
         log.error("Failed to create product", { error });
         return json(
             { message: "Failed to create product" },

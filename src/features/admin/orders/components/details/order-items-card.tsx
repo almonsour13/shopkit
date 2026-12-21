@@ -24,6 +24,7 @@ import Link from "next/link";
 type Item = {
     id: string;
     productName: string;
+    variantLabel?: string | null;
     productSku: string;
     unitPrice: number;
     quantity: number;
@@ -66,6 +67,12 @@ function ItemRow({ item, showStock }: ItemRowProps) {
                                 {item.productName}
                             </span>
                         )}
+                        {item.variantLabel &&
+                            item.variantLabel !== "Default" && (
+                                <span className="truncate text-xs font-medium text-muted-foreground">
+                                    {item.variantLabel}
+                                </span>
+                            )}
                         <span className="truncate text-xs text-muted-foreground">
                             <span className="font-mono">{item.productSku}</span>
                             {!item.product && " · Product removed"}

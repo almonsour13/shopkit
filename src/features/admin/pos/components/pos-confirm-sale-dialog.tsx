@@ -1,7 +1,10 @@
 "use client";
 
 import type { PosCartLine } from "@/features/admin/pos/lib/pos-cart";
-import { lineTotal } from "@/features/admin/pos/lib/pos-cart";
+import {
+    lineTotal,
+    posLineKey,
+} from "@/features/admin/pos/lib/pos-cart";
 import type { CashEvaluation } from "@/features/admin/pos/lib/pos-payment";
 import { MoneyText } from "@/shared/components/money-text";
 import { Button } from "@/shared/components/ui/button";
@@ -78,9 +81,11 @@ export default function PosConfirmSaleDialog({
                 </DialogHeader>
 
                 <ul className="max-h-64 divide-y overflow-y-auto rounded-md border">
-                    {lines.map(({ product, quantity }) => (
+                    {lines.map((line) => {
+                        const { product, quantity } = line;
+                        return (
                         <li
-                            key={product.id}
+                            key={posLineKey(line)}
                             className="flex items-start justify-between gap-3 px-3 py-2.5 text-sm"
                         >
                             <div className="flex min-w-0 flex-col gap-0.5">
@@ -98,7 +103,8 @@ export default function PosConfirmSaleDialog({
                                 />
                             </span>
                         </li>
-                    ))}
+                        );
+                    })}
                 </ul>
 
                 <div className="flex flex-col gap-2 rounded-md bg-muted/50 px-4 py-3">

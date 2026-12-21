@@ -4,12 +4,13 @@ import OrderLineItem from "@/features/admin/orders/components/shared/order-line-
 import {
     lineTotal,
     maxLineQuantity,
+    posLineKey,
     type PosCartLine,
 } from "@/features/admin/pos/lib/pos-cart";
 
 type PosCartLineItemProps = {
     line: PosCartLine;
-    onQuantityChange: (productId: string, quantity: number) => void;
+    onQuantityChange: (lineKey: string, quantity: number) => void;
 };
 
 export default function PosCartLineItem({
@@ -17,6 +18,7 @@ export default function PosCartLineItem({
     onQuantityChange,
 }: PosCartLineItemProps) {
     const { product, quantity } = line;
+    const key = posLineKey(line);
     const max = maxLineQuantity(product);
     const atMax = quantity >= max;
     const lowStock = product.stocks <= product.lowStockAt;
@@ -24,6 +26,7 @@ export default function PosCartLineItem({
     return (
         <OrderLineItem
             name={product.name}
+            sku={product.sku}
             imageUrl={product.images?.[0] ?? null}
             unitPrice={Number(product.price)}
             quantity={quantity}
@@ -38,8 +41,8 @@ export default function PosCartLineItem({
                     </p>
                 ) : null
             }
-            onQuantityChange={(next) => onQuantityChange(product.id, next)}
-            onRemove={() => onQuantityChange(product.id, 0)}
+            onQuantityChange={(next) => onQuantityChange(key, next)}
+            onRemove={() => onQuantityChange(key, 0)}
         />
     );
 }

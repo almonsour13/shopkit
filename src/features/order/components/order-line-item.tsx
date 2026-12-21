@@ -1,5 +1,11 @@
 "use client";
 
+import type { OrderLine } from "@/features/order/store/order-store";
+import {
+    orderLineKey,
+    orderLinePrice,
+    orderLineStock,
+} from "@/features/order/store/order-store";
 import { Image } from "@/shared/components/image";
 import { MoneyText } from "@/shared/components/money-text";
 import { Button } from "@/shared/components/ui/button";
@@ -9,27 +15,30 @@ import {
 } from "@/shared/components/ui/button-group";
 import { imageSrc } from "@/shared/lib/image";
 import { lineAmount } from "@/shared/lib/money";
-import type { PublicProduct } from "@/shared/types";
 import { Minus, Plus, Trash2 } from "lucide-react";
 import Link from "next/link";
 
 type OrderLineItemProps = {
-    product: PublicProduct;
-    quantity: number;
-    onQuantityChange: (productId: string, quantity: number) => void;
+    line: OrderLine;
+    onQuantityChange: (lineKey: string, quantity: number) => void;
     onNavigate?: () => void;
 };
 
 export default function OrderLineItem({
-    product,
-    quantity,
+    line,
     onQuantityChange,
     onNavigate,
 }: OrderLineItemProps) {
-    const src = imageSrc(product.images?.[0]);
+    const { product, variant, quantity } = line;
+    const key = orderLineKey(line);
+    const src = imageSrc(variant?.imageUrl ?? product.images?.[0]);
     const href = `/products/${product.slug ?? product.id}`;
-    const price = Number(product.price);
-    const atMax = quantity >= product.stocks;
+    const price = orderLinePrice(line);
+    const stock = orderLineStock(line);
+    const atMax = quantity >= stock;
+    const variantLabel =
+        variant && variant.label !== "Default" ? variant.label : null;
+    const name = variantLabel ? `${product.name} (${variantLabel})` : product.name;
 
     return (
         <li className="flex gap-4  p-4">
@@ -63,6 +72,11 @@ export default function OrderLineItem({
                         >
                             {product.name}
                         </Link>
+                        {variantLabel && (
+                            <p className="text-sm text-muted-foreground">
+                                {variantLabel}
+                            </p>
+                        )}
                         <p className="text-sm tabular-nums text-muted-foreground">
                             <MoneyText value={price} /> each
                         </p>
@@ -72,8 +86,8 @@ export default function OrderLineItem({
                         variant="ghost"
                         size="icon"
                         className="-mr-2 -mt-1 size-8 shrink-0 text-muted-foreground hover:text-destructive"
-                        aria-label={`Remove ${product.name}`}
-                        onClick={() => onQuantityChange(product.id, 0)}
+                        aria-label={`Remove ${name}`}
+                        onClick={() => onQuantityChange(key, 0)}
                     >
                         <Trash2 className="size-4" aria-hidden />
                     </Button>
@@ -85,9 +99,9 @@ export default function OrderLineItem({
                             <Button
                                 size="icon"
                                 variant="outline"
-                                aria-label={`Remove one ${product.name}`}
+                                aria-label={`Remove one ${name}`}
                                 onClick={() =>
-                                    onQuantityChange(product.id, quantity - 1)
+                                    onQuantityChange(key, quantity - 1)
                                 }
                             >
                                 <Minus className="size-4" aria-hidden />
@@ -103,10 +117,10 @@ export default function OrderLineItem({
                             <Button
                                 size="icon"
                                 variant="outline"
-                                aria-label={`Add one ${product.name}`}
+                                aria-label={`Add one ${name}`}
                                 disabled={atMax}
                                 onClick={() =>
-                                    onQuantityChange(product.id, quantity + 1)
+                                    onQuantityChange(key, quantity + 1)
                                 }
                             >
                                 <Plus className="size-4" aria-hidden />

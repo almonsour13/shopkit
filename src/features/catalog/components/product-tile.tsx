@@ -8,7 +8,7 @@ import { useOrderStore, useProductInOrder } from "@/features/order";
 import { MoneyText } from "@/shared/components/money-text";
 import { ProductImage } from "@/shared/components/product-image";
 import { Badge } from "@/shared/components/ui/badge";
-import { Button } from "@/shared/components/ui/button";
+import { Button, buttonVariants } from "@/shared/components/ui/button";
 import { formatMoney } from "@/shared/lib/format";
 import { imageSrc } from "@/shared/lib/image";
 import { lineAmount } from "@/shared/lib/money";
@@ -86,6 +86,11 @@ function ProductCardContent({
                     {product.name}
                 </span>
                 <span className="mt-auto pt-1 text-lg font-semibold tabular-nums tracking-tight">
+                    {(product.variantCount ?? 1) > 1 && (
+                        <span className="mr-1 text-xs font-normal text-muted-foreground">
+                            From
+                        </span>
+                    )}
                     <MoneyText value={Number(product.price)} />
                 </span>
             </div>
@@ -99,6 +104,8 @@ export default function ProductTile({ product, className }: ProductTileProps) {
     const inOrder = useProductInOrder(product.id);
     const soldOut = product.stocks <= 0;
     const atMax = !soldOut && inOrder >= product.stocks;
+    const hasOptions = (product.variantCount ?? 1) > 1;
+    const productHref = `/products/${product.slug ?? product.id}`;
 
     const handleAdd = () => {
         addToOrder(product);
@@ -112,12 +119,30 @@ export default function ProductTile({ product, className }: ProductTileProps) {
     return (
         <div className={cn("flex h-full flex-col gap-3", className)}>
             <Link
-                href={`/products/${product.slug ?? product.id}`}
+                href={productHref}
                 className="group flex flex-1 flex-col gap-3 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
             >
                 <ProductCardContent product={product} quantity={inOrder} />
             </Link>
-            <Button
+            {hasOptions ? (
+                <Link
+                    href={productHref}
+                    className={cn(
+                        buttonVariants({ size: "xl" }),
+                        "w-full",
+                        soldOut && "pointer-events-none opacity-50",
+                    )}
+                    aria-label={
+                        soldOut
+                            ? `${product.name} is sold out`
+                            : `Choose options for ${product.name}`
+                    }
+                    aria-disabled={soldOut}
+                >
+                    {soldOut ? "Sold out" : "Choose options"}
+                </Link>
+            ) : (
+                <Button
                 type="button"
                 className="w-full"
                 size="xl"
@@ -145,7 +170,8 @@ export default function ProductTile({ product, className }: ProductTileProps) {
                         Add to order
                     </>
                 )}
-            </Button>
+                </Button>
+            )}
         </div>
     );
 }

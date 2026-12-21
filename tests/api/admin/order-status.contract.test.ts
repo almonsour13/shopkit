@@ -31,6 +31,8 @@ const makeTransaction = ({
             items: [
                 {
                     productId: "product-1",
+                    variantId: "variant-1",
+                    variantLabel: "Default",
                     productName: "Fishing rod",
                     quantity: 2,
                 },
@@ -38,7 +40,7 @@ const makeTransaction = ({
         }),
         updateMany: vi.fn().mockResolvedValue({ count: updateCount }),
     },
-    product: {
+    productVariant: {
         update: insufficientStock
             ? vi.fn().mockRejectedValue(new Prisma.PrismaClientKnownRequestError("Record not found", { code: "P2025", clientVersion: "test" }))
             : vi.fn().mockResolvedValue({ stocks: 8 }),
@@ -72,7 +74,7 @@ describe("PATCH /api/admin/orders/:number/status", () => {
         const response = await patchStatus("APPROVED");
 
         expect(response.status).toBe(409);
-        expect(transaction.product.update).not.toHaveBeenCalled();
+        expect(transaction.productVariant.update).not.toHaveBeenCalled();
         expect(transaction.stockMovement.create).not.toHaveBeenCalled();
     });
 
@@ -85,7 +87,7 @@ describe("PATCH /api/admin/orders/:number/status", () => {
         expect(response.status).toBe(200);
         expect(transaction.stockMovement.create).toHaveBeenCalledWith({
             data: expect.objectContaining({
-                productId: "product-1",
+                variantId: "variant-1",
                 type: "SALE",
                 delta: -2,
                 stockAfter: 8,
@@ -117,7 +119,7 @@ describe("PATCH /api/admin/orders/:number/status", () => {
         const response = await patchStatus("CANCELLED");
 
         expect(response.status).toBe(200);
-        expect(transaction.product.update).not.toHaveBeenCalled();
+        expect(transaction.productVariant.update).not.toHaveBeenCalled();
         expect(transaction.stockMovement.create).not.toHaveBeenCalled();
     });
 
@@ -142,7 +144,7 @@ describe("PATCH /api/admin/orders/:number/status", () => {
                 rejectionReason: "Customer could not be reached.",
             }),
         });
-        expect(transaction.product.update).not.toHaveBeenCalled();
+        expect(transaction.productVariant.update).not.toHaveBeenCalled();
         expect(transaction.stockMovement.create).not.toHaveBeenCalled();
     });
 
@@ -171,7 +173,7 @@ describe("PATCH /api/admin/orders/:number/status", () => {
 
         expect(response.status).toBe(409);
         expect(transaction.order.updateMany).not.toHaveBeenCalled();
-        expect(transaction.product.update).not.toHaveBeenCalled();
+        expect(transaction.productVariant.update).not.toHaveBeenCalled();
     });
 
     it("returns a conflict if another admin changed the order first", async () => {
@@ -181,7 +183,7 @@ describe("PATCH /api/admin/orders/:number/status", () => {
         const response = await patchStatus("APPROVED");
 
         expect(response.status).toBe(409);
-        expect(transaction.product.update).not.toHaveBeenCalled();
+        expect(transaction.productVariant.update).not.toHaveBeenCalled();
         expect(transaction.stockMovement.create).not.toHaveBeenCalled();
     });
 

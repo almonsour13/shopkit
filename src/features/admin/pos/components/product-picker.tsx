@@ -1,11 +1,10 @@
 "use client";
 
+import { useOrderProductOptions } from "@/features/admin/orders/hooks/use-order-product-options";
 import OrderProductPicker from "@/features/admin/orders/components/shared/order-product-picker";
 import { usePosCart } from "@/features/admin/pos/hooks/use-pos-cart";
-import { useProducts } from "@/features/catalog/hooks/use-products";
-import { api } from "@/shared/lib/api";
-import type { Paginated, Product } from "@/shared/types";
-import { useCallback, useMemo } from "react";
+import { posLineKey } from "@/features/admin/pos/lib/pos-cart";
+import { useMemo } from "react";
 
 type ProductPickerProps = {
     cart: ReturnType<typeof usePosCart>;
@@ -22,25 +21,22 @@ export default function ProductPicker({ cart }: ProductPickerProps) {
         setSearch,
         category,
         setCategory,
+        lookupProduct,
         isPending,
         isFetching,
         isError,
         refetch,
-    } = useProducts({ inStock: true });
+    } = useOrderProductOptions();
 
-    // One lookup per render instead of a list scan for every tile.
+    // One lookup per render instead of a list scan for every tile. Keys are
+    // per variant, so each variant shows its own quantity in the order.
     const quantities = useMemo(
-        () => new Map(cart.lines.map((line) => [line.product.id, line.quantity])),
+        () =>
+            new Map(
+                cart.lines.map((line) => [posLineKey(line), line.quantity]),
+            ),
         [cart.lines],
     );
-
-    const lookupProducts = useCallback(async (term: string) => {
-        const { data: found } = await api.get<Paginated<Product>>(
-            "/api/products",
-            { params: { search: term, inStock: true, limit: 10 } },
-        );
-        return found.items;
-    }, []);
 
     return (
         <OrderProductPicker
@@ -60,7 +56,7 @@ export default function ProductPicker({ cart }: ProductPickerProps) {
             onPageChange={setPage}
             onRetry={() => refetch()}
             onAdd={cart.add}
-            lookupProducts={lookupProducts}
+            lookupProducts={lookupProduct}
         />
     );
 }

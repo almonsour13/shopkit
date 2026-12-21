@@ -2,7 +2,10 @@ import { api, errorMessage } from "@/shared/lib/api";
 import type { AdminProduct } from "@/shared/types/product";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { productKeys } from "@/features/admin/product/query-keys";
-import type { ProductFormValues } from "@/features/admin/product/schema";
+import {
+    toAdminProductPayload,
+    type ProductFormValues,
+} from "@/features/admin/product/schema";
 
 const MAX_IMAGES = 8;
 
@@ -34,7 +37,7 @@ export const useAdminProductMutation = () => {
             try {
                 const uploaded = await Promise.all(files.map(uploadImage));
                 const payload = {
-                    ...data,
+                    ...toAdminProductPayload(data),
                     // kept images first, then the new ones; the first is the cover
                     images: [...data.images, ...uploaded].slice(0, MAX_IMAGES),
                 };

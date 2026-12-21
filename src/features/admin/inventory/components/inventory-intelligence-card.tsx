@@ -102,7 +102,14 @@ export default function InventoryIntelligenceCard() {
             )}
             {canManage && selected && (
                 <AddStockDialog
-                    product={selected}
+                    product={{
+                        id: selected.productId,
+                        name: selected.productName,
+                        stocks: selected.stocks,
+                        lowStockAt: selected.lowStockAt,
+                    }}
+                    variantId={selected.variantId}
+                    variantLabel={selected.variantLabel}
                     suggestedQuantity={selected.recommendedRestock}
                     open
                     onOpenChange={(open) => !open && setSelected(null)}

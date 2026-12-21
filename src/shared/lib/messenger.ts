@@ -5,7 +5,20 @@ const page = process.env.NEXT_PUBLIC_MESSENGER_PAGE;
 
 export const MESSENGER_URL = page ? `https://m.me/${page}` : null;
 
-export type OrderItem = { name: string; price: number; quantity: number };
+export type OrderItem = {
+    name: string;
+    /** e.g. "Medium · Black"; omitted for plain products. */
+    variantLabel?: string | null;
+    price: number;
+    quantity: number;
+};
+
+/** "Product (Medium · Black)" unless the variant is the plain default. */
+export function orderItemLabel(item: Pick<OrderItem, "name" | "variantLabel">) {
+    return item.variantLabel && item.variantLabel !== "Default"
+        ? `${item.name} (${item.variantLabel})`
+        : item.name;
+}
 
 export function buildOrderMessage(items: OrderItem[], reference?: string) {
     const total = items.reduce((n, i) => n + i.price * i.quantity, 0);
@@ -16,7 +29,7 @@ export function buildOrderMessage(items: OrderItem[], reference?: string) {
         "",
         ...items.map(
             (i, idx) =>
-                `${idx + 1}. ${i.name} x${i.quantity} - ${formatMoney(i.price * i.quantity)}`,
+                `${idx + 1}. ${orderItemLabel(i)} x${i.quantity} - ${formatMoney(i.price * i.quantity)}`,
         ),
         "",
         `Total: ${formatMoney(total)}`,

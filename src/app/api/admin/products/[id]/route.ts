@@ -1,5 +1,6 @@
 import { recordAudit } from "@/features/admin/audit-log/server";
 import {
+    AdminProductError,
     adminProductMutationSchema,
     findAdminProductByKey,
     updateAdminProduct,
@@ -72,7 +73,11 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
 
     try {
         const { id } = await params;
-        const product = await updateAdminProduct(id, parsed.data);
+        const product = await updateAdminProduct(
+            id,
+            parsed.data,
+            access.admin.id,
+        );
 
         if (!product) {
             return json(
@@ -92,6 +97,12 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
         log.info("Product updated", { productId: product.id, slug: product.slug });
         return json(product, { headers: NO_STORE });
     } catch (error) {
+        if (error instanceof AdminProductError) {
+            return json(
+                { message: error.message },
+                { status: error.status, headers: NO_STORE },
+            );
+        }
         log.error("Failed to update product", { error });
         return json(
             { message: "Failed to update product" },

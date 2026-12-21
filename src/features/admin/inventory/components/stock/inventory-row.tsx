@@ -67,6 +67,7 @@ export default function InventoryRow({ product }: InventoryRowProps) {
     const state = getStockState(product.stocks, product.lowStockAt);
     // units needed to rise above the low-stock threshold
     const need = Math.max(0, product.lowStockAt + 1 - product.stocks);
+    const hasVariantLabel = product.variantLabel !== "Default";
 
     return (
         <TableRow>
@@ -90,6 +91,11 @@ export default function InventoryRow({ product }: InventoryRowProps) {
                             </span>
                         )}
                         <span className="truncate text-xs text-muted-foreground">
+                            {hasVariantLabel && (
+                                <Badge variant="outline" className="mr-1.5">
+                                    {product.variantLabel}
+                                </Badge>
+                            )}
                             <span className="font-mono">{product.sku}</span>
                             {product.category?.name && (
                                 <> · {product.category.name}</>
@@ -150,12 +156,28 @@ export default function InventoryRow({ product }: InventoryRowProps) {
                             </Button>
                         </div>
                         <AddStockDialog
-                            product={product}
+                            product={{
+                                id: product.productId,
+                                name: product.name,
+                                stocks: product.stocks,
+                                lowStockAt: product.lowStockAt,
+                            }}
+                            variantId={product.variantId}
+                            variantLabel={product.variantLabel}
                             open={stockOpen}
                             onOpenChange={setStockOpen}
                         />
                         <StockAuditDialog
-                            product={product}
+                            product={{
+                                id: product.id,
+                                targetId: product.productId,
+                                variantId: product.variantId,
+                                variantLabel: product.variantLabel,
+                                name: product.name,
+                                sku: product.sku,
+                                stocks: product.stocks,
+                                lowStockAt: product.lowStockAt,
+                            }}
                             open={auditOpen}
                             onOpenChange={setAuditOpen}
                         />

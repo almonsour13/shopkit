@@ -5,22 +5,24 @@ export const createWalkInOrderSchema = z.object({
         .array(
             z.object({
                 id: z.string().min(1),
+                variantId: z.string().min(1).optional(),
                 quantity: z.number().int().min(1).max(99),
             }),
         )
         .min(1)
         .max(50)
         .superRefine((items, context) => {
-            const ids = new Set<string>();
+            const keys = new Set<string>();
             items.forEach((item, index) => {
-                if (ids.has(item.id)) {
+                const key = `${item.id}:${item.variantId ?? ""}`;
+                if (keys.has(key)) {
                     context.addIssue({
                         code: "custom",
                         path: [index, "id"],
-                        message: "Each product may only appear once.",
+                        message: "Each product variant may only appear once.",
                     });
                 }
-                ids.add(item.id);
+                keys.add(key);
             });
         }),
     customerName: z.string().trim().max(100).optional(),
@@ -32,6 +34,7 @@ export type CreateWalkInOrderInput = z.infer<typeof createWalkInOrderSchema>;
 const updateOrderItemSchema = z.object({
     orderItemId: z.string().min(1).optional(),
     productId: z.string().min(1).nullable(),
+    variantId: z.string().min(1).nullable().optional(),
     quantity: z.number().int().min(1).max(99),
 });
 
@@ -42,7 +45,7 @@ export const updateOrderSchema = z.object({
         .max(50)
         .superRefine((items, context) => {
             const orderItemIds = new Set<string>();
-            const productIds = new Set<string>();
+            const variantKeys = new Set<string>();
 
             items.forEach((item, index) => {
                 if (item.orderItemId) {
@@ -54,17 +57,19 @@ export const updateOrderSchema = z.object({
                         });
                     }
                     orderItemIds.add(item.orderItemId);
+                    return;
                 }
 
                 if (item.productId) {
-                    if (productIds.has(item.productId)) {
+                    const key = `${item.productId}:${item.variantId ?? ""}`;
+                    if (variantKeys.has(key)) {
                         context.addIssue({
                             code: "custom",
                             path: [index, "productId"],
-                            message: "Each product may only appear once.",
+                            message: "Each product variant may only appear once.",
                         });
                     }
-                    productIds.add(item.productId);
+                    variantKeys.add(key);
                 }
             });
         }),

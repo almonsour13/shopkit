@@ -104,9 +104,14 @@ export default function ProductChangePreview({
     const { control } = useFormContext<ProductFormInput>();
     const values = useWatch({ control });
     const { data: categories } = useAdminCategories();
-    const priceInput = String(values.price ?? "").trim();
-    const costInput = String(values.costPrice ?? "").trim();
-    const price = priceInput === "" ? null : Number(priceInput);
+    const variants = values.variants ?? [];
+    const variantPrices = variants
+        .map((variant) => String(variant?.price ?? "").trim())
+        .filter((text) => text !== "")
+        .map((text) => Number(text))
+        .filter((value) => Number.isFinite(value) && value > 0);
+    const price = variantPrices.length > 0 ? Math.min(...variantPrices) : null;
+    const costInput = String(variants[0]?.costPrice ?? "").trim();
     const cost = costInput === "" ? null : Number(costInput);
     const category = categories?.find((item) => item.id === values.categoryId)?.name;
 

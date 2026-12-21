@@ -18,6 +18,20 @@ import { GET as getProducts } from "@/app/api/products/route";
 
 const request = (url: string) => new NextRequest(`http://localhost${url}`);
 
+const variantRow = (overrides: Record<string, unknown> = {}) => ({
+    id: "variant-1",
+    label: "Default",
+    options: null,
+    price: { toNumber: () => 42.5 },
+    stocks: 7,
+    lowStockAt: 2,
+    isActive: true,
+    deletedAt: null,
+    sku: "SKU-1",
+    position: 0,
+    ...overrides,
+});
+
 describe("public catalog API response contracts", () => {
     beforeEach(() => {
         vi.clearAllMocks();
@@ -67,13 +81,11 @@ describe("public catalog API response contracts", () => {
     });
 
     describe("GET /api/products", () => {
-        it("returns items and pagination metadata, excluding private fields", async () => {
-            const item = {
+        it("returns variant-derived prices and stock without private fields", async () => {
+            const row = {
                 id: "product-1",
                 slug: "daily-pack",
                 name: "Daily Pack",
-                price: { toNumber: () => 42.5 },
-                stocks: 7,
                 images: [{ url: "/uploads/pack.png" }],
                 category: {
                     id: "cat-1",
@@ -81,8 +93,19 @@ describe("public catalog API response contracts", () => {
                     slug: "bags",
                     imageUrl: null,
                 },
+                variants: [
+                    variantRow(),
+                    variantRow({
+                        id: "variant-2",
+                        label: "Large",
+                        options: { Size: "Large" },
+                        price: { toNumber: () => 52.5 },
+                        stocks: 3,
+                        lowStockAt: 5,
+                    }),
+                ],
             };
-            prismaMock.$transaction.mockResolvedValue([[item], 13]);
+            prismaMock.$transaction.mockResolvedValue([[row], 13]);
 
             const response = await getProducts(request("/api/products?page=2&limit=5"));
 
@@ -90,13 +113,31 @@ describe("public catalog API response contracts", () => {
             expect(response.headers.get("cache-control")).toBe("private, no-store");
             const body = await response.json();
             expect(body).toEqual({
-                items: [{ ...item, price: 42.5 }],
+                items: [
+                    {
+                        id: "product-1",
+                        slug: "daily-pack",
+                        name: "Daily Pack",
+                        images: [{ url: "/uploads/pack.png" }],
+                        category: {
+                            id: "cat-1",
+                            name: "Bags",
+                            slug: "bags",
+                            imageUrl: null,
+                        },
+                        price: 42.5,
+                        stocks: 10,
+                        lowStockAt: 2,
+                        variantCount: 2,
+                    },
+                ],
                 meta: { page: 2, limit: 5, total: 13, totalPages: 3 },
             });
             expect(body.items[0]).not.toHaveProperty("costPrice");
+            expect(body.items[0]).not.toHaveProperty("variants");
         });
 
-        it("searches for % and _ literally instead of treating them as wildcards", async () => {
+        it("searches product names, variant SKUs and descriptions literally", async () => {
             prismaMock.$transaction.mockResolvedValue([[], 0]);
 
             await getProducts(request("/api/products?q=100%25_off"));
@@ -106,7 +147,18 @@ describe("public catalog API response contracts", () => {
                     where: expect.objectContaining({
                         OR: [
                             { name: { contains: "100\\%\\_off", mode: "insensitive" } },
-                            { sku: { contains: "100\\%\\_off", mode: "insensitive" } },
+                            {
+                                variants: {
+                                    some: {
+                                        deletedAt: null,
+                                        isActive: true,
+                                        sku: {
+                                            contains: "100\\%\\_off",
+                                            mode: "insensitive",
+                                        },
+                                    },
+                                },
+                            },
                             {
                                 description: {
                                     contains: "100\\%\\_off",
@@ -120,8 +172,8 @@ describe("public catalog API response contracts", () => {
         });
 
         it.each([
-            ["price-asc", [{ price: "asc" }, { id: "asc" }]],
-            ["price-desc", [{ price: "desc" }, { id: "desc" }]],
+            ["price-asc", [{ minPrice: "asc" }, { id: "asc" }]],
+            ["price-desc", [{ minPrice: "desc" }, { id: "desc" }]],
             ["name", [{ name: "asc" }, { id: "asc" }]],
             ["newest", [{ createdAt: "desc" }, { id: "desc" }]],
             ["not-a-sort", [{ createdAt: "desc" }, { id: "desc" }]],
@@ -138,7 +190,7 @@ describe("public catalog API response contracts", () => {
             );
         });
 
-        it("filters the POS catalog to active products with stock", async () => {
+        it("filters the POS catalog to active products with an in-stock variant", async () => {
             prismaMock.$transaction.mockResolvedValue([[], 0]);
 
             const response = await getProducts(request("/api/products?inStock=true"));
@@ -148,7 +200,13 @@ describe("public catalog API response contracts", () => {
                 expect.objectContaining({
                     where: expect.objectContaining({
                         status: "ACTIVE",
-                        stocks: { gt: 0 },
+                        variants: {
+                            some: {
+                                deletedAt: null,
+                                isActive: true,
+                                stocks: { gt: 0 },
+                            },
+                        },
                     }),
                 }),
             );
@@ -167,18 +225,27 @@ describe("public catalog API response contracts", () => {
     });
 
     describe("GET /api/products/[id]", () => {
-        it("serializes detail prices and images to the public response shape", async () => {
+        it("serializes the buyable variants with prices and stock", async () => {
             prismaMock.product.findFirst.mockResolvedValue({
                 id: "product-1",
                 slug: "daily-pack",
                 name: "Daily Pack",
                 description: "A durable everyday bag",
-                price: { toNumber: () => 42.5 },
-                stocks: 7,
-                lowStockAt: 2,
                 featured: true,
                 images: [{ url: "/uploads/one.png" }, { url: "/uploads/two.png" }],
                 category: { id: "cat-1", name: "Bags", slug: "bags", imageUrl: null },
+                variants: [
+                    variantRow({ images: [{ url: "/uploads/one.png" }] }),
+                    variantRow({
+                        id: "variant-2",
+                        label: "Large",
+                        options: { Size: "Large" },
+                        price: { toNumber: () => 50 },
+                        stocks: 2,
+                        lowStockAt: 5,
+                        images: [{ url: "/uploads/two.png" }],
+                    }),
+                ],
             });
 
             const response = await getProduct(request("/api/products/daily-pack"), {
@@ -191,12 +258,35 @@ describe("public catalog API response contracts", () => {
                 slug: "daily-pack",
                 name: "Daily Pack",
                 description: "A durable everyday bag",
-                price: 42.5,
-                stocks: 7,
-                lowStockAt: 2,
                 featured: true,
+                price: 42.5,
+                stocks: 9,
+                lowStockAt: 2,
+                variantCount: 2,
                 images: ["/uploads/one.png", "/uploads/two.png"],
                 category: { id: "cat-1", name: "Bags", slug: "bags", imageUrl: null },
+                variants: [
+                    {
+                        id: "variant-1",
+                        label: "Default",
+                        options: null,
+                        price: 42.5,
+                        stocks: 7,
+                        lowStockAt: 2,
+                        isActive: true,
+                        imageUrl: "/uploads/one.png",
+                    },
+                    {
+                        id: "variant-2",
+                        label: "Large",
+                        options: { Size: "Large" },
+                        price: 50,
+                        stocks: 2,
+                        lowStockAt: 5,
+                        isActive: true,
+                        imageUrl: "/uploads/two.png",
+                    },
+                ],
             });
         });
 

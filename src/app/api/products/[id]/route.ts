@@ -1,4 +1,7 @@
-import { findStoreProductByIdOrSlug } from "@/features/catalog/server";
+import {
+    findStoreProductByIdOrSlug,
+    serializeStoreProductDetail,
+} from "@/features/catalog/server";
 import { json } from "@/server/infrastructure/http";
 import { logger } from "@/server/infrastructure/logger";
 import { NextRequest } from "next/server";
@@ -21,13 +24,7 @@ export async function GET(_request: NextRequest, { params }: RouteContext) {
             return json({ message: "Product not found" }, 404);
         }
 
-        const { price, images, ...rest } = product;
-
-        return json({
-            ...rest,
-            price: price.toNumber(),
-            images: images.map((image) => image.url), // string[], as the UI expects
-        });
+        return json(serializeStoreProductDetail(product));
     } catch (error) {
         log.error("Failed to load product", { error });
 

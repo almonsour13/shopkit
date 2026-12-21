@@ -1,6 +1,7 @@
 import {
     reconcileOrder,
     type CheckoutLine,
+    type FreshProduct,
 } from "@/features/order/lib/reconcile-order";
 import { useOrderStore } from "@/features/order/store/order-store";
 import { lineAmount, sumAmounts } from "@/shared/lib/money";
@@ -9,14 +10,7 @@ import { useMutation } from "@tanstack/react-query";
 import { isAxiosError } from "axios";
 import { toast } from "sonner";
 
-type ValidateResponse = {
-    products: {
-        id: string;
-        name: string;
-        price: number | string;
-        stocks: number;
-    }[];
-};
+type ValidateResponse = { products: FreshProduct[] };
 
 export type CheckoutItem = CheckoutLine;
 
@@ -47,7 +41,13 @@ export function useCheckoutPreparation({
 }: UseCheckoutPreparationOptions) {
     const replaceLines = useOrderStore((state) => state.replaceLines);
     const validateOrder = useMutation({
-        mutationFn: (items: { id: string; quantity: number }[]) =>
+        mutationFn: (
+            items: {
+                id: string;
+                variantId: string | null;
+                quantity: number;
+            }[],
+        ) =>
             api
                 .post<ValidateResponse>("/api/order/validate", { items })
                 .then((response) => response.data),
@@ -61,6 +61,7 @@ export function useCheckoutPreparation({
             const { products } = await validateOrder.mutateAsync(
                 current.map((line) => ({
                     id: line.product.id,
+                    variantId: line.variant?.id ?? null,
                     quantity: line.quantity,
                 })),
             );

@@ -37,7 +37,9 @@ export async function GET(
         }
 
         const movements = await prisma.stockMovement.findMany({
-            where: { productId: product.id },
+            where: {
+                variant: { productId: product.id },
+            },
             orderBy: [{ createdAt: "desc" }, { id: "desc" }], // id breaks ties
             take: limit,
             select: {
@@ -48,10 +50,17 @@ export async function GET(
                 note: true,
                 createdAt: true,
                 createdBy: { select: { name: true } },
+                variant: { select: { id: true, label: true } },
             },
         });
 
-        return json(movements);
+        return json(
+            movements.map(({ variant, ...movement }) => ({
+                ...movement,
+                variantId: variant.id,
+                variantLabel: variant.label,
+            })),
+        );
     } catch (e) {
         log.error("Failed to load stock movements", { error: e, productKey: key });
         return json({ message: "Something went wrong" }, 500);
