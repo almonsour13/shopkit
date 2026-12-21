@@ -62,8 +62,7 @@ export default function SalesMetrics() {
                 <ErrorState
                     message={errorMessage(error)}
                     onRetry={() => refetch()}
-                    retrySize="sm"
-                    className="gap-2 rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm"
+                    variant="compact"
                 />
             </section>
         );

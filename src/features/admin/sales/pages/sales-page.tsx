@@ -111,6 +111,7 @@ export default function SalesPage() {
                     <ErrorState
                         message={errorMessage(error)}
                         onRetry={() => refetch()}
+                        variant="panel"
                     />
                 ) : data && data.length > 0 ? (
                     <SalesTable

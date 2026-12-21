@@ -93,7 +93,7 @@ export default function SaleDetailsPage() {
                                 : "Couldn't load this sale."
                         }
                         onRetry={() => refetch()}
-                        className="p-0"
+                        variant="panel"
                     />
                 ) : (
                     <>

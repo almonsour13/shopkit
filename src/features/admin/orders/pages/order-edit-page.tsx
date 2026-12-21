@@ -59,7 +59,7 @@ export default function OrderEditPage() {
                                 : "Couldn't load this order."
                         }
                         onRetry={() => refetch()}
-                        className="p-0"
+                        variant="panel"
                     />
                 ) : !isOrderEditable(order.status) ? (
                     <StatusPanel

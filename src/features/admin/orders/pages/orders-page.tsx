@@ -66,6 +66,7 @@ export default function OrdersPage() {
                     <ErrorState
                         message={errorMessage(error)}
                         onRetry={() => refetch()}
+                        variant="panel"
                     />
                 ) : data && data.length > 0 ? (
                     <OrdersTable

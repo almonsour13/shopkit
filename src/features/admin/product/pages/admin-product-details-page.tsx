@@ -69,7 +69,7 @@ export default function AdminProductDetailsPage() {
                     <ErrorState
                         message="Couldn't load this product."
                         onRetry={() => refetch()}
-                        className="flex-row items-center"
+                        variant="panel"
                     />
                 ) : (
                     <>

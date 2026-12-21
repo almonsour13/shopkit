@@ -15,12 +15,14 @@ export default function ProductsTable({
     products,
     page,
     totalPages,
+    total,
     isFetching,
     onPageChange,
 }: {
     products: AdminProductListItem[];
     page: number;
     totalPages: number;
+    total?: number;
     isFetching: boolean;
     onPageChange: (page: number) => void;
 }) {
@@ -60,6 +62,7 @@ export default function ProductsTable({
             <TablePagination
                 page={page}
                 totalPages={totalPages}
+                total={total}
                 isFetching={isFetching}
                 onPageChange={onPageChange}
             />

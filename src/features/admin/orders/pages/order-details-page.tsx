@@ -47,7 +47,6 @@ export default function OrderDetailsPage() {
             </AdminPageHeader>
 
             <AdminPageContent>
-                {/* Reset standalone ErrorState padding inside AdminPageContent. */}
                 {isPending ? (
                     <OrderDetailsSkeleton />
                 ) : isNotFound ? (
@@ -70,7 +69,7 @@ export default function OrderDetailsPage() {
                                 : "Couldn't load this order."
                         }
                         onRetry={() => refetch()}
-                        className="p-0"
+                        variant="panel"
                     />
                 ) : (
                     <>

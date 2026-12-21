@@ -70,6 +70,7 @@ export default function AdminInventoryPage() {
                 <ErrorState
                     message={errorMessage(error)}
                     onRetry={() => refetch()}
+                    variant="panel"
                 />
             ) : items.length > 0 ? (
                 <InventoryTable

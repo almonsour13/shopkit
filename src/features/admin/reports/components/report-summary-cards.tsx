@@ -37,8 +37,7 @@ export default function ReportSummaryCards({
             <ErrorState
                 message={errorMessage(query.error)}
                 onRetry={() => query.refetch()}
-                retrySize="sm"
-                className="gap-2 rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm"
+                variant="compact"
             />
         );
     }

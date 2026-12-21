@@ -95,40 +95,42 @@ export default function AdminUsersPage({ currentUserId }: AdminUsersPageProps) {
                 )}
             </AdminPageHeader>
             <AdminPageContent>
+                <div className="flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between">
+                    <SearchInput
+                        search={search}
+                        onSearchChange={setSearch}
+                        label="Search users"
+                        placeholder="Search by name or username..."
+                        className="w-full lg:max-w-sm"
+                    />
+                    <div className="flex flex-wrap items-center gap-2">
+                        <FilterDropdown
+                            label="Filter by role"
+                            value={roleFilter}
+                            items={roleItems}
+                            onChange={setRoleFilter}
+                            align="end"
+                        />
+                        <FilterDropdown
+                            label="Filter by status"
+                            value={statusFilter}
+                            items={STATUS_ITEMS}
+                            onChange={setStatusFilter}
+                            align="end"
+                        />
+                    </div>
+                </div>
+
                 {isPending ? (
-                    <TableSkeleton label="Loading users" />
+                    <TableSkeleton label="Loading users..." />
                 ) : isError ? (
                     <ErrorState
                         message={errorMessage(error)}
                         onRetry={() => refetch()}
+                        variant="panel"
                     />
                 ) : (
                     <>
-                        <div className="flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between">
-                            <SearchInput
-                                search={search}
-                                onSearchChange={setSearch}
-                                label="Search users"
-                                placeholder="Search by name or username..."
-                                className="w-full lg:max-w-sm"
-                            />
-                            <div className="flex flex-wrap items-center gap-2">
-                                <FilterDropdown
-                                    label="Filter by role"
-                                    value={roleFilter}
-                                    items={roleItems}
-                                    onChange={setRoleFilter}
-                                    align="end"
-                                />
-                                <FilterDropdown
-                                    label="Filter by status"
-                                    value={statusFilter}
-                                    items={STATUS_ITEMS}
-                                    onChange={setStatusFilter}
-                                    align="end"
-                                />
-                            </div>
-                        </div>
 
                         <p className="text-sm text-muted-foreground">
                             <span className="font-medium text-foreground tabular-nums">

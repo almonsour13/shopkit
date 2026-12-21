@@ -47,11 +47,12 @@ export default function AdminRolesPage() {
             </AdminPageHeader>
             <AdminPageContent>
                 {isPending ? (
-                    <TableSkeleton label="Loading roles" />
+                    <TableSkeleton label="Loading roles..." />
                 ) : isError ? (
                     <ErrorState
                         message={errorMessage(error)}
                         onRetry={() => refetch()}
+                        variant="panel"
                     />
                 ) : roles.length === 0 ? (
                     <EmptyState

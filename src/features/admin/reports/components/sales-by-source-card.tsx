@@ -3,6 +3,7 @@
 import DashboardCard from "@/shared/components/dashboard-card"; // moved to shared
 import { useAdminReports } from "@/features/admin/reports/hooks/use-admin-reports";
 import { MoneyText } from "@/shared/components/money-text";
+import { cn } from "@/shared/lib/utils";
 
 const SOURCES = {
     ONLINE: { label: "Online", color: "bg-chart-2" },
@@ -57,7 +58,10 @@ export default function SalesBySourceCard({
                             >
                                 <div className="flex min-w-0 items-center gap-3">
                                     <span
-                                        className={`size-2.5 shrink-0 rounded-full ${color}`}
+                                        className={cn(
+                                            "size-2.5 shrink-0 rounded-full",
+                                            color,
+                                        )}
                                         aria-hidden
                                     />
                                     <div className="min-w-0">

@@ -1,6 +1,11 @@
 "use client";
 
-import { AdminPage, AdminPageContent, AdminPageHeader } from "@/features/admin";
+import {
+    AdminHeaderAction,
+    AdminPage,
+    AdminPageContent,
+    AdminPageHeader,
+} from "@/features/admin";
 import InventoryAttentionCard from "@/features/admin/dashboard/components/inventory-attention-card";
 import MetricsGrid from "@/features/admin/dashboard/components/metrics-grid";
 import RecentOrdersCard from "@/features/admin/dashboard/components/recent-orders-card";
@@ -8,9 +13,7 @@ import RecentStockActivityCard from "@/features/admin/dashboard/components/recen
 import SalesTrendCard from "@/features/admin/dashboard/components/sales-trend-card";
 import type { SalesRange } from "@/features/admin/dashboard/hooks/use-sales-trend";
 import { useHasPermission } from "@/features/auth";
-import { Button, buttonVariants } from "@/shared/components/ui/button";
-import { Plus } from "lucide-react";
-import Link from "next/link";
+import { Button } from "@/shared/components/ui/button";
 import { useState } from "react";
 
 const RANGES: SalesRange[] = [7, 30, 90];
@@ -25,18 +28,9 @@ export default function AdminDashboardPage() {
         <AdminPage>
             <AdminPageHeader title="Dashboard">
                 <h1>Dashboard</h1>
-                <div className="ml-auto flex shrink-0 items-center gap-2">
-                    {canUsePos && (
-                        <Link
-                            href="/admin/pos"
-                            aria-label="New sale"
-                            className={buttonVariants({ size: "xl" })}
-                        >
-                            <span className="hidden sm:block">New sale</span>
-                            <Plus className="size-5" aria-hidden />
-                        </Link>
-                    )}
-                </div>
+                {canUsePos && (
+                    <AdminHeaderAction label="New sale" href="/admin/pos" />
+                )}
             </AdminPageHeader>
 
             <AdminPageContent contentClassName="gap-4 py-6 sm:py-8">

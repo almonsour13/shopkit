@@ -34,15 +34,9 @@ export default function AdminProductsPage() {
         setCategory,
         status,
         setStatus,
+        reset,
+        hasFilters,
     } = useAdminProducts();
-
-    const hasFilters = Boolean(search) || Boolean(category) || status !== "ALL";
-
-    const clearFilters = () => {
-        setSearch("");
-        setCategory("");
-        setStatus("ALL");
-    };
 
     return (
         <AdminPage>
@@ -69,12 +63,14 @@ export default function AdminProductsPage() {
                     <ErrorState
                         message={errorMessage(error)}
                         onRetry={() => refetch()}
+                        variant="panel"
                     />
                 ) : data && data.length > 0 ? (
                     <ProductsTable
                         products={data}
                         page={meta?.page ?? page}
                         totalPages={meta?.totalPages ?? 1}
+                        total={meta?.total}
                         isFetching={isFetching}
                         onPageChange={setPage}
                     />
@@ -82,7 +78,7 @@ export default function AdminProductsPage() {
                     <ProductsEmptyState
                         search={search}
                         hasFilters={hasFilters}
-                        onClear={clearFilters}
+                        onClear={reset}
                     />
                 )}
             </AdminPageContent>

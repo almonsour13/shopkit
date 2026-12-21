@@ -64,28 +64,34 @@ export default function AdminCategoriesPage() {
                 )}
             </AdminPageHeader>
             <AdminPageContent>
+                <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                    <SearchInput
+                        search={search}
+                        onSearchChange={setSearch}
+                        label="Search categories"
+                        placeholder="Search categories or slugs..."
+                        className="w-full sm:max-w-sm"
+                    />
+                    {categories && (
+                        <p className="text-sm text-muted-foreground tabular-nums">
+                            {normalizedSearch
+                                ? `${filteredRows.length} of ${rows.length}`
+                                : rows.length}{" "}
+                            {rows.length === 1 ? "category" : "categories"}
+                        </p>
+                    )}
+                </div>
+
                 {isPending ? (
-                    <TableSkeleton label="Loading categories" />
+                    <TableSkeleton label="Loading categories..." />
                 ) : isError ? (
                     <ErrorState
                         message={errorMessage(error)}
                         onRetry={() => refetch()}
+                        variant="panel"
                     />
                 ) : (
                     <>
-                        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                            <SearchInput
-                                search={search}
-                                onSearchChange={setSearch}
-                                label="Search categories"
-                                placeholder="Search categories or slugs..."
-                                className="w-full sm:max-w-sm"
-                            />
-                            <p className="text-sm text-muted-foreground">
-                                {rows.length}{" "}
-                                {rows.length === 1 ? "category" : "categories"}
-                            </p>
-                        </div>
 
                         {uncategorized > 0 && (
                             <p className="rounded-lg border bg-card p-3 text-sm">

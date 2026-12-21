@@ -42,8 +42,7 @@ export default function MetricsGrid({ days }: { days: 7 | 30 | 90 }) {
             <ErrorState
                 message={errorMessage(error)}
                 onRetry={() => refetch()}
-                retrySize="sm"
-                className="gap-2 rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm"
+                variant="compact"
             />
         );
     }

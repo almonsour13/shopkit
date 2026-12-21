@@ -48,28 +48,29 @@ export default function AdminAuditLogPage() {
                 <h1>Audit log</h1>
             </AdminPageHeader>
             <AdminPageContent>
+                <AuditLogFilters
+                    search={search}
+                    onSearchChange={setSearch}
+                    category={category}
+                    onCategoryChange={setCategory}
+                    action={action}
+                    onActionChange={setAction}
+                    range={range}
+                    onRangeChange={setRange}
+                    hasFilters={hasFilters}
+                    onClear={reset}
+                />
+
                 {isPending ? (
-                    <TableSkeleton label="Loading audit log" />
+                    <TableSkeleton label="Loading audit log..." />
                 ) : isError ? (
                     <ErrorState
                         message={errorMessage(error)}
                         onRetry={() => refetch()}
+                        variant="panel"
                     />
                 ) : (
                     <>
-                        <AuditLogFilters
-                            search={search}
-                            onSearchChange={setSearch}
-                            category={category}
-                            onCategoryChange={setCategory}
-                            action={action}
-                            onActionChange={setAction}
-                            range={range}
-                            onRangeChange={setRange}
-                            hasFilters={hasFilters}
-                            onClear={reset}
-                        />
-
                         {meta && (
                             <p className="text-sm text-muted-foreground">
                                 <span className="font-medium text-foreground tabular-nums">
