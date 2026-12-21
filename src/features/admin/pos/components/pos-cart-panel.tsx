@@ -1,5 +1,6 @@
 "use client";
 
+import type { PaymentMethod } from "@/features/admin/orders/constants";
 import PosCartLineItem from "@/features/admin/pos/components/pos-cart-line-item";
 import PosClearDialog from "@/features/admin/pos/components/pos-clear-dialog";
 import PosConfirmSaleDialog from "@/features/admin/pos/components/pos-confirm-sale-dialog";
@@ -26,11 +27,13 @@ export type PosCartPanelProps = {
     total: number;
     customerName: string;
     note: string;
-    cashReceived: string; // new: optional cash calculator input
+    paymentMethod: PaymentMethod;
+    cashReceived: string;
     isPending: boolean;
     errorMessage?: string;
     onCustomerNameChange: (value: string) => void;
     onNoteChange: (value: string) => void;
+    onPaymentMethodChange: (method: PaymentMethod) => void;
     onCashReceivedChange: (value: string) => void;
     onQuantityChange: (lineKey: string, quantity: number) => void;
     onClear: () => void;
@@ -43,11 +46,13 @@ export default function PosCartPanel({
     total,
     customerName,
     note,
+    paymentMethod,
     cashReceived,
     isPending,
     errorMessage,
     onCustomerNameChange,
     onNoteChange,
+    onPaymentMethodChange,
     onCashReceivedChange,
     onQuantityChange,
     onClear,
@@ -57,7 +62,11 @@ export default function PosCartPanel({
     const [confirmingSale, setConfirmingSale] = useState(false); // new: review step before the sale is recorded
     const empty = lines.length === 0;
 
-    const cash = evaluateCash(total, cashReceived);
+    // only cash has an amount to check; other methods never block the sale
+    const cash = evaluateCash(
+        total,
+        paymentMethod === "CASH" ? cashReceived : "",
+    );
     // cash is optional, but a typed amount that doesn't cover the total blocks the sale
     const canComplete = !empty && !isPending && canCompleteWithCash(cash);
 
@@ -127,8 +136,10 @@ export default function PosCartPanel({
                 {!empty && (
                     <PosPayment
                         total={total}
+                        paymentMethod={paymentMethod}
                         cashReceived={cashReceived}
                         evaluation={cash}
+                        onPaymentMethodChange={onPaymentMethodChange}
                         onCashReceivedChange={onCashReceivedChange}
                     />
                 )}

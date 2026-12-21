@@ -1,27 +1,28 @@
 "use client";
 
-import type { StockState } from "@/shared/types/stock-state";
+import { useDashboardMetrics } from "@/features/admin/dashboard/hooks/use-dashboard-metrics";
+import { useHasPermission } from "@/features/auth";
 import { ErrorState } from "@/shared/components/error-state";
+import { MoneyText } from "@/shared/components/money-text";
 import { StatBlock } from "@/shared/components/stat-block";
 import { Skeleton } from "@/shared/components/ui/skeleton";
 import { errorMessage } from "@/shared/lib/api";
-import { MoneyText } from "@/shared/components/money-text";
-import type { ReactNode } from "react";
+import type { StockState } from "@/shared/types/stock-state";
 import {
     AlertTriangle,
     Banknote,
     ClipboardCheck,
     ShoppingBag,
 } from "lucide-react";
-import { useDashboardMetrics } from "@/features/admin/dashboard/hooks/use-dashboard-metrics";
-import { useHasPermission } from "@/features/auth";
+import type { ReactNode } from "react";
 
 const GRID = "grid grid-cols-2 gap-2 md:gap-4 lg:grid-cols-4";
 
 type MetricState = Exclude<StockState, "ok">;
 
 export default function MetricsGrid({ days }: { days: 7 | 30 | 90 }) {
-    const { data, isPending, isError, error, refetch } = useDashboardMetrics(days);
+    const { data, isPending, isError, error, refetch } =
+        useDashboardMetrics(days);
     const canViewSales = useHasPermission("sales.view");
     const canViewOrders = useHasPermission("orders.view");
     const canViewInventory = useHasPermission("inventory.view");
@@ -86,8 +87,7 @@ export default function MetricsGrid({ days }: { days: 7 | 30 | 90 }) {
         {
             label: "Low stock",
             value: data.attention,
-            detail:
-                data.out > 0 ? `${data.out} out of stock` : "Running low",
+            detail: data.out > 0 ? `${data.out} out of stock` : "Running low",
             href: canViewInventory ? "/admin/inventory" : undefined,
             icon: AlertTriangle,
             tone:

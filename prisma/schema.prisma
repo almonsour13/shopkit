@@ -31,6 +31,14 @@ enum OrderSource {
   WALK_IN
 }
 
+// How a walk-in sale was paid at the counter.
+enum PaymentMethod {
+  CASH
+  EWALLET
+  CARD
+  OTHER
+}
+
 enum StockMovementType {
   RESTOCK
   ADJUSTMENT
@@ -290,6 +298,16 @@ model Order {
   customerName    String? @db.VarChar(100)
   customerContact String? @db.VarChar(200) // Messenger name, phone, etc.
   note            String? @db.VarChar(500) // delivery or pickup notes
+
+  // Walk-in payment details, recorded by the POS. Online orders leave these null.
+  paymentMethod  PaymentMethod?
+  amountTendered Decimal?       @db.Decimal(12, 2) // cash handed over (CASH only)
+  changeGiven    Decimal?       @db.Decimal(12, 2)
+
+  // Sent by the POS with every sale attempt. A retry of the same attempt
+  // (double click, timeout, flaky network) returns the first order instead of
+  // recording a second sale and taking stock out twice.
+  clientRequestId String? @unique @db.VarChar(64)
 
   items          OrderItem[]
   stockMovements StockMovement[]

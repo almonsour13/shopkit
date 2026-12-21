@@ -1,5 +1,6 @@
 "use client";
 
+import { PAYMENT_METHOD_LABELS } from "@/features/admin/orders/constants";
 import {
     buildReceiptText,
     type SaleReceipt,
@@ -116,6 +117,10 @@ export default function PosSaleSuccess({
                                 <dd className="truncate">{customerName.trim()}</dd>
                             </div>
                         )}
+                        <div className="flex justify-between gap-4">
+                            <dt className="text-muted-foreground">Payment</dt>
+                            <dd>{PAYMENT_METHOD_LABELS[receipt.paymentMethod]}</dd>
+                        </div>
                         {cashReceived !== null && (
                             <div className="flex justify-between gap-4">
                                 <dt className="text-muted-foreground">Cash received</dt>

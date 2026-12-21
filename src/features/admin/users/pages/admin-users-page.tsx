@@ -131,7 +131,6 @@ export default function AdminUsersPage({ currentUserId }: AdminUsersPageProps) {
                     />
                 ) : (
                     <>
-
                         <p className="text-sm text-muted-foreground">
                             <span className="font-medium text-foreground tabular-nums">
                                 {activeCount}

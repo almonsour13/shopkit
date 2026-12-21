@@ -16,6 +16,19 @@ export const ORDER_SOURCE_LABELS = {
 
 export type OrderSource = keyof typeof ORDER_SOURCE_LABELS;
 
+export const PAYMENT_METHOD_LABELS = {
+    CASH: "Cash",
+    EWALLET: "E-wallet",
+    CARD: "Card",
+    OTHER: "Other",
+} as const;
+
+export type PaymentMethod = keyof typeof PAYMENT_METHOD_LABELS;
+
+export const PAYMENT_METHODS = Object.keys(
+    PAYMENT_METHOD_LABELS,
+) as PaymentMethod[];
+
 export const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
     PENDING: "Pending",
     APPROVED: "Approved",

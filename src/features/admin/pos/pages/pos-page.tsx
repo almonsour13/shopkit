@@ -12,6 +12,7 @@ import type { SaleReceipt } from "@/features/admin/pos/lib/pos-receipt";
 import { errorMessage } from "@/shared/lib/api";
 import { dateFormat } from "@/shared/lib/format";
 import { useState } from "react";
+import { PaymentMethod } from "../../orders/constants";
 import PosSaleSuccess from "../components/pos-sale-success-dialog";
 
 export default function PosPage() {
@@ -23,6 +24,7 @@ export default function PosPage() {
     const [completedOrder, setCompletedOrder] = useState<SaleReceipt | null>(
         null,
     );
+    const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("CASH");
 
     // One reset for "New sale" and "Clear", which used to repeat these lines.
     const resetSale = () => {
@@ -66,6 +68,7 @@ export default function PosPage() {
                         customerName: customerName.trim(),
                         cashReceived: cash.received,
                         change: cash.state === "change" ? cash.amount : 0,
+                        paymentMethod,
                     });
                 },
             },
@@ -107,12 +110,16 @@ export default function PosPage() {
                             ? errorMessage(createOrder.error)
                             : undefined
                     }
+                    paymentMethod={paymentMethod}
                     onCustomerNameChange={setCustomerName}
                     onNoteChange={setNote}
                     onCashReceivedChange={setCashReceived}
                     onQuantityChange={cart.setQuantity}
                     onClear={resetSale}
                     onComplete={completeSale}
+                    onPaymentMethodChange={(value) => {
+                        setPaymentMethod(value);
+                    }}
                 />
             </div>
         </AdminPage>

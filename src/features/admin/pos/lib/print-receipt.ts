@@ -1,3 +1,4 @@
+import { PAYMENT_METHOD_LABELS } from "@/features/admin/orders/constants";
 import type { SaleReceipt } from "@/features/admin/pos/lib/pos-receipt";
 import { formatMoney } from "@/shared/lib/format";
 
@@ -43,12 +44,13 @@ export function buildReceiptHtml(
 
     const customer = receipt.customerName?.trim();
     const payment =
-        receipt.cashReceived === null
+        row("Payment", escapeHtml(PAYMENT_METHOD_LABELS[receipt.paymentMethod])) +
+        (receipt.cashReceived === null
             ? ""
             : row("Cash", escapeHtml(formatMoney(receipt.cashReceived))) +
               (receipt.change > 0
                   ? row("Change", escapeHtml(formatMoney(receipt.change)))
-                  : "");
+                  : ""));
 
     return `<!doctype html>
 <html>

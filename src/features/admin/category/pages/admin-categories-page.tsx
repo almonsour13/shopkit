@@ -92,7 +92,6 @@ export default function AdminCategoriesPage() {
                     />
                 ) : (
                     <>
-
                         {uncategorized > 0 && (
                             <p className="rounded-lg border bg-card p-3 text-sm">
                                 <span className="font-medium tabular-nums">

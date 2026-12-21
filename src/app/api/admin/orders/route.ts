@@ -2,6 +2,7 @@ import { ORDER_STATUSES } from "@/features/admin/orders/constants";
 import { createWalkInOrderSchema } from "@/features/admin/orders/schema";
 import {
     createWalkInOrder,
+    WalkInOrderPaymentError,
     WalkInOrderSelectionError,
     WalkInOrderStockConflict,
 } from "@/features/admin/orders/server";
@@ -142,14 +143,31 @@ export async function POST(request: Request) {
     }
 
     try {
-        const order = await createWalkInOrder(parsed.data, access.admin.id);
+        const { replayed, ...order } = await createWalkInOrder(
+            parsed.data,
+            access.admin.id,
+        );
+        if (replayed) {
+            log.info("Walk-in sale replayed", { orderNumber: order.number });
+            return json(order, { status: 200, headers: NO_STORE });
+        }
         log.info("Walk-in sale completed", {
             orderNumber: order.number,
             itemCount: parsed.data.items.length,
             total: order.total,
+            paymentMethod: order.paymentMethod,
         });
         return json(order, { status: 201, headers: NO_STORE });
     } catch (error) {
+        if (error instanceof WalkInOrderPaymentError) {
+            return json(
+                {
+                    message: error.message,
+                    fieldErrors: { amountTendered: [error.message] },
+                },
+                { status: 400, headers: NO_STORE },
+            );
+        }
         if (
             error instanceof WalkInOrderStockConflict ||
             error instanceof WalkInOrderSelectionError

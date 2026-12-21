@@ -45,7 +45,9 @@ export default function OrderEditPage() {
                         action={
                             <Link
                                 href="/admin/orders"
-                                className={buttonVariants({ variant: "outline" })}
+                                className={buttonVariants({
+                                    variant: "outline",
+                                })}
                             >
                                 Back to orders
                             </Link>

@@ -55,7 +55,15 @@ export default function OrdersPage() {
                     {date && (
                         <div className="flex items-center justify-between gap-3 rounded-md bg-muted px-3 py-2 text-sm">
                             <span>Orders created on {date}</span>
-                            <Link href="/admin/orders" className={buttonVariants({ variant: "outline", size: "sm" })}>Clear date</Link>
+                            <Link
+                                href="/admin/orders"
+                                className={buttonVariants({
+                                    variant: "outline",
+                                    size: "sm",
+                                })}
+                            >
+                                Clear date
+                            </Link>
                         </div>
                     )}
                 </div>

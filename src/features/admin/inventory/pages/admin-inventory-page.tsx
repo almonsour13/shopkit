@@ -1,26 +1,23 @@
 "use client";
 
-import InventoryEmptyState from "@/features/admin/inventory/components/stock/inventory-empty-state";
-import InventoryIntelligenceCard from "@/features/admin/inventory/components/inventory-intelligence-card";
-import InventoryFilterTabs from "@/features/admin/inventory/components/stock/inventory-filter-tabs";
-import InventoryTable from "@/features/admin/inventory/components/stock/inventory-table";
-import { useAdminInventory } from "@/features/admin/inventory/hooks/use-admin-inventory";
-import { useExportAdminInventory } from "@/features/admin/inventory/hooks/use-export-admin-inventory";
+import StockMovementTypeTabs from "@/features/admin/inventory/components/movements/stock-movement-type-tabs";
+import StockMovementsTable from "@/features/admin/inventory/components/movements/stock-movements-table";
+import { useAdminStockMovements } from "@/features/admin/inventory/hooks/use-admin-stock-movements";
+import { EmptyState } from "@/shared/components/empty-state";
 import { ErrorState } from "@/shared/components/error-state";
 import { SearchInput } from "@/shared/components/search-input";
 import { TableSkeleton } from "@/shared/components/table-skeleton";
-import { Button } from "@/shared/components/ui/button";
+import { Button, buttonVariants } from "@/shared/components/ui/button";
 import { errorMessage } from "@/shared/lib/api";
-import { Download, LoaderCircle } from "lucide-react";
+import { COMMON_COPY } from "@/shared/lib/copy";
+import Link from "next/link";
 
-export default function AdminInventoryPage() {
-    const { mutate: exportInventory, isPending: isExporting } =
-        useExportAdminInventory();
+export default function AdminStockMovementsPage() {
     const {
         items,
         meta,
-        filter,
-        setFilter,
+        type,
+        setType,
         search,
         setSearch,
         page,
@@ -32,40 +29,17 @@ export default function AdminInventoryPage() {
         isError,
         error,
         refetch,
-    } = useAdminInventory();
+    } = useAdminStockMovements();
 
     return (
         <div className="flex flex-1 flex-col gap-4">
-            <InventoryIntelligenceCard />
             <div className="flex flex-col gap-2">
-                <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                    <SearchInput search={search} onSearchChange={setSearch} />
-                    <Button
-                        type="button"
-                        variant="outline"
-                        size="xl"
-                        title="Download the inventory list for the current filters as a CSV file"
-                        disabled={isExporting}
-                        onClick={() => exportInventory({ filter, search })}
-                        className="shrink-0"
-                    >
-                        {isExporting ? (
-                            <LoaderCircle
-                                data-icon="inline-start"
-                                aria-hidden
-                                className="animate-spin"
-                            />
-                        ) : (
-                            <Download data-icon="inline-start" aria-hidden />
-                        )}
-                        {isExporting ? "Preparing CSV..." : "Export CSV"}
-                    </Button>
-                </div>
-                <InventoryFilterTabs value={filter} onChange={setFilter} />
+                <SearchInput search={search} onSearchChange={setSearch} />
+                <StockMovementTypeTabs value={type} onChange={setType} />
             </div>
 
             {isPending ? (
-                <TableSkeleton label="Loading inventory..." />
+                <TableSkeleton label="Loading stock movements..." />
             ) : isError ? (
                 <ErrorState
                     message={errorMessage(error)}
@@ -73,7 +47,7 @@ export default function AdminInventoryPage() {
                     variant="panel"
                 />
             ) : items.length > 0 ? (
-                <InventoryTable
+                <StockMovementsTable
                     items={items}
                     page={meta?.page ?? page}
                     totalPages={meta?.totalPages ?? 1}
@@ -82,11 +56,30 @@ export default function AdminInventoryPage() {
                     onPageChange={setPage}
                 />
             ) : (
-                <InventoryEmptyState
-                    search={search}
-                    filter={filter}
-                    hasFilters={hasFilters}
-                    onClear={reset}
+                <EmptyState
+                    title={
+                        hasFilters
+                            ? search
+                                ? `No movements match "${search}"`
+                                : "No movements of this type"
+                            : "No stock movements yet"
+                    }
+                    action={
+                        hasFilters ? (
+                            <Button variant="outline" onClick={reset}>
+                                {COMMON_COPY.clearFilters}
+                            </Button>
+                        ) : (
+                            <Link
+                                href="/admin/inventory"
+                                className={buttonVariants({
+                                    variant: "outline",
+                                })}
+                            >
+                                Open inventory
+                            </Link>
+                        )
+                    }
                 />
             )}
         </div>

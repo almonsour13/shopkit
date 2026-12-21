@@ -2,17 +2,17 @@ import "server-only";
 
 import { isOrderEditable } from "@/features/admin/orders/constants";
 import type {
-    CreateWalkInOrderInput,
+    ParsedWalkInOrderInput,
     UpdateOrderInput,
 } from "@/features/admin/orders/schema";
 import type { Prisma } from "@/generated/prisma/client";
+import { prisma } from "@/server/infrastructure/prisma";
+import { categorySummarySelect } from "@/server/infrastructure/prisma/selects";
 import {
     orderLineName,
     orderProductSelect,
     pickOrderVariant,
 } from "@/server/order-variants";
-import { prisma } from "@/server/infrastructure/prisma";
-import { categorySummarySelect } from "@/server/infrastructure/prisma/selects";
 import { parseVariantOptions } from "@/shared/lib/variants";
 
 export class WalkInOrderStockConflict extends Error {
@@ -29,6 +29,13 @@ export class WalkInOrderSelectionError extends Error {
     }
 }
 
+export class WalkInOrderPaymentError extends Error {
+    constructor(message: string) {
+        super(message);
+        this.name = "WalkInOrderPaymentError";
+    }
+}
+
 export class OrderEditError extends Error {
     constructor(
         public status: number,
@@ -39,8 +46,71 @@ export class OrderEditError extends Error {
     }
 }
 
+const walkInOrderSelect = {
+    id: true,
+    number: true,
+    total: true,
+    status: true,
+    source: true,
+    paymentMethod: true,
+    amountTendered: true,
+    changeGiven: true,
+} satisfies Prisma.OrderSelect;
+
+function toWalkInOrderResult(
+    order: Prisma.OrderGetPayload<{ select: typeof walkInOrderSelect }>,
+    replayed: boolean,
+) {
+    return {
+        ...order,
+        total: order.total.toNumber(),
+        amountTendered: order.amountTendered?.toNumber() ?? null,
+        changeGiven: order.changeGiven?.toNumber() ?? null,
+        replayed,
+    };
+}
+
+const isUniqueViolation = (error: unknown) =>
+    typeof error === "object" &&
+    error !== null &&
+    (error as { code?: unknown }).code === "P2002";
+
+/**
+ * Records a completed walk-in sale. When `clientRequestId` was already used by
+ * the same admin, the earlier order is returned (`replayed: true`) and no
+ * stock moves, so a double click or a retry after a timeout is safe.
+ */
 export async function createWalkInOrder(
-    input: CreateWalkInOrderInput,
+    input: ParsedWalkInOrderInput,
+    reviewedById: string,
+) {
+    const { clientRequestId } = input;
+    const findReplay = async () =>
+        clientRequestId
+            ? prisma.order.findFirst({
+                  where: { clientRequestId, reviewedById },
+                  select: walkInOrderSelect,
+              })
+            : null;
+
+    const existing = await findReplay();
+    if (existing) return toWalkInOrderResult(existing, true);
+
+    try {
+        return await recordWalkInOrder(input, reviewedById);
+    } catch (error) {
+        // Two identical requests raced: the loser hits the unique index and
+        // rolls back, so hand it the winner's order.
+        if (clientRequestId && isUniqueViolation(error)) {
+            const winner = await findReplay();
+            if (winner) return toWalkInOrderResult(winner, true);
+        }
+        throw error;
+    }
+}
+
+async function recordWalkInOrder(
+    input: ParsedWalkInOrderInput,
     reviewedById: string,
 ) {
     return prisma.$transaction(async (transaction) => {
@@ -111,6 +181,23 @@ export async function createWalkInOrder(
             (total, item) => total + item.lineTotalCents,
             0,
         );
+
+        // Checked against the total computed here from current prices, not the
+        // one the screen showed, so a price edit mid-sale can't underpay. The
+        // throw rolls back the stock already taken above.
+        let tenderedCents: number | null = null;
+        if (
+            input.paymentMethod === "CASH" &&
+            input.amountTendered !== undefined
+        ) {
+            tenderedCents = Math.round(input.amountTendered * 100);
+            if (tenderedCents < totalCents) {
+                throw new WalkInOrderPaymentError(
+                    "The cash received does not cover the sale total",
+                );
+            }
+        }
+
         const reviewedAt = new Date();
         const order = await transaction.order.create({
             data: {
@@ -119,6 +206,16 @@ export async function createWalkInOrder(
                 total: (totalCents / 100).toFixed(2),
                 customerName: input.customerName || null,
                 note: input.note || null,
+                paymentMethod: input.paymentMethod,
+                amountTendered:
+                    tenderedCents === null
+                        ? null
+                        : (tenderedCents / 100).toFixed(2),
+                changeGiven:
+                    tenderedCents === null
+                        ? null
+                        : ((tenderedCents - totalCents) / 100).toFixed(2),
+                clientRequestId: input.clientRequestId ?? null,
                 reviewedById,
                 reviewedAt,
                 completedAt: reviewedAt,
@@ -136,13 +233,7 @@ export async function createWalkInOrder(
                     })),
                 },
             },
-            select: {
-                id: true,
-                number: true,
-                total: true,
-                status: true,
-                source: true,
-            },
+            select: walkInOrderSelect,
         });
 
         for (const item of snapshots) {
@@ -159,10 +250,7 @@ export async function createWalkInOrder(
             });
         }
 
-        return {
-            ...order,
-            total: order.total.toNumber(),
-        };
+        return toWalkInOrderResult(order, false);
     });
 }
 
@@ -241,7 +329,10 @@ export async function getAdminOrderDetails(number: number) {
                 unitPrice: Number(unitPrice),
                 lineTotal: Number(lineTotal),
                 product:
-                    product && variant && !product.deletedAt && !variant.deletedAt
+                    product &&
+                    variant &&
+                    !product.deletedAt &&
+                    !variant.deletedAt
                         ? {
                               id: product.id,
                               slug: product.slug,
@@ -388,9 +479,9 @@ export async function updatePendingOrder(
                 );
                 const available = Boolean(
                     product &&
-                        product.status === "ACTIVE" &&
-                        !product.deletedAt &&
-                        variant?.isActive,
+                    product.status === "ACTIVE" &&
+                    !product.deletedAt &&
+                    variant?.isActive,
                 );
                 const lineName = orderLineName(
                     existing.productName,
@@ -468,7 +559,10 @@ export async function updatePendingOrder(
             keptVariantIds.add(variant.id);
             const lineName = orderLineName(product!.name, variant.label);
             if (variant.stocks < item.quantity) {
-                throw new OrderEditError(409, `Not enough stock for ${lineName}.`);
+                throw new OrderEditError(
+                    409,
+                    `Not enough stock for ${lineName}.`,
+                );
             }
 
             const unitPriceCents = Math.round(variant.price.toNumber() * 100);

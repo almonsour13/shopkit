@@ -1,3 +1,5 @@
+import { Skeleton } from "@/shared/components/ui/skeleton";
+
 export default function OrderDetailsSkeleton() {
     return (
         <div
@@ -5,10 +7,10 @@ export default function OrderDetailsSkeleton() {
             aria-busy="true"
             aria-live="polite"
         >
-            <div className="h-80 min-w-0 flex-2 animate-pulse rounded-md bg-muted" />
+            <Skeleton className="h-80 min-w-0 flex-2" />
             <div className="flex min-w-0 flex-1 flex-col gap-4">
-                <div className="h-40 animate-pulse rounded-md bg-muted" />
-                <div className="h-32 animate-pulse rounded-md bg-muted" />
+                <Skeleton className="h-40" />
+                <Skeleton className="h-32" />
             </div>
             <span className="sr-only">Loading order...</span>
         </div>

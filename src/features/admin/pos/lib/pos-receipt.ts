@@ -1,3 +1,7 @@
+import {
+    PAYMENT_METHOD_LABELS,
+    type PaymentMethod,
+} from "@/features/admin/orders/constants";
 import { formatMoney } from "@/shared/lib/format";
 
 // New: what the success dialog needs to show and copy a receipt. Items are a
@@ -18,6 +22,7 @@ export type SaleReceipt = {
     items: SaleReceiptItem[];
     total: number;
     customerName?: string;
+    paymentMethod: PaymentMethod;
     cashReceived: number | null;
     change: number;
 };
@@ -41,6 +46,7 @@ export function buildReceiptText(receipt: SaleReceipt): string {
     }
 
     lines.push("", `Total: ${formatMoney(receipt.total)}`);
+    lines.push(`Payment: ${PAYMENT_METHOD_LABELS[receipt.paymentMethod]}`);
     if (receipt.cashReceived !== null) {
         lines.push(`Cash: ${formatMoney(receipt.cashReceived)}`);
         if (receipt.change > 0) lines.push(`Change: ${formatMoney(receipt.change)}`);
