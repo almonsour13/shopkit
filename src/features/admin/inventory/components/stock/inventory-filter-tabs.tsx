@@ -30,7 +30,7 @@ export default function InventoryFilterTabs({
                       <Skeleton
                           key={i}
                           className={cn(
-                              buttonVariants({ size: "lg" }),
+                              buttonVariants({ size: "sm" }),
                               "shrink-0 bg-card",
                               width,
                           )}
@@ -43,7 +43,7 @@ export default function InventoryFilterTabs({
                       return (
                           <Button
                               key={card.key}
-                              size="lg"
+                              size="sm"
                               variant={active ? "default" : "outline"}
                               aria-pressed={active}
                               onClick={() => onChange(card.key)}

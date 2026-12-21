@@ -58,6 +58,11 @@ export default function PosCartPanel({
     // cash is optional, but a typed amount that doesn't cover the total blocks the sale
     const canComplete = !empty && !isPending && canCompleteWithCash(cash);
 
+    const handleComplete = async () => {
+        await onComplete();
+        setConfirmingSale(false);
+    };
+
     return (
         <>
             {!empty && (
@@ -152,7 +157,7 @@ export default function PosCartPanel({
                 isPending={isPending}
                 errorMessage={errorMessage}
                 onOpenChange={setConfirmingSale}
-                onConfirm={onComplete}
+                onConfirm={handleComplete}
             />
             <PosClearDialog
                 open={confirmingClear}

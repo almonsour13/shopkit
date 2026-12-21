@@ -53,7 +53,7 @@ export default function OrderStatusTabs({
                       return (
                           <Button
                               key={tab.key}
-                              size="lg"
+                              size="sm"
                               variant={active ? "default" : "outline"}
                               aria-pressed={active}
                               onClick={() => onChange(tab.key)}

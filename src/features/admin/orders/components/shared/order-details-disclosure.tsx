@@ -78,7 +78,11 @@ export default function OrderDetailsDisclosure({
                     </DialogHeader>
                     {children}
                     <DialogFooter>
-                        <Button type="button" onClick={() => setOpen(false)}>
+                        <Button
+                            type="button"
+                            size="xl"
+                            onClick={() => setOpen(false)}
+                        >
                             Done
                         </Button>
                     </DialogFooter>

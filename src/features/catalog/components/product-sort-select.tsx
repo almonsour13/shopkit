@@ -5,13 +5,15 @@ import {
     parseProductSort,
     type ProductSort,
 } from "@/features/catalog/constants";
+import { Button } from "@/shared/components/ui/button";
 import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from "@/shared/components/ui/select";
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuRadioGroup,
+    DropdownMenuRadioItem,
+    DropdownMenuTrigger,
+} from "@/shared/components/ui/dropdown-menu";
+import { ArrowDownUp, ChevronDown } from "lucide-react";
 
 type ProductSortSelectProps = {
     value: ProductSort;
@@ -27,25 +29,41 @@ export default function ProductSortSelect({
     value,
     onChange,
 }: ProductSortSelectProps) {
+    const selectedLabel =
+        ITEMS.find((item) => item.value === value)?.label ?? "Newest";
+
     return (
-        <Select
-            items={ITEMS}
-            value={value}
-            onValueChange={(next) => onChange(parseProductSort(next))}
-        >
-            <SelectTrigger
-                aria-label="Sort products"
-                className="h-11 w-full md:w-52"
-            >
-                <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-                {ITEMS.map((item) => (
-                    <SelectItem key={item.value} value={item.value}>
-                        {item.label}
-                    </SelectItem>
-                ))}
-            </SelectContent>
-        </Select>
+        <DropdownMenu>
+            <DropdownMenuTrigger>
+                <Button
+                    type="button"
+                    variant="outline"
+                    className="h-11 w-full justify-between gap-2 md:w-48"
+                    aria-label="Sort products"
+                >
+                    <span className="flex min-w-0 items-center gap-2">
+                        <ArrowDownUp className="size-4 shrink-0 text-muted-foreground" />
+                        <span className="truncate">{selectedLabel}</span>
+                    </span>
+                    <ChevronDown className="size-4 shrink-0 text-muted-foreground" />
+                </Button>
+            </DropdownMenuTrigger>
+
+            <DropdownMenuContent align="end" className="w-52">
+                <DropdownMenuRadioGroup
+                    value={value}
+                    onValueChange={(next) => onChange(parseProductSort(next))}
+                >
+                    {ITEMS.map((item) => (
+                        <DropdownMenuRadioItem
+                            key={item.value}
+                            value={item.value}
+                        >
+                            {item.label}
+                        </DropdownMenuRadioItem>
+                    ))}
+                </DropdownMenuRadioGroup>
+            </DropdownMenuContent>
+        </DropdownMenu>
     );
 }

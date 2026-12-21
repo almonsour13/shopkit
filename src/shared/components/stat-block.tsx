@@ -37,12 +37,14 @@ export function StatBlock({
             detail: "",
         },
         warning: {
-            card: "border-secondary/40",
-            value: "text-secondary-foreground",
-            detail: "text-secondary-foreground",
+            card: "",
+            // card: "border-secondary/40",
+            value: "text-secondary",
+            detail: "text-secondary",
         },
         destructive: {
-            card: "border-destructive/40",
+            card: "",
+            // card: "border-destructive/40",
             value: "text-destructive",
             detail: "text-destructive",
         },

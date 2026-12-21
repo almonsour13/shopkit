@@ -51,7 +51,7 @@ export default function OrderQuantityStepper({
             <Input
                 inputMode="numeric"
                 aria-label={`Quantity of ${label}`}
-                className="w-12 rounded-none px-1 text-center tabular-nums"
+                className="h-9 w-12 rounded-none px-1 text-center tabular-nums"
                 value={draft ?? String(quantity)}
                 disabled={disabled}
                 onFocus={(event) => event.target.select()}

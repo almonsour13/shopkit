@@ -5,11 +5,11 @@ import {
     STOCK_MOVEMENT_TYPES,
 } from "@/features/admin/inventory/constants";
 import type { MovementTypeFilter } from "@/features/admin/inventory/hooks/use-admin-stock-movements";
+import { useAdminStockMovementsSummary } from "@/features/admin/inventory/hooks/use-admin-stock-movements-summary";
 import { ScrollAreaEdgeFade } from "@/shared/components/scroll-area-edge-fade";
 import { Button, buttonVariants } from "@/shared/components/ui/button";
 import { Skeleton } from "@/shared/components/ui/skeleton";
 import { cn } from "@/shared/lib/utils";
-import { useAdminStockMovementsSummary } from "@/features/admin/inventory/hooks/use-admin-stock-movements-summary";
 
 const SKELETON_WIDTHS = ["w-28", "w-32", "w-24", "w-28", "w-28"];
 const TABS: { key: MovementTypeFilter; label: string }[] = [
@@ -40,7 +40,7 @@ export default function StockMovementTypeTabs({
                       <Skeleton
                           key={i}
                           className={cn(
-                              buttonVariants({ size: "lg" }),
+                              buttonVariants({ size: "sm" }),
                               "shrink-0 bg-card",
                               width,
                           )}
@@ -55,7 +55,7 @@ export default function StockMovementTypeTabs({
                       return (
                           <Button
                               key={tab.key}
-                              size="lg"
+                              size="sm"
                               className="shrink-0"
                               variant={active ? "default" : "outline"}
                               aria-pressed={active}

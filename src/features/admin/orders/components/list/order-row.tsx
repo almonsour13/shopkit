@@ -53,12 +53,7 @@ export default function OrderRow({ order }: OrderRowProps) {
                         {ORDER_STATUS_LABELS[order.status]}
                     </Badge>
                     {order.returnedAt && (
-                        <Badge
-                            variant="outline"
-                            className="bg-muted text-muted-foreground"
-                        >
-                            Returned
-                        </Badge>
+                        <Badge className="bg-muted-foreground">Returned</Badge>
                     )}
                 </div>
             </TableCell>

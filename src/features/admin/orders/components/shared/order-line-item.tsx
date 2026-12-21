@@ -8,6 +8,7 @@ import { imageSrc } from "@/shared/lib/image";
 import { cn } from "@/shared/lib/utils";
 import { Trash2 } from "lucide-react";
 import type { ReactNode } from "react";
+import { useEffect, useRef, useState } from "react";
 
 type OrderLineItemProps = {
     name: string;
@@ -38,11 +39,29 @@ export default function OrderLineItem({
     onQuantityChange,
     onRemove,
 }: OrderLineItemProps) {
+    const [isFlashing, setIsFlashing] = useState(true);
+    const flashTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+    // Flash only when a new order line is mounted.
+    useEffect(() => {
+        flashTimer.current = setTimeout(() => {
+            setIsFlashing(false);
+            flashTimer.current = null;
+        }, 1200);
+
+        return () => {
+            if (flashTimer.current) {
+                clearTimeout(flashTimer.current);
+            }
+        };
+    }, []);
+
     return (
         <li
             className={cn(
                 "flex gap-3 p-4 transition-colors",
                 disabled ? "opacity-70" : "hover:bg-muted/40",
+                isFlashing && "animate-added-flash",
             )}
         >
             <div className="relative flex aspect-square size-16 shrink-0 items-center justify-center overflow-hidden rounded-md bg-muted">
@@ -54,22 +73,27 @@ export default function OrderLineItem({
                     className="size-full object-cover"
                 />
             </div>
+
             <div className="flex min-w-0 flex-1 flex-col gap-2">
                 <div className="flex items-start justify-between gap-2">
                     <div className="flex min-w-0 flex-col gap-0.5">
                         <p className="line-clamp-2 font-medium leading-snug">
                             {name}
                         </p>
+
                         {sku && (
                             <p className="truncate text-xs text-muted-foreground">
                                 <span className="font-mono">{sku}</span>
                             </p>
                         )}
+
                         <p className="text-sm tabular-nums text-muted-foreground">
                             <MoneyText value={unitPrice} /> each
                         </p>
+
                         {priceNote}
                     </div>
+
                     <Button
                         type="button"
                         variant="ghost"
@@ -82,6 +106,7 @@ export default function OrderLineItem({
                         <Trash2 aria-hidden />
                     </Button>
                 </div>
+
                 <div className="flex items-center justify-between gap-3">
                     <OrderQuantityStepper
                         quantity={quantity}
@@ -90,10 +115,12 @@ export default function OrderLineItem({
                         disabled={disabled}
                         onChange={onQuantityChange}
                     />
+
                     <span className="text-base font-semibold tabular-nums">
                         <MoneyText value={lineTotal} />
                     </span>
                 </div>
+
                 {hint}
             </div>
         </li>

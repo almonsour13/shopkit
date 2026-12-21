@@ -15,13 +15,18 @@ export const SALE_STATE_BADGE_VARIANT: Record<
     VOIDED: "destructive",
 };
 
+export const SALE_STATUS_STYLES: Record<SaleState, string> = {
+    COMPLETED: "bg-primary",
+    RETURNED: "bg-muted-foreground",
+    VOIDED: "bg-muted",
+};
+
 // What each state means, shown at the top of the sale page.
 export const SALE_STATE_HINTS: Record<SaleState, string> = {
     COMPLETED: "This sale counts toward your revenue and profit.",
     RETURNED:
         "The customer brought the items back. Stock was put back and the sale no longer counts toward revenue.",
-    VOIDED:
-        "This sale was voided. Stock was put back and it no longer counts toward revenue.",
+    VOIDED: "This sale was voided. Stock was put back and it no longer counts toward revenue.",
 };
 
 // Void and return only exist for in-store sales. Without this note an online

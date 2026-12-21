@@ -26,10 +26,16 @@ type PosConfirmSaleDialogProps = {
     isPending: boolean;
     errorMessage?: string;
     onOpenChange: (open: boolean) => void;
-    onConfirm: () => void;
+    onConfirm: () => Promise<void>;
 };
 
-function SummaryRow({ label, children }: { label: string; children: ReactNode }) {
+function SummaryRow({
+    label,
+    children,
+}: {
+    label: string;
+    children: ReactNode;
+}) {
     return (
         <div className="flex items-center justify-between gap-4 text-sm">
             <span className="text-muted-foreground">{label}</span>
@@ -87,7 +93,9 @@ export default function PosConfirmSaleDialog({
                                 </span>
                             </div>
                             <span className="shrink-0 font-medium tabular-nums">
-                                <MoneyText value={lineTotal(product, quantity)} />
+                                <MoneyText
+                                    value={lineTotal(product, quantity)}
+                                />
                             </span>
                         </li>
                     ))}

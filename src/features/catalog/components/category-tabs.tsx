@@ -44,7 +44,7 @@ export function CategoryTabsView({
                         key={i}
                         className={cn(
                             buttonVariants({
-                                size: "lg",
+                                size: "sm",
                             }),
                             "bg-card shrink-0",
                             width,
@@ -56,7 +56,7 @@ export function CategoryTabsView({
                     <Button
                         type="button"
                         className="shrink-0"
-                        size="lg"
+                        size="sm"
                         variant={value ? "outline" : "default"}
                         aria-pressed={!value}
                         onClick={() => onChange("")}
@@ -70,7 +70,7 @@ export function CategoryTabsView({
                                 key={c.id}
                                 type="button"
                                 className="shrink-0"
-                                size="lg"
+                                size="sm"
                                 variant={active ? "default" : "outline"}
                                 aria-pressed={active}
                                 onClick={() => onChange(active ? "" : c.slug)}
@@ -91,7 +91,7 @@ export function CategoryTabsView({
                                 key={option.value}
                                 type="button"
                                 className="shrink-0"
-                                size="lg"
+                                size="sm"
                                 variant={active ? "default" : "outline"}
                                 aria-pressed={active}
                                 onClick={() =>

@@ -37,7 +37,6 @@ export function TablePagination({
                 <Button
                     type="button"
                     variant="outline"
-                    size="xl"
                     disabled={page <= 1 || isFetching}
                     onClick={() => onPageChange(page - 1)}
                     aria-label="Previous page"
@@ -48,7 +47,6 @@ export function TablePagination({
                 <Button
                     type="button"
                     variant="outline"
-                    size="xl"
                     disabled={page >= pageCount || isFetching}
                     onClick={() => onPageChange(page + 1)}
                     aria-label="Next page"

@@ -30,7 +30,6 @@ export default function ProductCatalogPagination({
             <Button
                 type="button"
                 variant="outline"
-                size="xl"
                 disabled={page <= 1 || isFetching}
                 onClick={() => goToPage(page - 1)}
             >
@@ -48,7 +47,6 @@ export default function ProductCatalogPagination({
             <Button
                 type="button"
                 variant="outline"
-                size="xl"
                 disabled={page >= meta.totalPages || isFetching}
                 onClick={() => goToPage(page + 1)}
             >

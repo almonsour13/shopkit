@@ -7,6 +7,7 @@ import {
 import { useOrderStore, useProductInOrder } from "@/features/order";
 import { MoneyText } from "@/shared/components/money-text";
 import { ProductImage } from "@/shared/components/product-image";
+import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
 import { formatMoney } from "@/shared/lib/format";
 import { imageSrc } from "@/shared/lib/image";
@@ -53,20 +54,26 @@ function ProductCardContent({
                     sizes={TILE_IMAGE_SIZES}
                 />
                 {soldOut && (
-                    <span className="absolute left-2 top-2 rounded-md bg-destructive/10 px-2 py-1 text-xs font-semibold text-destructive">
+                    <Badge
+                        variant="destructive"
+                        className="absolute left-2 top-2"
+                    >
                         Sold out
-                    </span>
+                    </Badge>
                 )}
                 {lowStock && (
-                    <span className="absolute left-2 top-2 rounded-md bg-secondary px-2 py-1 text-xs font-semibold text-secondary-foreground">
+                    <Badge
+                        variant="secondary"
+                        className="absolute left-2 top-2"
+                    >
                         Only {product.stocks} left
-                    </span>
+                    </Badge>
                 )}
                 {quantity > 0 && (
-                    <span className="absolute right-2 top-2 inline-flex items-center gap-1 rounded-full bg-background/95 px-2 py-1 text-xs font-medium tabular-nums shadow">
+                    <Badge className="absolute right-2 top-2 inline-flex items-center gap-1">
                         <Check className="size-4" aria-hidden />
                         {quantity} in order
-                    </span>
+                    </Badge>
                 )}
             </div>
             <div className="flex flex-1 flex-col gap-1 text-left">

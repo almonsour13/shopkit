@@ -31,16 +31,22 @@ export default function PosClearDialog({
                 <DialogHeader>
                     <DialogTitle>Clear this order?</DialogTitle>
                     <DialogDescription>
-                        This removes {itemCount} {itemCount === 1 ? "item" : "items"} and
-                        the customer details. It can&apos;t be undone.
+                        This removes {itemCount}{" "}
+                        {itemCount === 1 ? "item" : "items"} and the customer
+                        details. It can&apos;t be undone.
                     </DialogDescription>
                 </DialogHeader>
                 <DialogFooter>
-                    <Button variant="outline" onClick={() => onOpenChange(false)}>
+                    <Button
+                        variant="outline"
+                        size="xl"
+                        onClick={() => onOpenChange(false)}
+                    >
                         Keep order
                     </Button>
                     <Button
                         variant="destructive"
+                        size="xl"
                         onClick={() => {
                             onConfirm();
                             onOpenChange(false);

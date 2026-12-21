@@ -36,9 +36,9 @@ type OrderProductPickerProps = {
 };
 
 // Matches the compact tile so the grid doesn't jump when products load.
-function OrderProductGridSkeleton() {
+function OrderProductGridSkeleton({ className }: { className?: string }) {
     return (
-        <div className={ORDER_PICKER_GRID} aria-busy="true">
+        <div className={cn(ORDER_PICKER_GRID, className)} aria-busy="true">
             {Array.from({ length: 8 }).map((_, index) => (
                 <div
                     key={index}
@@ -159,7 +159,7 @@ export default function OrderProductPicker({
                     onKeyDown={addFromSearch}
                     label="Search products or enter a SKU"
                     placeholder="Search products, or enter a SKU and press Enter"
-                    className="md:w-full"
+                    className="w-full md:max-w-full"
                 />
                 <CategoryTabs value={category} onChange={onCategoryChange} />
                 <div className="flex min-h-8 flex-wrap items-center justify-between gap-2">
@@ -200,7 +200,12 @@ export default function OrderProductPicker({
             </div>
 
             {isPending ? (
-                <OrderProductGridSkeleton />
+                <OrderProductGridSkeleton
+                    className={cn(
+                        ORDER_PICKER_GRID,
+                        isCollapsed && "2xl:grid-cols-5",
+                    )}
+                />
             ) : isError ? (
                 <StatusPanel
                     icon={TriangleAlert}

@@ -40,13 +40,13 @@ export const ORDER_STATUS_HINTS: Record<OrderStatus, string> = {
 };
 
 export const ORDER_STATUS_STYLES: Record<OrderStatus, string> = {
-    PENDING: "bg-secondary/40 text-secondary-foreground",
-    APPROVED: "bg-primary/10 text-primary",
-    COMPLETED: "bg-primary/15 text-primary",
-    REJECTED: "bg-destructive/15 text-destructive",
-    CANCELLED: "bg-muted text-muted-foreground",
+    PENDING: "bg-secondary",
+    APPROVED: "bg-primary/50",
+    COMPLETED: "bg-primary",
+    REJECTED: "bg-destructive",
+    CANCELLED: "bg-muted",
     // outlined, so it reads differently from Rejected
-    VOIDED: "border border-border text-muted-foreground bg-muted",
+    VOIDED: "border border-border bg-muted",
 };
 
 // Moves the plain status route may make. VOIDED is deliberately not a target
@@ -130,7 +130,7 @@ export const ORDER_ACTIONS: Partial<
 // counter. lg drops to two columns because the order panel takes a third of
 // the width there. Shared with the edit page skeleton so loading matches.
 export const ORDER_PICKER_GRID =
-    "grid grid-cols-2 gap-y-2 md:gap-y-4 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4";
+    "grid grid-cols-2 gap-x-2 md:gap-x-4 gap-y-2 md:gap-y-4 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4";
 
 export const ORDER_STATUS_BAR: Record<OrderStatus, string> = {
     PENDING: "bg-secondary",

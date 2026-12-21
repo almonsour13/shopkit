@@ -59,3 +59,24 @@ button {
         );
     }
 }
+
+/* Brief highlight on a line that was just added or stepped, so the eye can
+   find it in a long order list. */
+@keyframes added-flash {
+    0% {
+        background-color: color-mix(in oklch, var(--primary) 22%, transparent);
+    }
+    100% {
+        background-color: transparent;
+    }
+}
+
+.animate-added-flash {
+    animation: added-flash 1.3s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .animate-added-flash {
+        animation: none;
+    }
+}
