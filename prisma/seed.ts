@@ -1,6 +1,5 @@
 import { faker } from "@faker-js/faker";
 import { PrismaPg } from "@prisma/adapter-pg";
-import bcrypt from "bcryptjs";
 import "dotenv/config";
 import {
     OrderSource,
@@ -10,42 +9,29 @@ import {
     ProductStatus,
     StockMovementType,
 } from "../src/generated/prisma/client";
-import {
-    PERMISSIONS,
-    SUPER_ADMIN_ROLE_SLUG,
-    SYSTEM_ROLES,
-} from "../src/shared/lib/permissions";
 
 /* ------------------------------ config ------------------------------ */
 
 const {
     DATABASE_URL,
-    ADMIN_NAME = "Administrator",
-    ADMIN_USERNAME,
-    ADMIN_PASSWORD,
-    ADMIN_RESET_PASSWORD,
     SEED_CATEGORIES,
     SEED_PRODUCTS_PER_CATEGORY,
     SEED_ORDERS,
     SEED_FAKER_SEED,
-    ALLOW_SEED_IN_PRODUCTION,
     NEXT_PUBLIC_STORE_NAME,
     NEXT_PUBLIC_SHOP_NAME, // legacy name, still honored
 } = process.env;
 
 if (!DATABASE_URL) throw new Error("DATABASE_URL is not defined.");
 
-if (
-    process.env.NODE_ENV === "production" &&
-    ALLOW_SEED_IN_PRODUCTION !== "true"
-) {
+if (process.env.NODE_ENV === "production") {
     throw new Error(
-        "Refusing to seed in production. Set ALLOW_SEED_IN_PRODUCTION=true to override.",
+        "Demo seed is disabled in production. Use setup-admin.ts for production admin initialization.",
     );
 }
 
 const SHOP_NAME =
-    NEXT_PUBLIC_STORE_NAME?.trim() || NEXT_PUBLIC_SHOP_NAME?.trim() || "ShopKit";
+    NEXT_PUBLIC_STORE_NAME?.trim() || NEXT_PUBLIC_SHOP_NAME?.trim() || "Shop";
 // faker.commerce.department() has about 20 distinct values, so cap at 20
 const CATEGORY_COUNT = Math.min(Math.max(Number(SEED_CATEGORIES) || 8, 1), 20);
 const PRODUCTS_PER_CATEGORY = Number(SEED_PRODUCTS_PER_CATEGORY) || 8;
@@ -53,7 +39,6 @@ const PRODUCTS_PER_CATEGORY = Number(SEED_PRODUCTS_PER_CATEGORY) || 8;
 const ORDER_COUNT = SEED_ORDERS === undefined ? 40 : Number(SEED_ORDERS) || 0;
 const RESET = process.argv.includes("--reset"); // delete previously seeded products first
 const ADD_ORDERS = process.argv.includes("--add-orders"); // append orders even if some exist
-const RESET_ADMIN_PASSWORD = ADMIN_RESET_PASSWORD === "true";
 
 const prisma = new PrismaClient({
     adapter: new PrismaPg({ connectionString: DATABASE_URL }),
@@ -419,110 +404,22 @@ function buildMovements(finalStock: number): MovementSeed[] {
 
 /* ------------------------------- seeds ------------------------------ */
 
-// Keeps the Permission table and the built-in roles in step with the code.
-// Custom edits to non-super roles are preserved; only missing pieces are added.
-async function seedAccessControl() {
-    for (const [index, permission] of PERMISSIONS.entries()) {
-        await prisma.permission.upsert({
-            where: { key: permission.key },
-            update: {
-                group: permission.group,
-                label: permission.label,
-                description: permission.description,
-                sortOrder: index + 1,
-            },
-            create: {
-                id: `perm_${permission.key.replace(".", "_")}`,
-                key: permission.key,
-                group: permission.group,
-                label: permission.label,
-                description: permission.description,
-                sortOrder: index + 1,
-            },
-        });
-    }
+async function getSeedAdmin() {
+    const admin = await prisma.user.findFirst({
+        where: { isAdmin: true, isActive: true },
+        orderBy: { createdAt: "asc" },
+        select: { id: true, username: true },
+    });
 
-    for (const role of SYSTEM_ROLES) {
-        const existing = await prisma.role.findUnique({
-            where: { slug: role.slug },
-            select: { id: true },
-        });
-
-        const savedRole = await prisma.role.upsert({
-            where: { slug: role.slug },
-            update: {
-                name: role.name,
-                description: role.description,
-                isSystem: true,
-            },
-            create: {
-                id: `role_${role.slug.replace(/-/g, "_")}`,
-                slug: role.slug,
-                name: role.name,
-                description: role.description,
-                isSystem: true,
-            },
-        });
-
-        // Seed permissions for new roles, and keep Super Admin complete so the
-        // store can never lose access to its own access control screens.
-        if (!existing || role.slug === SUPER_ADMIN_ROLE_SLUG) {
-            await prisma.$transaction([
-                prisma.rolePermission.deleteMany({
-                    where: { roleId: savedRole.id },
-                }),
-                prisma.rolePermission.createMany({
-                    data: role.permissions.map((key) => ({
-                        roleId: savedRole.id,
-                        permissionId: `perm_${key.replace(".", "_")}`,
-                    })),
-                    skipDuplicates: true,
-                }),
-            ]);
-        }
-    }
-
-    console.log("Access control ready (permissions and roles).");
-}
-
-async function seedAdmin() {
-    if (!ADMIN_USERNAME || !ADMIN_PASSWORD) {
+    if (!admin) {
         throw new Error(
-            "ADMIN_USERNAME and ADMIN_PASSWORD must be defined in .env",
+            "No active administrator was found. Run the separate admin setup seed before running the application seed.",
         );
     }
-    if (ADMIN_PASSWORD.length < 8) {
-        throw new Error("ADMIN_PASSWORD must be at least 8 characters.");
-    }
 
-    // usernames are stored lowercase (a CHECK constraint enforces it)
-    const username = ADMIN_USERNAME.trim().toLowerCase();
-    const password = await bcrypt.hash(ADMIN_PASSWORD, 12);
-    const superAdminRole = await prisma.role.findUnique({
-        where: { slug: SUPER_ADMIN_ROLE_SLUG },
-        select: { id: true },
-    });
-
-    const admin = await prisma.user.upsert({
-        where: { username },
-        // an existing admin keeps their password unless ADMIN_RESET_PASSWORD=true
-        update: {
-            name: ADMIN_NAME,
-            isAdmin: true,
-            isActive: true,
-            roleId: superAdminRole?.id,
-            ...(RESET_ADMIN_PASSWORD ? { password } : {}),
-        },
-        create: {
-            name: ADMIN_NAME,
-            username,
-            password,
-            isAdmin: true,
-            roleId: superAdminRole?.id,
-        },
-    });
-
-    console.log(`Admin ready: ${admin.username}`);
+    console.log(
+        `Using existing administrator for seed relationships: ${admin.username}`,
+    );
     return admin;
 }
 
@@ -1118,17 +1015,16 @@ async function printSummary() {
 }
 
 async function main() {
-    console.log(`=== ${SHOP_NAME} database seed ===`);
+    console.log(`=== ${SHOP_NAME} development demo seed ===`);
 
-    await seedAccessControl();
-    const admin = await seedAdmin();
+    const admin = await getSeedAdmin();
     const categoryIds = await seedCategories();
     await seedProducts(admin.id, categoryIds);
     await backfillOpeningStock(admin.id);
     await seedOrders(admin.id);
     await printSummary();
 
-    console.log("Seeding completed.");
+    console.log("Development demo seeding completed.");
 }
 
 main()
