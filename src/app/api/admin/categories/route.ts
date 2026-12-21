@@ -46,7 +46,7 @@ export async function POST(req: Request) {
     }
 
     try {
-        // names are unique, and "rods" and "Rods" should count as the same
+        // names are unique, and "apparel" and "Apparel" should count as the same
         const duplicate = await prisma.category.findFirst({
             where: { name: { equals: name, mode: "insensitive" } },
             select: { id: true },
@@ -58,7 +58,7 @@ export async function POST(req: Request) {
             );
         }
 
-        // different names can slug the same ("Rods!" and "Rods"), so add -2, -3...
+        // different names can slug the same ("Apparel!" and "Apparel"), so add -2, -3...
         const taken = new Set(
             (
                 await prisma.category.findMany({

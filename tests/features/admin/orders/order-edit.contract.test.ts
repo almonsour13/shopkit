@@ -17,13 +17,13 @@ const product = (overrides: Partial<Product> = {}): Product => ({
     id: "p1",
     slug: "p1",
     sku: "SKU-1",
-    name: "Rod",
+    name: "Desk Lamp",
     description: null,
     price: 10,
     stocks: 5,
     lowStockAt: 3,
     featured: false,
-    images: ["https://example.com/rod.jpg"],
+    images: ["https://example.com/desk-lamp.jpg"],
     category: null,
     variantCount: 1,
     ...overrides,
@@ -55,7 +55,7 @@ const order = (): AdminOrderDetails => ({
             productId: "p1",
             variantId: null,
             variantLabel: null,
-            productName: "Rod",
+            productName: "Desk Lamp",
             productSku: "SKU-1",
             unitPrice: 10,
             quantity: 2,
@@ -67,7 +67,7 @@ const order = (): AdminOrderDetails => ({
                 stocks: 5,
                 lowStockAt: 3,
                 price: 12,
-                imageUrl: "https://example.com/rod.jpg",
+                imageUrl: "https://example.com/desk-lamp.jpg",
             },
         },
     ],
@@ -81,7 +81,7 @@ describe("order edit rules", () => {
 
         const withNew = addProductToOrderEdit(
             lines,
-            product({ id: "p2", name: "Reel", price: 25 }),
+            product({ id: "p2", name: "Notebook", price: 25 }),
         );
         expect(withNew).toHaveLength(2);
         expect(withNew[1].unitPrice).toBe(25);
@@ -194,7 +194,7 @@ describe("order edit rules", () => {
 
         const withNew = addProductToOrderEdit(
             initialLines,
-            product({ id: "p2", name: "Reel", price: 25 }),
+            product({ id: "p2", name: "Notebook", price: 25 }),
         );
         const changed = summarizeOrderEditChanges(
             initialLines,

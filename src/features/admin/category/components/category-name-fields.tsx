@@ -28,7 +28,7 @@ export default function CategoryNameFields({
                     autoComplete="off"
                     autoFocus
                     className="h-12 text-base font-medium"
-                    placeholder="e.g. Fishing Rods"
+                    placeholder="e.g. Apparel"
                     aria-invalid={Boolean(error) || duplicate}
                     {...register("name")}
                 />

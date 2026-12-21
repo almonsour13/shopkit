@@ -97,10 +97,10 @@ describe("admin API response contracts", () => {
         it.each([
             ["_none", { categoryId: null }],
             [
-                "rods",
+                "apparel",
                 {
                     category: {
-                        is: { OR: [{ id: "rods" }, { slug: "rods" }] },
+                        is: { OR: [{ id: "apparel" }, { slug: "apparel" }] },
                     },
                 },
             ],

@@ -10,7 +10,7 @@ const receipt = (overrides: Partial<SaleReceipt> = {}): SaleReceipt => ({
     storeName: "Test Store",
     number: 1043,
     dateLabel: "Dec 18, 2026, 3:42 PM",
-    items: [{ name: "Spinning rod", quantity: 2, unitPrice: 100, total: 200 }],
+    items: [{ name: "Desk lamp", quantity: 2, unitPrice: 100, total: 200 }],
     total: 200,
     customerName: "Ana",
     cashReceived: 500,
@@ -43,7 +43,7 @@ describe("printable receipt", () => {
         const html = buildReceiptHtml(receipt());
 
         expect(html).toContain("Receipt #1043");
-        expect(html).toContain("Spinning rod");
+        expect(html).toContain("Desk lamp");
         expect(html).toContain("2 x");
         expect(html).toContain(">Total<");
         expect(html).toContain(">Cash<");

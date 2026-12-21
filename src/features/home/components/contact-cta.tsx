@@ -18,7 +18,7 @@ export default function ContactCta() {
                     <IconBadge icon={MessageCircle} size="lg" tone="solid" />
                     <SectionHeading
                         title="Have a question?"
-                        description="Not sure which gear fits? Message us and we'll help you choose."
+                        description="Not sure what to get? Message us and we'll help you choose."
                         align="center"
                         titleClassName="text-3xl"
                         descriptionClassName="mx-auto max-w-md"

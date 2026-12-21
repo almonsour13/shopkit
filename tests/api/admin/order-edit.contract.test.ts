@@ -39,8 +39,8 @@ const makeTransaction = ({
                     productId: "product-1",
                     variantId: "variant-1",
                     variantLabel: "Default",
-                    productName: "Fishing rod",
-                    productSku: "ROD-1",
+                    productName: "Canvas backpack",
+                    productSku: "BAG-1",
                     unitPrice: 10,
                     unitCost: 4,
                     quantity: 2,
@@ -50,8 +50,8 @@ const makeTransaction = ({
                     productId: "product-2",
                     variantId: "variant-2",
                     variantLabel: "Default",
-                    productName: "Old reel",
-                    productSku: "REEL-1",
+                    productName: "Old notebook",
+                    productSku: "NOTE-1",
                     unitPrice: 5,
                     unitCost: 2,
                     quantity: 1,
@@ -64,8 +64,8 @@ const makeTransaction = ({
         findMany: vi.fn().mockResolvedValue([
             {
                 id: "product-1",
-                name: "Fishing rod",
-                sku: "ROD-1",
+                name: "Canvas backpack",
+                sku: "BAG-1",
                 price: { toNumber: () => 12 },
                 costPrice: { toFixed: () => "4.00" },
                 stocks,
@@ -74,7 +74,7 @@ const makeTransaction = ({
                 variants: [
                     {
                         id: "variant-1",
-                        sku: "ROD-1",
+                        sku: "BAG-1",
                         label: "Default",
                         options: null,
                         price: { toNumber: () => 12 },
@@ -87,8 +87,8 @@ const makeTransaction = ({
             },
             {
                 id: "product-3",
-                name: "Tackle box",
-                sku: "BOX-1",
+                name: "Desk lamp",
+                sku: "LAMP-1",
                 price: { toNumber: () => 25 },
                 costPrice: { toFixed: () => "10.00" },
                 stocks: 4,
@@ -97,7 +97,7 @@ const makeTransaction = ({
                 variants: [
                     {
                         id: "variant-3",
-                        sku: "BOX-1",
+                        sku: "LAMP-1",
                         label: "Default",
                         options: null,
                         price: { toNumber: () => 25 },
@@ -143,14 +143,14 @@ const updatedOrderRecord = () => ({
             productId: "product-1",
             variantId: "variant-1",
             variantLabel: "Default",
-            productName: "Fishing rod",
-            productSku: "ROD-1",
+            productName: "Canvas backpack",
+            productSku: "BAG-1",
             unitPrice: 10,
             quantity: 2,
             lineTotal: 20,
             product: {
                 id: "product-1",
-                slug: "fishing-rod",
+                slug: "canvas-backpack",
                 status: "ACTIVE",
                 deletedAt: null,
                 images: [],
@@ -170,14 +170,14 @@ const updatedOrderRecord = () => ({
             productId: "product-3",
             variantId: "variant-3",
             variantLabel: "Default",
-            productName: "Tackle box",
-            productSku: "BOX-1",
+            productName: "Desk lamp",
+            productSku: "LAMP-1",
             unitPrice: 25,
             quantity: 1,
             lineTotal: 25,
             product: {
                 id: "product-3",
-                slug: "tackle-box",
+                slug: "desk-lamp",
                 status: "ACTIVE",
                 deletedAt: null,
                 images: [],
@@ -260,8 +260,8 @@ describe("PATCH /api/admin/orders/:number", () => {
                     productId: "product-3",
                     variantId: "variant-3",
                     variantLabel: "Default",
-                    productName: "Tackle box",
-                    productSku: "BOX-1",
+                    productName: "Desk lamp",
+                    productSku: "LAMP-1",
                     unitPrice: "25.00",
                     unitCost: "10.00",
                     quantity: 1,
@@ -302,7 +302,7 @@ describe("PATCH /api/admin/orders/:number", () => {
 
         expect(response.status).toBe(409);
         await expect(response.json()).resolves.toEqual({
-            message: "Not enough stock for Fishing rod.",
+            message: "Not enough stock for Canvas backpack.",
         });
         expect(transaction.order.updateMany).not.toHaveBeenCalled();
     });

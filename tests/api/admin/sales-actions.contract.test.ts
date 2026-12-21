@@ -27,7 +27,7 @@ function makeTransaction({
             productId: "product-1" as string | null,
             variantId: "variant-1" as string | null,
             variantLabel: "Default" as string | null,
-            productName: "Rod",
+            productName: "Desk Lamp",
             quantity: 2,
         },
     ],

@@ -47,7 +47,7 @@ describe("POST /api/admin/orders walk-in sale", () => {
     it("creates a completed walk-in order and records the atomic stock movement", async () => {
         const variant = {
             id: "variant-1",
-            sku: "ROD-1",
+            sku: "BAG-1",
             label: "Default",
             options: null,
             price: { toNumber: () => 125.5 },
@@ -58,7 +58,7 @@ describe("POST /api/admin/orders walk-in sale", () => {
         };
         const product = {
             id: "product-1",
-            name: "Fishing rod",
+            name: "Canvas backpack",
             status: "ACTIVE",
             deletedAt: null,
             variants: [variant],
@@ -191,13 +191,13 @@ describe("POST /api/admin/orders walk-in sale", () => {
             product: {
                 findUnique: vi.fn().mockResolvedValue({
                     id: "product-1",
-                    name: "Fishing rod",
+                    name: "Canvas backpack",
                     status: "ACTIVE",
                     deletedAt: null,
                     variants: [
                         {
                             id: "variant-1",
-                            sku: "ROD-1",
+                            sku: "BAG-1",
                             label: "Default",
                             options: null,
                             price: { toNumber: () => 10 },
@@ -214,6 +214,6 @@ describe("POST /api/admin/orders walk-in sale", () => {
         const response = await POST(makeRequest({ items: [{ id: "product-1", quantity: 2 }] }));
 
         expect(response.status).toBe(409);
-        await expect(response.json()).resolves.toEqual({ message: "Not enough stock for Fishing rod" });
+        await expect(response.json()).resolves.toEqual({ message: "Not enough stock for Canvas backpack" });
     });
 });

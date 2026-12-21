@@ -36,7 +36,7 @@ export default function FeaturedProducts() {
             <ContentContainer className="flex flex-col gap-6">
                 <SectionHeading
                     title="Featured products"
-                    description="Hand-picked gear from our catalog."
+                    description="Hand-picked products from our catalog."
                     action={
                         <Link
                             href="/products"

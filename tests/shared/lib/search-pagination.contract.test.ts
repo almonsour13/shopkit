@@ -40,6 +40,6 @@ describe("escapeLikePattern", () => {
     });
 
     it("leaves ordinary text alone", () => {
-        expect(escapeLikePattern("Fishing rod 2.4m")).toBe("Fishing rod 2.4m");
+        expect(escapeLikePattern("Canvas backpack 2.4m")).toBe("Canvas backpack 2.4m");
     });
 });

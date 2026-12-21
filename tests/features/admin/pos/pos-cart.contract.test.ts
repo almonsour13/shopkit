@@ -14,7 +14,7 @@ const product = (overrides: Partial<Product> = {}): Product => ({
     id: "p1",
     slug: "p1",
     sku: "SKU-1",
-    name: "Rod",
+    name: "Desk Lamp",
     description: null,
     price: 10,
     stocks: 5,

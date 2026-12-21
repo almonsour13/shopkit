@@ -10,8 +10,8 @@ const receipt = (overrides: Partial<SaleReceipt> = {}): SaleReceipt => ({
     number: 1043,
     dateLabel: "Dec 18, 2026, 3:42 PM",
     items: [
-        { name: "Spinning rod", quantity: 2, unitPrice: 100, total: 200 },
-        { name: "Hooks", quantity: 1, unitPrice: 35.5, total: 35.5 },
+        { name: "Desk lamp", quantity: 2, unitPrice: 100, total: 200 },
+        { name: "Notebook", quantity: 1, unitPrice: 35.5, total: 35.5 },
     ],
     total: 235.5,
     customerName: "  Ana  ",
@@ -29,8 +29,8 @@ describe("POS receipt text", () => {
         expect(lines[1]).toBe("Receipt #1043");
         expect(lines[2]).toBe("Dec 18, 2026, 3:42 PM");
         expect(text).toContain("Customer: Ana");
-        expect(text).toContain("2 x Spinning rod @");
-        expect(text).toContain("1 x Hooks @");
+        expect(text).toContain("2 x Desk lamp @");
+        expect(text).toContain("1 x Notebook @");
         expect(text).toContain("Total:");
         expect(text).toContain("Cash:");
         expect(text).toContain("Change:");

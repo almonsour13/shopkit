@@ -18,7 +18,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { NextResponse } from "next/server";
 
-const COOKIE_NAME = "ethan_auth_session";
+const COOKIE_NAME = "shopkit_auth_session";
 const SESSION_DURATION_SECONDS = 60 * 60 * 12;
 
 // One select shared by the session check and the login route, so both build

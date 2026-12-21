@@ -14,69 +14,69 @@ describe("search box and URL stay in step", () => {
     it("does nothing when the box and the URL already agree", () => {
         expect(decideSearchSync(base)).toEqual({ type: "none" });
         expect(
-            decideSearchSync({ ...base, urlValue: "rod", previousUrlValue: "rod", search: "rod", debounced: "rod" }),
+            decideSearchSync({ ...base, urlValue: "mug", previousUrlValue: "mug", search: "mug", debounced: "mug" }),
         ).toEqual({ type: "none" });
     });
 
     it("waits while the person is still typing", () => {
         expect(
-            decideSearchSync({ ...base, search: "ro", debounced: "" }),
+            decideSearchSync({ ...base, search: "mu", debounced: "" }),
         ).toEqual({ type: "none" });
     });
 
     it("writes the text to the URL once it has settled", () => {
         expect(
-            decideSearchSync({ ...base, search: " rod ", debounced: "rod" }),
-        ).toEqual({ type: "write", value: "rod" });
+            decideSearchSync({ ...base, search: " mug ", debounced: "mug" }),
+        ).toEqual({ type: "write", value: "mug" });
     });
 
     it("shows a URL change made by a link in the box instead of writing the old text back", () => {
-        // the sidebar link cleared ?q=rod while the box still said "rod"
+        // the sidebar link cleared ?q=mug while the box still said "mug"
         expect(
             decideSearchSync({
                 urlValue: "",
-                previousUrlValue: "rod",
-                written: ["rod"],
-                search: "rod",
-                debounced: "rod",
+                previousUrlValue: "mug",
+                written: ["mug"],
+                search: "mug",
+                debounced: "mug",
             }),
         ).toEqual({ type: "adopt", value: "" });
     });
 
-    it("adopts a different search from a link such as ?q=hooks", () => {
+    it("adopts a different search from a link such as ?q=notebooks", () => {
         expect(
             decideSearchSync({
-                urlValue: "hooks",
+                urlValue: "notebooks",
                 previousUrlValue: "",
                 written: [],
                 search: "",
                 debounced: "",
             }),
-        ).toEqual({ type: "adopt", value: "hooks" });
+        ).toEqual({ type: "adopt", value: "notebooks" });
     });
 
     it("does not mistake its own write for an outside change while typing continues", () => {
-        // "rod" was written; the person already typed "rods"; the URL now says "rod"
+        // "mug" was written; the person already typed "mugs"; the URL now says "mug"
         expect(
             decideSearchSync({
-                urlValue: "rod",
+                urlValue: "mug",
                 previousUrlValue: "",
-                written: ["rod"],
-                search: "rods",
-                debounced: "rod",
+                written: ["mug"],
+                search: "mugs",
+                debounced: "mug",
             }),
         ).toEqual({ type: "none" });
     });
 
     it("never writes a stale debounced value after an outside change", () => {
-        // after "adopt", the box is empty but the debounced text still says "rod"
+        // after "adopt", the box is empty but the debounced text still says "mug"
         expect(
             decideSearchSync({
                 urlValue: "",
                 previousUrlValue: "",
                 written: [],
                 search: "",
-                debounced: "rod",
+                debounced: "mug",
             }),
         ).toEqual({ type: "none" });
     });

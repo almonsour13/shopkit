@@ -21,16 +21,16 @@ const variantRow = (over: Record<string, unknown> = {}) => ({
     isActive: true,
     position: 0,
     deletedAt: null,
-    images: [{ url: "https://cdn.example/rod.jpg" }],
+    images: [{ url: "https://cdn.example/backpack.jpg" }],
     ...over,
 });
 
 const row = (over: Record<string, unknown> = {}) => ({
-    slug: "carbon-rod",
-    name: "Carbon rod",
-    description: "A light rod.",
-    images: [{ url: "https://cdn.example/rod.jpg" }, { url: "https://cdn.example/2.jpg" }],
-    category: { name: "Rods" },
+    slug: "canvas-backpack",
+    name: "Canvas Backpack",
+    description: "A lightweight canvas backpack.",
+    images: [{ url: "https://cdn.example/backpack.jpg" }, { url: "https://cdn.example/2.jpg" }],
+    category: { name: "Apparel" },
     variants: [variantRow()],
     ...over,
 });
@@ -41,21 +41,21 @@ describe("getProductSeo", () => {
     it("returns only the public facts used for page metadata", async () => {
         prismaMock.product.findFirst.mockResolvedValue(row());
 
-        await expect(getProductSeo("carbon-rod")).resolves.toEqual({
-            slug: "carbon-rod",
-            name: "Carbon rod",
-            description: "A light rod.",
+        await expect(getProductSeo("canvas-backpack")).resolves.toEqual({
+            slug: "canvas-backpack",
+            name: "Canvas Backpack",
+            description: "A lightweight canvas backpack.",
             price: 1250.5,
             inStock: true,
-            image: "https://cdn.example/rod.jpg",
-            category: "Rods",
+            image: "https://cdn.example/backpack.jpg",
+            category: "Apparel",
         });
     });
 
     it("only looks up active, not-deleted products", async () => {
         prismaMock.product.findFirst.mockResolvedValue(null);
 
-        await getProductSeo("carbon-rod");
+        await getProductSeo("canvas-backpack");
 
         expect(prismaMock.product.findFirst).toHaveBeenCalledWith(
             expect.objectContaining({
@@ -82,7 +82,7 @@ describe("getProductSeo", () => {
             }),
         );
 
-        await expect(getProductSeo("carbon-rod")).resolves.toMatchObject({
+        await expect(getProductSeo("canvas-backpack")).resolves.toMatchObject({
             inStock: false,
             image: null,
             category: null,

@@ -33,7 +33,7 @@ const makeTransaction = ({
                     productId: "product-1",
                     variantId: "variant-1",
                     variantLabel: "Default",
-                    productName: "Fishing rod",
+                    productName: "Canvas backpack",
                     quantity: 2,
                 },
             ],
@@ -107,7 +107,7 @@ describe("PATCH /api/admin/orders/:number/status", () => {
 
         expect(response.status).toBe(409);
         await expect(response.json()).resolves.toEqual({
-            message: "Not enough stock for Fishing rod",
+            message: "Not enough stock for Canvas backpack",
         });
         expect(transaction.stockMovement.create).not.toHaveBeenCalled();
     });

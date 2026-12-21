@@ -62,33 +62,33 @@ function readHours(value: string | undefined): Hours[] {
 const phone = process.env.NEXT_PUBLIC_STORE_PHONE?.trim();
 
 export const STORE_INFO = {
-    name: getEnvValue(process.env.NEXT_PUBLIC_STORE_NAME, "A&J Store"),
+    name: getEnvValue(process.env.NEXT_PUBLIC_STORE_NAME, "ShopKit"),
     description: getEnvValue(
         process.env.NEXT_PUBLIC_STORE_DESCRIPTION,
-        "Quality fishing equipment. Build your order and send it via Messenger.",
+        "Quality products. Build your order and send it via Messenger.",
     ),
     facebookUrl: getOptionalEnvValue(
         process.env.NEXT_PUBLIC_STORE_FACEBOOK_URL,
-        "https://www.facebook.com/aandjstore",
+        "https://www.facebook.com/shopkit",
     ) || null,
     phone: phone || null,
     address: {
         line1: getEnvValue(
             process.env.NEXT_PUBLIC_STORE_ADDRESS_LINE1,
-            "Aroma 1, Poblacion",
+            "24 Market Street, Makati",
         ),
         line2: getOptionalEnvValue(
             process.env.NEXT_PUBLIC_STORE_ADDRESS_LINE2,
-            "Lupon 8207, Philippines",
+            "Metro Manila 1200, Philippines",
         ),
     },
     mapUrl: getOptionalEnvValue(
         process.env.NEXT_PUBLIC_STORE_MAP_URL,
-        "https://www.google.com/maps/search/?api=1&query=6.90177,126.01524",
+        "https://www.google.com/maps/search/?api=1&query=14.5995,120.9842",
     ) || null,
     mapEmbedUrl: getOptionalEnvValue(
         process.env.NEXT_PUBLIC_STORE_MAP_EMBED_URL,
-        "https://www.google.com/maps?q=6.90177,126.01524&z=17&output=embed",
+        "https://www.google.com/maps?q=14.5995,120.9842&z=17&output=embed",
     ) || null,
     timeZone: getEnvValue(
         process.env.NEXT_PUBLIC_STORE_TIME_ZONE,

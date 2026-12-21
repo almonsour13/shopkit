@@ -36,7 +36,7 @@ export default function Hero() {
                             id="hero-title"
                             className="text-balance text-4xl font-bold leading-tight tracking-tight sm:text-5xl lg:text-6xl"
                         >
-                            Gear up for your next catch.
+                            Everything you need, in one place.
                         </h1>
                         <p className="max-w-md text-pretty text-primary-foreground/80 md:text-lg">
                             {STORE_INFO.description}

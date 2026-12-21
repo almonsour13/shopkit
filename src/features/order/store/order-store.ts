@@ -5,7 +5,7 @@ import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 
 export const MAX_QUANTITY = 99;
-export const ORDER_STORAGE_KEY = "ethan-fishing-order";
+export const ORDER_STORAGE_KEY = "shopkit-order";
 
 export interface OrderLine {
     product: PublicProduct;

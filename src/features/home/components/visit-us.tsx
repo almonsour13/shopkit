@@ -15,7 +15,7 @@ export default function VisitUs() {
             <ContentContainer className="flex flex-col gap-8">
                 <SectionHeading
                     title={<span id="visit-us-title">Visit us</span>}
-                    description="Drop by to see the gear in person."
+                    description="Drop by to see our products in person."
                 />
                 <Card
                     className={cn(

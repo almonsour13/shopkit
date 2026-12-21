@@ -81,7 +81,7 @@ export default function LoginForm() {
                         </h1>
                         <p className="max-w-md text-pretty text-lg text-primary-foreground/80">
                             Check new orders, update stock, and manage your
-                            fishing gear from one place.
+                            products from one place.
                         </p>
                     </div>
                 </div>

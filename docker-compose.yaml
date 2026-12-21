@@ -1,26 +1,26 @@
 services:
     db:
         image: postgres:17-alpine
-        container_name: ethan-fishing-db
+        container_name: shopkit-db
         restart: unless-stopped
         environment:
-            POSTGRES_DB: ethan_fishing
-            POSTGRES_USER: ethan_fishing_user
-            POSTGRES_PASSWORD: ethan_fishing_password
+            POSTGRES_DB: shopkit
+            POSTGRES_USER: shopkit_user
+            POSTGRES_PASSWORD: shopkit_password
         ports:
             - "5433:5432"
         volumes:
-            - ethan_fishing_data:/var/lib/postgresql/data
+            - shopkit_data:/var/lib/postgresql/data
         healthcheck:
             test:
                 [
                     "CMD-SHELL",
-                    "pg_isready -U ethan_fishing_user -d ethan_fishing",
+                    "pg_isready -U shopkit_user -d shopkit",
                 ]
             interval: 5s
             timeout: 5s
             retries: 5
 
 volumes:
-    ethan_fishing_data:
-        name: ethan_fishing_data
+    shopkit_data:
+        name: shopkit_data

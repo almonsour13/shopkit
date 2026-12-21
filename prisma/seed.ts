@@ -45,7 +45,7 @@ if (
 }
 
 const SHOP_NAME =
-    NEXT_PUBLIC_STORE_NAME?.trim() || NEXT_PUBLIC_SHOP_NAME?.trim() || "Shop";
+    NEXT_PUBLIC_STORE_NAME?.trim() || NEXT_PUBLIC_SHOP_NAME?.trim() || "ShopKit";
 // faker.commerce.department() has about 20 distinct values, so cap at 20
 const CATEGORY_COUNT = Math.min(Math.max(Number(SEED_CATEGORIES) || 8, 1), 20);
 const PRODUCTS_PER_CATEGORY = Number(SEED_PRODUCTS_PER_CATEGORY) || 8;

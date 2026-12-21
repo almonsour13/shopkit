@@ -51,7 +51,7 @@ beforeEach(() => {
 
 describe("syncOrderFromStorage", () => {
     it("picks up the order another tab saved", async () => {
-        memory.set(ORDER_STORAGE_KEY, savedByAnotherTab("rod", 2));
+        memory.set(ORDER_STORAGE_KEY, savedByAnotherTab("mug", 2));
 
         syncOrderFromStorage({ key: ORDER_STORAGE_KEY });
         await vi.waitFor(() =>
@@ -60,14 +60,14 @@ describe("syncOrderFromStorage", () => {
 
         expect(useOrderStore.getState().lines[0]).toMatchObject({
             quantity: 2,
-            product: { id: "rod" },
+            product: { id: "mug" },
         });
         expect(useOrderStore.getState().orderRef).toBe("ref-from-other-tab");
     });
 
     it("ignores changes to other storage keys", async () => {
         memory.set("something-else", "x");
-        memory.set(ORDER_STORAGE_KEY, savedByAnotherTab("rod", 2));
+        memory.set(ORDER_STORAGE_KEY, savedByAnotherTab("mug", 2));
 
         syncOrderFromStorage({ key: "something-else" });
         await Promise.resolve();
@@ -77,7 +77,7 @@ describe("syncOrderFromStorage", () => {
 
     it("shows the other tab's empty cart after an order was sent there", async () => {
         useOrderStore.setState({
-            lines: JSON.parse(savedByAnotherTab("rod", 2)).state.lines,
+            lines: JSON.parse(savedByAnotherTab("mug", 2)).state.lines,
         });
         memory.set(
             ORDER_STORAGE_KEY,

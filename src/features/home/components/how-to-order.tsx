@@ -15,8 +15,8 @@ import {
 const STEPS: { icon: LucideIcon; title: string; text: string }[] = [
     {
         icon: Search,
-        title: "Browse the gear",
-        text: "Pick rods, reels, lines and lures. Stock shown is what's on the shelf.",
+        title: "Browse the catalog",
+        text: "Pick the products you need. Stock shown is what's on the shelf.",
     },
     {
         icon: ShoppingCart,

@@ -14,7 +14,7 @@ const POINTS: { icon: LucideIcon; title: string; text: string }[] = [
     {
         icon: Store,
         title: "Local shop",
-        text: `Visit us at ${STORE_INFO.address.line1} and see the gear in person.`,
+        text: `Visit us at ${STORE_INFO.address.line1} and see our products in person.`,
     },
     {
         icon: PackageCheck,
@@ -28,8 +28,8 @@ const POINTS: { icon: LucideIcon; title: string; text: string }[] = [
     },
     {
         icon: Wrench,
-        title: "Gear advice",
-        text: "Not sure what to buy? Ask us which rod or line fits.",
+        title: "Product advice",
+        text: "Not sure what to buy? Ask us for advice.",
     },
 ];
 

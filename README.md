@@ -1,13 +1,13 @@
 
-# Shopkit
+# ShopKit
 
 **A modern, production-minded commerce foundation for fast storefronts and capable store operations.**
 
-Shopkit brings the customer-facing shopping experience and the tools behind it into one cohesive application. Its feature-oriented architecture supports product discovery, order handling, inventory tracking, and day-to-day store management without turning the codebase into a maze.
+ShopKit brings the customer-facing shopping experience and the tools behind it into one cohesive application. Its feature-oriented architecture supports product discovery, order handling, inventory tracking, and day-to-day store management without turning the codebase into a maze.
 
 > One codebase. A complete storefront-to-back-office workflow. A foundation built to grow.
 
-## What powers Shopkit
+## What powers ShopKit
 
 - **Modern storefront** — responsive product browsing, category navigation, product details, and a streamlined order flow.
 - **Store administration** — manage products, categories, orders, sales, and inventory from a dedicated admin workspace.
@@ -136,7 +136,7 @@ Open [http://localhost:3000](http://localhost:3000). The admin sign-in page is a
 
 ## Development principles
 
-Shopkit is organized around feature ownership: route files stay focused on routing, feature behavior stays within its owning feature, and genuinely reusable code lives in `shared`. Keep changes small, typed, testable, and consistent with the existing conventions.
+ShopKit is organized around feature ownership: route files stay focused on routing, feature behavior stays within its owning feature, and genuinely reusable code lives in `shared`. Keep changes small, typed, testable, and consistent with the existing conventions.
 
 ---
 

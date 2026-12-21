@@ -71,7 +71,7 @@ export default function BasicInfoCard({
                     id="name"
                     autoComplete="off"
                     className="h-12 text-base font-medium"
-                    placeholder="e.g. Tidal Spinning Rod AB123"
+                    placeholder="e.g. Canvas Backpack AB123"
                     aria-invalid={Boolean(errors.name)}
                     {...register("name")}
                 />

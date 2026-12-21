@@ -120,12 +120,12 @@ describe("reconcileOrder", () => {
     it("quietly refreshes a renamed product without asking for a review", () => {
         const result = reconcileOrder(
             [line("a")],
-            [fresh("a", { name: "Carbon rod 2.0" })],
+            [fresh("a", { name: "Canvas backpack 2.0" })],
         );
 
         expect(result.needsReview).toBe(false);
         expect(result.stale).toBe(true);
-        expect(result.items[0].name).toBe("Carbon rod 2.0");
+        expect(result.items[0].name).toBe("Canvas backpack 2.0");
     });
 
     it("returns nothing to send when every product is gone", () => {

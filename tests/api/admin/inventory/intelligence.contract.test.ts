@@ -46,8 +46,8 @@ describe("GET /api/admin/inventory/intelligence", () => {
 
     it("calculates sales velocity per variant and a 30-day restock target", async () => {
         prismaMock.productVariant.findMany.mockResolvedValue([
-            variant("v1", "Fishing Rod", 10, "Medium"),
-            variant("v2", "Reel", 40),
+            variant("v1", "Canvas Backpack", 10, "Medium"),
+            variant("v2", "Notebook", 40),
             variant("v3", "No sales", 2),
         ]);
         prismaMock.orderItem.groupBy.mockResolvedValue([
@@ -65,7 +65,7 @@ describe("GET /api/admin/inventory/intelligence", () => {
             variantId: "v1",
             productId: "product-v1",
             variantLabel: "Medium",
-            name: "Fishing Rod · Medium",
+            name: "Canvas Backpack · Medium",
             unitsSold: 30,
             averageDailySales: 1,
             daysOfStock: 10,
@@ -96,7 +96,7 @@ describe("GET /api/admin/inventory/intelligence", () => {
 
     it("returns an empty recommendation list when no variants are projected to run low", async () => {
         prismaMock.productVariant.findMany.mockResolvedValue([
-            variant("v1", "Fishing Rod", 100),
+            variant("v1", "Canvas Backpack", 100),
         ]);
         prismaMock.orderItem.groupBy.mockResolvedValue([
             { variantId: "v1", _sum: { quantity: 30 } },
