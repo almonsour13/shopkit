@@ -15,6 +15,7 @@ const receipt = (overrides: Partial<SaleReceipt> = {}): SaleReceipt => ({
     ],
     total: 235.5,
     customerName: "  Ana  ",
+    paymentMethod: "CASH",
     cashReceived: 300,
     change: 64.5,
     ...overrides,
