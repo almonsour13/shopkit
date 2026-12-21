@@ -3,6 +3,7 @@ import { json } from "@/server/infrastructure/http";
 import { logger } from "@/server/infrastructure/logger";
 import { prisma } from "@/server/infrastructure/prisma";
 import { returnedOrderWhere } from "@/server/order-filters";
+import { recordOwnerWhere } from "@/server/infrastructure/record-scope";
 import { NextRequest } from "next/server";
 
 const RANGES = [7, 30, 90];
@@ -48,7 +49,7 @@ export async function GET(request: NextRequest) {
             }),
             prisma.order.groupBy({
                 by: ["status"],
-                where: { createdAt: { gte: since, lt: until } },
+                where: { ...recordOwnerWhere(access.admin), createdAt: { gte: since, lt: until } },
                 _count: { _all: true },
                 _sum: { total: true },
             }),
@@ -56,6 +57,7 @@ export async function GET(request: NextRequest) {
             prisma.order.aggregate({
                 where: {
                     ...returnedOrderWhere(),
+                    ...recordOwnerWhere(access.admin),
                     createdAt: { gte: since, lt: until },
                 },
                 _sum: { total: true },

@@ -4,6 +4,7 @@ import { json } from "@/server/infrastructure/http";
 import { logger } from "@/server/infrastructure/logger";
 import { prisma } from "@/server/infrastructure/prisma";
 import { buildMeta, parsePagination } from "@/shared/lib/pagination";
+import { recordOwnerWhere } from "@/server/infrastructure/record-scope";
 import { NextRequest } from "next/server";
 
 const money = (value: number) => Math.round(value * 100) / 100;
@@ -42,6 +43,7 @@ export async function GET(request: NextRequest) {
     const to = parseDate(searchParams.get("to"));
 
     const where: Prisma.OrderWhereInput = {
+        ...recordOwnerWhere(access.admin),
         status: includeVoided ? { in: ["COMPLETED", "VOIDED"] } : "COMPLETED",
         ...(source && { source }),
         // A sale's date is when it was completed, not when the order was placed.

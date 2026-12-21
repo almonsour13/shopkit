@@ -61,7 +61,7 @@ export default function RoleDialog({
         formState: { errors, isSubmitting },
     } = useForm<RoleFormValues>({
         resolver: zodResolver(roleSchema),
-        defaultValues: { name: "", description: "", permissions: [] },
+        defaultValues: { name: "", description: "", permissions: [], dataScopes: { sales: "OWN" } },
     });
     const permissions = useWatch({ control, name: "permissions" }) ?? [];
     const busy = isSubmitting || createRole.isPending || updateRole.isPending;
@@ -72,6 +72,7 @@ export default function RoleDialog({
             name: role?.name ?? "",
             description: role?.description ?? "",
             permissions: role?.permissions ?? [],
+            dataScopes: role?.dataScopes ?? { sales: "OWN" },
         });
     }, [open, role, reset]);
 
@@ -146,6 +147,15 @@ export default function RoleDialog({
                         <FieldError>{errors.description?.message}</FieldError>
                     </Field>
 
+                    <Field>
+                        <FieldLabel>Sales data access</FieldLabel>
+                        <FieldDescription>Control which sales records members of this role can see. This is enforced by the server.</FieldDescription>
+                        <select aria-label="Sales data access" className="h-10 rounded-md border bg-background px-3 text-sm" disabled={role?.isSuperAdmin} {...register("dataScopes.sales")}>
+                            <option value="ALL">All sales</option>
+                            <option value="OWN">Only sales they recorded</option>
+                            <option value="NONE">No sales records</option>
+                        </select>
+                    </Field>
                     <Field>
                         <FieldLabel>Permissions</FieldLabel>
                         <Controller

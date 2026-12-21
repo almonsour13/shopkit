@@ -3,6 +3,7 @@ import { json } from "@/server/infrastructure/http";
 import { logger } from "@/server/infrastructure/logger";
 import { prisma } from "@/server/infrastructure/prisma";
 import { countedOrderWhere } from "@/server/order-filters";
+import { recordOwnerWhere } from "@/server/infrastructure/record-scope";
 import { z } from "zod";
 
 const querySchema = z.object({
@@ -32,7 +33,7 @@ export async function GET(request: Request) {
     until.setUTCDate(until.getUTCDate() + 1);
 
     try {
-        const orderWhere = { ...countedOrderWhere(), createdAt: { gte: since, lt: until } };
+        const orderWhere = { ...countedOrderWhere(), ...recordOwnerWhere(access.admin), createdAt: { gte: since, lt: until } };
         const [orders, items, movements, products] = await Promise.all([
             prisma.order.findMany({
                 where: orderWhere,

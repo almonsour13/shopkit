@@ -92,6 +92,7 @@ export async function POST(req: Request) {
                 slug,
                 name,
                 description,
+                dataScopes: parsed.data.dataScopes,
                 permissions: {
                     create: permissions.map(({ id }) => ({ permissionId: id })),
                 },

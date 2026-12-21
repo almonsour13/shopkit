@@ -2,6 +2,7 @@ import { requirePermission } from "@/features/auth/session";
 import { json } from "@/server/infrastructure/http";
 import { logger } from "@/server/infrastructure/logger";
 import { prisma } from "@/server/infrastructure/prisma";
+import { canAccessOwnedRecord } from "@/server/infrastructure/record-scope";
 
 export async function GET(
     _request: Request,
@@ -22,6 +23,7 @@ export async function GET(
             where: { number, status: { in: ["COMPLETED", "VOIDED", "CANCELLED"] } },
             select: {
                 id: true,
+                createdById: true,
                 number: true,
                 status: true,
                 source: true,
@@ -78,7 +80,7 @@ export async function GET(
             },
         });
 
-        if (!sale) return json({ message: "Sale not found" }, 404);
+        if (!sale || !canAccessOwnedRecord(access.admin, sale.createdById)) return json({ message: "Sale not found" }, 404);
 
         const { stockMovements, total, items, returnedAt, ...details } = sale; // returnedAt kept out of the response
         const saleTotal = Number(total);

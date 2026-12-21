@@ -7,6 +7,7 @@ import {
     SUPER_ADMIN_ROLE_SLUG,
     normalizePermissions,
 } from "@/shared/lib/permissions";
+import { ALL_ROLE_DATA_SCOPES, normalizeRoleDataScopes } from "@/shared/lib/data-scopes";
 
 export const roleSelect = {
     id: true,
@@ -14,6 +15,7 @@ export const roleSelect = {
     name: true,
     description: true,
     isSystem: true,
+    dataScopes: true,
     permissions: {
         select: { permission: { select: { key: true } } },
     },
@@ -38,6 +40,7 @@ export function toAdminRole(role: RoleRecord): AdminRole {
         permissions: isSuperAdmin
             ? [...ALL_PERMISSION_KEYS]
             : normalizePermissions(granted),
+        dataScopes: isSuperAdmin ? { ...ALL_ROLE_DATA_SCOPES } : normalizeRoleDataScopes(role.dataScopes),
         userCount: role._count.users,
     };
 }

@@ -20,6 +20,7 @@ export const roleSchema = z.object({
     permissions: z
         .array(permissionKeySchema)
         .min(1, "Choose at least one permission"),
+    dataScopes: z.object({ sales: z.enum(["ALL", "OWN", "NONE"]).default("OWN") }).default({ sales: "OWN" }),
 });
 
 export type RoleFormValues = z.input<typeof roleSchema>;
@@ -28,4 +29,5 @@ export type RolePayload = {
     name: string;
     description: string | null;
     permissions: PermissionKey[];
+    dataScopes: { sales: "ALL" | "OWN" | "NONE" };
 };

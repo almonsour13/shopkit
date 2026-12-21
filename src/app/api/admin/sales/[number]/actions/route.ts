@@ -2,6 +2,8 @@ import { SaleActionError, applySaleAction } from "@/features/admin/sales/server"
 import { requirePermission } from "@/features/auth/session";
 import { json } from "@/server/infrastructure/http";
 import { logger } from "@/server/infrastructure/logger";
+import { canAccessOwnedRecord } from "@/server/infrastructure/record-scope";
+import { prisma } from "@/server/infrastructure/prisma";
 import { z } from "zod";
 
 const actionSchema = z.discriminatedUnion("action", [
@@ -29,6 +31,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ num
         return json({ message: parsed.error.issues[0]?.message ?? "Invalid sale action" }, 400);
     }
     try {
+        const existing = await prisma.order.findFirst({ where: { number }, select: { createdById: true } });
+        if (!existing || !canAccessOwnedRecord(access.admin, existing.createdById)) return json({ message: "Sale not found" }, 404);
         const sale = await applySaleAction(
             number,
             parsed.data.action,

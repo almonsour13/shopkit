@@ -216,6 +216,7 @@ async function recordWalkInOrder(
                         ? null
                         : ((tenderedCents - totalCents) / 100).toFixed(2),
                 clientRequestId: input.clientRequestId ?? null,
+                createdById: reviewedById,
                 reviewedById,
                 reviewedAt,
                 completedAt: reviewedAt,

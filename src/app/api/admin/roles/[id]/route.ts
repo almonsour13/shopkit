@@ -91,6 +91,7 @@ export async function PATCH(req: Request, { params }: Ctx) {
                 data: {
                     name,
                     description,
+                    dataScopes: parsed.data.dataScopes,
                     permissions: {
                         create: permissions.map(({ id: permissionId }) => ({
                             permissionId,

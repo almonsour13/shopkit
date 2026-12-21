@@ -1,4 +1,5 @@
 import type { PermissionKey } from "@/shared/lib/permissions";
+import type { RoleDataScopes } from "@/shared/lib/data-scopes";
 
 export type AdminRole = {
     id: string;
@@ -8,6 +9,7 @@ export type AdminRole = {
     isSystem: boolean;
     isSuperAdmin: boolean;
     permissions: PermissionKey[];
+    dataScopes: RoleDataScopes;
     userCount: number;
 };
 
