@@ -59,6 +59,7 @@ describe("admin session", () => {
             role: { id: "role-manager", slug: "manager", name: "Manager" },
             permissions: ["products.view", "products.manage"],
             isSuperAdmin: false,
+            dataScopes: { sales: "OWN" },
             createdAt: admin.createdAt,
         });
     });
