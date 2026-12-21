@@ -86,6 +86,7 @@ async function ensureAccessControl() {
                 name: role.name,
                 description: role.description,
                 isSystem: true,
+                dataScopes: role.dataScopes,
             },
         });
 
