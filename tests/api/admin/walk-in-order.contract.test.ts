@@ -25,7 +25,7 @@ const makeRequest = (body: unknown) =>
 
 beforeEach(() => {
     vi.clearAllMocks();
-    authMock.requirePermission.mockResolvedValue({ ok: true, admin: { id: "admin-1", name: "Admin" } });
+    authMock.requirePermission.mockResolvedValue({ ok: true, admin: { id: "admin-1", name: "Admin", dataScopes: { sales: "ALL" as const } } });
     vi.spyOn(console, "error").mockImplementation(() => undefined);
 });
 
@@ -96,6 +96,8 @@ describe("POST /api/admin/orders walk-in sale", () => {
             id: "order-1",
             number: 204,
             total: 251,
+            amountTendered: null,
+            changeGiven: null,
             status: "COMPLETED",
             source: "WALK_IN",
         });

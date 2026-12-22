@@ -78,7 +78,7 @@ Update `.env` with your PostgreSQL connection string, admin credentials, session
 At minimum, configure:
 
 - `DATABASE_URL` — PostgreSQL connection string.
-- `ADMIN_USERNAME` and `ADMIN_PASSWORD` — initial admin account credentials.
+- `ADMIN_USERNAME` and `ADMIN_PASSWORD` — initial Super Admin account credentials.
 - `AUTH_SESSION_SECRET` — unique random secret of at least 32 characters.
 - `BLOB_READ_WRITE_TOKEN` — token used for image uploads.
 
@@ -95,11 +95,26 @@ pnpm db:migrate
 
 ### 4. Seed development data (optional)
 
+Create the separately managed Super Admin account, then seed the demo store:
+
 ```bash
+pnpm db:setup-admin
 pnpm db:seed
 ```
 
-The seed creates sample orders by default. Set `SEED_ORDERS=0` in `.env` to skip them. Do not enable production seeding for routine deployments.
+The seed creates three demo accounts in addition to the configured Super Admin:
+
+| Username | Role | Sales access |
+| --- | --- | --- |
+| `demo.manager` | Manager | All sales |
+| `demo.cashier` | Cashier | Only sales recorded by that cashier |
+| `demo.stockkeeper` | Stock Keeper | No Sales permission; owns seeded product and stock activity |
+
+Outside production, new demo accounts use `ShopKitDemo123!` unless `SEED_DEMO_PASSWORD` is set. Set that variable to a password of at least 12 characters to override it. Existing demo-account passwords and disabled states are preserved on subsequent seed runs. The Manager is assigned the seeded products, the Stock Keeper is assigned the stock-movement history, and POS sales are split between the Manager and Cashier. Online customer orders remain customer-created and are assigned to the Manager as reviewer when reviewed.
+
+Orders are generated only when the orders table is empty. Use `pnpm db:seed:orders` to append more sample orders to an existing database; those new POS sales will also be assigned to the demo users. Earlier records are not reassigned, so a fresh database is the clearest way to inspect the ownership examples from scratch. Set `SEED_ORDERS=0` to skip sample orders.
+
+Do not enable production seeding for routine deployments. Production demo seeding is disabled unless `ALLOW_DEMO_SEED=true` is explicitly set for an isolated demo database, and newly created demo users require `SEED_DEMO_PASSWORD`.
 
 ### 5. Start the application
 

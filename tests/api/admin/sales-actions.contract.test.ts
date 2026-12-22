@@ -4,6 +4,12 @@ const { authMock, prismaMock } = vi.hoisted(() => ({
     authMock: { requirePermission: vi.fn() },
     prismaMock: {
         $transaction: vi.fn(),
+        order: {
+            findFirst: vi.fn().mockResolvedValue({
+                createdById: "admin-1",
+                reviewedById: "admin-1",
+            }),
+        },
     },
 }));
 
@@ -68,7 +74,7 @@ function makeTransaction({
 
 beforeEach(() => {
     vi.clearAllMocks();
-    authMock.requirePermission.mockResolvedValue({ ok: true, admin: { id: "admin-1", name: "Admin", username: "admin" } });
+    authMock.requirePermission.mockResolvedValue({ ok: true, admin: { id: "admin-1", name: "Admin", username: "admin", dataScopes: { sales: "ALL" as const } } });
     vi.spyOn(console, "error").mockImplementation(() => undefined);
 });
 

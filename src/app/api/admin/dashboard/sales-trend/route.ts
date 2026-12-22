@@ -3,6 +3,7 @@ import { json } from "@/server/infrastructure/http";
 import { logger } from "@/server/infrastructure/logger";
 import { prisma } from "@/server/infrastructure/prisma";
 import { countedOrderWhere } from "@/server/order-filters"; // shared revenue filter
+import { recordOwnerWhere } from "@/server/infrastructure/record-scope";
 
 const RANGES = [7, 30, 90];
 
@@ -25,6 +26,7 @@ export async function GET(req: Request) {
         const orders = await prisma.order.findMany({
             where: {
                 ...countedOrderWhere(), // approved/completed and not returned
+                ...recordOwnerWhere(access.admin),
                 createdAt: { gte: since, lt: until },
             },
             select: { createdAt: true, total: true },

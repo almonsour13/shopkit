@@ -20,7 +20,7 @@ const request = (query: string) => new Request(`http://localhost/api/admin/repor
 
 beforeEach(() => {
     vi.clearAllMocks();
-    authMock.requirePermission.mockResolvedValue({ ok: true, admin: { id: "admin-1" } });
+    authMock.requirePermission.mockResolvedValue({ ok: true, admin: { id: "admin-1", dataScopes: { sales: "ALL" as const } } });
     prismaMock.order.findMany.mockResolvedValue([]);
     prismaMock.orderItem.findMany.mockResolvedValue([]);
     prismaMock.stockMovement.groupBy.mockResolvedValue([]);

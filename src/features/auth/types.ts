@@ -1,5 +1,6 @@
 // features/auth/types.ts
 import type { PermissionKey } from "@/shared/lib/permissions";
+import type { RoleDataScopes } from "@/shared/lib/data-scopes";
 
 export type AuthRole = {
     id: string;
@@ -14,6 +15,7 @@ export interface AuthUser {
     role: AuthRole | null;
     permissions: PermissionKey[];
     isSuperAdmin: boolean;
+    dataScopes: RoleDataScopes;
 }
 
 export type CurrentAdmin = AuthUser & {

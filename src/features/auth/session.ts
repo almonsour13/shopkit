@@ -2,6 +2,7 @@ import "server-only";
 
 import type { AuthUser, CurrentAdmin } from "@/features/auth/types";
 import type { Prisma } from "@/generated/prisma/client";
+import { ALL_ROLE_DATA_SCOPES, normalizeRoleDataScopes } from "@/shared/lib/data-scopes";
 import { json } from "@/server/infrastructure/http";
 import { prisma } from "@/server/infrastructure/prisma";
 import {
@@ -37,6 +38,7 @@ export const sessionUserSelect = {
             id: true,
             slug: true,
             name: true,
+            dataScopes: true,
             permissions: {
                 select: { permission: { select: { key: true } } },
             },
@@ -65,6 +67,7 @@ export function toAuthUser(user: SessionUserRecord): AuthUser {
         permissions: isSuperAdmin
             ? [...ALL_PERMISSION_KEYS]
             : normalizePermissions(granted),
+        dataScopes: isSuperAdmin ? { ...ALL_ROLE_DATA_SCOPES } : normalizeRoleDataScopes(user.role?.dataScopes),
     };
 }
 

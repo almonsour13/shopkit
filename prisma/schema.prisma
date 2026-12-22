@@ -70,6 +70,7 @@ model Role {
   name        String           @unique @db.VarChar(100)
   description String?          @db.VarChar(255)
   isSystem    Boolean          @default(false)
+  dataScopes  Json             @default("{\"sales\":\"OWN\"}")
   users       User[]
   permissions RolePermission[]
 
@@ -107,6 +108,7 @@ model User {
   role   Role?   @relation(fields: [roleId], references: [id], onDelete: SetNull)
 
   createdProducts Product[]       @relation("ProductCreatedBy")
+  createdOrders   Order[]         @relation("OrderCreatedBy")
   reviewedOrders  Order[]         @relation("OrderReviewedBy")
   stockMovements  StockMovement[] @relation("StockMovementCreatedBy")
   voidedOrders Order[]         @relation("OrderVoidedBy")
@@ -312,6 +314,10 @@ model Order {
   items          OrderItem[]
   stockMovements StockMovement[]
 
+  // Admin account that originally recorded this order or walk-in sale.
+  createdById String?
+  createdBy   User? @relation("OrderCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+
   // Who approved / rejected it, and when (audit trail)
   reviewedById String?
   reviewedBy   User?     @relation("OrderReviewedBy", fields: [reviewedById], references: [id], onDelete: SetNull)
@@ -338,6 +344,7 @@ model Order {
   @@index([status, returnedAt])
   @@index([createdAt(sort: Desc)])
   @@index([reviewedById])
+  @@index([createdById])
 }
 
 // A snapshot of the product at the time of ordering, so history stays

@@ -18,6 +18,7 @@ const receipt = (overrides: Partial<SaleReceipt> = {}): SaleReceipt => ({
     cashReceived: 300,
     change: 64.5,
     ...overrides,
+    paymentMethod: overrides.paymentMethod ?? "CASH",
 });
 describe("POS receipt text", () => {
     it("lists the store, order, customer, every item and the totals", () => {

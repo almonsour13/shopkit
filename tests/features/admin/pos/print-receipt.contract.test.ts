@@ -17,6 +17,7 @@ const receipt = (overrides: Partial<SaleReceipt> = {}): SaleReceipt => ({
     cashReceived: 500,
     change: 300,
     ...overrides,
+    paymentMethod: overrides.paymentMethod ?? "CASH",
 });
 
 describe("printable receipt", () => {
@@ -62,8 +63,10 @@ describe("printable receipt", () => {
         );
 
         expect(html).not.toContain("Customer:");
-        expect(html).not.toContain(">Cash<");
-        expect(html).not.toContain(">Change<");
+        // The payment method ("Cash") is still shown; only the tendered-cash
+        // and change rows should be omitted when no cash was received.
+        expect(html).not.toContain("<span>Cash</span><span>");
+        expect(html).not.toContain("<span>Change</span><span>");
     });
 
     it("sets the paper width from the argument", () => {

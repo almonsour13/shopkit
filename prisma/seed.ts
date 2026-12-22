@@ -1,4 +1,5 @@
 import { faker } from "@faker-js/faker";
+import bcrypt from "bcryptjs";
 import { PrismaPg } from "@prisma/adapter-pg";
 import "dotenv/config";
 import {
@@ -22,6 +23,7 @@ const {
     SEED_CATEGORIES,
     SEED_PRODUCTS_PER_CATEGORY,
     SEED_ORDERS,
+    SEED_DEMO_PASSWORD,
     SEED_FAKER_SEED,
     SEED_TRANSACTION_TIMEOUT_MS,
     ALLOW_DEMO_SEED,
@@ -291,7 +293,7 @@ function buildVariants(
 function buildProduct(
     category: CategorySeed,
     categoryId: string,
-    adminId: string,
+    creatorId: string,
     index: number,
 ): ProductSeed {
     const sku = `${category.prefix}-${String(index + 1).padStart(4, "0")}`;
@@ -362,7 +364,7 @@ function buildProduct(
             featured,
             status,
             categoryId,
-            createdById: adminId,
+            createdById: creatorId,
             minPrice: Math.min(...variants.map((variant) => variant.price)),
         },
         images,
@@ -484,6 +486,7 @@ async function seedAccessControl() {
                 name: role.name,
                 description: role.description,
                 isSystem: true,
+                dataScopes: role.dataScopes,
             },
         });
 
@@ -527,6 +530,105 @@ async function getSeedAdmin() {
     return admin;
 }
 
+type SeedAccount = {
+    id: string;
+    username: string;
+};
+
+const DEMO_USER_DEFINITIONS = [
+    { name: "Demo Manager", username: "demo.manager", roleSlug: "manager" },
+    { name: "Demo Cashier", username: "demo.cashier", roleSlug: "cashier" },
+    {
+        name: "Demo Stock Keeper",
+        username: "demo.stockkeeper",
+        roleSlug: "stock-keeper",
+    },
+] as const;
+
+// Dedicated local accounts let the seed exercise each role's permissions and
+// record ownership without changing the separately configured Super Admin.
+async function seedDemoUsers(protectedAdminId: string) {
+    const roles = await prisma.role.findMany({
+        where: {
+            slug: {
+                in: DEMO_USER_DEFINITIONS.map((definition) => definition.roleSlug),
+            },
+        },
+        select: { id: true, slug: true },
+    });
+    const roleIds = new Map(roles.map((role) => [role.slug, role.id]));
+
+    const missingRoles = DEMO_USER_DEFINITIONS
+        .filter((definition) => !roleIds.has(definition.roleSlug))
+        .map((definition) => definition.roleSlug);
+    if (missingRoles.length > 0) {
+        throw new Error(
+            `Cannot create demo users because these roles are missing: ${missingRoles.join(", ")}.`,
+        );
+    }
+
+    const demoPassword =
+        SEED_DEMO_PASSWORD ?? (IS_PRODUCTION ? undefined : "ShopKitDemo123!");
+    if (demoPassword !== undefined && demoPassword.length < 12) {
+        throw new Error("SEED_DEMO_PASSWORD must be at least 12 characters.");
+    }
+
+    const accounts = new Map<string, SeedAccount>();
+    for (const definition of DEMO_USER_DEFINITIONS) {
+        const roleId = roleIds.get(definition.roleSlug)!;
+        const existing = await prisma.user.findUnique({
+            where: { username: definition.username },
+            select: { id: true },
+        });
+
+        if (existing?.id === protectedAdminId) {
+            throw new Error(
+                `Demo username "${definition.username}" matches the configured Super Admin. Choose a different ADMIN_USERNAME.`,
+            );
+        }
+        if (!existing && !demoPassword) {
+            throw new Error(
+                "Set SEED_DEMO_PASSWORD (12+ characters) before creating demo users in production.",
+            );
+        }
+
+        // Existing passwords and activation state are preserved on re-runs.
+        const password = existing
+            ? undefined
+            : await bcrypt.hash(demoPassword!, 12);
+        const user = await prisma.user.upsert({
+            where: { username: definition.username },
+            update: {
+                name: definition.name,
+                isAdmin: true,
+                roleId,
+            },
+            create: {
+                name: definition.name,
+                username: definition.username,
+                password: password!,
+                isAdmin: true,
+                roleId,
+            },
+            select: { id: true, username: true },
+        });
+        accounts.set(definition.roleSlug, user);
+    }
+
+    if (!IS_PRODUCTION && !SEED_DEMO_PASSWORD) {
+        console.log("Development demo password: ShopKitDemo123!");
+    }
+    console.log(
+        "Demo users ready: demo.manager (Manager), demo.cashier (Cashier), demo.stockkeeper (Stock Keeper).",
+    );
+
+    return {
+        manager: accounts.get("manager")!,
+        cashier: accounts.get("cashier")!,
+        stockKeeper: accounts.get("stock-keeper")!,
+    };
+}
+
 async function seedCategories() {
     const ids = new Map<string, string>();
 
@@ -552,7 +654,11 @@ async function seedCategories() {
     return ids;
 }
 
-async function seedProducts(adminId: string, categoryIds: Map<string, string>) {
+async function seedProducts(
+    productCreator: SeedAccount,
+    stockMovementCreator: SeedAccount,
+    categoryIds: Map<string, string>,
+) {
     if (RESET) {
         const seeded: Prisma.ProductWhereInput = {
             // seeded products always have a slug that ends with their base SKU
@@ -583,7 +689,7 @@ async function seedProducts(adminId: string, categoryIds: Map<string, string>) {
             throw new Error(`Category not found: ${category.slug}`);
 
         return Array.from({ length: PRODUCTS_PER_CATEGORY }, (_, i) =>
-            buildProduct(category, categoryId, adminId, i),
+            buildProduct(category, categoryId, productCreator.id, i),
         );
     });
 
@@ -652,7 +758,7 @@ async function seedProducts(adminId: string, categoryIds: Map<string, string>) {
                     data: seed.variants.flatMap((variant) =>
                         variant.movements.map((movement) => ({
                             variantId: variantIds.get(variant.sku)!,
-                            createdById: adminId,
+                            createdById: stockMovementCreator.id,
                             ...movement,
                         })),
                     ),
@@ -685,7 +791,7 @@ function randomSeedId() {
 // Variants seeded before the StockMovement table existed have no history.
 // This adds one opening-stock row for each of them. Safe to re-run: it only
 // touches variants with no movements at all.
-async function backfillOpeningStock(adminId: string) {
+async function backfillOpeningStock(createdById: string) {
     const variants = await prisma.productVariant.findMany({
         where: {
             deletedAt: null,
@@ -704,7 +810,7 @@ async function backfillOpeningStock(adminId: string) {
             delta: v.stocks,
             stockAfter: v.stocks,
             note: "Opening stock",
-            createdById: adminId,
+            createdById,
             createdAt: v.createdAt,
         })),
     });
@@ -740,7 +846,10 @@ type OrderableProduct = {
 //   - Return: status stays COMPLETED but returnedAt is set, and the stock
 //     comes back as RETURN movements ("Returned sale #N"). Revenue queries
 //     skip returned orders (see countedOrderWhere).
-async function seedOrders(adminId: string) {
+async function seedOrders(users: {
+    manager: SeedAccount;
+    cashier: SeedAccount;
+}) {
     if (ORDER_COUNT <= 0) return;
 
     if (!ADD_ORDERS && (await prisma.order.count()) > 0) {
@@ -885,6 +994,18 @@ async function seedOrders(adminId: string) {
             status === OrderStatus.COMPLETED ||
             isVoided;
         const reviewed = isSale || status === OrderStatus.REJECTED;
+        // POS sales belong to the cashier or manager who recorded them. Online
+        // orders remain customer-created; the manager is their reviewing actor.
+        const creator = walkIn
+            ? walkIns % 2 === 0
+                ? users.cashier
+                : users.manager
+            : null;
+        const reviewerId = walkIn
+            ? creator!.id
+            : reviewed
+              ? users.manager.id
+              : null;
 
         const now = new Date();
         const createdAt = faker.date.recent({ days: 60 });
@@ -940,6 +1061,7 @@ async function seedOrders(adminId: string) {
                 data: {
                     source,
                     status,
+                    createdById: creator?.id ?? null,
                     total: lines.reduce((sum, l) => sum + l.data.lineTotal, 0),
                     // walk-in customers are often anonymous and have no
                     // contact or delivery note
@@ -962,7 +1084,7 @@ async function seedOrders(adminId: string) {
                           }),
                     createdAt,
                     ...(reviewedAt && {
-                        reviewedById: adminId,
+                        reviewedById: reviewerId,
                         reviewedAt,
                     }),
                     ...(status === OrderStatus.REJECTED && {
@@ -973,7 +1095,7 @@ async function seedOrders(adminId: string) {
                     cancelledAt,
                     ...(voidedAt && {
                         voidedAt,
-                        voidedById: adminId,
+                        voidedById: users.manager.id,
                         voidReason: faker.helpers.arrayElement(voidReasons),
                     }),
                     returnedAt,
@@ -1008,7 +1130,7 @@ async function seedOrders(adminId: string) {
                         delta: -line.quantity,
                         stockAfter: updated.stocks,
                         note: `Order #${order.number}`,
-                        createdById: adminId,
+                        createdById: creator?.id ?? users.manager.id,
                         createdAt: new Date(saleAt),
                     },
                 });
@@ -1044,7 +1166,7 @@ async function seedOrders(adminId: string) {
                         note: isReturned
                             ? `Returned sale #${order.number}`
                             : `Voided sale #${order.number}`,
-                        createdById: adminId,
+                        createdById: users.manager.id,
                         createdAt: new Date(reversalAt),
                     },
                 });
@@ -1121,10 +1243,18 @@ async function main() {
 
     await seedAccessControl();
     const admin = await getSeedAdmin();
+    const demoUsers = await seedDemoUsers(admin.id);
     const categoryIds = await seedCategories();
-    await seedProducts(admin.id, categoryIds);
-    await backfillOpeningStock(admin.id);
-    await seedOrders(admin.id);
+    await seedProducts(
+        demoUsers.manager,
+        demoUsers.stockKeeper,
+        categoryIds,
+    );
+    await backfillOpeningStock(demoUsers.stockKeeper.id);
+    await seedOrders({
+        manager: demoUsers.manager,
+        cashier: demoUsers.cashier,
+    });
     await printSummary();
 
     console.log("Seeding completed.");
