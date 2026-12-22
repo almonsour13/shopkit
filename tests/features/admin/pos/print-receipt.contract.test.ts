@@ -10,9 +10,10 @@ const receipt = (overrides: Partial<SaleReceipt> = {}): SaleReceipt => ({
     storeName: "Test Store",
     number: 1043,
     dateLabel: "Dec 18, 2026, 3:42 PM",
-    items: [{ name: "Desk lamp", quantity: 2, unitPrice: 100, total: 200 }],
+    items: [{ name: "Desk lamp", quantity: 1, unitPrice: 100, total: 200 }],
     total: 200,
     customerName: "Ana",
+    paymentMethod: "CASH",
     cashReceived: 500,
     change: 300,
     ...overrides,
@@ -29,7 +30,12 @@ describe("printable receipt", () => {
                 storeName: "<img src=x onerror=alert(1)>",
                 customerName: "<script>alert(1)</script>",
                 items: [
-                    { name: "</div><script>x</script>", quantity: 1, unitPrice: 1, total: 1 },
+                    {
+                        name: "</div><script>x</script>",
+                        quantity: 1,
+                        unitPrice: 1,
+                        total: 1,
+                    },
                 ],
             }),
         );

@@ -4,7 +4,6 @@ import {
     buildReceiptText,
     type SaleReceipt,
 } from "@/features/admin/pos/lib/pos-receipt";
-
 const receipt = (overrides: Partial<SaleReceipt> = {}): SaleReceipt => ({
     storeName: "Test Store",
     number: 1043,
@@ -15,11 +14,11 @@ const receipt = (overrides: Partial<SaleReceipt> = {}): SaleReceipt => ({
     ],
     total: 235.5,
     customerName: "  Ana  ",
+    paymentMethod: "CASH",
     cashReceived: 300,
     change: 64.5,
     ...overrides,
 });
-
 describe("POS receipt text", () => {
     it("lists the store, order, customer, every item and the totals", () => {
         const text = buildReceiptText(receipt());
@@ -48,7 +47,9 @@ describe("POS receipt text", () => {
     });
 
     it("shows cash but no change line for an exact payment", () => {
-        const text = buildReceiptText(receipt({ cashReceived: 235.5, change: 0 }));
+        const text = buildReceiptText(
+            receipt({ cashReceived: 235.5, change: 0 }),
+        );
 
         expect(text).toContain("Cash:");
         expect(text).not.toContain("Change:");
