@@ -35,3 +35,16 @@ export function buildOrderMessage(items: OrderItem[], reference?: string) {
         `Total: ${formatMoney(total)}`,
     ].join("\n");
 }
+
+// Messenger links cannot carry a ready-written message, so these texts are
+// copied for the customer to paste into the chat.
+export const buildProductQuestion = (productName: string, productUrl: string) =>
+    `Hi! I have a question about ${productName}.\n${productUrl}`;
+
+export const buildBackInStockQuestion = (
+    productName: string,
+    productUrl: string,
+) => `Hi! Do you know when ${productName} will be back in stock?\n${productUrl}`;
+
+export const buildSearchQuestion = (searchTerm: string) =>
+    `Hi! Do you have "${searchTerm}"? I couldn't find it on your website.`;

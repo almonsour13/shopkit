@@ -1,10 +1,12 @@
 import ProductGridSkeleton from "@/features/catalog/components/product-grid-skeleton";
 import ProductTile from "@/features/catalog/components/product-tile";
 import { CATALOG_GRID } from "@/features/catalog/constants";
+import { AskOnMessengerLink } from "@/shared/components/ask-on-messenger-link";
 import { ProductGrid } from "@/shared/components/product-grid";
 import { StatusPanel } from "@/shared/components/status-panel";
 import { Button } from "@/shared/components/ui/button";
 import { COMMON_COPY } from "@/shared/lib/copy";
+import { buildSearchQuestion } from "@/shared/lib/messenger";
 import { cn } from "@/shared/lib/utils";
 import type { Product } from "@/shared/types";
 import { PackageSearch, TriangleAlert } from "lucide-react";
@@ -58,11 +60,19 @@ export default function ProductCatalogResults({
                 title="No products found"
                 description={emptyDescription}
             >
-                {hasFilters && (
-                    <Button variant="outline" onClick={onResetFilters}>
-                        {COMMON_COPY.clearFilters}
-                    </Button>
-                )}
+                <div className="flex flex-col items-center gap-2 sm:flex-row">
+                    {hasFilters && (
+                        <Button variant="outline" onClick={onResetFilters}>
+                            {COMMON_COPY.clearFilters}
+                        </Button>
+                    )}
+                    {searchValue && (
+                        <AskOnMessengerLink
+                            label="Can't find it? Message us"
+                            message={buildSearchQuestion(searchValue)}
+                        />
+                    )}
+                </div>
             </StatusPanel>
         );
     }

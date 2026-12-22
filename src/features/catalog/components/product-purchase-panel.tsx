@@ -2,6 +2,7 @@
 
 import ProductStockStatus from "@/features/catalog/components/product-stock-status";
 import { useOrderStore, useProductInOrder } from "@/features/order";
+import { AskOnMessengerLink } from "@/shared/components/ask-on-messenger-link";
 import { MoneyText } from "@/shared/components/money-text";
 import { Button } from "@/shared/components/ui/button";
 import {
@@ -9,6 +10,10 @@ import {
     ButtonGroupText,
 } from "@/shared/components/ui/button-group";
 import { Card } from "@/shared/components/ui/card";
+import {
+    buildBackInStockQuestion,
+    buildProductQuestion,
+} from "@/shared/lib/messenger";
 import { lineAmount } from "@/shared/lib/money";
 import { cn } from "@/shared/lib/utils";
 import type { Product, PublicProductVariant } from "@/shared/types";
@@ -246,6 +251,22 @@ export default function ProductPurchasePanel({
                         </>
                     )}
                 </Button>
+
+                <AskOnMessengerLink
+                    label={
+                        soldOut
+                            ? "Ask when it's back in stock"
+                            : "Ask about this product"
+                    }
+                    variant={soldOut ? "default" : "outline"}
+                    className="w-full"
+                    message={() => {
+                        const url = `${window.location.origin}/products/${product.slug}`;
+                        return soldOut
+                            ? buildBackInStockQuestion(displayName, url)
+                            : buildProductQuestion(displayName, url);
+                    }}
+                />
 
                 <p className="text-center text-xs text-muted-foreground">
                     No online payment. Confirm payment and delivery with us on
