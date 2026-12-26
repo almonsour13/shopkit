@@ -1,6 +1,7 @@
 import { faker } from "@faker-js/faker";
 import { PrismaPg } from "@prisma/adapter-pg";
 import "dotenv/config";
+import type { AuditAction } from "../src/features/admin/audit-log/constants";
 import {
     OrderSource,
     OrderStatus,
@@ -96,6 +97,40 @@ const roundTo5 = (n: number) => Math.max(5, Math.round(n / 5) * 5);
 
 const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
+/* ------------------------------ audit ------------------------------- */
+
+type SeedActor = {
+    id: string;
+    name: string;
+    username: string;
+};
+
+type SeedAuditEntry = {
+    action: AuditAction;
+    entityType: "Category" | "Product" | "Order";
+    entityId: string;
+    summary: string;
+    metadata?: Prisma.InputJsonValue;
+    createdAt: Date;
+};
+
+function auditLogRow(
+    actor: SeedActor,
+    entry: SeedAuditEntry,
+): Prisma.AuditLogCreateManyInput {
+    return {
+        actorId: actor.id,
+        actorName: actor.name.slice(0, 100),
+        actorUsername: actor.username.slice(0, 64),
+        action: entry.action,
+        entityType: entry.entityType,
+        entityId: entry.entityId,
+        summary: entry.summary.slice(0, 300),
+        ...(entry.metadata !== undefined && { metadata: entry.metadata }),
+        createdAt: entry.createdAt,
+    };
+}
+
 /* ------------------------------- data ------------------------------- */
 
 type CategorySeed = {
@@ -134,6 +169,19 @@ function buildCategories(count: number): CategorySeed[] {
 }
 
 const categories = buildCategories(CATEGORY_COUNT);
+
+// Seeded products always have a slug that ends with their base SKU.
+function seededProductWhere(): Prisma.ProductWhereInput {
+    return {
+        OR: categories.flatMap((category) =>
+            Array.from({ length: PRODUCTS_PER_CATEGORY }, (_, index) => ({
+                slug: {
+                    endsWith: `-${category.prefix.toLowerCase()}-${String(index + 1).padStart(4, "0")}`,
+                },
+            })),
+        ),
+    };
+}
 
 /* ---------------------------- stock helpers ---------------------------- */
 
@@ -439,11 +487,11 @@ function buildMovements(finalStock: number): MovementSeed[] {
 
 // The initial administrator is created by the separate admin setup seed.
 // This seed only looks up the existing account for required foreign keys.
-async function getSeedAdmin() {
+async function getSeedAdmin(): Promise<SeedActor> {
     const admin = await prisma.user.findFirst({
         where: { isAdmin: true, isActive: true },
         orderBy: { createdAt: "asc" },
-        select: { id: true, username: true },
+        select: { id: true, name: true, username: true },
     });
 
     if (!admin) {
@@ -456,47 +504,77 @@ async function getSeedAdmin() {
     return admin;
 }
 
-async function seedCategories() {
+async function seedCategories(actor: SeedActor) {
     const ids = new Map<string, string>();
+    const existing = await prisma.category.findMany({
+        where: { slug: { in: categories.map((category) => category.slug) } },
+        select: { slug: true, name: true },
+    });
+    const existingNames = new Map(
+        existing.map((category) => [category.slug, category.name]),
+    );
 
     for (const [index, { name, slug }] of categories.entries()) {
-        const category = await prisma.category.upsert({
-            where: { slug },
-            update: { name }, // sortOrder is left alone, so admin reordering sticks
-            create: { name, slug, sortOrder: index },
-        });
-        ids.set(slug, category.id);
+        const existingName = existingNames.get(slug);
+        const isNew = existingName === undefined;
 
-        // Placeholder image, only where none is set, so images uploaded
-        // from the admin panel are never overwritten.
-        await prisma.category.updateMany({
-            where: { id: category.id, imageUrl: null },
-            data: {
-                imageUrl: `https://picsum.photos/seed/category-${slug}/600/400`,
-            },
+        const category = await prisma.$transaction(async (tx) => {
+            const saved = await tx.category.upsert({
+                where: { slug },
+                update: { name }, // sortOrder is left alone, so admin reordering sticks
+                create: { name, slug, sortOrder: index },
+            });
+
+            if (isNew) {
+                await tx.auditLog.create({
+                    data: auditLogRow(actor, {
+                        action: "category.created",
+                        entityType: "Category",
+                        entityId: saved.id,
+                        summary: `Created category ${saved.name}`,
+                        metadata: { slug: saved.slug },
+                        createdAt: saved.createdAt,
+                    }),
+                });
+            } else if (existingName !== name) {
+                await tx.auditLog.create({
+                    data: auditLogRow(actor, {
+                        action: "category.updated",
+                        entityType: "Category",
+                        entityId: saved.id,
+                        summary: `Renamed category ${existingName} to ${saved.name}`,
+                        metadata: { from: existingName, to: saved.name },
+                        createdAt: new Date(),
+                    }),
+                });
+            }
+
+            // Placeholder image, only where none is set, so images uploaded
+            // from the admin panel are never overwritten.
+            await tx.category.updateMany({
+                where: { id: saved.id, imageUrl: null },
+                data: {
+                    imageUrl: `https://picsum.photos/seed/category-${slug}/600/400`,
+                },
+            });
+
+            return saved;
         });
+
+        ids.set(slug, category.id);
     }
 
     console.log(`Categories ready: ${ids.size}`);
     return ids;
 }
 
-async function seedProducts(adminId: string, categoryIds: Map<string, string>) {
+async function seedProducts(actor: SeedActor, categoryIds: Map<string, string>) {
     if (RESET) {
-        const seeded: Prisma.ProductWhereInput = {
-            // seeded products always have a slug that ends with their base SKU
-            OR: categories.flatMap((c) =>
-                Array.from({ length: PRODUCTS_PER_CATEGORY }, (_, i) => ({
-                    slug: {
-                        endsWith: `-${c.prefix}-${String(i + 1).padStart(4, "0")}`,
-                    },
-                })),
-            ),
-        };
+        const seeded = seededProductWhere();
 
         // Stock movements use onDelete: Restrict, so they must go first.
         // Images are removed with their product (Cascade); order items keep
-        // their snapshot (productId is set to null).
+        // their snapshot (productId is set to null). Audit history is kept.
         const movements = await prisma.stockMovement.deleteMany({
             where: { variant: { product: seeded } },
         });
@@ -512,7 +590,7 @@ async function seedProducts(adminId: string, categoryIds: Map<string, string>) {
             throw new Error(`Category not found: ${category.slug}`);
 
         return Array.from({ length: PRODUCTS_PER_CATEGORY }, (_, i) =>
-            buildProduct(category, categoryId, adminId, i),
+            buildProduct(category, categoryId, actor.id, i),
         );
     });
 
@@ -542,10 +620,12 @@ async function seedProducts(adminId: string, categoryIds: Map<string, string>) {
             ),
         );
         // The product can't be older than its first movement.
-        seed.data.createdAt = new Date(firstMovementAt);
+        const productCreatedAt = new Date(firstMovementAt);
+        seed.data.createdAt = productCreatedAt;
 
         const productId = randomSeedId();
         const variantIds = new Map<string, string>();
+        const productName = seed.data.name;
 
         await prisma.$transaction(
             async (tx) => {
@@ -581,11 +661,61 @@ async function seedProducts(adminId: string, categoryIds: Map<string, string>) {
                     data: seed.variants.flatMap((variant) =>
                         variant.movements.map((movement) => ({
                             variantId: variantIds.get(variant.sku)!,
-                            createdById: adminId,
+                            createdById: actor.id,
                             ...movement,
                         })),
                     ),
                 });
+
+                const auditRows: Prisma.AuditLogCreateManyInput[] = [
+                    auditLogRow(actor, {
+                        action: "product.created",
+                        entityType: "Product",
+                        entityId: productId,
+                        summary: `Created product ${productName} (${seed.variants[0]!.sku})`,
+                        metadata: {
+                            status: seed.data.status ?? ProductStatus.DRAFT,
+                            price: Math.min(
+                                ...seed.variants.map((variant) => variant.price),
+                            ),
+                        },
+                        createdAt: productCreatedAt,
+                    }),
+                ];
+
+                for (const variant of seed.variants) {
+                    const variantId = variantIds.get(variant.sku)!;
+                    const variantName =
+                        variant.label === "Default"
+                            ? productName
+                            : `${productName} (${variant.label})`;
+
+                    for (const movement of variant.movements) {
+                        if (movement.type !== StockMovementType.RESTOCK) continue;
+
+                        auditRows.push(
+                            auditLogRow(actor, {
+                                action: "inventory.restocked",
+                                entityType: "Product",
+                                entityId: productId,
+                                summary: `Added ${movement.delta} units of ${variantName}`,
+                                metadata: {
+                                    sku: variant.sku,
+                                    variantId,
+                                    variantLabel: variant.label,
+                                    previousStock:
+                                        movement.stockAfter - movement.delta,
+                                    stockAfter: movement.stockAfter,
+                                    delta: movement.delta,
+                                    note: movement.note,
+                                },
+                                createdAt: movement.createdAt,
+                            }),
+                        );
+                    }
+                }
+
+                await tx.auditLog.createMany({ data: auditRows });
             },
             { timeout: TRANSACTION_TIMEOUT_MS },
         );
@@ -614,7 +744,7 @@ function randomSeedId() {
 // Variants seeded before the StockMovement table existed have no history.
 // This adds one opening-stock row for each of them. Safe to re-run: it only
 // touches variants with no movements at all.
-async function backfillOpeningStock(adminId: string) {
+async function backfillOpeningStock(actor: SeedActor) {
     const variants = await prisma.productVariant.findMany({
         where: {
             deletedAt: null,
@@ -622,23 +752,405 @@ async function backfillOpeningStock(adminId: string) {
             stockMovements: { none: {} },
             product: { deletedAt: null },
         },
-        select: { id: true, stocks: true, createdAt: true },
+        select: {
+            id: true,
+            label: true,
+            sku: true,
+            stocks: true,
+            createdAt: true,
+            product: { select: { id: true, name: true } },
+        },
     });
     if (variants.length === 0) return;
 
-    await prisma.stockMovement.createMany({
-        data: variants.map((v) => ({
-            variantId: v.id,
-            type: StockMovementType.RESTOCK,
-            delta: v.stocks,
-            stockAfter: v.stocks,
-            note: "Opening stock",
-            createdById: adminId,
-            createdAt: v.createdAt,
-        })),
+    await prisma.$transaction(async (tx) => {
+        await tx.stockMovement.createMany({
+            data: variants.map((v) => ({
+                variantId: v.id,
+                type: StockMovementType.RESTOCK,
+                delta: v.stocks,
+                stockAfter: v.stocks,
+                note: "Opening stock",
+                createdById: actor.id,
+                createdAt: v.createdAt,
+            })),
+        });
+
+        await tx.auditLog.createMany({
+            data: variants.map((v) => {
+                const variantName =
+                    v.label === "Default"
+                        ? v.product.name
+                        : `${v.product.name} (${v.label})`;
+
+                return auditLogRow(actor, {
+                    action: "inventory.restocked",
+                    entityType: "Product",
+                    entityId: v.product.id,
+                    summary: `Added ${v.stocks} units of ${variantName}`,
+                    metadata: {
+                        sku: v.sku,
+                        variantId: v.id,
+                        variantLabel: v.label,
+                        previousStock: 0,
+                        stockAfter: v.stocks,
+                        delta: v.stocks,
+                        note: "Opening stock",
+                    },
+                    createdAt: v.createdAt,
+                });
+            }),
+        });
     });
 
     console.log(`Stock history: backfilled ${variants.length} variants`);
+}
+
+type OrderForAudit = {
+    id: string;
+    number: number;
+    status: OrderStatus;
+    source: OrderSource;
+    reviewedAt: Date | null;
+    completedAt: Date | null;
+    cancelledAt: Date | null;
+    returnedAt: Date | null;
+    voidedAt: Date | null;
+    rejectionReason: string | null;
+    voidReason: string | null;
+    items: Array<{
+        productName: string;
+        variantLabel: string | null;
+        quantity: number;
+    }>;
+};
+
+function buildOrderAuditEntries(order: OrderForAudit): SeedAuditEntry[] {
+    const entries: SeedAuditEntry[] = [];
+    const orderNumber = order.number;
+    const walkIn = order.source === OrderSource.WALK_IN;
+
+    if (order.status === OrderStatus.APPROVED && order.reviewedAt) {
+        entries.push({
+            action: "order.approved",
+            entityType: "Order",
+            entityId: order.id,
+            summary: `Approved order #${orderNumber}`,
+            metadata: {
+                orderNumber,
+                from: OrderStatus.PENDING,
+                to: OrderStatus.APPROVED,
+            },
+            createdAt: order.reviewedAt,
+        });
+    } else if (order.status === OrderStatus.REJECTED && order.reviewedAt) {
+        entries.push({
+            action: "order.rejected",
+            entityType: "Order",
+            entityId: order.id,
+            summary: `Rejected order #${orderNumber}`,
+            metadata: {
+                orderNumber,
+                from: OrderStatus.PENDING,
+                to: OrderStatus.REJECTED,
+                ...(order.rejectionReason
+                    ? { reason: order.rejectionReason }
+                    : {}),
+            },
+            createdAt: order.reviewedAt,
+        });
+    } else if (order.status === OrderStatus.CANCELLED && order.cancelledAt) {
+        entries.push({
+            action: "order.cancelled",
+            entityType: "Order",
+            entityId: order.id,
+            summary: `Cancelled order #${orderNumber}`,
+            metadata: {
+                orderNumber,
+                from: OrderStatus.PENDING,
+                to: OrderStatus.CANCELLED,
+            },
+            createdAt: order.cancelledAt,
+        });
+    } else if (
+        order.status === OrderStatus.COMPLETED &&
+        !walkIn &&
+        order.reviewedAt &&
+        order.completedAt
+    ) {
+        entries.push(
+            {
+                action: "order.approved",
+                entityType: "Order",
+                entityId: order.id,
+                summary: `Approved order #${orderNumber}`,
+                metadata: {
+                    orderNumber,
+                    from: OrderStatus.PENDING,
+                    to: OrderStatus.APPROVED,
+                },
+                createdAt: order.reviewedAt,
+            },
+            {
+                action: "order.completed",
+                entityType: "Order",
+                entityId: order.id,
+                summary: `Completed order #${orderNumber}`,
+                metadata: {
+                    orderNumber,
+                    from: OrderStatus.APPROVED,
+                    to: OrderStatus.COMPLETED,
+                },
+                createdAt: order.completedAt,
+            },
+        );
+    }
+
+    const restoredStock = order.items.map((item) => ({
+        product: item.productName,
+        variant: item.variantLabel,
+        quantity: item.quantity,
+    }));
+
+    if (
+        order.status === OrderStatus.VOIDED &&
+        walkIn &&
+        order.voidedAt
+    ) {
+        entries.push({
+            action: "sale.voided",
+            entityType: "Order",
+            entityId: order.id,
+            summary: `Voided sale #${orderNumber}`,
+            metadata: {
+                saleNumber: orderNumber,
+                ...(order.voidReason ? { reason: order.voidReason } : {}),
+                restoredStock,
+            },
+            createdAt: order.voidedAt,
+        });
+    }
+
+    if (
+        order.status === OrderStatus.COMPLETED &&
+        walkIn &&
+        order.returnedAt
+    ) {
+        entries.push({
+            action: "sale.returned",
+            entityType: "Order",
+            entityId: order.id,
+            summary: `Returned sale #${orderNumber}`,
+            metadata: {
+                saleNumber: orderNumber,
+                restoredStock,
+            },
+            createdAt: order.returnedAt,
+        });
+    }
+
+    return entries;
+}
+
+// Older seeded databases predate seeded audit history. Ensure every seeded
+// category, product, and audited order has its matching entries exactly once.
+async function backfillSeedAuditLogs(actor: SeedActor) {
+    const categorySlugs = categories.map((category) => category.slug);
+    const seededCategories = await prisma.category.findMany({
+        where: { slug: { in: categorySlugs } },
+        select: { id: true, name: true, slug: true, createdAt: true },
+    });
+    const categoryIds = seededCategories.map((category) => category.id);
+    const categoryLogs =
+        categoryIds.length > 0
+            ? await prisma.auditLog.findMany({
+                  where: {
+                      entityType: "Category",
+                      action: "category.created",
+                      entityId: { in: categoryIds },
+                  },
+                  select: { entityId: true },
+              })
+            : [];
+    const loggedCategoryIds = new Set(
+        categoryLogs.flatMap((log) => (log.entityId ? [log.entityId] : [])),
+    );
+    const categoryRows = seededCategories
+        .filter((category) => !loggedCategoryIds.has(category.id))
+        .map((category) =>
+            auditLogRow(actor, {
+                action: "category.created",
+                entityType: "Category",
+                entityId: category.id,
+                summary: `Created category ${category.name}`,
+                metadata: { slug: category.slug },
+                createdAt: category.createdAt,
+            }),
+        );
+
+    const seededProducts = await prisma.product.findMany({
+        where: seededProductWhere(),
+        select: {
+            id: true,
+            name: true,
+            status: true,
+            minPrice: true,
+            createdAt: true,
+            variants: {
+                where: { deletedAt: null },
+                orderBy: [{ position: "asc" }, { createdAt: "asc" }],
+                select: {
+                    id: true,
+                    sku: true,
+                    label: true,
+                    stockMovements: {
+                        where: { type: StockMovementType.RESTOCK },
+                        orderBy: { createdAt: "asc" },
+                        select: {
+                            delta: true,
+                            stockAfter: true,
+                            note: true,
+                            createdAt: true,
+                        },
+                    },
+                },
+            },
+        },
+    });
+    const productIds = seededProducts.map((product) => product.id);
+    const productLogs =
+        productIds.length > 0
+            ? await prisma.auditLog.findMany({
+                  where: {
+                      entityType: "Product",
+                      entityId: { in: productIds },
+                      action: {
+                          in: ["product.created", "inventory.restocked"],
+                      },
+                  },
+                  select: { entityId: true, action: true },
+              })
+            : [];
+    const productsWithCreated = new Set(
+        productLogs
+            .filter((log) => log.action === "product.created" && log.entityId)
+            .map((log) => log.entityId!),
+    );
+    const productsWithStockLogs = new Set(
+        productLogs
+            .filter(
+                (log) =>
+                    log.action === "inventory.restocked" && log.entityId,
+            )
+            .map((log) => log.entityId!),
+    );
+    const productRows: Prisma.AuditLogCreateManyInput[] = [];
+
+    for (const product of seededProducts) {
+        if (productsWithCreated.has(product.id)) continue;
+
+        const defaultSku = product.variants[0]?.sku ?? "";
+        productRows.push(
+            auditLogRow(actor, {
+                action: "product.created",
+                entityType: "Product",
+                entityId: product.id,
+                summary: `Created product ${product.name} (${defaultSku})`,
+                metadata: {
+                    status: product.status,
+                    price:
+                        product.minPrice === null
+                            ? 0
+                            : Number(product.minPrice),
+                },
+                createdAt: product.createdAt,
+            }),
+        );
+
+        if (productsWithStockLogs.has(product.id)) continue;
+
+        for (const variant of product.variants) {
+            const variantName =
+                variant.label === "Default"
+                    ? product.name
+                    : `${product.name} (${variant.label})`;
+
+            for (const movement of variant.stockMovements) {
+                productRows.push(
+                    auditLogRow(actor, {
+                        action: "inventory.restocked",
+                        entityType: "Product",
+                        entityId: product.id,
+                        summary: `Added ${movement.delta} units of ${variantName}`,
+                        metadata: {
+                            sku: variant.sku,
+                            variantId: variant.id,
+                            variantLabel: variant.label,
+                            previousStock:
+                                movement.stockAfter - movement.delta,
+                            stockAfter: movement.stockAfter,
+                            delta: movement.delta,
+                            note: movement.note,
+                        },
+                        createdAt: movement.createdAt,
+                    }),
+                );
+            }
+        }
+    }
+
+    const orders =
+        ORDER_COUNT > 0
+            ? await prisma.order.findMany({
+                  where: { status: { not: OrderStatus.PENDING } },
+                  select: {
+                      id: true,
+                      number: true,
+                      status: true,
+                      source: true,
+                      reviewedAt: true,
+                      completedAt: true,
+                      cancelledAt: true,
+                      returnedAt: true,
+                      voidedAt: true,
+                      rejectionReason: true,
+                      voidReason: true,
+                      items: {
+                          select: {
+                              productName: true,
+                              variantLabel: true,
+                              quantity: true,
+                          },
+                      },
+                  },
+              })
+            : [];
+    const orderLogs =
+        orders.length > 0
+            ? await prisma.auditLog.findMany({
+                  where: { entityType: "Order" },
+                  select: { entityId: true },
+              })
+            : [];
+    const loggedOrderIds = new Set(
+        orderLogs.flatMap((log) => (log.entityId ? [log.entityId] : [])),
+    );
+    const orderRows: Prisma.AuditLogCreateManyInput[] = [];
+
+    for (const order of orders) {
+        if (loggedOrderIds.has(order.id)) continue;
+        for (const entry of buildOrderAuditEntries(order)) {
+            orderRows.push(auditLogRow(actor, entry));
+        }
+    }
+
+    const rows = [...categoryRows, ...productRows, ...orderRows];
+    if (rows.length === 0) return;
+
+    await prisma.auditLog.createMany({ data: rows });
+    console.log(
+        `Audit history: backfilled ${categoryRows.length} category, ${productRows.length} product, ${orderRows.length} order entries`,
+    );
 }
 
 type OrderableProduct = {
@@ -669,8 +1181,10 @@ type OrderableProduct = {
 //   - Return: status stays COMPLETED but returnedAt is set, and the stock
 //     comes back as RETURN movements ("Returned sale #N"). Revenue queries
 //     skip returned orders (see countedOrderWhere).
-async function seedOrders(adminId: string) {
+async function seedOrders(actor: SeedActor) {
     if (ORDER_COUNT <= 0) return;
+
+    const adminId = actor.id;
 
     if (!ADD_ORDERS && (await prisma.order.count()) > 0) {
         console.log(
@@ -831,6 +1345,13 @@ async function seedOrders(adminId: string) {
             "Duplicate walk-in sale was recorded.",
             "Incorrect item or quantity was charged.",
         ];
+        const rejectionReason =
+            status === OrderStatus.REJECTED
+                ? faker.helpers.arrayElement(rejectionReasons)
+                : null;
+        const voidReason = isVoided
+            ? faker.helpers.arrayElement(voidReasons)
+            : null;
 
         // walk-in sales are reviewed and completed at the moment they are made
         const reviewedAt = !reviewed
@@ -895,15 +1416,14 @@ async function seedOrders(adminId: string) {
                         reviewedAt,
                     }),
                     ...(status === OrderStatus.REJECTED && {
-                        rejectionReason:
-                            faker.helpers.arrayElement(rejectionReasons),
+                        rejectionReason,
                     }),
                     completedAt,
                     cancelledAt,
                     ...(voidedAt && {
                         voidedAt,
                         voidedById: adminId,
-                        voidReason: faker.helpers.arrayElement(voidReasons),
+                        voidReason,
                     }),
                     returnedAt,
                     items: { create: lines.map((l) => l.data) },
@@ -911,7 +1431,38 @@ async function seedOrders(adminId: string) {
                 select: { id: true, number: true },
             });
 
-            if (!isSale || !reviewedAt) return;
+            const auditEntries = buildOrderAuditEntries({
+                id: order.id,
+                number: order.number,
+                status,
+                source,
+                reviewedAt,
+                completedAt,
+                cancelledAt,
+                returnedAt,
+                voidedAt,
+                rejectionReason,
+                voidReason,
+                items: lines.map((line) => ({
+                    productName: line.data.productName,
+                    variantLabel: line.data.variantLabel,
+                    quantity: line.quantity,
+                })),
+            });
+
+            const writeAudits = async () => {
+                if (auditEntries.length === 0) return;
+                await tx.auditLog.createMany({
+                    data: auditEntries.map((entry) =>
+                        auditLogRow(actor, entry),
+                    ),
+                });
+            };
+
+            if (!isSale || !reviewedAt) {
+                await writeAudits();
+                return;
+            }
 
             for (const line of lines) {
                 const updated = await tx.productVariant.update({
@@ -982,6 +1533,8 @@ async function seedOrders(adminId: string) {
                 line.product.lastMovementAt = reversalAt;
                 restored++;
             }
+
+            await writeAudits();
         });
 
         created++;
@@ -1005,6 +1558,7 @@ async function printSummary() {
         movementCount,
         returnedCount,
         variantCount,
+        auditLogCount,
     ] = await Promise.all([
         prisma.product.groupBy({
             by: ["status"],
@@ -1026,6 +1580,7 @@ async function printSummary() {
         prisma.stockMovement.count(),
         prisma.order.count({ where: { returnedAt: { not: null } } }),
         prisma.productVariant.count({ where: { deletedAt: null } }),
+        prisma.auditLog.count(),
     ]);
 
     const format = (rows: { _count: { _all: number } }[], key: string) =>
@@ -1041,7 +1596,7 @@ async function printSummary() {
     console.log("Orders by source:", format(ordersBySource, "source"));
     console.log(`Returned sales: ${returnedCount}`);
     console.log(
-        `Images: ${imageCount}, variants: ${variantCount}, featured products: ${featuredCount}, stock movements: ${movementCount}`,
+        `Images: ${imageCount}, variants: ${variantCount}, featured products: ${featuredCount}, stock movements: ${movementCount}, audit log entries: ${auditLogCount}`,
     );
 }
 
@@ -1049,10 +1604,11 @@ async function main() {
     console.log(`=== ${SHOP_NAME} database seed ===`);
 
     const admin = await getSeedAdmin();
-    const categoryIds = await seedCategories();
-    await seedProducts(admin.id, categoryIds);
-    await backfillOpeningStock(admin.id);
-    await seedOrders(admin.id);
+    const categoryIds = await seedCategories(admin);
+    await seedProducts(admin, categoryIds);
+    await backfillSeedAuditLogs(admin);
+    await backfillOpeningStock(admin);
+    await seedOrders(admin);
     await printSummary();
 
     console.log("Seeding completed.");

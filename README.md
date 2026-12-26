@@ -238,7 +238,7 @@ pnpm db:setup-admin
 
 This command creates or updates the configured administrator account. Existing passwords are preserved unless `ADMIN_RESET_PASSWORD=true` is explicitly set.
 
-The demo seed expects an existing active admin account because generated inventory movements and sample orders are attributed to an administrator.
+The demo seed expects an existing active admin account because generated inventory movements, sample orders, and audit entries are attributed to an administrator.
 
 ### 6. (Optional) Add development sample data
 
@@ -246,7 +246,7 @@ The demo seed expects an existing active admin account because generated invento
 pnpm db:seed
 ```
 
-The seed generates sample categories, products, variants, product images, stock movements, and orders. It uses deterministic Faker data and is intended for development/demo data, not normal production initialization.
+The seed generates sample categories, products, variants, product images, stock movements, orders, and audit log entries for those actions. It uses deterministic Faker data and is intended for development/demo data, not normal production initialization.
 
 The seed script explicitly refuses to run when `NODE_ENV=production`. It can also modify inventory and create fake orders, so do not point it at a database containing real shop activity.
 
