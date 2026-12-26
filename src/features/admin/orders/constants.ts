@@ -57,7 +57,7 @@ export const ORDER_STATUS_STYLES: Record<OrderStatus, string> = {
     APPROVED: "bg-primary/50",
     COMPLETED: "bg-primary",
     REJECTED: "bg-destructive",
-    CANCELLED: "bg-muted",
+    CANCELLED: "bg-muted text-muted-foreground",
     // outlined, so it reads differently from Rejected
     VOIDED: "bg-muted text-foreground",
 };

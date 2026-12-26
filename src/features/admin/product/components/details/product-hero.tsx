@@ -1,9 +1,12 @@
 // product-hero.tsx
+import {
+    STATUS_LABELS,
+    STATUS_STYLES,
+} from "@/features/admin/product/constants";
 import { Badge } from "@/shared/components/ui/badge";
 import { cn } from "@/shared/lib/utils";
 import type { AdminProduct } from "@/shared/types";
 import { Star } from "lucide-react";
-import { STATUS_LABELS, STATUS_STYLES } from "@/features/admin/product/constants";
 
 type ProductHeroProps = {
     product: AdminProduct;
@@ -23,10 +26,7 @@ export default function ProductHero({ product }: ProductHeroProps) {
                         {product.name}
                     </h2>
                     <div className="flex items-center gap-2">
-                        <Badge
-                            variant="outline"
-                            className={STATUS_STYLES[product.status]}
-                        >
+                        <Badge className={STATUS_STYLES[product.status]}>
                             {STATUS_LABELS[product.status]}
                         </Badge>
                         {product.featured && (
