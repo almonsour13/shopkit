@@ -1,4 +1,4 @@
-import { requirePermission } from "@/features/auth/session";
+import { requireAdminApi } from "@/features/auth/session";
 import { json } from "@/server/infrastructure/http";
 import { logger } from "@/server/infrastructure/logger";
 import { prisma } from "@/server/infrastructure/prisma";
@@ -8,7 +8,7 @@ const RANGES = [7, 30, 90];
 
 export async function GET(req: Request) {
     const log = logger.child({ route: "GET /api/admin/dashboard/sales-trend" });
-    const access = await requirePermission("dashboard.view");
+    const access = await requireAdminApi();
     if (!access.ok) return access.response;
 
     const raw = Number(new URL(req.url).searchParams.get("days"));

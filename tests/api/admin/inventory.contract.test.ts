@@ -2,7 +2,7 @@ import { NextRequest } from "next/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const { authMock, prismaMock, auditMock } = vi.hoisted(() => ({
-    authMock: { requirePermission: vi.fn() },
+    authMock: { requireAdminApi: vi.fn() },
     auditMock: { recordAudit: vi.fn() },
     prismaMock: {
         product: {
@@ -60,13 +60,13 @@ const variantRow = {
 
 beforeEach(() => {
     vi.clearAllMocks();
-    authMock.requirePermission.mockResolvedValue({ ok: true, admin });
+    authMock.requireAdminApi.mockResolvedValue({ ok: true, admin });
     vi.spyOn(console, "error").mockImplementation(() => undefined);
 });
 
 describe("admin inventory API response contracts", () => {
     it("returns 401 with a no-store response when unauthenticated", async () => {
-        authMock.requirePermission.mockResolvedValue({
+        authMock.requireAdminApi.mockResolvedValue({
             ok: false,
             response: Response.json(
                 { message: "Unauthorized" },

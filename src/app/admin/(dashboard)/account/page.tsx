@@ -36,7 +36,6 @@ export default async function AdminAccountPage() {
                     <AccountProfileCard
                         name={admin.name}
                         username={admin.username}
-                        roleName={admin.role?.name ?? "No role assigned"}
                         createdAt={admin.createdAt}
                     />
                     <AccountNameCard name={admin.name} />

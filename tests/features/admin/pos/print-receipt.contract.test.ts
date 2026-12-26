@@ -10,7 +10,7 @@ const receipt = (overrides: Partial<SaleReceipt> = {}): SaleReceipt => ({
     storeName: "Test Store",
     number: 1043,
     dateLabel: "Dec 18, 2026, 3:42 PM",
-    items: [{ name: "Desk lamp", quantity: 1, unitPrice: 100, total: 200 }],
+    items: [{ name: "Desk lamp", quantity: 2, unitPrice: 100, total: 200 }],
     total: 200,
     customerName: "Ana",
     paymentMethod: "CASH",
@@ -62,7 +62,7 @@ describe("printable receipt", () => {
         );
 
         expect(html).not.toContain("Customer:");
-        expect(html).not.toContain(">Cash<");
+        expect(html).not.toContain("<span>Cash</span><span>");
         expect(html).not.toContain(">Change<");
     });
 

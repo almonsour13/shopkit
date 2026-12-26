@@ -9,11 +9,6 @@ import {
     ProductStatus,
     StockMovementType,
 } from "../src/generated/prisma/client";
-import {
-    PERMISSIONS,
-    SUPER_ADMIN_ROLE_SLUG,
-    SYSTEM_ROLES,
-} from "../src/shared/lib/permissions";
 
 /* ------------------------------ config ------------------------------ */
 
@@ -441,72 +436,6 @@ function buildMovements(finalStock: number): MovementSeed[] {
 }
 
 /* ------------------------------- seeds ------------------------------ */
-
-// Keeps the Permission table and the built-in roles in step with the code.
-// Custom edits to non-super roles are preserved; only missing pieces are added.
-async function seedAccessControl() {
-    for (const [index, permission] of PERMISSIONS.entries()) {
-        await prisma.permission.upsert({
-            where: { key: permission.key },
-            update: {
-                group: permission.group,
-                label: permission.label,
-                description: permission.description,
-                sortOrder: index + 1,
-            },
-            create: {
-                id: `perm_${permission.key.replace(".", "_")}`,
-                key: permission.key,
-                group: permission.group,
-                label: permission.label,
-                description: permission.description,
-                sortOrder: index + 1,
-            },
-        });
-    }
-
-    for (const role of SYSTEM_ROLES) {
-        const existing = await prisma.role.findUnique({
-            where: { slug: role.slug },
-            select: { id: true },
-        });
-
-        const savedRole = await prisma.role.upsert({
-            where: { slug: role.slug },
-            update: {
-                name: role.name,
-                description: role.description,
-                isSystem: true,
-            },
-            create: {
-                id: `role_${role.slug.replace(/-/g, "_")}`,
-                slug: role.slug,
-                name: role.name,
-                description: role.description,
-                isSystem: true,
-            },
-        });
-
-        // Seed permissions for new roles, and keep Super Admin complete so the
-        // store can never lose access to its own access control screens.
-        if (!existing || role.slug === SUPER_ADMIN_ROLE_SLUG) {
-            await prisma.$transaction([
-                prisma.rolePermission.deleteMany({
-                    where: { roleId: savedRole.id },
-                }),
-                prisma.rolePermission.createMany({
-                    data: role.permissions.map((key) => ({
-                        roleId: savedRole.id,
-                        permissionId: `perm_${key.replace(".", "_")}`,
-                    })),
-                    skipDuplicates: true,
-                }),
-            ]);
-        }
-    }
-
-    console.log("Access control ready (permissions and roles).");
-}
 
 // The initial administrator is created by the separate admin setup seed.
 // This seed only looks up the existing account for required foreign keys.
@@ -1119,7 +1048,6 @@ async function printSummary() {
 async function main() {
     console.log(`=== ${SHOP_NAME} database seed ===`);
 
-    await seedAccessControl();
     const admin = await getSeedAdmin();
     const categoryIds = await seedCategories();
     await seedProducts(admin.id, categoryIds);

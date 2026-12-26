@@ -1,7 +1,6 @@
 "use client";
 
 import { AddStockDialog } from "@/features/admin/product";
-import { useHasPermission } from "@/features/auth";
 import { StockBar } from "@/shared/components/stock-bar";
 import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
@@ -16,9 +15,6 @@ import {
 import DashboardCard from "@/shared/components/dashboard-card"; // moved to shared
 
 export default function InventoryAttentionCard() {
-    const canManageStock = useHasPermission("inventory.manage");
-    const canViewInventory = useHasPermission("inventory.view");
-    const canViewProducts = useHasPermission("products.view");
     const query = useInventoryAttention();
     const [selected, setSelected] = useState<AttentionItem | null>(null);
     const items = useMemo(() => query.data ?? [], [query.data]);
@@ -32,11 +28,7 @@ export default function InventoryAttentionCard() {
         <>
             <DashboardCard
                 title="Needs restocking"
-                action={
-                    canViewInventory
-                        ? { href: "/admin/inventory", label: "Open inventory" }
-                        : undefined
-                }
+                action={{ href: "/admin/inventory", label: "Open inventory" }}
                 query={query}
                 empty={
                     items.length === 0 && (
@@ -74,25 +66,19 @@ export default function InventoryAttentionCard() {
                                 >
                                     <div className="flex min-w-0 flex-1 flex-col gap-1.5">
                                         <div className="flex items-baseline justify-between gap-2">
-                                            {canViewProducts ? (
-                                                <Link
-                                                    href={`/admin/products/${p.slug}`}
-                                                    className="truncate font-medium hover:underline"
-                                                >
-                                                    {p.name}
-                                                    {p.variantLabel &&
-                                                        p.variantLabel !==
-                                                            "Default" && (
-                                                            <span className="ml-1 font-normal text-muted-foreground">
-                                                                · {p.variantLabel}
-                                                            </span>
-                                                        )}
-                                                </Link>
-                                            ) : (
-                                                <span className="truncate font-medium">
-                                                    {p.name}
-                                                </span>
-                                            )}
+                                            <Link
+                                                href={`/admin/products/${p.slug}`}
+                                                className="truncate font-medium hover:underline"
+                                            >
+                                                {p.name}
+                                                {p.variantLabel &&
+                                                    p.variantLabel !==
+                                                        "Default" && (
+                                                        <span className="ml-1 font-normal text-muted-foreground">
+                                                            · {p.variantLabel}
+                                                        </span>
+                                                    )}
+                                            </Link>
                                             <span
                                                 className={cn(
                                                     "shrink-0 text-sm tabular-nums",
@@ -112,23 +98,19 @@ export default function InventoryAttentionCard() {
                                             label={`Stock level for ${p.name}`}
                                         />
                                     </div>
-                                    {canManageStock && (
-                                        <Button
-                                            variant={
-                                                out ? "default" : "outline"
-                                            }
-                                            size="sm"
-                                            className="shrink-0"
-                                            onClick={() => setSelected(p)}
-                                            aria-label={`Add stock for ${p.name}`}
-                                        >
-                                            <PackagePlus
-                                                className="size-4"
-                                                aria-hidden
-                                            />
-                                            Add stock
-                                        </Button>
-                                    )}
+                                    <Button
+                                        variant={out ? "default" : "outline"}
+                                        size="sm"
+                                        className="shrink-0"
+                                        onClick={() => setSelected(p)}
+                                        aria-label={`Add stock for ${p.name}`}
+                                    >
+                                        <PackagePlus
+                                            className="size-4"
+                                            aria-hidden
+                                        />
+                                        Add stock
+                                    </Button>
                                 </li>
                             );
                         })}
@@ -136,7 +118,7 @@ export default function InventoryAttentionCard() {
                 </div>
             </DashboardCard>
 
-            {canManageStock && selected && (
+            {selected && (
                 <AddStockDialog
                     product={{
                         id: selected.productId,

@@ -1,4 +1,4 @@
-import { requirePermission } from "@/features/auth/session";
+import { requireAdminApi } from "@/features/auth/session";
 import { OrderSource, type Prisma } from "@/generated/prisma/client";
 import { json } from "@/server/infrastructure/http";
 import { logger } from "@/server/infrastructure/logger";
@@ -16,7 +16,7 @@ const parseDate = (value: string | null) => {
 
 export async function GET(request: NextRequest) {
     const log = logger.child({ route: "GET /api/admin/sales" });
-    const access = await requirePermission("sales.view");
+    const access = await requireAdminApi();
     if (!access.ok) return access.response;
 
     const searchParams = request.nextUrl.searchParams;

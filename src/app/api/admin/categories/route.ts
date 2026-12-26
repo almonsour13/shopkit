@@ -1,6 +1,6 @@
 import { recordAudit } from "@/features/admin/audit-log/server";
 import { categoryFormSchema } from "@/features/admin/category/schema";
-import { requirePermission } from "@/features/auth/session";
+import { requireAdminApi } from "@/features/auth/session";
 import { Prisma } from "@/generated/prisma/client"; // adjust to your generator output
 import { json } from "@/server/infrastructure/http";
 import { logger } from "@/server/infrastructure/logger";
@@ -25,7 +25,7 @@ const toItem = ({
 
 export async function POST(req: Request) {
     const log = logger.child({ route: "POST /api/admin/categories" });
-    const access = await requirePermission("categories.manage");
+    const access = await requireAdminApi();
     if (!access.ok) return access.response;
 
     const parsed = categoryFormSchema.safeParse(
@@ -103,7 +103,7 @@ export async function POST(req: Request) {
 
 export async function GET() {
     const log = logger.child({ route: "GET /api/admin/categories" });
-    const access = await requirePermission("categories.view");
+    const access = await requireAdminApi();
     if (!access.ok) return access.response;
 
     try {

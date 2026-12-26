@@ -1,5 +1,5 @@
 import { recordAudit } from "@/features/admin/audit-log/server";
-import { requirePermission } from "@/features/auth/session";
+import { requireAdminApi } from "@/features/auth/session";
 import { json } from "@/server/infrastructure/http";
 import { logger } from "@/server/infrastructure/logger";
 import { prisma } from "@/server/infrastructure/prisma";
@@ -30,7 +30,7 @@ const NO_STORE = { "Cache-Control": "private, no-store" };
 
 export async function PATCH(request: NextRequest, { params }: RouteContext) {
     const log = logger.child({ route: "PATCH /api/admin/products/:id/stock" });
-    const access = await requirePermission("inventory.manage");
+    const access = await requireAdminApi();
     if (!access.ok) return access.response;
 
     let body: unknown;

@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const { authMock, bcryptMock, accountMock, prismaMock } = vi.hoisted(() => ({
-    authMock: { requirePermission: vi.fn() },
+    authMock: { requireAdminApi: vi.fn() },
     bcryptMock: { hash: vi.fn() },
     accountMock: { getAdminActivity: vi.fn() },
     prismaMock: {
@@ -13,7 +13,6 @@ const { authMock, bcryptMock, accountMock, prismaMock } = vi.hoisted(() => ({
             create: vi.fn(),
             update: vi.fn(),
         },
-        role: { findMany: vi.fn(), findUnique: vi.fn() },
         auditLog: { create: vi.fn().mockResolvedValue({}) },
     },
 }));
@@ -46,7 +45,6 @@ const userRow = (overrides: Record<string, unknown> = {}) => ({
     lastLoginAt: null,
     createdAt: new Date("2026-12-01T00:00:00.000Z"),
     updatedAt: new Date("2026-12-01T00:00:00.000Z"),
-    role: { id: "role-manager", slug: "manager", name: "Manager" },
     ...overrides,
 });
 
@@ -59,45 +57,41 @@ const jsonRequest = (path: string, method: string, body?: unknown) =>
         body: body === undefined ? undefined : JSON.stringify(body),
     });
 
-const forbidden = () => ({
+const unauthenticated = () => ({
     ok: false,
     response: Response.json(
-        { message: "You don't have permission to do that." },
-        { status: 403 },
+        { message: "Unauthorized" },
+        { status: 401, headers: { "Cache-Control": "private, no-store" } },
     ),
 });
 
 beforeEach(() => {
     vi.clearAllMocks();
     process.env.ADMIN_USERNAME = "admin";
-    authMock.requirePermission.mockResolvedValue({ ok: true, admin: currentAdmin });
+    authMock.requireAdminApi.mockResolvedValue({ ok: true, admin: currentAdmin });
     bcryptMock.hash.mockResolvedValue("hashed-password");
     vi.spyOn(console, "error").mockImplementation(() => undefined);
 });
 
 describe("GET /api/admin/users", () => {
-    it("returns 403 without loading users when the role lacks users.view", async () => {
-        authMock.requirePermission.mockResolvedValue(forbidden());
+    it("returns 401 without loading users when there is no admin session", async () => {
+        authMock.requireAdminApi.mockResolvedValue(unauthenticated());
 
         const response = await listUsers();
 
-        expect(authMock.requirePermission).toHaveBeenCalledWith("users.view");
-        expect(response.status).toBe(403);
+        expect(authMock.requireAdminApi).toHaveBeenCalledWith();
+        expect(response.status).toBe(401);
         expect(prismaMock.user.findMany).not.toHaveBeenCalled();
     });
 
-    it("returns users with owner flags and role options", async () => {
+    it("returns users with owner flags and no role data", async () => {
         prismaMock.user.findMany.mockResolvedValue([
             userRow({
                 id: "admin-1",
                 name: "Owner",
                 username: "admin",
-                role: { id: "role-super", slug: "super-admin", name: "Super Admin" },
             }),
             userRow(),
-        ]);
-        prismaMock.role.findMany.mockResolvedValue([
-            { id: "role-manager", slug: "manager", name: "Manager", isSystem: true },
         ]);
 
         const response = await listUsers();
@@ -107,22 +101,14 @@ describe("GET /api/admin/users", () => {
         expect(body.items[0]).toMatchObject({
             username: "admin",
             isOwner: true,
-            isSuperAdmin: true,
         });
         expect(body.items[1]).toMatchObject({
             username: "maria",
             isOwner: false,
-            isSuperAdmin: false,
         });
-        expect(body.roles).toEqual([
-            {
-                id: "role-manager",
-                slug: "manager",
-                name: "Manager",
-                isSystem: true,
-                isSuperAdmin: false,
-            },
-        ]);
+        expect(body.items[0]).not.toHaveProperty("role");
+        expect(body.items[0]).not.toHaveProperty("isSuperAdmin");
+        expect(body).not.toHaveProperty("roles");
     });
 });
 
@@ -131,7 +117,6 @@ describe("POST /api/admin/users", () => {
         name: "Maria Santos",
         username: " Maria ",
         password: "temporary-pass",
-        roleId: "role-manager",
     };
 
     it("rejects a short password", async () => {
@@ -147,7 +132,6 @@ describe("POST /api/admin/users", () => {
     });
 
     it("returns 409 when the username is taken", async () => {
-        prismaMock.role.findUnique.mockResolvedValue({ id: "role-manager" });
         prismaMock.user.findUnique.mockResolvedValue({ id: "existing" });
 
         const response = await createUser(
@@ -161,7 +145,6 @@ describe("POST /api/admin/users", () => {
     });
 
     it("creates an admin account with a lowercase username and hashed password", async () => {
-        prismaMock.role.findUnique.mockResolvedValue({ id: "role-manager" });
         prismaMock.user.findUnique.mockResolvedValue(null);
         prismaMock.user.create.mockResolvedValue(userRow());
 
@@ -177,7 +160,6 @@ describe("POST /api/admin/users", () => {
                     username: "maria",
                     password: "hashed-password",
                     isAdmin: true,
-                    roleId: "role-manager",
                 },
             }),
         );
@@ -185,109 +167,32 @@ describe("POST /api/admin/users", () => {
 });
 
 describe("PATCH /api/admin/users/[id]", () => {
-    it("refuses to change your own role", async () => {
+    it("refuses to change the primary owner's username", async () => {
         prismaMock.user.findUnique.mockResolvedValue(
-            userRow({
-                id: "admin-1",
-                username: "someone-else",
-                roleId: "role-manager",
-                role: { slug: "manager" },
-            }),
+            userRow({ id: "user-9", username: "admin" }),
         );
-        prismaMock.role.findUnique.mockResolvedValue({
-            id: "role-cashier",
-            slug: "cashier",
-        });
-
-        const response = await updateUser(
-            jsonRequest("/api/admin/users/admin-1", "PATCH", {
-                name: "Owner",
-                username: "someone-else",
-                roleId: "role-cashier",
-            }),
-            params("admin-1"),
-        );
-
-        expect(response.status).toBe(409);
-        expect(await response.json()).toEqual({
-            message: "You can't change your own role",
-        });
-    });
-
-    it("keeps the primary owner on the Super Admin role", async () => {
-        prismaMock.user.findUnique.mockResolvedValue(
-            userRow({
-                id: "user-9",
-                username: "admin",
-                roleId: "role-super",
-                role: { slug: "super-admin" },
-            }),
-        );
-        prismaMock.role.findUnique.mockResolvedValue({
-            id: "role-manager",
-            slug: "manager",
-        });
 
         const response = await updateUser(
             jsonRequest("/api/admin/users/user-9", "PATCH", {
                 name: "Owner",
-                username: "admin",
-                roleId: "role-manager",
+                username: "owner-renamed",
             }),
             params("user-9"),
         );
 
         expect(response.status).toBe(409);
         expect(await response.json()).toEqual({
-            message: "The primary owner must keep the Super Admin role",
+            message: "The primary owner's username can't be changed",
         });
     });
 
-    it("refuses to demote the last active Super Admin", async () => {
-        prismaMock.user.findUnique.mockResolvedValue(
-            userRow({
-                id: "user-9",
-                username: "boss",
-                roleId: "role-super",
-                role: { slug: "super-admin" },
-            }),
-        );
-        prismaMock.role.findUnique.mockResolvedValue({
-            id: "role-manager",
-            slug: "manager",
-        });
-        prismaMock.user.count.mockResolvedValue(0);
-
-        const response = await updateUser(
-            jsonRequest("/api/admin/users/user-9", "PATCH", {
-                name: "Boss",
-                username: "boss",
-                roleId: "role-manager",
-            }),
-            params("user-9"),
-        );
-
-        expect(response.status).toBe(409);
-        expect(await response.json()).toEqual({
-            message: "At least one active Super Admin is required",
-        });
-        expect(prismaMock.user.update).not.toHaveBeenCalled();
-    });
-
-    it("updates name, username, and role", async () => {
-        prismaMock.user.findUnique.mockResolvedValue(
-            userRow({ role: { slug: "manager" } }),
-        );
-        prismaMock.role.findUnique.mockResolvedValue({
-            id: "role-cashier",
-            slug: "cashier",
-        });
+    it("updates name and username", async () => {
+        prismaMock.user.findUnique.mockResolvedValue(userRow());
         prismaMock.user.findFirst.mockResolvedValue(null);
         prismaMock.user.update.mockResolvedValue(
             userRow({
                 name: "Maria S.",
                 username: "maria.s",
-                role: { id: "role-cashier", slug: "cashier", name: "Cashier" },
             }),
         );
 
@@ -295,7 +200,6 @@ describe("PATCH /api/admin/users/[id]", () => {
             jsonRequest("/api/admin/users/user-2", "PATCH", {
                 name: "Maria S.",
                 username: "maria.s",
-                roleId: "role-cashier",
             }),
             params("user-2"),
         );
@@ -307,7 +211,6 @@ describe("PATCH /api/admin/users/[id]", () => {
                 data: {
                     name: "Maria S.",
                     username: "maria.s",
-                    roleId: "role-cashier",
                 },
             }),
         );
@@ -358,7 +261,7 @@ describe("GET /api/admin/users/[id]", () => {
 describe("POST /api/admin/users/[id]/status", () => {
     it("refuses to deactivate your own account", async () => {
         prismaMock.user.findUnique.mockResolvedValue(
-            userRow({ id: "admin-1", username: "admin", role: { slug: "manager" } }),
+            userRow({ id: "admin-1", username: "admin" }),
         );
 
         const response = await setUserStatus(
@@ -371,6 +274,24 @@ describe("POST /api/admin/users/[id]/status", () => {
         expect(response.status).toBe(409);
         expect(await response.json()).toEqual({
             message: "You can't deactivate your own account",
+        });
+    });
+
+    it("refuses to deactivate the primary owner account", async () => {
+        prismaMock.user.findUnique.mockResolvedValue(
+            userRow({ id: "user-9", username: "admin" }),
+        );
+
+        const response = await setUserStatus(
+            jsonRequest("/api/admin/users/user-9/status", "POST", {
+                isActive: false,
+            }),
+            params("user-9"),
+        );
+
+        expect(response.status).toBe(409);
+        expect(await response.json()).toEqual({
+            message: "The primary owner account can't be deactivated",
         });
     });
 

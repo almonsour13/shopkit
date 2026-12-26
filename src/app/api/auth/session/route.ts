@@ -16,9 +16,6 @@ export async function GET() {
                 id: admin.id,
                 name: admin.name,
                 username: admin.username,
-                role: admin.role,
-                permissions: admin.permissions,
-                isSuperAdmin: admin.isSuperAdmin,
             },
         });
     } catch (error) {

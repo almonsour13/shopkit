@@ -2,7 +2,7 @@ import { NextRequest } from "next/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const { authMock, prismaMock, productServerMock } = vi.hoisted(() => ({
-    authMock: { requirePermission: vi.fn() },
+    authMock: { requireAdminApi: vi.fn() },
     prismaMock: {
         product: { count: vi.fn(), findMany: vi.fn() },
         order: { count: vi.fn(), findMany: vi.fn() },
@@ -39,7 +39,7 @@ const admin = { id: "admin-1", name: "Store Admin", username: "admin" };
 
 beforeEach(() => {
     vi.clearAllMocks();
-    authMock.requirePermission.mockResolvedValue({ ok: true, admin: admin });
+    authMock.requireAdminApi.mockResolvedValue({ ok: true, admin: admin });
     prismaMock.orderItem.groupBy.mockResolvedValue([]);
     prismaMock.$queryRaw.mockResolvedValue([]);
     vi.spyOn(console, "error").mockImplementation(() => undefined);
@@ -48,7 +48,7 @@ beforeEach(() => {
 describe("admin API response contracts", () => {
     describe("/api/admin/products", () => {
         it("returns 401 with a private no-store response when unauthenticated", async () => {
-            authMock.requirePermission.mockResolvedValue({ ok: false, response: Response.json({ message: "Unauthorized" }, { status: 401, headers: { "Cache-Control": "private, no-store" } }) });
+            authMock.requireAdminApi.mockResolvedValue({ ok: false, response: Response.json({ message: "Unauthorized" }, { status: 401, headers: { "Cache-Control": "private, no-store" } }) });
 
             const response = await getAdminProducts(
                 request("/api/admin/products"),
@@ -292,7 +292,7 @@ describe("admin API response contracts", () => {
 
     describe("GET /api/admin/orders", () => {
         it("returns 401 when unauthenticated", async () => {
-            authMock.requirePermission.mockResolvedValue({ ok: false, response: Response.json({ message: "Unauthorized" }, { status: 401, headers: { "Cache-Control": "private, no-store" } }) });
+            authMock.requireAdminApi.mockResolvedValue({ ok: false, response: Response.json({ message: "Unauthorized" }, { status: 401, headers: { "Cache-Control": "private, no-store" } }) });
 
             const response = await getAdminOrders(request("/api/admin/orders"));
 

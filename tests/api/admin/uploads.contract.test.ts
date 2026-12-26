@@ -1,14 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { requirePermissionMock, saveImageMock, signatureMock } = vi.hoisted(() => ({
-    requirePermissionMock: vi.fn(),
+const { requireAdminApiMock, saveImageMock, signatureMock } = vi.hoisted(() => ({
+    requireAdminApiMock: vi.fn(),
     saveImageMock: vi.fn(),
     signatureMock: vi.fn(),
 }));
 
 vi.mock("server-only", () => ({}));
 vi.mock("@/features/auth/session", () => ({
-    requirePermission: requirePermissionMock,
+    requireAdminApi: requireAdminApiMock,
 }));
 vi.mock("@/server/infrastructure/storage", () => ({
     ACCEPTED_IMAGE_TYPES: ["image/jpeg", "image/png", "image/webp"],
@@ -35,7 +35,7 @@ describe("POST /api/admin/uploads", () => {
     });
 
     it("rejects unauthenticated uploads before accessing storage", async () => {
-        requirePermissionMock.mockResolvedValue({ ok: false, response: Response.json({ message: "Unauthorized" }, { status: 401, headers: { "Cache-Control": "private, no-store" } }) });
+        requireAdminApiMock.mockResolvedValue({ ok: false, response: Response.json({ message: "Unauthorized" }, { status: 401, headers: { "Cache-Control": "private, no-store" } }) });
 
         const response = await POST(
             new Request("http://localhost/api/admin/uploads", {
@@ -50,7 +50,7 @@ describe("POST /api/admin/uploads", () => {
     });
 
     it("stores a valid image for an authenticated admin", async () => {
-        requirePermissionMock.mockResolvedValue({ ok: true, admin: { id: "admin-1" } });
+        requireAdminApiMock.mockResolvedValue({ ok: true, admin: { id: "admin-1" } });
         signatureMock.mockReturnValue(true);
         saveImageMock.mockResolvedValue({
             url: "https://store.public.blob.vercel-storage.com/uploads/image.png",
@@ -75,7 +75,7 @@ describe("POST /api/admin/uploads", () => {
     });
 
     it("rejects invalid image bytes without storing them", async () => {
-        requirePermissionMock.mockResolvedValue({ ok: true, admin: { id: "admin-1" } });
+        requireAdminApiMock.mockResolvedValue({ ok: true, admin: { id: "admin-1" } });
         signatureMock.mockReturnValue(false);
         const file = new File(["not an image"], "image.png", {
             type: "image/png",

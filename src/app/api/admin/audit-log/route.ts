@@ -8,7 +8,7 @@ import {
     auditLogSelect,
     toAuditLogEntry,
 } from "@/features/admin/audit-log/server";
-import { requirePermission } from "@/features/auth/session";
+import { requireAdminApi } from "@/features/auth/session";
 import type { Prisma } from "@/generated/prisma/client";
 import { json } from "@/server/infrastructure/http";
 import { logger } from "@/server/infrastructure/logger";
@@ -32,7 +32,7 @@ const actionsInCategory = (category: AuditCategory) =>
 
 export async function GET(req: Request) {
     const log = logger.child({ route: "GET /api/admin/audit-log" });
-    const access = await requirePermission("audit.view");
+    const access = await requireAdminApi();
     if (!access.ok) return access.response;
 
     const parsed = querySchema.safeParse(

@@ -5,7 +5,7 @@ import {
     OrderEditError,
     updatePendingOrder,
 } from "@/features/admin/orders/server";
-import { requirePermission } from "@/features/auth/session";
+import { requireAdminApi } from "@/features/auth/session";
 import { json } from "@/server/infrastructure/http";
 import { logger } from "@/server/infrastructure/logger";
 import { prisma } from "@/server/infrastructure/prisma";
@@ -22,7 +22,7 @@ export async function GET(
     { params }: { params: Promise<{ number: string }> },
 ) {
     const log = logger.child({ route: "GET /api/admin/orders/:number" });
-    const access = await requirePermission("orders.view");
+    const access = await requireAdminApi();
     if (!access.ok) return access.response;
 
     const number = parseOrderNumber((await params).number);
@@ -43,7 +43,7 @@ export async function PATCH(
     { params }: { params: Promise<{ number: string }> },
 ) {
     const log = logger.child({ route: "PATCH /api/admin/orders/:number" });
-    const access = await requirePermission("orders.manage");
+    const access = await requireAdminApi();
     if (!access.ok) return access.response;
 
     const number = parseOrderNumber((await params).number);

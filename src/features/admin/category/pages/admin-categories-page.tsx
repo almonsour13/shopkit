@@ -16,7 +16,6 @@ import {
     useUncategorizedProductCount,
 } from "@/features/admin/category/hooks/use-admin-categories";
 import { UNCATEGORIZED_FILTER } from "@/features/admin/product/constants";
-import { useHasPermission } from "@/features/auth";
 import { EmptyState } from "@/shared/components/empty-state";
 import { ErrorState } from "@/shared/components/error-state";
 import { SearchInput } from "@/shared/components/search-input";
@@ -27,8 +26,6 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 
 export default function AdminCategoriesPage() {
-    const canManage = useHasPermission("categories.manage");
-    const canViewProducts = useHasPermission("products.view");
     const {
         data: categories,
         isPending,
@@ -57,11 +54,9 @@ export default function AdminCategoriesPage() {
         <AdminPage>
             <AdminPageHeader title="Categories">
                 <h1>Categories</h1>
-                {canManage && (
-                    <AddCategoryDialog
-                        trigger={<AdminHeaderAction label="Add category" />}
-                    />
-                )}
+                <AddCategoryDialog
+                    trigger={<AdminHeaderAction label="Add category" />}
+                />
             </AdminPageHeader>
             <AdminPageContent>
                 <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
@@ -105,15 +100,12 @@ export default function AdminCategoriesPage() {
                                     They are missing from category filters in
                                     your store.{" "}
                                 </span>
-                                {canViewProducts && (
-                                    <Link
-                                        href={`/admin/products?category=${UNCATEGORIZED_FILTER}`}
-                                        className="text-primary underline-offset-2 hover:underline"
-                                    >
-                                        View{" "}
-                                        {uncategorized === 1 ? "it" : "them"}
-                                    </Link>
-                                )}
+                                <Link
+                                    href={`/admin/products?category=${UNCATEGORIZED_FILTER}`}
+                                    className="text-primary underline-offset-2 hover:underline"
+                                >
+                                    View {uncategorized === 1 ? "it" : "them"}
+                                </Link>
                             </p>
                         )}
 
@@ -146,20 +138,16 @@ export default function AdminCategoriesPage() {
                     </>
                 )}
             </AdminPageContent>
-            {canManage && (
-                <>
-                    <EditCategoryDialog
-                        key={editing?.id ?? "closed"}
-                        category={editing}
-                        onOpenChange={(open) => !open && setEditing(null)}
-                    />
-                    <DeleteCategoryDialog
-                        key={deleting?.id ?? "closed"}
-                        category={deleting}
-                        onOpenChange={(open) => !open && setDeleting(null)}
-                    />
-                </>
-            )}
+            <EditCategoryDialog
+                key={editing?.id ?? "closed"}
+                category={editing}
+                onOpenChange={(open) => !open && setEditing(null)}
+            />
+            <DeleteCategoryDialog
+                key={deleting?.id ?? "closed"}
+                category={deleting}
+                onOpenChange={(open) => !open && setDeleting(null)}
+            />
         </AdminPage>
     );
 }

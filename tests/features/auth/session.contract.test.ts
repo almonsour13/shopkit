@@ -19,7 +19,6 @@ vi.mock("next/headers", () => ({
 vi.mock("@/server/infrastructure/prisma", () => ({ prisma: prismaMock }));
 
 import { createAuthSession, getCurrentAdmin } from "@/features/auth/session";
-import { ALL_PERMISSION_KEYS } from "@/shared/lib/permissions";
 
 const admin = {
     id: "admin-1",
@@ -30,15 +29,6 @@ const admin = {
     sessionVersion: 3,
     createdAt: new Date("2026-01-01T00:00:00.000Z"),
     updatedAt: new Date("2026-12-15T12:00:00.000Z"),
-    role: {
-        id: "role-manager",
-        slug: "manager",
-        name: "Manager",
-        permissions: [
-            { permission: { key: "products.view" } },
-            { permission: { key: "products.manage" } },
-        ],
-    },
 };
 
 beforeEach(() => {
@@ -49,16 +39,13 @@ beforeEach(() => {
 });
 
 describe("admin session", () => {
-    it("accepts a session matching the current session version and loads its role", async () => {
+    it("accepts a session matching the current session version", async () => {
         sessionState.token = await createAuthSession(admin.id, 3);
 
         await expect(getCurrentAdmin()).resolves.toEqual({
             id: admin.id,
             name: admin.name,
             username: admin.username,
-            role: { id: "role-manager", slug: "manager", name: "Manager" },
-            permissions: ["products.view", "products.manage"],
-            isSuperAdmin: false,
             createdAt: admin.createdAt,
         });
     });
@@ -83,21 +70,13 @@ describe("admin session", () => {
         await expect(getCurrentAdmin()).resolves.toBeNull();
     });
 
-    it("grants every permission to the Super Admin role", async () => {
+    it("rejects non-admin accounts even with a valid token", async () => {
         sessionState.token = await createAuthSession(admin.id, 3);
         prismaMock.user.findUnique.mockResolvedValue({
             ...admin,
-            role: {
-                id: "role-super",
-                slug: "super-admin",
-                name: "Super Admin",
-                permissions: [],
-            },
+            isAdmin: false,
         });
 
-        const current = await getCurrentAdmin();
-
-        expect(current?.isSuperAdmin).toBe(true);
-        expect(current?.permissions).toEqual(ALL_PERMISSION_KEYS);
+        await expect(getCurrentAdmin()).resolves.toBeNull();
     });
 });

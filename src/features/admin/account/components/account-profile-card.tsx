@@ -1,7 +1,5 @@
-import { Badge } from "@/shared/components/ui/badge";
 import { Card, CardContent, CardHeader } from "@/shared/components/ui/card";
 import { DateText } from "@/shared/components/date-text";
-import { ShieldCheck } from "lucide-react";
 
 const initials = (name: string) =>
     name
@@ -14,12 +12,10 @@ const initials = (name: string) =>
 export default function AccountProfileCard({
     name,
     username,
-    roleName,
     createdAt,
 }: {
     name: string;
     username: string;
-    roleName: string;
     createdAt?: Date | string;
 }) {
     const rows = [
@@ -27,7 +23,6 @@ export default function AccountProfileCard({
             label: "Username",
             value: <span className="font-mono">@{username}</span>,
         },
-        { label: "Role", value: roleName },
         ...(createdAt
             ? [
                   {
@@ -48,14 +43,10 @@ export default function AccountProfileCard({
                     >
                         {initials(name)}
                     </div>
-                    <div className="min-w-0 space-y-1.5">
+                    <div className="min-w-0">
                         <h2 className="truncate text-2xl font-semibold tracking-tight">
                             {name}
                         </h2>
-                        <Badge variant="secondary">
-                            <ShieldCheck className="size-3" aria-hidden />
-                            {roleName}
-                        </Badge>
                     </div>
                 </div>
             </CardHeader>

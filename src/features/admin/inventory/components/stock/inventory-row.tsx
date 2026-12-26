@@ -1,13 +1,11 @@
 // inventory-row.tsx
 "use client";
 
-import { useHasPermission } from "@/features/auth";
 import { ProductImage } from "@/shared/components/product-image";
 import { StockBar } from "@/shared/components/stock-bar";
 import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
 import { TableCell, TableRow } from "@/shared/components/ui/table";
-import { getPermissionLabel } from "@/shared/lib/permissions";
 import { cn } from "@/shared/lib/utils";
 import { ClipboardCheck, PackagePlus } from "lucide-react";
 import Link from "next/link";
@@ -60,9 +58,6 @@ type InventoryRowProps = {
 export default function InventoryRow({ product }: InventoryRowProps) {
     const [stockOpen, setStockOpen] = useState(false);
     const [auditOpen, setAuditOpen] = useState(false);
-    const canManage = useHasPermission("inventory.manage");
-    const canViewProducts = useHasPermission("products.view");
-    const manageDeniedReason = `Your role doesn't include "${getPermissionLabel("inventory.manage")}".`;
 
     const state = getStockState(product.stocks, product.lowStockAt);
     // units needed to rise above the low-stock threshold
@@ -78,18 +73,12 @@ export default function InventoryRow({ product }: InventoryRowProps) {
                         className="size-10 shrink-0 rounded-md"
                     />
                     <div className="flex min-w-0 flex-col gap-1">
-                        {canViewProducts ? (
-                            <Link
-                                href={`/admin/products/${product.slug}`}
-                                className="truncate font-medium hover:underline"
-                            >
-                                {product.name}
-                            </Link>
-                        ) : (
-                            <span className="truncate font-medium">
-                                {product.name}
-                            </span>
-                        )}
+                        <Link
+                            href={`/admin/products/${product.slug}`}
+                            className="truncate font-medium hover:underline"
+                        >
+                            {product.name}
+                        </Link>
                         <span className="truncate text-xs text-muted-foreground">
                             {hasVariantLabel && (
                                 <Badge variant="outline" className="mr-1.5">
@@ -127,70 +116,58 @@ export default function InventoryRow({ product }: InventoryRowProps) {
                 )}
             </TableCell>
             <TableCell className="text-right">
-                {canManage ? (
-                    <>
-                        <div className="flex justify-end gap-2">
-                            <Button
-                                size="sm"
-                                variant="outline"
-                                onClick={() => setAuditOpen(true)}
-                                aria-label={`Count stock for ${product.name}`}
-                            >
-                                <ClipboardCheck
-                                    data-icon="inline-start"
-                                    aria-hidden
-                                />
-                                Count stock
-                            </Button>
-                            <Button
-                                size="sm"
-                                variant={state === "ok" ? "outline" : "default"}
-                                onClick={() => setStockOpen(true)}
-                                aria-label={`Add stock for ${product.name}`}
-                            >
-                                <PackagePlus
-                                    data-icon="inline-start"
-                                    aria-hidden
-                                />
-                                Add stock
-                            </Button>
-                        </div>
-                        <AddStockDialog
-                            product={{
-                                id: product.productId,
-                                name: product.name,
-                                stocks: product.stocks,
-                                lowStockAt: product.lowStockAt,
-                            }}
-                            variantId={product.variantId}
-                            variantLabel={product.variantLabel}
-                            open={stockOpen}
-                            onOpenChange={setStockOpen}
-                        />
-                        <StockAuditDialog
-                            product={{
-                                id: product.id,
-                                targetId: product.productId,
-                                variantId: product.variantId,
-                                variantLabel: product.variantLabel,
-                                name: product.name,
-                                sku: product.sku,
-                                stocks: product.stocks,
-                                lowStockAt: product.lowStockAt,
-                            }}
-                            open={auditOpen}
-                            onOpenChange={setAuditOpen}
-                        />
-                    </>
-                ) : (
-                    <span
-                        className="text-muted-foreground"
-                        title={manageDeniedReason}
-                    >
-                        <span aria-hidden="true">—</span>
-                        <span className="sr-only">{manageDeniedReason}</span>
-                    </span>
-                )}
+                <div className="flex justify-end gap-2">
+                        <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => setAuditOpen(true)}
+                            aria-label={`Count stock for ${product.name}`}
+                        >
+                            <ClipboardCheck
+                                data-icon="inline-start"
+                                aria-hidden
+                            />
+                            Count stock
+                        </Button>
+                        <Button
+                            size="sm"
+                            variant={state === "ok" ? "outline" : "default"}
+                            onClick={() => setStockOpen(true)}
+                            aria-label={`Add stock for ${product.name}`}
+                        >
+                            <PackagePlus
+                                data-icon="inline-start"
+                                aria-hidden
+                            />
+                            Add stock
+                        </Button>
+                    </div>
+                    <AddStockDialog
+                        product={{
+                            id: product.productId,
+                            name: product.name,
+                            stocks: product.stocks,
+                            lowStockAt: product.lowStockAt,
+                        }}
+                        variantId={product.variantId}
+                        variantLabel={product.variantLabel}
+                        open={stockOpen}
+                        onOpenChange={setStockOpen}
+                    />
+                    <StockAuditDialog
+                        product={{
+                            id: product.id,
+                            targetId: product.productId,
+                            variantId: product.variantId,
+                            variantLabel: product.variantLabel,
+                            name: product.name,
+                            sku: product.sku,
+                            stocks: product.stocks,
+                            lowStockAt: product.lowStockAt,
+                        }}
+                        open={auditOpen}
+                        onOpenChange={setAuditOpen}
+                    />
             </TableCell>
         </TableRow>
     );

@@ -1,4 +1,4 @@
-import { requirePermission } from "@/features/auth/session";
+import { requireAdminApi } from "@/features/auth/session";
 import { Prisma } from "@/generated/prisma/client";
 import { json } from "@/server/infrastructure/http";
 import { logger } from "@/server/infrastructure/logger";
@@ -15,7 +15,7 @@ const querySchema = z.object({
 
 export async function GET(req: Request) {
     const log = logger.child({ route: "GET /api/admin/inventory" });
-    const access = await requirePermission("inventory.view");
+    const access = await requireAdminApi();
     if (!access.ok) return access.response;
 
     const parsed = querySchema.safeParse(

@@ -1,7 +1,4 @@
-import {
-    UserRoleBadge,
-    UserStatusBadge,
-} from "@/features/admin/users/components/user-badges";
+import { UserStatusBadge } from "@/features/admin/users/components/user-badges";
 import UserAvatar from "@/features/admin/users/components/user-avatar";
 import UserRowActions from "@/features/admin/users/components/user-row-actions";
 import type { AdminUser } from "@/features/admin/users/types";
@@ -20,7 +17,6 @@ import {
 type UsersTableProps = {
     users: AdminUser[];
     currentUserId: string;
-    canManage: boolean;
     onView: (user: AdminUser) => void;
     onEdit: (user: AdminUser) => void;
     onResetPassword: (user: AdminUser) => void;
@@ -30,7 +26,6 @@ type UsersTableProps = {
 export default function UsersTable({
     users,
     currentUserId,
-    canManage,
     onView,
     onEdit,
     onResetPassword,
@@ -43,7 +38,6 @@ export default function UsersTable({
                     <TableHeader>
                         <TableRow className="hover:bg-transparent">
                             <TableHead>User</TableHead>
-                            <TableHead>Role</TableHead>
                             <TableHead>Status</TableHead>
                             <TableHead className="hidden md:table-cell">
                                 Last sign-in
@@ -86,12 +80,6 @@ export default function UsersTable({
                                     </div>
                                 </TableCell>
                                 <TableCell>
-                                    <UserRoleBadge
-                                        role={user.role}
-                                        isSuperAdmin={user.isSuperAdmin}
-                                    />
-                                </TableCell>
-                                <TableCell>
                                     <UserStatusBadge isActive={user.isActive} />
                                 </TableCell>
                                 <TableCell className="hidden text-sm text-muted-foreground md:table-cell">
@@ -104,9 +92,7 @@ export default function UsersTable({
                                 <TableCell className="text-right">
                                     <UserRowActions
                                         user={user}
-                                        users={users}
                                         currentUserId={currentUserId}
-                                        canManage={canManage}
                                         onView={onView}
                                         onEdit={onEdit}
                                         onResetPassword={onResetPassword}

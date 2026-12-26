@@ -5,7 +5,7 @@ import {
     findAdminProductByKey,
     updateAdminProduct,
 } from "@/features/admin/product/server";
-import { requirePermission } from "@/features/auth/session";
+import { requireAdminApi } from "@/features/auth/session";
 import { json } from "@/server/infrastructure/http";
 import { logger } from "@/server/infrastructure/logger";
 import { prisma } from "@/server/infrastructure/prisma";
@@ -20,7 +20,7 @@ interface RouteContext {
 const NO_STORE = { "Cache-Control": "private, no-store" };
 export async function GET(_request: NextRequest, { params }: RouteContext) {
     const log = logger.child({ route: "GET /api/admin/products/:id" });
-    const access = await requirePermission("products.view");
+    const access = await requireAdminApi();
     if (!access.ok) return access.response;
 
     try {
@@ -47,7 +47,7 @@ export async function GET(_request: NextRequest, { params }: RouteContext) {
 
 export async function PATCH(request: NextRequest, { params }: RouteContext) {
     const log = logger.child({ route: "PATCH /api/admin/products/:id" });
-    const access = await requirePermission("products.manage");
+    const access = await requireAdminApi();
     if (!access.ok) return access.response;
 
     let body: unknown;

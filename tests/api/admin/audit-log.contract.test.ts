@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const { authMock, prismaMock } = vi.hoisted(() => ({
-    authMock: { requirePermission: vi.fn() },
+    authMock: { requireAdminApi: vi.fn() },
     prismaMock: {
         auditLog: {
             findMany: vi.fn(),
@@ -35,7 +35,7 @@ const getAuditLog = (query = "") =>
 
 beforeEach(() => {
     vi.clearAllMocks();
-    authMock.requirePermission.mockResolvedValue({
+    authMock.requireAdminApi.mockResolvedValue({
         ok: true,
         admin: { id: "admin-1", name: "Owner", username: "owner" },
     });
@@ -45,8 +45,8 @@ beforeEach(() => {
 });
 
 describe("GET /api/admin/audit-log", () => {
-    it("requires the audit.view permission", async () => {
-        authMock.requirePermission.mockResolvedValue({
+    it("requires an admin session", async () => {
+        authMock.requireAdminApi.mockResolvedValue({
             ok: false,
             response: Response.json({ message: "Unauthorized" }, { status: 401 }),
         });
@@ -54,7 +54,7 @@ describe("GET /api/admin/audit-log", () => {
         const response = await getAuditLog();
 
         expect(response.status).toBe(401);
-        expect(authMock.requirePermission).toHaveBeenCalledWith("audit.view");
+        expect(authMock.requireAdminApi).toHaveBeenCalledOnce();
         expect(prismaMock.auditLog.findMany).not.toHaveBeenCalled();
     });
 

@@ -2,7 +2,7 @@ import { NextRequest } from "next/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const { authMock, categoryMock, productMock, auditMock } = vi.hoisted(() => ({
-    authMock: { requirePermission: vi.fn() },
+    authMock: { requireAdminApi: vi.fn() },
     productMock: { count: vi.fn() },
     categoryMock: {
         create: vi.fn(),
@@ -29,14 +29,14 @@ const admin = { id: "admin-1", name: "Store Admin", username: "admin" };
 
 beforeEach(() => {
     vi.clearAllMocks();
-    authMock.requirePermission.mockResolvedValue({ ok: true, admin: admin });
+    authMock.requireAdminApi.mockResolvedValue({ ok: true, admin: admin });
     vi.spyOn(console, "error").mockImplementation(() => undefined);
 });
 
 describe("admin category API response contracts", () => {
     describe("GET /api/admin/categories", () => {
         it("returns 401 with the standard unauthorized envelope", async () => {
-            authMock.requirePermission.mockResolvedValue({ ok: false, response: Response.json({ message: "Unauthorized" }, { status: 401, headers: { "Cache-Control": "private, no-store" } }) });
+            authMock.requireAdminApi.mockResolvedValue({ ok: false, response: Response.json({ message: "Unauthorized" }, { status: 401, headers: { "Cache-Control": "private, no-store" } }) });
 
             const response = await getAdminCategories();
 
@@ -91,7 +91,7 @@ describe("admin category API response contracts", () => {
 
     describe("POST /api/admin/categories", () => {
         it("returns 401 and does not create a category when unauthenticated", async () => {
-            authMock.requirePermission.mockResolvedValue({ ok: false, response: Response.json({ message: "Unauthorized" }, { status: 401, headers: { "Cache-Control": "private, no-store" } }) });
+            authMock.requireAdminApi.mockResolvedValue({ ok: false, response: Response.json({ message: "Unauthorized" }, { status: 401, headers: { "Cache-Control": "private, no-store" } }) });
 
             const response = await createAdminCategory(
                 request({

@@ -1,9 +1,6 @@
 "use client";
 
-import {
-    UserRoleBadge,
-    UserStatusBadge,
-} from "@/features/admin/users/components/user-badges";
+import { UserStatusBadge } from "@/features/admin/users/components/user-badges";
 import UserAvatar from "@/features/admin/users/components/user-avatar";
 import { useAdminUserDetails } from "@/features/admin/users/hooks/use-admin-users";
 import { DateText } from "@/shared/components/date-text";
@@ -81,10 +78,6 @@ export default function UserDetailsDialog({
                                     @{user.username}
                                 </p>
                                 <div className="mt-2 flex flex-wrap items-center gap-2">
-                                    <UserRoleBadge
-                                        role={user.role}
-                                        isSuperAdmin={user.isSuperAdmin}
-                                    />
                                     <UserStatusBadge isActive={user.isActive} />
                                     {user.isOwner && (
                                         <Badge variant="outline">

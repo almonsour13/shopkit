@@ -10,7 +10,6 @@ import OrderStatusTabs from "@/features/admin/orders/components/list/order-statu
 import OrdersEmptyState from "@/features/admin/orders/components/list/orders-empty-state";
 import OrdersTable from "@/features/admin/orders/components/list/orders-table";
 import { useAdminOrders } from "@/features/admin/orders/hooks/use-admin-orders";
-import { useHasPermission } from "@/features/auth";
 import { ErrorState } from "@/shared/components/error-state";
 import { SearchInput } from "@/shared/components/search-input";
 import { TableSkeleton } from "@/shared/components/table-skeleton";
@@ -19,7 +18,6 @@ import { errorMessage } from "@/shared/lib/api";
 import Link from "next/link";
 
 export default function OrdersPage() {
-    const canUsePos = useHasPermission("pos.use");
     const {
         data,
         meta,
@@ -43,9 +41,7 @@ export default function OrdersPage() {
         <AdminPage>
             <AdminPageHeader title="Orders">
                 <h1>Orders</h1>
-                {canUsePos && (
-                    <AdminHeaderAction label="New sale" href="/admin/pos" />
-                )}
+                <AdminHeaderAction label="New sale" href="/admin/pos" />
             </AdminPageHeader>
 
             <AdminPageContent>

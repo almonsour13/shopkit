@@ -1,6 +1,6 @@
 import { recordAudit } from "@/features/admin/audit-log/server";
 import { categoryFormSchema } from "@/features/admin/category/schema";
-import { requirePermission } from "@/features/auth/session";
+import { requireAdminApi } from "@/features/auth/session";
 import { Prisma } from "@/generated/prisma/client"; // adjust to your generator output
 import { json } from "@/server/infrastructure/http";
 import { logger } from "@/server/infrastructure/logger";
@@ -21,7 +21,7 @@ const isCode = (e: unknown, code: string) =>
 
 export async function PATCH(req: Request, { params }: Ctx) {
     const log = logger.child({ route: "PATCH /api/admin/categories/:id" });
-    const access = await requirePermission("categories.manage");
+    const access = await requireAdminApi();
     if (!access.ok) return access.response;
 
     const { id } = await params;
@@ -92,7 +92,7 @@ export async function PATCH(req: Request, { params }: Ctx) {
 
 export async function DELETE(_req: Request, { params }: Ctx) {
     const log = logger.child({ route: "DELETE /api/admin/categories/:id" });
-    const access = await requirePermission("categories.manage");
+    const access = await requireAdminApi();
     if (!access.ok) return access.response;
 
     const { id } = await params;

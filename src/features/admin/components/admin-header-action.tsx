@@ -16,7 +16,7 @@ type AdminHeaderActionProps = {
 } & Omit<ComponentProps<"button">, "children" | "className">;
 
 // The main "add / new" button at the right of an admin page header. Users,
-// Roles, Categories, Orders and Sales each wrote this out by hand, and Products
+// Categories, Orders and Sales each wrote this out by hand, and Products
 // put it in a different place on phones and computers. One component keeps
 // the size, spacing, icon and phone behaviour the same everywhere. It forwards
 // extra props so it can be the trigger of a dialog.

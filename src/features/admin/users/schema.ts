@@ -19,8 +19,6 @@ const nameSchema = z
     .min(1, "Enter a name")
     .max(100, "Use 100 characters or fewer");
 
-const roleIdSchema = z.string().trim().min(1, "Choose a role");
-
 export const createUserSchema = z.object({
     name: nameSchema,
     username: usernameSchema,
@@ -28,7 +26,6 @@ export const createUserSchema = z.object({
         .string()
         .min(PASSWORD_MIN_LENGTH, `Use at least ${PASSWORD_MIN_LENGTH} characters`)
         .max(256, "Use 256 characters or fewer"),
-    roleId: roleIdSchema,
 });
 
 export type CreateUserInput = z.input<typeof createUserSchema>;
@@ -36,7 +33,6 @@ export type CreateUserInput = z.input<typeof createUserSchema>;
 export const updateUserSchema = z.object({
     name: nameSchema,
     username: usernameSchema,
-    roleId: roleIdSchema,
 });
 
 export type UpdateUserInput = z.input<typeof updateUserSchema>;

@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const { authMock, prismaMock } = vi.hoisted(() => ({
-    authMock: { requirePermission: vi.fn() },
+    authMock: { requireAdminApi: vi.fn() },
     prismaMock: {
         $transaction: vi.fn(),
     },
@@ -68,7 +68,7 @@ function makeTransaction({
 
 beforeEach(() => {
     vi.clearAllMocks();
-    authMock.requirePermission.mockResolvedValue({ ok: true, admin: { id: "admin-1", name: "Admin", username: "admin" } });
+    authMock.requireAdminApi.mockResolvedValue({ ok: true, admin: { id: "admin-1", name: "Admin", username: "admin" } });
     vi.spyOn(console, "error").mockImplementation(() => undefined);
 });
 
@@ -192,7 +192,7 @@ describe("POST /api/admin/sales/:number/actions", () => {
     });
 
     it("rejects requests without an admin session before parsing the body", async () => {
-        authMock.requirePermission.mockResolvedValue({ ok: false, response: Response.json({ message: "Unauthorized" }, { status: 401, headers: { "Cache-Control": "private, no-store" } }) });
+        authMock.requireAdminApi.mockResolvedValue({ ok: false, response: Response.json({ message: "Unauthorized" }, { status: 401, headers: { "Cache-Control": "private, no-store" } }) });
         const request = new Request(
             "http://localhost/api/admin/sales/204/actions",
             {

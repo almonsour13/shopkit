@@ -6,7 +6,6 @@ import { ScrollAreaEdgeFade } from "@/shared/components/scroll-area-edge-fade";
 import { Button, buttonVariants } from "@/shared/components/ui/button";
 import {
     STORE_BANNER_NAV_ITEMS,
-    canAccessAdminNavItem,
     isAdminNavItemActive,
 } from "@/shared/lib/admin-navigation";
 import { cn } from "@/shared/lib/utils";
@@ -52,9 +51,7 @@ export default function AuthenticatedStoreBanner() {
                         aria-label="Admin quick navigation"
                         className="flex w-max shrink-0 items-center gap-1"
                     >
-                        {STORE_BANNER_NAV_ITEMS.filter((item) =>
-                            canAccessAdminNavItem(item, user.permissions),
-                        ).map((item) => {
+                        {STORE_BANNER_NAV_ITEMS.map((item) => {
                             const active = isAdminNavItemActive(
                                 pathname,
                                 item,

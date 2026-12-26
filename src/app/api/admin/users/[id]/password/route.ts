@@ -2,7 +2,7 @@ import bcrypt from "bcryptjs";
 import { recordAudit } from "@/features/admin/audit-log/server";
 import { resetUserPasswordSchema } from "@/features/admin/users/schema";
 import { getOwnerUsername } from "@/features/admin/users/server";
-import { requirePermission } from "@/features/auth/session";
+import { requireAdminApi } from "@/features/auth/session";
 import { Prisma } from "@/generated/prisma/client";
 import { json } from "@/server/infrastructure/http";
 import { logger } from "@/server/infrastructure/logger";
@@ -12,7 +12,7 @@ type Ctx = { params: Promise<{ id: string }> };
 
 export async function POST(req: Request, { params }: Ctx) {
     const log = logger.child({ route: "POST /api/admin/users/:id/password" });
-    const access = await requirePermission("users.manage");
+    const access = await requireAdminApi();
     if (!access.ok) return access.response;
 
     const { id } = await params;

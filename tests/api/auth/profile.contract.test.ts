@@ -9,9 +9,6 @@ const { authMock, prismaMock } = vi.hoisted(() => ({
             id: user.id,
             name: user.name,
             username: user.username,
-            role: { id: "role-1", slug: "manager", name: "Manager" },
-            permissions: ["products.view"],
-            isSuperAdmin: false,
         })),
         createAuthSession: vi.fn(),
         setAuthSessionCookie: vi.fn((response: NextResponse) => response),
@@ -65,9 +62,6 @@ describe("PATCH /api/auth/profile", () => {
                 id: "admin-1",
                 name: "New Name",
                 username: "owner",
-                role: { id: "role-1", slug: "manager", name: "Manager" },
-                permissions: ["products.view"],
-                isSuperAdmin: false,
             },
         });
     });

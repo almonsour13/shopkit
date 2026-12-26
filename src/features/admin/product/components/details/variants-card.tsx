@@ -1,7 +1,6 @@
 "use client";
 
 import AddStockDialog from "@/features/admin/product/components/add-stock-dialog";
-import { useHasPermission } from "@/features/auth";
 import StockAuditDialog from "@/features/admin/inventory/components/stock/stock-audit-dialog";
 import { MoneyText } from "@/shared/components/money-text";
 import { StockBar } from "@/shared/components/stock-bar";
@@ -25,7 +24,6 @@ type VariantsCardProps = {
 };
 
 export default function VariantsCard({ product }: VariantsCardProps) {
-    const canAdjustStock = useHasPermission("inventory.manage");
     const [stockVariant, setStockVariant] =
         useState<AdminProductVariant | null>(null);
     const [auditVariant, setAuditVariant] =
@@ -103,44 +101,42 @@ export default function VariantsCard({ product }: VariantsCardProps) {
                                                     .join("")}
                                         </p>
                                     </div>
-                                    {canAdjustStock && (
-                                        <div className="flex gap-2">
-                                            <Button
-                                                type="button"
-                                                size="sm"
-                                                variant="outline"
-                                                onClick={() =>
-                                                    setAuditVariant(variant)
-                                                }
-                                                aria-label={`Count stock for ${product.name} ${variant.label}`}
-                                            >
-                                                <ClipboardCheck
-                                                    data-icon="inline-start"
-                                                    aria-hidden
-                                                />
-                                                Count
-                                            </Button>
-                                            <Button
-                                                type="button"
-                                                size="sm"
-                                                variant={
-                                                    state === "ok"
-                                                        ? "outline"
-                                                        : "default"
-                                                }
-                                                onClick={() =>
-                                                    setStockVariant(variant)
-                                                }
-                                                aria-label={`Add stock for ${product.name} ${variant.label}`}
-                                            >
-                                                <PackagePlus
-                                                    data-icon="inline-start"
-                                                    aria-hidden
-                                                />
-                                                Add stock
-                                            </Button>
-                                        </div>
-                                    )}
+                                    <div className="flex gap-2">
+                                        <Button
+                                            type="button"
+                                            size="sm"
+                                            variant="outline"
+                                            onClick={() =>
+                                                setAuditVariant(variant)
+                                            }
+                                            aria-label={`Count stock for ${product.name} ${variant.label}`}
+                                        >
+                                            <ClipboardCheck
+                                                data-icon="inline-start"
+                                                aria-hidden
+                                            />
+                                            Count
+                                        </Button>
+                                        <Button
+                                            type="button"
+                                            size="sm"
+                                            variant={
+                                                state === "ok"
+                                                    ? "outline"
+                                                    : "default"
+                                            }
+                                            onClick={() =>
+                                                setStockVariant(variant)
+                                            }
+                                            aria-label={`Add stock for ${product.name} ${variant.label}`}
+                                        >
+                                            <PackagePlus
+                                                data-icon="inline-start"
+                                                aria-hidden
+                                            />
+                                            Add stock
+                                        </Button>
+                                    </div>
                                 </div>
 
                                 <dl className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
@@ -206,7 +202,7 @@ export default function VariantsCard({ product }: VariantsCardProps) {
                 )}
             </CardContent>
 
-            {canAdjustStock && stockVariant && (
+            {stockVariant && (
                 <AddStockDialog
                     product={{
                         id: product.id,
@@ -220,7 +216,7 @@ export default function VariantsCard({ product }: VariantsCardProps) {
                     onOpenChange={(open) => !open && setStockVariant(null)}
                 />
             )}
-            {canAdjustStock && auditVariant && (
+            {auditVariant && (
                 <StockAuditDialog
                     product={{
                         id: auditVariant.id,

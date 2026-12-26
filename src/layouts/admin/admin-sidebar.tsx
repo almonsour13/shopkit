@@ -9,7 +9,7 @@ import { ModeToggle } from "@/shared/components/mode-toggle";
 import { Button, buttonVariants } from "@/shared/components/ui/button";
 import { ScrollArea } from "@/shared/components/ui/scroll-area";
 import {
-    getAccessibleAdminNavGroups,
+    ADMIN_NAV_GROUPS,
     isAdminNavItemActive,
     type AdminNavItem,
 } from "@/shared/lib/admin-navigation";
@@ -56,7 +56,6 @@ export default function AdminSidebar() {
     const { user, logout } = useAuth();
     const pathname = usePathname();
     const [isLoggingOut, startTransition] = useTransition();
-    const navGroups = getAccessibleAdminNavGroups(user?.permissions);
 
     useEffect(() => {
         if (!isOpen) return;
@@ -106,7 +105,7 @@ export default function AdminSidebar() {
                             aria-label="Admin"
                             className="flex flex-1 flex-col gap-4 p-3"
                         >
-                            {navGroups.map((group) => (
+                            {ADMIN_NAV_GROUPS.map((group) => (
                                 <div
                                     key={group.label}
                                     role="group"

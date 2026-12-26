@@ -1,4 +1,4 @@
-import { requirePermission } from "@/features/auth/session";
+import { requireAdminApi } from "@/features/auth/session";
 import { json } from "@/server/infrastructure/http";
 import { logger } from "@/server/infrastructure/logger";
 import { prisma } from "@/server/infrastructure/prisma";
@@ -13,7 +13,7 @@ export async function GET(
     const log = logger.child({
         route: "GET /api/admin/products/:id/stock-movements",
     });
-    const access = await requirePermission("inventory.view");
+    const access = await requireAdminApi();
     if (!access.ok) return access.response;
 
     // Holds a slug, or an id for older links

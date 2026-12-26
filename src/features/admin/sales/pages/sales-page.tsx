@@ -11,7 +11,6 @@ import SalesMetrics from "@/features/admin/sales/components/sales-metrics";
 import SalesTable from "@/features/admin/sales/components/sales-table";
 import { useAdminSales } from "@/features/admin/sales/hooks/use-admin-sales";
 import { useExportAdminSales } from "@/features/admin/sales/hooks/use-export-admin-sales";
-import { useHasPermission } from "@/features/auth";
 import { ErrorState } from "@/shared/components/error-state";
 import { SearchInput } from "@/shared/components/search-input";
 import { TableSkeleton } from "@/shared/components/table-skeleton";
@@ -20,7 +19,6 @@ import { errorMessage } from "@/shared/lib/api";
 import { Download, LoaderCircle } from "lucide-react";
 
 export default function SalesPage() {
-    const canUsePos = useHasPermission("pos.use");
     const { mutate: exportSales, isPending: isExporting } =
         useExportAdminSales();
     const {
@@ -77,13 +75,11 @@ export default function SalesPage() {
                         )}
                         {isExporting ? "Preparing CSV..." : "Export CSV"}
                     </Button>
-                    {canUsePos && (
-                        <AdminHeaderAction
-                            label="New sale"
-                            href="/admin/pos"
-                            className="ml-0"
-                        />
-                    )}
+                    <AdminHeaderAction
+                        label="New sale"
+                        href="/admin/pos"
+                        className="ml-0"
+                    />
                 </div>
             </AdminPageHeader>
             <AdminPageContent>

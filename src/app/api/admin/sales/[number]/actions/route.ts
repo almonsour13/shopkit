@@ -1,5 +1,5 @@
 import { SaleActionError, applySaleAction } from "@/features/admin/sales/server";
-import { requirePermission } from "@/features/auth/session";
+import { requireAdminApi } from "@/features/auth/session";
 import { json } from "@/server/infrastructure/http";
 import { logger } from "@/server/infrastructure/logger";
 import { z } from "zod";
@@ -18,7 +18,7 @@ const actionSchema = z.discriminatedUnion("action", [
 
 export async function POST(request: Request, { params }: { params: Promise<{ number: string }> }) {
     const log = logger.child({ route: "POST /api/admin/sales/:number/actions" });
-    const access = await requirePermission("sales.manage");
+    const access = await requireAdminApi();
     if (!access.ok) return access.response;
     const number = Number((await params).number);
     if (!Number.isInteger(number) || number < 1 || number > 2_147_483_647) {

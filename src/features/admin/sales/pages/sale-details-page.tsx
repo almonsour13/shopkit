@@ -9,7 +9,6 @@ import SaleHero from "@/features/admin/sales/components/sale-hero";
 import { SALE_STATE_LABELS } from "@/features/admin/sales/constants";
 import { useAdminSaleDetails } from "@/features/admin/sales/hooks/use-admin-sale-details";
 import type { SaleAction } from "@/features/admin/sales/types";
-import { useHasPermission } from "@/features/auth";
 import { BackButton } from "@/shared/components/back-button";
 import { DateText } from "@/shared/components/date-text";
 import { EmptyState } from "@/shared/components/empty-state";
@@ -48,7 +47,6 @@ function DetailRow({
 
 export default function SaleDetailsPage() {
     const [action, setAction] = useState<SaleAction | null>(null);
-    const canManage = useHasPermission("sales.manage");
     const {
         data: sale,
         isPending,
@@ -99,11 +97,7 @@ export default function SaleDetailsPage() {
                     />
                 ) : (
                     <>
-                        <SaleHero
-                            sale={sale}
-                            onAction={setAction}
-                            canManage={canManage}
-                        />
+                        <SaleHero sale={sale} onAction={setAction} />
                         <div className="flex flex-col gap-4 lg:flex-row lg:items-start">
                             <OrderItemsCard items={items} showStock={false} />
                             <div className="flex min-w-0 flex-1 flex-col gap-4">
@@ -265,13 +259,11 @@ export default function SaleDetailsPage() {
                                 </Card>
                             </div>
                         </div>
-                        {canManage && (
-                            <SaleActionDialog
-                                number={sale.number}
-                                action={action}
-                                onClose={() => setAction(null)}
-                            />
-                        )}
+                        <SaleActionDialog
+                            number={sale.number}
+                            action={action}
+                            onClose={() => setAction(null)}
+                        />
                     </>
                 )}
             </AdminPageContent>

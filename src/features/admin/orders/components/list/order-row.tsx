@@ -7,7 +7,6 @@ import {
     ORDER_STATUS_STYLES,
 } from "@/features/admin/orders/constants";
 import type { AdminOrder } from "@/features/admin/orders/hooks/use-admin-orders";
-import { useHasPermission } from "@/features/auth";
 import { DateText } from "@/shared/components/date-text";
 import { MoneyText } from "@/shared/components/money-text";
 import { Badge } from "@/shared/components/ui/badge";
@@ -21,8 +20,6 @@ type OrderRowProps = {
 };
 
 export default function OrderRow({ order }: OrderRowProps) {
-    const canManage = useHasPermission("orders.manage");
-
     return (
         <TableRow>
             <TableCell>
@@ -62,7 +59,7 @@ export default function OrderRow({ order }: OrderRowProps) {
             </TableCell>
             <TableCell className="text-right">
                 <div className="flex justify-end gap-2">
-                    {canManage && isOrderEditable(order.status) && (
+                    {isOrderEditable(order.status) && (
                         <Link
                             href={`/admin/orders/${order.number}/edit`}
                             className={buttonVariants({

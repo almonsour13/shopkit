@@ -1,4 +1,4 @@
-import { requirePermission } from "@/features/auth/session";
+import { requireAdminApi } from "@/features/auth/session";
 import { Prisma } from "@/generated/prisma/client";
 import { json } from "@/server/infrastructure/http";
 import { logger } from "@/server/infrastructure/logger";
@@ -8,7 +8,7 @@ const NO_STORE = { "Cache-Control": "private, no-store" };
 
 export async function GET() {
     const log = logger.child({ route: "GET /api/admin/inventory/summary" });
-    const access = await requirePermission("inventory.view");
+    const access = await requireAdminApi();
     if (!access.ok) return access.response;
 
     try {

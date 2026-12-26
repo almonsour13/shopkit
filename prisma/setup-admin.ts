@@ -2,11 +2,6 @@ import { PrismaPg } from "@prisma/adapter-pg";
 import bcrypt from "bcryptjs";
 import "dotenv/config";
 import { PrismaClient } from "../src/generated/prisma/client";
-import {
-    PERMISSIONS,
-    SUPER_ADMIN_ROLE_SLUG,
-    SYSTEM_ROLES,
-} from "../src/shared/lib/permissions";
 
 const {
     DATABASE_URL,
@@ -46,78 +41,7 @@ const prisma = new PrismaClient({
     adapter: new PrismaPg({ connectionString: DATABASE_URL }),
 });
 
-async function ensureAccessControl() {
-    for (const [index, permission] of PERMISSIONS.entries()) {
-        await prisma.permission.upsert({
-            where: { key: permission.key },
-            update: {
-                group: permission.group,
-                label: permission.label,
-                description: permission.description,
-                sortOrder: index + 1,
-            },
-            create: {
-                id: `perm_${permission.key.replace(".", "_")}`,
-                key: permission.key,
-                group: permission.group,
-                label: permission.label,
-                description: permission.description,
-                sortOrder: index + 1,
-            },
-        });
-    }
-
-    for (const role of SYSTEM_ROLES) {
-        const existing = await prisma.role.findUnique({
-            where: { slug: role.slug },
-            select: { id: true },
-        });
-
-        const savedRole = await prisma.role.upsert({
-            where: { slug: role.slug },
-            update: {
-                name: role.name,
-                description: role.description,
-                isSystem: true,
-            },
-            create: {
-                id: `role_${role.slug.replace(/-/g, "_")}`,
-                slug: role.slug,
-                name: role.name,
-                description: role.description,
-                isSystem: true,
-            },
-        });
-
-        // Keep existing custom role assignments intact; Super Admin always
-        // receives the complete current permission catalog.
-        if (!existing || role.slug === SUPER_ADMIN_ROLE_SLUG) {
-            await prisma.$transaction([
-                prisma.rolePermission.deleteMany({
-                    where: { roleId: savedRole.id },
-                }),
-                prisma.rolePermission.createMany({
-                    data: role.permissions.map((key) => ({
-                        roleId: savedRole.id,
-                        permissionId: `perm_${key.replace(".", "_")}`,
-                    })),
-                    skipDuplicates: true,
-                }),
-            ]);
-        }
-    }
-}
-
-async function ensureSuperAdmin() {
-    const role = await prisma.role.findUnique({
-        where: { slug: SUPER_ADMIN_ROLE_SLUG },
-        select: { id: true },
-    });
-
-    if (!role) {
-        throw new Error("The Super Admin role could not be initialized.");
-    }
-
+async function ensureAdmin() {
     const existing = await prisma.user.findUnique({
         where: { username },
         select: { id: true },
@@ -134,7 +58,6 @@ async function ensureSuperAdmin() {
             isAdmin: true,
             isActive: true,
             deactivatedAt: null,
-            roleId: role.id,
             ...(password ? { password } : {}),
         },
         create: {
@@ -143,12 +66,11 @@ async function ensureSuperAdmin() {
             password: password!,
             isAdmin: true,
             isActive: true,
-            roleId: role.id,
         },
         select: { username: true },
     });
 
-    console.log(`Super Admin ready: ${admin.username}`);
+    console.log(`Admin ready: ${admin.username}`);
     if (existing && !password) {
         console.log(
             "Existing password preserved (set ADMIN_RESET_PASSWORD=true to replace it).",
@@ -158,8 +80,7 @@ async function ensureSuperAdmin() {
 
 async function main() {
     console.log("=== ShopKit admin setup ===");
-    await ensureAccessControl();
-    await ensureSuperAdmin();
+    await ensureAdmin();
     console.log("Admin setup completed. No demo store data was created.");
 }
 

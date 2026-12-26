@@ -1,4 +1,4 @@
-import { requirePermission } from "@/features/auth/session";
+import { requireAdminApi } from "@/features/auth/session";
 import {
     ACCEPTED_IMAGE_TYPES,
     MAX_IMAGE_BYTES,
@@ -12,7 +12,7 @@ const NO_STORE = { "Cache-Control": "private, no-store" };
 
 export async function POST(request: Request) {
     const log = logger.child({ route: "POST /api/admin/uploads" });
-    const access = await requirePermission("products.manage");
+    const access = await requireAdminApi();
     if (!access.ok) return access.response;
 
     let formData: FormData;

@@ -7,7 +7,7 @@ import {
 import { adminVariantSelect } from "@/server/infrastructure/prisma/variants";
 import { UNCATEGORIZED_FILTER } from "@/features/admin/product/constants";
 import { recordAudit } from "@/features/admin/audit-log/server";
-import { requirePermission } from "@/features/auth/session";
+import { requireAdminApi } from "@/features/auth/session";
 import { Prisma } from "@/generated/prisma/client";
 import { json } from "@/server/infrastructure/http";
 import { logger } from "@/server/infrastructure/logger";
@@ -25,7 +25,7 @@ const NO_STORE = { "Cache-Control": "private, no-store" };
 // Admin list: includes costPrice and unpublished products.
 export async function GET(request: NextRequest) {
     const log = logger.child({ route: "GET /api/admin/products" });
-    const access = await requirePermission("products.view");
+    const access = await requireAdminApi();
     if (!access.ok) return access.response;
 
     const sp = request.nextUrl.searchParams;
@@ -159,7 +159,7 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
     const log = logger.child({ route: "POST /api/admin/products" });
-    const access = await requirePermission("products.manage");
+    const access = await requireAdminApi();
     if (!access.ok) return access.response;
 
     let body: unknown;

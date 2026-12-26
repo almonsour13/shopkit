@@ -14,7 +14,6 @@ import UserStatusDialog from "@/features/admin/users/components/user-status-dial
 import UsersTable from "@/features/admin/users/components/users-table";
 import { useAdminUsers } from "@/features/admin/users/hooks/use-admin-users";
 import type { AdminUser } from "@/features/admin/users/types";
-import { useHasPermission } from "@/features/auth";
 import { EmptyState } from "@/shared/components/empty-state";
 import { ErrorState } from "@/shared/components/error-state";
 import { FilterDropdown } from "@/shared/components/filter-dropdown";
@@ -37,14 +36,11 @@ type AdminUsersPageProps = {
 };
 
 export default function AdminUsersPage({ currentUserId }: AdminUsersPageProps) {
-    const canManage = useHasPermission("users.manage");
     const { data, isPending, isError, error, refetch } = useAdminUsers();
     const users = useMemo(() => data?.items ?? [], [data]);
-    const roles = data?.roles ?? [];
 
     const [search, setSearch] = useState("");
     const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
-    const [roleFilter, setRoleFilter] = useState("all");
     const [creating, setCreating] = useState(false);
     const [editing, setEditing] = useState<AdminUser | null>(null);
     const [viewing, setViewing] = useState<AdminUser | null>(null);
@@ -53,8 +49,7 @@ export default function AdminUsersPage({ currentUserId }: AdminUsersPageProps) {
 
     const activeCount = users.filter((user) => user.isActive).length;
     const inactiveCount = users.length - activeCount;
-    const hasFilters =
-        search.trim() !== "" || statusFilter !== "all" || roleFilter !== "all";
+    const hasFilters = search.trim() !== "" || statusFilter !== "all";
 
     const filteredUsers = useMemo(() => {
         const query = search.trim().toLowerCase();
@@ -66,33 +61,23 @@ export default function AdminUsersPage({ currentUserId }: AdminUsersPageProps) {
             const matchesStatus =
                 statusFilter === "all" ||
                 (statusFilter === "active" ? user.isActive : !user.isActive);
-            const matchesRole =
-                roleFilter === "all" || user.role?.id === roleFilter;
-            return matchesSearch && matchesStatus && matchesRole;
+            return matchesSearch && matchesStatus;
         });
-    }, [users, search, statusFilter, roleFilter]);
+    }, [users, search, statusFilter]);
 
     const clearFilters = () => {
         setSearch("");
         setStatusFilter("all");
-        setRoleFilter("all");
     };
-
-    const roleItems = [
-        { value: "all", label: "All roles" },
-        ...roles.map((role) => ({ value: role.id, label: role.name })),
-    ];
 
     return (
         <AdminPage>
             <AdminPageHeader title="Users">
                 <h1>Users</h1>
-                {canManage && (
-                    <AdminHeaderAction
-                        label="Add user"
-                        onClick={() => setCreating(true)}
-                    />
-                )}
+                <AdminHeaderAction
+                    label="Add user"
+                    onClick={() => setCreating(true)}
+                />
             </AdminPageHeader>
             <AdminPageContent>
                 <div className="flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between">
@@ -104,13 +89,6 @@ export default function AdminUsersPage({ currentUserId }: AdminUsersPageProps) {
                         className="w-full lg:max-w-sm"
                     />
                     <div className="flex flex-wrap items-center gap-2">
-                        <FilterDropdown
-                            label="Filter by role"
-                            value={roleFilter}
-                            items={roleItems}
-                            onChange={setRoleFilter}
-                            align="end"
-                        />
                         <FilterDropdown
                             label="Filter by status"
                             value={statusFilter}
@@ -150,7 +128,6 @@ export default function AdminUsersPage({ currentUserId }: AdminUsersPageProps) {
                             <UsersTable
                                 users={filteredUsers}
                                 currentUserId={currentUserId}
-                                canManage={canManage}
                                 onView={setViewing}
                                 onEdit={setEditing}
                                 onResetPassword={setResetting}
@@ -159,7 +136,7 @@ export default function AdminUsersPage({ currentUserId }: AdminUsersPageProps) {
                         ) : hasFilters ? (
                             <EmptyState
                                 title="No matching users"
-                                description="Try another name, username, role, or status."
+                                description="Try another name, username, or status."
                                 action={
                                     <Button
                                         type="button"
@@ -182,14 +159,11 @@ export default function AdminUsersPage({ currentUserId }: AdminUsersPageProps) {
 
             <CreateUserDialog
                 open={creating}
-                roles={roles}
                 onOpenChange={setCreating}
             />
             <EditUserDialog
                 key={editing?.id ?? "edit-closed"}
                 user={editing}
-                roles={roles}
-                currentUserId={currentUserId}
                 onOpenChange={(open) => !open && setEditing(null)}
             />
             <ResetUserPasswordDialog

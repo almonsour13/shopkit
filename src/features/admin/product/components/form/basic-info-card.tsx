@@ -2,7 +2,6 @@
 "use client";
 
 import { AddCategoryDialog, useAdminCategories } from "@/features/admin/category";
-import { useHasPermission } from "@/features/auth";
 import {
     Field,
     FieldDescription,
@@ -40,7 +39,6 @@ export default function BasicInfoCard({
         formState: { errors },
     } = useFormContext<ProductFormInput>();
     const { data: categories } = useAdminCategories();
-    const canManageCategories = useHasPermission("categories.manage");
 
     // covers the gap between creating a category and the list refetching
     const [created, setCreated] = useState<Category[]>([]);
@@ -138,20 +136,18 @@ export default function BasicInfoCard({
                             </Select>
                         )}
                     />
-                    {canManageCategories && (
-                        <AddCategoryDialog
-                            onCreated={(c) => {
-                                setCreated((prev) => [
-                                    ...prev,
-                                    { id: c.id, name: c.name },
-                                ]);
-                                setValue("categoryId", c.id, {
-                                    shouldDirty: true,
-                                    shouldValidate: true,
-                                });
-                            }}
-                        />
-                    )}
+                    <AddCategoryDialog
+                        onCreated={(c) => {
+                            setCreated((prev) => [
+                                ...prev,
+                                { id: c.id, name: c.name },
+                            ]);
+                            setValue("categoryId", c.id, {
+                                shouldDirty: true,
+                                shouldValidate: true,
+                            });
+                        }}
+                    />
                 </div>
                 {errors.categoryId ? (
                     <FieldError>{errors.categoryId.message}</FieldError>

@@ -1,7 +1,6 @@
 import { createRouteMetadata } from "@/config/route-metadata";
-import { AdminAccessDenied } from "@/features/admin";
 import AdminProductsPage from "@/features/admin/product/pages/admin-products-page";
-import { requirePagePermission } from "@/features/auth/session";
+import { requireAdminPage } from "@/features/auth/session";
 
 export const metadata = createRouteMetadata(
     "Products",
@@ -9,8 +8,7 @@ export const metadata = createRouteMetadata(
 );
 
 export default async function AdminProductsRoute() {
-    const admin = await requirePagePermission("products.view");
-    if (!admin) return <AdminAccessDenied permission="products.view" />;
+    await requireAdminPage();
 
     return <AdminProductsPage />;
 }

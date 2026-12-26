@@ -108,7 +108,7 @@ export default function AdminAuditLogPage() {
                         ) : (
                             <EmptyState
                                 title="No activity recorded yet"
-                                description="Changes to users, roles, orders, stock, and catalog settings will appear here."
+                                description="Changes to users, orders, stock, and catalog settings will appear here."
                             />
                         )}
 

@@ -46,48 +46,6 @@ enum StockMovementType {
   RETURN
 }
 
-// A capability in the admin dashboard, e.g. "products.manage".
-// Rows are kept in sync with src/shared/lib/permissions.ts.
-model Permission {
-  id          String           @id @default(cuid())
-  key         String           @unique @db.VarChar(64)
-  group       String           @db.VarChar(64)
-  label       String           @db.VarChar(100)
-  description String?          @db.VarChar(255)
-  sortOrder   Int              @default(0)
-  roles       RolePermission[]
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  @@index([sortOrder])
-}
-
-// A named set of permissions that can be assigned to admin users.
-model Role {
-  id          String           @id @default(cuid())
-  slug        String           @unique @db.VarChar(64)
-  name        String           @unique @db.VarChar(100)
-  description String?          @db.VarChar(255)
-  isSystem    Boolean          @default(false)
-  users       User[]
-  permissions RolePermission[]
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-}
-
-model RolePermission {
-  roleId       String
-  permissionId String
-  role         Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
-  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
-  createdAt    DateTime   @default(now())
-
-  @@id([roleId, permissionId])
-  @@index([permissionId])
-}
-
 model User {
   id       String  @id @default(cuid())
   name     String  @db.VarChar(100)
@@ -103,9 +61,6 @@ model User {
   // deactivation, forced sign-out). Sessions carry the value they were issued with.
   sessionVersion Int @default(0)
 
-  roleId String?
-  role   Role?   @relation(fields: [roleId], references: [id], onDelete: SetNull)
-
   createdProducts Product[]       @relation("ProductCreatedBy")
   reviewedOrders  Order[]         @relation("OrderReviewedBy")
   stockMovements  StockMovement[] @relation("StockMovementCreatedBy")
@@ -115,7 +70,6 @@ model User {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  @@index([roleId])
   @@index([isActive])
 }
 

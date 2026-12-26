@@ -18,12 +18,11 @@ import {
 type SaleHeroProps = {
     sale: AdminSaleDetails;
     onAction: (action: SaleAction) => void;
-    canManage: boolean;
 };
 
-export default function SaleHero({ sale, onAction, canManage }: SaleHeroProps) {
+export default function SaleHero({ sale, onAction }: SaleHeroProps) {
     const actions =
-        canManage && sale.saleState === "COMPLETED" && sale.source === "WALK_IN"
+        sale.saleState === "COMPLETED" && sale.source === "WALK_IN"
             ? SALE_ACTION_ORDER
             : [];
     return (

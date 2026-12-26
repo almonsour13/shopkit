@@ -3,7 +3,6 @@
 import DashboardCard from "@/shared/components/dashboard-card";
 import { useInventoryIntelligence } from "@/features/admin/inventory/hooks/use-inventory-intelligence";
 import AddStockDialog from "@/features/admin/product/components/add-stock-dialog";
-import { useHasPermission } from "@/features/auth";
 import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
 import { PackagePlus } from "lucide-react";
@@ -19,7 +18,6 @@ function formatCover(stocks: number, days: number) {
 }
 
 export default function InventoryIntelligenceCard() {
-    const canManage = useHasPermission("inventory.manage");
     const query = useInventoryIntelligence();
     const [selected, setSelected] = useState<
         NonNullable<typeof query.data>["data"][number] | null
@@ -72,23 +70,21 @@ export default function InventoryIntelligenceCard() {
                                 {urgent && (
                                     <Badge variant="destructive">Urgent</Badge>
                                 )}
-                                {canManage && (
-                                    <Button
-                                        type="button"
-                                        size="sm"
-                                        variant={
-                                            urgent ? "default" : "outline"
-                                        }
-                                        onClick={() => setSelected(item)}
-                                        aria-label={`Add stock for ${item.name}`}
-                                    >
-                                        <PackagePlus
-                                            data-icon="inline-start"
-                                            aria-hidden
-                                        />
-                                        Add stock
-                                    </Button>
-                                )}
+                                <Button
+                                    type="button"
+                                    size="sm"
+                                    variant={
+                                        urgent ? "default" : "outline"
+                                    }
+                                    onClick={() => setSelected(item)}
+                                    aria-label={`Add stock for ${item.name}`}
+                                >
+                                    <PackagePlus
+                                        data-icon="inline-start"
+                                        aria-hidden
+                                    />
+                                    Add stock
+                                </Button>
                             </div>
                         </li>
                     );
@@ -100,7 +96,7 @@ export default function InventoryIntelligenceCard() {
                     quantities cover {meta?.targetCoverageDays ?? 30} days of sales.
                 </p>
             )}
-            {canManage && selected && (
+            {selected && (
                 <AddStockDialog
                     product={{
                         id: selected.productId,

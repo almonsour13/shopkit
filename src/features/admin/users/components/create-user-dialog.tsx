@@ -5,7 +5,6 @@ import {
     type CreateUserInput,
 } from "@/features/admin/users/schema";
 import { useCreateUser } from "@/features/admin/users/hooks/use-user-mutations";
-import type { AdminRoleOption } from "@/features/admin/users/types";
 import { PasswordInput } from "@/features/auth";
 import { Button } from "@/shared/components/ui/button";
 import {
@@ -18,36 +17,24 @@ import {
 } from "@/shared/components/ui/dialog";
 import { Field, FieldError, FieldLabel } from "@/shared/components/ui/field";
 import { Input } from "@/shared/components/ui/input";
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from "@/shared/components/ui/select";
 import { errorMessage } from "@/shared/lib/api";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect } from "react";
-import { Controller, useForm, type SubmitHandler } from "react-hook-form";
+import { useForm, type SubmitHandler } from "react-hook-form";
 import { toast } from "sonner";
 
 type CreateUserDialogProps = {
     open: boolean;
-    roles: AdminRoleOption[];
     onOpenChange: (open: boolean) => void;
 };
 
 export default function CreateUserDialog({
     open,
-    roles,
     onOpenChange,
 }: CreateUserDialogProps) {
     const createUser = useCreateUser();
-    const defaultRoleId =
-        roles.find((role) => role.slug === "cashier")?.id ?? roles[0]?.id ?? "";
     const {
         register,
-        control,
         handleSubmit,
         reset,
         setError,
@@ -58,7 +45,6 @@ export default function CreateUserDialog({
             name: "",
             username: "",
             password: "",
-            roleId: defaultRoleId,
         },
     });
     const busy = isSubmitting || createUser.isPending;
@@ -69,10 +55,9 @@ export default function CreateUserDialog({
                 name: "",
                 username: "",
                 password: "",
-                roleId: defaultRoleId,
             });
         }
-    }, [open, reset, defaultRoleId]);
+    }, [open, reset]);
 
     const onSubmit: SubmitHandler<CreateUserInput> = async (values) => {
         try {
@@ -98,9 +83,8 @@ export default function CreateUserDialog({
                     <DialogHeader>
                         <DialogTitle>Add user</DialogTitle>
                         <DialogDescription>
-                            Create an admin account and choose what it can
-                            access. They can change their password from the
-                            Account page.
+                            Create an admin account. They can change their
+                            password from the Account page.
                         </DialogDescription>
                     </DialogHeader>
 
@@ -146,47 +130,6 @@ export default function CreateUserDialog({
                             {...register("password")}
                         />
                         <FieldError>{errors.password?.message}</FieldError>
-                    </Field>
-
-                    <Field>
-                        <FieldLabel htmlFor="new-user-role">Role</FieldLabel>
-                        <Controller
-                            control={control}
-                            name="roleId"
-                            render={({ field }) => (
-                                <Select
-                                    items={roles.map((role) => ({
-                                        value: role.id,
-                                        label: role.name,
-                                    }))}
-                                    value={field.value}
-                                    onValueChange={(value) =>
-                                        field.onChange(value)
-                                    }
-                                >
-                                    <SelectTrigger
-                                        id="new-user-role"
-                                        ref={field.ref}
-                                        className="h-12 w-full"
-                                        onBlur={field.onBlur}
-                                        aria-invalid={Boolean(errors.roleId)}
-                                    >
-                                        <SelectValue />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        {roles.map((role) => (
-                                            <SelectItem
-                                                key={role.id}
-                                                value={role.id}
-                                            >
-                                                {role.name}
-                                            </SelectItem>
-                                        ))}
-                                    </SelectContent>
-                                </Select>
-                            )}
-                        />
-                        <FieldError>{errors.roleId?.message}</FieldError>
                     </Field>
 
                     {errors.root && <FieldError>{errors.root.message}</FieldError>}

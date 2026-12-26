@@ -1,5 +1,5 @@
 import { findOrderProductOptions } from "@/features/admin/orders/server";
-import { requirePermission } from "@/features/auth/session";
+import { requireAdminApi } from "@/features/auth/session";
 import type { Prisma } from "@/generated/prisma/client";
 import { json } from "@/server/infrastructure/http";
 import { logger } from "@/server/infrastructure/logger";
@@ -8,7 +8,7 @@ import { NextRequest } from "next/server";
 
 export async function GET(request: NextRequest) {
     const log = logger.child({ route: "GET /api/admin/orders/product-options" });
-    const access = await requirePermission("orders.view");
+    const access = await requireAdminApi();
     if (!access.ok) return access.response;
 
     const sp = request.nextUrl.searchParams;

@@ -1,14 +1,12 @@
 import { recordAudit } from "@/features/admin/audit-log/server";
 import { userStatusSchema } from "@/features/admin/users/schema";
 import {
-    countOtherActiveSuperAdmins,
     getOwnerUsername,
     toAdminUser,
     userListSelect,
 } from "@/features/admin/users/server";
-import { requirePermission } from "@/features/auth/session";
+import { requireAdminApi } from "@/features/auth/session";
 import { Prisma } from "@/generated/prisma/client";
-import { SUPER_ADMIN_ROLE_SLUG } from "@/shared/lib/permissions";
 import { json } from "@/server/infrastructure/http";
 import { logger } from "@/server/infrastructure/logger";
 import { prisma } from "@/server/infrastructure/prisma";
@@ -17,7 +15,7 @@ type Ctx = { params: Promise<{ id: string }> };
 
 export async function POST(req: Request, { params }: Ctx) {
     const log = logger.child({ route: "POST /api/admin/users/:id/status" });
-    const access = await requirePermission("users.manage");
+    const access = await requireAdminApi();
     if (!access.ok) return access.response;
 
     const { id } = await params;
@@ -39,7 +37,6 @@ export async function POST(req: Request, { params }: Ctx) {
                 id: true,
                 username: true,
                 isActive: true,
-                role: { select: { slug: true } },
             },
         });
         if (!target) return json({ message: "User not found" }, 404);
@@ -59,17 +56,6 @@ export async function POST(req: Request, { params }: Ctx) {
                         message:
                             "The primary owner account can't be deactivated",
                     },
-                    409,
-                );
-            }
-
-            if (
-                target.isActive &&
-                target.role?.slug === SUPER_ADMIN_ROLE_SLUG &&
-                (await countOtherActiveSuperAdmins(target.id)) === 0
-            ) {
-                return json(
-                    { message: "At least one active Super Admin is required" },
                     409,
                 );
             }

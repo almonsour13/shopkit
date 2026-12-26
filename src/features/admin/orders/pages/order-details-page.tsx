@@ -9,7 +9,6 @@ import OrderTimelineCard from "@/features/admin/orders/components/details/order-
 import OrderStatusDialog from "@/features/admin/orders/components/order-status-dialog";
 import type { OrderStatus } from "@/features/admin/orders/constants";
 import { useAdminOrderDetails } from "@/features/admin/orders/hooks/use-admin-order-details";
-import { useHasPermission } from "@/features/auth";
 import { BackButton } from "@/shared/components/back-button";
 import { EmptyState } from "@/shared/components/empty-state";
 import { ErrorState } from "@/shared/components/error-state";
@@ -21,7 +20,6 @@ import { useState } from "react";
 export default function OrderDetailsPage() {
     // hooks first, before any conditional rendering
     const [target, setTarget] = useState<OrderStatus | null>(null);
-    const canManage = useHasPermission("orders.manage");
     const {
         data: order,
         isPending,
@@ -78,7 +76,6 @@ export default function OrderDetailsPage() {
                         <OrderHero
                             order={order}
                             onAction={setTarget}
-                            canManage={canManage}
                         />
 
                         <div className="flex flex-col gap-4 lg:flex-row lg:items-start">
@@ -96,14 +93,12 @@ export default function OrderDetailsPage() {
                             </div>
                         </div>
 
-                        {canManage && (
-                            <OrderStatusDialog
-                                key={target}
-                                order={order}
-                                target={target}
-                                onClose={() => setTarget(null)}
-                            />
-                        )}
+                        <OrderStatusDialog
+                            key={target}
+                            order={order}
+                            target={target}
+                            onClose={() => setTarget(null)}
+                        />
                     </>
                 )}
             </AdminPageContent>

@@ -6,7 +6,7 @@ import {
     WalkInOrderSelectionError,
     WalkInOrderStockConflict,
 } from "@/features/admin/orders/server";
-import { requirePermission } from "@/features/auth/session";
+import { requireAdminApi } from "@/features/auth/session";
 import type { Prisma } from "@/generated/prisma/client";
 import { json } from "@/server/infrastructure/http";
 import { logger } from "@/server/infrastructure/logger";
@@ -18,7 +18,7 @@ const NO_STORE = { "Cache-Control": "private, no-store" };
 
 export async function GET(request: NextRequest) {
     const log = logger.child({ route: "GET /api/admin/orders" });
-    const access = await requirePermission("orders.view");
+    const access = await requireAdminApi();
     if (!access.ok) return access.response;
 
     const sp = request.nextUrl.searchParams;
@@ -118,7 +118,7 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: Request) {
     const log = logger.child({ route: "POST /api/admin/orders" });
-    const access = await requirePermission("pos.use");
+    const access = await requireAdminApi();
     if (!access.ok) return access.response;
 
     let body: unknown;

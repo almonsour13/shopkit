@@ -1,4 +1,3 @@
-import { hasPermission, type PermissionKey } from "@/shared/lib/permissions";
 import {
     ChartNoAxesCombined,
     ClipboardList,
@@ -8,7 +7,6 @@ import {
     ReceiptText,
     ScrollText,
     Settings,
-    ShieldCheck,
     ShoppingCart,
     Users,
     Warehouse,
@@ -21,8 +19,6 @@ export type AdminNavItem = {
     icon: LucideIcon;
     /** Heading shown above the item in the sidebar. Items with the same group sit together. */
     group: string;
-    /** Permission required to see and open this section. Omitted = any admin. */
-    permission?: PermissionKey;
     /** Shows a count next to the label, for work that is waiting. */
     badge?: "pendingOrders";
     /** Shown at the top of the page content for this route. */
@@ -35,14 +31,13 @@ export type AdminNavItem = {
 };
 
 // Grouped by what the admin is doing: looking at the business, selling,
-// managing what is sold, or controlling who can do what. Every item has its own icon.
+// managing what is sold, or managing access. Every item has its own icon.
 export const ADMIN_NAV_ITEMS: AdminNavItem[] = [
     {
         label: "Dashboard",
         href: "/admin",
         icon: LayoutDashboard,
         group: "Overview",
-        permission: "dashboard.view",
         exact: true,
         description:
             "Today's to-do list: orders waiting for review, products to restock and recent activity.",
@@ -52,7 +47,6 @@ export const ADMIN_NAV_ITEMS: AdminNavItem[] = [
         href: "/admin/reports",
         icon: ChartNoAxesCombined,
         group: "Overview",
-        permission: "reports.view",
         description:
             "How the business performed over the dates you choose. For today's tasks, use the Dashboard.",
     },
@@ -61,7 +55,6 @@ export const ADMIN_NAV_ITEMS: AdminNavItem[] = [
         href: "/admin/orders",
         icon: ClipboardList,
         group: "Selling",
-        permission: "orders.view",
         badge: "pendingOrders",
         description:
             "Orders from your online store. Review pending orders, approve or reject them, and follow each one to completion.",
@@ -71,7 +64,6 @@ export const ADMIN_NAV_ITEMS: AdminNavItem[] = [
         href: "/admin/pos",
         icon: ShoppingCart,
         group: "Selling",
-        permission: "pos.use",
         exact: true,
         hideInStoreBanner: true,
         collapsesSidebar: true,
@@ -83,7 +75,6 @@ export const ADMIN_NAV_ITEMS: AdminNavItem[] = [
         href: "/admin/sales",
         icon: ReceiptText,
         group: "Selling",
-        permission: "sales.view",
         description:
             "Completed sales and the revenue they brought in. Void or return a sale here if something went wrong.",
     },
@@ -92,7 +83,6 @@ export const ADMIN_NAV_ITEMS: AdminNavItem[] = [
         href: "/admin/products",
         icon: Package,
         group: "Catalog",
-        permission: "products.view",
         description:
             "Manage your product catalog, pricing, visibility, and stock details.",
     },
@@ -101,7 +91,6 @@ export const ADMIN_NAV_ITEMS: AdminNavItem[] = [
         href: "/admin/categories",
         icon: ListTree,
         group: "Catalog",
-        permission: "categories.view",
         description:
             "Organize products into clear groups and jump straight to the products in each category.",
     },
@@ -110,7 +99,6 @@ export const ADMIN_NAV_ITEMS: AdminNavItem[] = [
         href: "/admin/inventory",
         icon: Warehouse,
         group: "Catalog",
-        permission: "inventory.view",
         description:
             "Check stock levels, see what needs restocking, and add stock.",
     },
@@ -119,27 +107,16 @@ export const ADMIN_NAV_ITEMS: AdminNavItem[] = [
         href: "/admin/users",
         icon: Users,
         group: "Access",
-        permission: "users.view",
         description:
-            "Admin accounts that can sign in. Create accounts, assign roles, and deactivate people who no longer need access.",
-    },
-    {
-        label: "Roles",
-        href: "/admin/roles",
-        icon: ShieldCheck,
-        group: "Access",
-        permission: "roles.view",
-        description:
-            "Control what each role can see and do in the admin dashboard.",
+            "Admin accounts that can sign in. Create accounts and deactivate people who no longer need access.",
     },
     {
         label: "Audit log",
         href: "/admin/audit-log",
         icon: ScrollText,
         group: "Access",
-        permission: "audit.view",
         description:
-            "Trace who changed users, roles, orders, stock, and catalog settings — and when.",
+            "Trace who changed users, orders, stock, and catalog settings — and when.",
     },
     {
         label: "Account",
@@ -163,30 +140,6 @@ export const ADMIN_NAV_GROUPS = ADMIN_NAV_ITEMS.reduce<
 export const STORE_BANNER_NAV_ITEMS = ADMIN_NAV_ITEMS.filter(
     (item) => !item.hideInStoreBanner,
 );
-
-export const canAccessAdminNavItem = (
-    item: AdminNavItem,
-    permissions: readonly string[] | null | undefined,
-): boolean =>
-    !item.permission || hasPermission(permissions, item.permission);
-
-/** Sidebar groups filtered down to the sections this admin can open. */
-export const getAccessibleAdminNavGroups = (
-    permissions: readonly string[] | null | undefined,
-) =>
-    ADMIN_NAV_GROUPS.map((group) => ({
-        ...group,
-        items: group.items.filter((item) =>
-            canAccessAdminNavItem(item, permissions),
-        ),
-    })).filter((group) => group.items.length > 0);
-
-/** First section this admin can open, used as the landing page. */
-export const getFirstAccessibleAdminHref = (
-    permissions: readonly string[] | null | undefined,
-): string =>
-    ADMIN_NAV_ITEMS.find((item) => canAccessAdminNavItem(item, permissions))
-        ?.href ?? "/admin/account";
 
 export const isAdminNavItemActive = (
     pathname: string,

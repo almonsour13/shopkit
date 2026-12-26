@@ -4,14 +4,6 @@ import type { AuthUser, CurrentAdmin } from "@/features/auth/types";
 import type { Prisma } from "@/generated/prisma/client";
 import { json } from "@/server/infrastructure/http";
 import { prisma } from "@/server/infrastructure/prisma";
-import {
-    ALL_PERMISSION_KEYS,
-    PERMISSION_DENIED_MESSAGE,
-    SUPER_ADMIN_ROLE_SLUG,
-    hasPermission,
-    normalizePermissions,
-    type PermissionKey,
-} from "@/shared/lib/permissions";
 import { jwtVerify, SignJWT } from "jose";
 import { io } from "next/cache";
 import { cookies } from "next/headers";
@@ -32,16 +24,6 @@ export const sessionUserSelect = {
     sessionVersion: true,
     createdAt: true,
     updatedAt: true,
-    role: {
-        select: {
-            id: true,
-            slug: true,
-            name: true,
-            permissions: {
-                select: { permission: { select: { key: true } } },
-            },
-        },
-    },
 } satisfies Prisma.UserSelect;
 
 export type SessionUserRecord = Prisma.UserGetPayload<{
@@ -49,22 +31,10 @@ export type SessionUserRecord = Prisma.UserGetPayload<{
 }>;
 
 export function toAuthUser(user: SessionUserRecord): AuthUser {
-    const role = user.role
-        ? { id: user.role.id, slug: user.role.slug, name: user.role.name }
-        : null;
-    const isSuperAdmin = role?.slug === SUPER_ADMIN_ROLE_SLUG;
-    const granted =
-        user.role?.permissions.map(({ permission }) => permission.key) ?? [];
-
     return {
         id: user.id,
         name: user.name,
         username: user.username,
-        role,
-        isSuperAdmin,
-        permissions: isSuperAdmin
-            ? [...ALL_PERMISSION_KEYS]
-            : normalizePermissions(granted),
     };
 }
 
@@ -145,8 +115,8 @@ export async function getCurrentAdmin(): Promise<CurrentAdmin | null> {
     // Deactivated accounts lose access immediately, even with a valid token.
     if (!admin || !admin.isAdmin || !admin.isActive) return null;
 
-    // New sessions carry sessionVersion; tokens issued before RBAC carry the
-    // account's updatedAt timestamp and stay valid until the account changes.
+    // New sessions carry sessionVersion; legacy tokens carry the account's
+    // updatedAt timestamp and stay valid until the account changes.
     const versionMatches =
         typeof authVersion === "number"
             ? admin.sessionVersion === authVersion
@@ -161,35 +131,24 @@ export async function requireAdmin() {
     return getCurrentAdmin();
 }
 
-type PermissionCheck =
+type AdminApiAccess =
     | { ok: true; admin: CurrentAdmin }
     | { ok: false; response: NextResponse };
 
-// API route guard: 401 when signed out, 403 when the role lacks the permission.
-export async function requirePermission(
-    permission: PermissionKey,
-): Promise<PermissionCheck> {
+// API route guard: any signed-in active admin may call admin APIs.
+export async function requireAdminApi(): Promise<AdminApiAccess> {
     const admin = await requireAdmin();
     if (!admin) {
         return { ok: false, response: json({ message: "Unauthorized" }, 401) };
     }
-    if (!hasPermission(admin.permissions, permission)) {
-        return {
-            ok: false,
-            response: json({ message: PERMISSION_DENIED_MESSAGE }, 403),
-        };
-    }
     return { ok: true, admin };
 }
 
-// Page guard: redirects when signed out, returns null when the role lacks the
-// permission so the page can render the access-denied state.
-export async function requirePagePermission(
-    permission: PermissionKey,
-): Promise<CurrentAdmin | null> {
+// Page guard: redirects to login when signed out.
+export async function requireAdminPage(): Promise<CurrentAdmin> {
     // Pages already run under the dashboard layout's session check, so read
     // the cookie directly like the existing account page does.
     const admin = await getCurrentAdmin();
     if (!admin) redirect("/login");
-    return hasPermission(admin.permissions, permission) ? admin : null;
+    return admin;
 }

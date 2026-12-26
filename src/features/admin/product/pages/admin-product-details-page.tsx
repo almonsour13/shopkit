@@ -7,7 +7,6 @@ import RevenueCard from "@/features/admin/product/components/details/revenue-car
 import StockHistoryCard from "@/features/admin/product/components/details/stock-history-card";
 import VariantsCard from "@/features/admin/product/components/details/variants-card";
 import { useAdminProductDetails } from "@/features/admin/product/hooks/use-admin-product-details";
-import { useHasPermission } from "@/features/auth";
 import { BackButton } from "@/shared/components/back-button";
 import { EmptyState } from "@/shared/components/empty-state";
 import { ErrorState } from "@/shared/components/error-state";
@@ -17,9 +16,6 @@ import { Pencil } from "lucide-react";
 import Link from "next/link";
 
 export default function AdminProductDetailsPage() {
-    const canManage = useHasPermission("products.manage");
-    const canViewStockHistory = useHasPermission("inventory.view");
-
     const {
         data: product,
         isPending,
@@ -38,7 +34,7 @@ export default function AdminProductDetailsPage() {
                 <BackButton fallbackUrl="/admin/products" />
                 <div className="flex flex-1 items-center justify-between">
                     <h1>Product details</h1>
-                    {product && canManage && (
+                    {product && (
                         <Link
                             href={`/admin/products/${product.slug}/edit`}
                             className={buttonVariants({ size: "xl" })}
@@ -86,7 +82,7 @@ export default function AdminProductDetailsPage() {
                                 <VariantsCard product={product} />
                                 <RevenueCard />
                                 <DetailsCard product={product} />
-                                {canViewStockHistory && <StockHistoryCard />}
+                                <StockHistoryCard />
                             </div>
                         </div>
                     </>

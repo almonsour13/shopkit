@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const { authMock, prismaMock } = vi.hoisted(() => ({
-    authMock: { requirePermission: vi.fn() },
+    authMock: { requireAdminApi: vi.fn() },
     prismaMock: {
         order: { findMany: vi.fn() },
         orderItem: { findMany: vi.fn() },
@@ -20,7 +20,7 @@ const request = (query: string) => new Request(`http://localhost/api/admin/repor
 
 beforeEach(() => {
     vi.clearAllMocks();
-    authMock.requirePermission.mockResolvedValue({ ok: true, admin: { id: "admin-1" } });
+    authMock.requireAdminApi.mockResolvedValue({ ok: true, admin: { id: "admin-1" } });
     prismaMock.order.findMany.mockResolvedValue([]);
     prismaMock.orderItem.findMany.mockResolvedValue([]);
     prismaMock.stockMovement.groupBy.mockResolvedValue([]);
@@ -30,7 +30,7 @@ beforeEach(() => {
 
 describe("GET /api/admin/reports", () => {
     it("requires an admin session", async () => {
-        authMock.requirePermission.mockResolvedValue({ ok: false, response: Response.json({ message: "Unauthorized" }, { status: 401, headers: { "Cache-Control": "private, no-store" } }) });
+        authMock.requireAdminApi.mockResolvedValue({ ok: false, response: Response.json({ message: "Unauthorized" }, { status: 401, headers: { "Cache-Control": "private, no-store" } }) });
         const response = await GET(request("from=2026-12-01&to=2026-12-18"));
         expect(response.status).toBe(401);
     });

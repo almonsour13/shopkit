@@ -5,7 +5,6 @@ import {
     STATUS_LABELS,
     STATUS_STYLES,
 } from "@/features/admin/product/constants";
-import { useHasPermission } from "@/features/auth";
 import { MoneyText } from "@/shared/components/money-text";
 import { ProductImage } from "@/shared/components/product-image";
 import { Badge } from "@/shared/components/ui/badge";
@@ -62,8 +61,6 @@ function StockCell({
 
 export default function ProductRow({ product }: ProductRowProps) {
     const [stockOpen, setStockOpen] = useState(false);
-    const canManageProducts = useHasPermission("products.manage");
-    const canManageStock = useHasPermission("inventory.manage");
     const detailsPath = `/admin/products/${product.slug || product.id}`;
     const editPath = `/admin/products/${product.id}/edit`;
 
@@ -145,34 +142,22 @@ export default function ProductRow({ product }: ProductRowProps) {
                             <Eye className="size-4" aria-hidden />
                             View details
                         </DropdownMenuItem>
-                        {canManageStock && (
-                            <DropdownMenuItem
-                                onClick={() => setStockOpen(true)}
-                            >
-                                <PackagePlus className="size-4" aria-hidden />
-                                Add stock
-                            </DropdownMenuItem>
-                        )}
-                        {canManageProducts && (
-                            <>
-                                <DropdownMenuSeparator />
-                                <DropdownMenuItem
-                                    render={<Link href={editPath} />}
-                                >
-                                    <Edit className="size-4" aria-hidden />
-                                    Edit
-                                </DropdownMenuItem>
-                            </>
-                        )}
+                        <DropdownMenuItem onClick={() => setStockOpen(true)}>
+                            <PackagePlus className="size-4" aria-hidden />
+                            Add stock
+                        </DropdownMenuItem>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem render={<Link href={editPath} />}>
+                            <Edit className="size-4" aria-hidden />
+                            Edit
+                        </DropdownMenuItem>
                     </DropdownMenuContent>
                 </DropdownMenu>
-                {canManageStock && (
-                    <AddStockDialog
-                        product={product}
-                        open={stockOpen}
-                        onOpenChange={setStockOpen}
-                    />
-                )}
+                <AddStockDialog
+                    product={product}
+                    open={stockOpen}
+                    onOpenChange={setStockOpen}
+                />
             </TableCell>
         </TableRow>
     );

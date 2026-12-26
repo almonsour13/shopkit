@@ -2,14 +2,12 @@ import { getAdminActivity } from "@/features/admin/account";
 import { recordAudit } from "@/features/admin/audit-log/server";
 import { updateUserSchema } from "@/features/admin/users/schema";
 import {
-    countOtherActiveSuperAdmins,
     getOwnerUsername,
     toAdminUser,
     userListSelect,
 } from "@/features/admin/users/server";
-import { requirePermission } from "@/features/auth/session";
+import { requireAdminApi } from "@/features/auth/session";
 import { Prisma } from "@/generated/prisma/client";
-import { SUPER_ADMIN_ROLE_SLUG } from "@/shared/lib/permissions";
 import { json } from "@/server/infrastructure/http";
 import { logger } from "@/server/infrastructure/logger";
 import { prisma } from "@/server/infrastructure/prisma";
@@ -21,7 +19,7 @@ const isCode = (e: unknown, code: string) =>
 
 export async function GET(_req: Request, { params }: Ctx) {
     const log = logger.child({ route: "GET /api/admin/users/:id" });
-    const access = await requirePermission("users.view");
+    const access = await requireAdminApi();
     if (!access.ok) return access.response;
 
     const { id } = await params;
@@ -50,7 +48,7 @@ export async function GET(_req: Request, { params }: Ctx) {
 
 export async function PATCH(req: Request, { params }: Ctx) {
     const log = logger.child({ route: "PATCH /api/admin/users/:id" });
-    const access = await requirePermission("users.manage");
+    const access = await requireAdminApi();
     if (!access.ok) return access.response;
 
     const { id } = await params;
@@ -66,7 +64,7 @@ export async function PATCH(req: Request, { params }: Ctx) {
             400,
         );
     }
-    const { name, username, roleId } = parsed.data;
+    const { name, username } = parsed.data;
 
     try {
         const target = await prisma.user.findUnique({
@@ -75,18 +73,9 @@ export async function PATCH(req: Request, { params }: Ctx) {
                 id: true,
                 name: true,
                 username: true,
-                isActive: true,
-                roleId: true,
-                role: { select: { slug: true, name: true } },
             },
         });
         if (!target) return json({ message: "User not found" }, 404);
-
-        const role = await prisma.role.findUnique({
-            where: { id: roleId },
-            select: { id: true, slug: true, name: true },
-        });
-        if (!role) return json({ message: "Choose a valid role" }, 400);
 
         const owner = getOwnerUsername();
         const isOwner = Boolean(owner && target.username === owner);
@@ -94,32 +83,6 @@ export async function PATCH(req: Request, { params }: Ctx) {
         if (isOwner && username !== target.username) {
             return json(
                 { message: "The primary owner's username can't be changed" },
-                409,
-            );
-        }
-        if (isOwner && role.slug !== SUPER_ADMIN_ROLE_SLUG) {
-            return json(
-                { message: "The primary owner must keep the Super Admin role" },
-                409,
-            );
-        }
-        if (target.id === access.admin.id && roleId !== target.roleId) {
-            return json(
-                { message: "You can't change your own role" },
-                409,
-            );
-        }
-
-        // Never leave the store without an active Super Admin.
-        const isActiveSuperAdmin =
-            target.isActive && target.role?.slug === SUPER_ADMIN_ROLE_SLUG;
-        if (
-            isActiveSuperAdmin &&
-            role.slug !== SUPER_ADMIN_ROLE_SLUG &&
-            (await countOtherActiveSuperAdmins(target.id)) === 0
-        ) {
-            return json(
-                { message: "At least one active Super Admin is required" },
                 409,
             );
         }
@@ -134,7 +97,7 @@ export async function PATCH(req: Request, { params }: Ctx) {
 
         const updated = await prisma.user.update({
             where: { id },
-            data: { name, username, roleId: role.id },
+            data: { name, username },
             select: userListSelect,
         });
 
@@ -148,8 +111,6 @@ export async function PATCH(req: Request, { params }: Ctx) {
                 nameTo: updated.name,
                 usernameFrom: target.username,
                 usernameTo: updated.username,
-                roleFrom: target.role?.name ?? "No role",
-                roleTo: role.name,
             },
         });
 

@@ -1,19 +1,8 @@
 // features/auth/types.ts
-import type { PermissionKey } from "@/shared/lib/permissions";
-
-export type AuthRole = {
-    id: string;
-    slug: string;
-    name: string;
-};
-
 export interface AuthUser {
     id: string;
     name: string;
     username: string;
-    role: AuthRole | null;
-    permissions: PermissionKey[];
-    isSuperAdmin: boolean;
 }
 
 export type CurrentAdmin = AuthUser & {

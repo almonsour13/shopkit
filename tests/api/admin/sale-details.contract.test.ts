@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const { authMock, prismaMock } = vi.hoisted(() => ({
-    authMock: { requirePermission: vi.fn() },
+    authMock: { requireAdminApi: vi.fn() },
     prismaMock: { order: { findFirst: vi.fn() } },
 }));
 
@@ -13,7 +13,7 @@ import { GET } from "@/app/api/admin/sales/[number]/route";
 
 beforeEach(() => {
     vi.clearAllMocks();
-    authMock.requirePermission.mockResolvedValue({ ok: true, admin: { id: "admin-1", name: "Admin" } });
+    authMock.requireAdminApi.mockResolvedValue({ ok: true, admin: { id: "admin-1", name: "Admin" } });
     vi.spyOn(console, "error").mockImplementation(() => undefined);
 });
 
@@ -49,7 +49,7 @@ describe("GET /api/admin/sales/:number", () => {
     });
 
     it("rejects unauthenticated requests before querying sales", async () => {
-        authMock.requirePermission.mockResolvedValue({ ok: false, response: Response.json({ message: "Unauthorized" }, { status: 401, headers: { "Cache-Control": "private, no-store" } }) });
+        authMock.requireAdminApi.mockResolvedValue({ ok: false, response: Response.json({ message: "Unauthorized" }, { status: 401, headers: { "Cache-Control": "private, no-store" } }) });
 
         const response = await GET(
             new Request("http://localhost/api/admin/sales/204"),

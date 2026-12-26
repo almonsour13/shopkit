@@ -1,11 +1,10 @@
 import {
-    AdminAccessDenied,
     AdminPage,
     AdminPageContent,
     AdminPageHeader,
 } from "@/features/admin";
 import InventoryTabs from "@/features/admin/inventory/components/inventory-tabs";
-import { requirePagePermission } from "@/features/auth/session";
+import { requireAdminPage } from "@/features/auth/session";
 import type { ReactNode } from "react";
 
 type InventoryLayoutProps = {
@@ -13,8 +12,7 @@ type InventoryLayoutProps = {
 };
 
 export default async function Layout({ children }: InventoryLayoutProps) {
-    const admin = await requirePagePermission("inventory.view");
-    if (!admin) return <AdminAccessDenied permission="inventory.view" />;
+    await requireAdminPage();
 
     return (
         <AdminPage>

@@ -22,14 +22,9 @@ const NEGATIVE: OrderStatus[] = ["REJECTED", "CANCELLED"];
 type OrderHeroProps = {
     order: AdminOrderDetails;
     onAction: (status: OrderStatus) => void;
-    canManage: boolean;
 };
 
-export default function OrderHero({
-    order,
-    onAction,
-    canManage,
-}: OrderHeroProps) {
+export default function OrderHero({ order, onAction }: OrderHeroProps) {
     const actions = ORDER_TRANSITIONS[order.status];
 
     return (
@@ -54,8 +49,7 @@ export default function OrderHero({
                 </p>
             </div>
 
-            {canManage &&
-                (actions.length > 0 || isOrderEditable(order.status)) && (
+            {(actions.length > 0 || isOrderEditable(order.status)) && (
                 <div className="flex flex-wrap gap-2">
                     {isOrderEditable(order.status) && (
                         <Link

@@ -1,4 +1,4 @@
-import { requirePermission } from "@/features/auth/session";
+import { requireAdminApi } from "@/features/auth/session";
 import { json } from "@/server/infrastructure/http";
 import { logger } from "@/server/infrastructure/logger";
 import { prisma } from "@/server/infrastructure/prisma";
@@ -13,7 +13,7 @@ const roundMoney = (value: number) => Math.round(value * 100) / 100;
 
 export async function GET(request: Request) {
     const log = logger.child({ route: "GET /api/admin/reports" });
-    const access = await requirePermission("reports.view");
+    const access = await requireAdminApi();
     if (!access.ok) return access.response;
 
     const parsed = querySchema.safeParse(Object.fromEntries(new URL(request.url).searchParams));

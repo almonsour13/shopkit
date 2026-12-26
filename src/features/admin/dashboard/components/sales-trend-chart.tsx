@@ -13,7 +13,6 @@ import {
     longDayLabelFormat,
     parseDayKey,
 } from "@/shared/lib/format";
-import { useHasPermission } from "@/features/auth";
 import { cn } from "@/shared/lib/utils";
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
 import { useRouter } from "next/navigation";
@@ -31,7 +30,6 @@ const chartConfig = { revenue: { label: "Revenue", color: "var(--chart-4)" } } s
 
 export default function SalesTrendChart({ data, isPlaceholderData }: SalesTrendChartProps) {
     const router = useRouter();
-    const canViewOrders = useHasPermission("orders.view");
 
     return (
         <ChartContainer
@@ -78,16 +76,12 @@ export default function SalesTrendChart({ data, isPlaceholderData }: SalesTrendC
                     fill="var(--color-revenue)"
                     radius={[4, 4, 0, 0]}
                     maxBarSize={28}
-                    className={canViewOrders ? "cursor-pointer" : undefined}
-                    onClick={
-                        canViewOrders
-                            ? (_, index) => {
-                                  const point = data.points[Number(index)];
-                                  if (point)
-                                      router.push(`/admin/orders?date=${point.date}`);
-                              }
-                            : undefined
-                    }
+                    className="cursor-pointer"
+                    onClick={(_, index) => {
+                        const point = data.points[Number(index)];
+                        if (point)
+                            router.push(`/admin/orders?date=${point.date}`);
+                    }}
                 />
             </BarChart>
         </ChartContainer>

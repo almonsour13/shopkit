@@ -2,7 +2,6 @@
 
 import DashboardCard from "@/shared/components/dashboard-card"; // moved to shared
 import { useRecentStockActivity } from "@/features/admin/dashboard/hooks/use-recent-stock-activity";
-import { useHasPermission } from "@/features/auth";
 import { DateText } from "@/shared/components/date-text";
 import { IconBadge } from "@/shared/components/icon-badge";
 import { STOCK_MOVEMENT_LABELS } from "@/shared/lib/stock-movement";
@@ -11,19 +10,13 @@ import { ArrowDownRight, ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 
 export default function RecentStockActivityCard() {
-    const canViewInventory = useHasPermission("inventory.view");
-    const canViewProducts = useHasPermission("products.view");
     const query = useRecentStockActivity();
     const movements = query.data ?? [];
 
     return (
         <DashboardCard
             title="Recent stock activity"
-            action={
-                canViewInventory
-                    ? { href: "/admin/inventory/movements", label: "View all" }
-                    : undefined
-            }
+            action={{ href: "/admin/inventory/movements", label: "View all" }}
             query={query}
             empty={movements.length === 0 && "No stock changes yet."}
         >
@@ -44,18 +37,12 @@ export default function RecentStockActivityCard() {
                             />
 
                             <div className="flex min-w-0 flex-1 flex-col gap-1">
-                                {canViewProducts ? (
-                                    <Link
-                                        href={`/admin/products/${m.product.slug}`}
-                                        className="block truncate font-medium hover:underline"
-                                    >
-                                        {m.product.name}
-                                    </Link>
-                                ) : (
-                                    <span className="block truncate font-medium">
-                                        {m.product.name}
-                                    </span>
-                                )}
+                                <Link
+                                    href={`/admin/products/${m.product.slug}`}
+                                    className="block truncate font-medium hover:underline"
+                                >
+                                    {m.product.name}
+                                </Link>
                                 <p className="truncate text-xs text-muted-foreground">
                                     {STOCK_MOVEMENT_LABELS[m.type]} ·{" "}
                                     {m.createdBy?.name ?? "Unknown"} ·{" "}

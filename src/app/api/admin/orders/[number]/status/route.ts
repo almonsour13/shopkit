@@ -4,7 +4,7 @@ import {
     ORDER_STATUSES,
     ORDER_TRANSITIONS,
 } from "@/features/admin/orders/constants";
-import { requirePermission } from "@/features/auth/session";
+import { requireAdminApi } from "@/features/auth/session";
 import { Prisma } from "@/generated/prisma/client"; // adjust to your generator output
 import { json } from "@/server/infrastructure/http";
 import { logger } from "@/server/infrastructure/logger";
@@ -39,7 +39,7 @@ export async function PATCH(
     { params }: { params: Promise<{ number: string }> },
 ) {
     const log = logger.child({ route: "PATCH /api/admin/orders/:number/status" });
-    const access = await requirePermission("orders.manage");
+    const access = await requireAdminApi();
     if (!access.ok) return access.response;
 
     const number = Number((await params).number);

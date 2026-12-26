@@ -2,7 +2,7 @@
 
 **A feature-oriented storefront and store-management application built with Next.js, PostgreSQL, and Prisma.**
 
-ShopKit provides a public product catalog and an admin workspace for managing the day-to-day operations of a small shop. The project brings product and variant management, inventory, order processing, point of sale, reporting, and access control into one application.
+ShopKit provides a public product catalog and an admin workspace for managing the day-to-day operations of a small shop. The project brings product and variant management, inventory, order processing, point of sale, reporting, and user management into one application.
 
 The public storefront lets customers discover products, view product details, choose available variants, and submit an order. Orders can be reviewed and managed from the admin workspace. The application is designed around a Messenger-based order handoff rather than an integrated online payment flow.
 
@@ -26,7 +26,7 @@ The public storefront lets customers discover products, view product details, ch
 - **Point of sale** — record walk-in sales.
 - **Sales** — review sales activity.
 - **Reports** — review store performance and sales reports.
-- **Users and roles** — manage admin accounts and role-based permissions.
+- **Users** — manage admin accounts and sign-in access.
 - **Audit log** — review recorded administrative actions.
 - **Account** — manage the signed-in administrator's account.
 
@@ -81,7 +81,7 @@ The application uses a feature-oriented structure. Route files compose pages and
 │   ├── migrations/            # Versioned database migrations
 │   ├── schema.prisma          # PostgreSQL data model
 │   ├── seed.ts                # Development/demo data seeder
-│   └── setup-admin.ts         # Initial admin and RBAC setup
+│   └── setup-admin.ts         # Initial admin setup
 ├── public/                    # Static assets
 ├── src/
 │   ├── app/
@@ -101,7 +101,6 @@ The application uses a feature-oriented structure. Route files compose pages and
 │   │   │   ├── pos/
 │   │   │   ├── product/
 │   │   │   ├── reports/
-│   │   │   ├── roles/
 │   │   │   ├── sales/
 │   │   │   └── users/
 │   │   ├── auth/               # Sign-in, session, and auth behavior
@@ -116,7 +115,7 @@ The application uses a feature-oriented structure. Route files compose pages and
 │   └── shared/
 │       ├── components/         # Reusable UI components
 │       ├── hooks/              # Shared React hooks
-│       ├── lib/                # Shared utilities and permissions
+│       ├── lib/                # Shared utilities
 │       └── types/              # Shared TypeScript types
 ├── tests/
 │   ├── api/
@@ -237,7 +236,7 @@ The migration command creates and applies a development migration when the schem
 pnpm db:setup-admin
 ```
 
-This command initializes the permission catalog and system roles, then creates or updates the configured administrator account as a Super Admin. Existing passwords are preserved unless `ADMIN_RESET_PASSWORD=true` is explicitly set.
+This command creates or updates the configured administrator account. Existing passwords are preserved unless `ADMIN_RESET_PASSWORD=true` is explicitly set.
 
 The demo seed expects an existing active admin account because generated inventory movements and sample orders are attributed to an administrator.
 
@@ -268,7 +267,7 @@ ShopKit separates schema changes from account initialization and generated sampl
 | Generate Prisma Client | `pnpm db:generate` | Regenerates the client from the current schema. |
 | Create/apply local migration | `pnpm db:migrate` | Development only. |
 | Apply committed migrations | `pnpm db:deploy` | Use for staging and production. |
-| Initialize admin and RBAC | `pnpm db:setup-admin` | Uses the configured admin environment variables. |
+| Initialize admin | `pnpm db:setup-admin` | Uses the configured admin environment variables. |
 | Add sample data | `pnpm db:seed` | Development/demo only; requires an active admin. |
 | Append sample orders | `pnpm db:seed:orders` | Uses the seed's `--add-orders` mode. |
 | Reset generated seed products | `pnpm db:seed:reset` | Destructive to seeded product data; inspect the seed behavior before use. |
@@ -298,7 +297,7 @@ ShopKit is configured for deployment on Vercel with PostgreSQL.
 
 The repository includes GitHub Actions workflows for CI, production migrations, and production admin setup. The admin setup workflow is manually triggered and uses GitHub environment secrets. GitHub Actions secrets and Vercel environment variables are separate; configure each in the environment that runs the command or application.
 
-Production initialization should create required application access data and an administrator. It should not populate the database with generated sample orders or inventory activity.
+Production initialization should create the initial administrator. It should not populate the database with generated sample orders or inventory activity.
 
 ## Useful commands
 
@@ -314,7 +313,7 @@ Production initialization should create required application access data and an 
 | `pnpm db:migrate` | Create and apply a local development migration. |
 | `pnpm db:deploy` | Apply committed migrations. |
 | `pnpm db:studio` | Open Prisma Studio. |
-| `pnpm db:setup-admin` | Initialize system roles, permissions, and the administrator. |
+| `pnpm db:setup-admin` | Create or update the initial administrator. |
 | `pnpm db:seed` | Generate development/demo records. |
 
 ## Continuous integration
@@ -331,7 +330,7 @@ The CI workflow runs on pushes to `master` and `main`, and on pull requests. It 
 - Keep server-only infrastructure in `src/server/infrastructure`.
 - Put cross-feature reusable code in `src/shared`.
 - Keep database schema changes and their migrations in the same change.
-- Use the existing permission catalog for admin authorization and keep access checks server-side.
+- Any authenticated, active administrator can access admin features; keep authentication checks server-side.
 - Preserve inventory movement and order history rather than silently rewriting historical records.
 - Add or update tests when changing business rules, API contracts, or shared utilities.
 

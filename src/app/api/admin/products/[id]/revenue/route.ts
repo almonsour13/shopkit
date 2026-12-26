@@ -1,4 +1,4 @@
-import { requirePermission } from "@/features/auth/session";
+import { requireAdminApi } from "@/features/auth/session";
 import { Prisma } from "@/generated/prisma/client"; // adjust to your generator output
 import { json } from "@/server/infrastructure/http";
 import { logger } from "@/server/infrastructure/logger";
@@ -21,7 +21,7 @@ export async function GET(
     { params }: { params: Promise<{ id: string }> },
 ) {
     const log = logger.child({ route: "GET /api/admin/products/:id/revenue" });
-    const access = await requirePermission("products.view");
+    const access = await requireAdminApi();
     if (!access.ok) return access.response;
 
     const { id: key } = await params;

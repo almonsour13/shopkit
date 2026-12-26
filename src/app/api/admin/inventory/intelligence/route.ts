@@ -1,4 +1,4 @@
-import { requirePermission } from "@/features/auth/session";
+import { requireAdminApi } from "@/features/auth/session";
 import { json } from "@/server/infrastructure/http";
 import { logger } from "@/server/infrastructure/logger";
 import { prisma } from "@/server/infrastructure/prisma";
@@ -10,7 +10,7 @@ const TARGET_COVERAGE_DAYS = 30;
 
 export async function GET() {
     const log = logger.child({ route: "GET /api/admin/inventory/intelligence" });
-    const access = await requirePermission("inventory.view");
+    const access = await requireAdminApi();
     if (!access.ok) return access.response;
 
     try {
